@@ -34,6 +34,7 @@ var gameData = {
     currentCity: "mortal-village",
     travelDestination: null,
     travelDaysRemaining: 0,
+    travelDaysTotal: 0,
     cityProgress: {
         "mortal-village": 0,
         "jadewood-forest": 0,
@@ -94,7 +95,6 @@ const worldCityData = [
         mapY: 28,
         realm: 0,
         stage: 1,
-        travelDays: 5,
         baseQiRichness: 1,
         richnessOffset: 1,
         enemies: ["Duskfang Hare", "Ironback Boar", "Whispering Crow"],
@@ -108,7 +108,6 @@ const worldCityData = [
         mapY: 24,
         realm: 0,
         stage: 7,
-        travelDays: 5,
         baseQiRichness: 1.12,
         richnessOffset: 5,
         enemies: ["Stormhorn Stag", "Jade Marsh Serpent"],
@@ -122,7 +121,6 @@ const worldCityData = [
         mapY: 40,
         realm: 1,
         stage: 1,
-        travelDays: 12,
         baseQiRichness: 0.94,
         richnessOffset: 11,
         enemies: ["Crimson Cliff Drake"],
@@ -136,7 +134,6 @@ const worldCityData = [
         mapY: 68,
         realm: 2,
         stage: 1,
-        travelDays: 24,
         baseQiRichness: 1.2,
         richnessOffset: 17,
         enemies: ["Frostveil Spider", "Thunder Roc"],
@@ -150,7 +147,6 @@ const worldCityData = [
         mapY: 73,
         realm: 4,
         stage: 1,
-        travelDays: 40,
         baseQiRichness: 1.05,
         richnessOffset: 23,
         enemies: ["Abyssal Kirin", "World-Eater Wyrm"],
@@ -648,8 +644,6 @@ function goBankrupt() {
 }
 
 function setTab(element, selectedTab) {
-    const automationUnlocked = !document.getElementById("settingsAutomation").classList.contains("hidden")
-    if (selectedTab === "hunting" && !isHuntingUnlocked() && !automationUnlocked) return
     var tabs = Array.prototype.slice.call(document.getElementsByClassName("tab"))
     tabs.forEach(function(tab) {
         tab.classList.remove("tab-active")
@@ -936,15 +930,12 @@ function isCityUnlocked(city) {
 }
 
 function updateHuntVisibility() {
-    const button = document.getElementById("miscTabButton")
     const unlocked = isHuntingUnlocked()
     const automationUnlocked = !document.getElementById("settingsAutomation").classList.contains("hidden")
-    button.classList.toggle("hidden", !unlocked)
-    document.getElementById("huntingGrounds").classList.toggle("hidden", !unlocked)
     document.getElementById("autoRecoverSettingWrap").classList.toggle("hidden", !unlocked)
     document.getElementById("automationSettingsPanel").classList.toggle("hidden", !unlocked && !automationUnlocked)
     if (lastHuntingUnlocked === false && unlocked) {
-        showToast("World Map unlocked! Explore regions and hunt local beasts.")
+        showToast("Hunting is available! Check each beast's requirements on the map.")
     }
     lastHuntingUnlocked = unlocked
 }
@@ -1052,6 +1043,7 @@ function updateHuntTimer() {
     const timer = document.getElementById("huntTimer")
     const progress = document.getElementById("huntProgress")
     if (gameData.travelDestination) {
+        document.getElementById("mapHuntStatus").classList.add("hidden")
         timer.textContent = `Traveling to ${getCityName(gameData.travelDestination)}. Hunting resumes after arrival.`
         progress.style.width = "0%"
         return
@@ -1062,10 +1054,12 @@ function updateHuntTimer() {
         if (selected && (!targetUnlocked || gameData.playerHp <= 0)) gameData.selectedEnemy = null
         activeHuntStartedAt = 0
         huntPausedAt = null
+        document.getElementById("mapHuntStatus").classList.add("hidden")
         timer.textContent = gameData.playerHp <= 0 ? "Recover to hunt again." : "Choose a beast to begin an auto-hunt."
         progress.style.width = "0%"
         return
     }
+    document.getElementById("mapHuntStatus").classList.remove("hidden")
     if (!activeHuntStartedAt) activeHuntStartedAt = Date.now()
     if (gameData.paused) {
         if (huntPausedAt === null) huntPausedAt = Date.now()
@@ -1270,9 +1264,21 @@ function renderHunting() {
 }
 
 let selectedWorldCityId = null
+let huntPanelOpen = false
+
+function closeHuntPanel() {
+    huntPanelOpen = false
+    renderHunting()
+}
 
 function getCity(cityId) {
     return worldCityData.find(city => city.id === cityId)
+}
+
+function getTravelDays(fromCity, toCity) {
+    if (!fromCity || !toCity) return 100
+    const distance = Math.hypot(toCity.mapX - fromCity.mapX, toCity.mapY - fromCity.mapY)
+    return Math.round(100 + Math.min(150, distance * 2.1))
 }
 
 function getCityName(cityId) {
@@ -1310,12 +1316,15 @@ function renderCityRoute() {
         node.style.top = `${city.mapY}%`
         node.setAttribute("aria-pressed", String(selected))
         node.setAttribute("aria-label", `${city.name}, ${unlocked ? "unlocked" : "locked"}, exploration ${getCityProgress(city)} of 3`)
+        const travelDays = getTravelDays(getCity(gameData.currentCity), city)
         node.title = unlocked
-            ? `${city.name} · ${current ? "Current location" : `${city.travelDays} travel days`} · ${getCityProgress(city)} / 3 exploration victories`
+            ? `${city.name} · ${current ? "Current location" : `${travelDays} travel days`} · ${getCityProgress(city)} / 3 exploration victories`
             : `${city.name} locked · ${getCityProgress(city)} / 3 exploration victories`
         if (current) node.setAttribute("aria-current", "location")
         node.onclick = () => {
             selectedWorldCityId = city.id
+            huntPanelOpen = false
+            document.getElementById("cityActions").open = false
             renderHunting()
         }
 
@@ -1333,7 +1342,7 @@ function renderCityRoute() {
         state.className = "city-node-state"
         if (traveling) state.textContent = "Traveling"
         else if (current) state.textContent = "Current location"
-        else if (unlocked) state.textContent = `${city.travelDays} travel days`
+        else if (unlocked) state.textContent = `${travelDays} travel days`
         else {
             const previousCity = worldCityData[index - 1]
             state.textContent = `Locked · ${getCityProgress(previousCity)} / 3`
@@ -1354,9 +1363,12 @@ function travelToCity(cityId) {
     activeHuntStartedAt = 0
     huntPausedAt = null
     gameData.travelDestination = city.id
-    gameData.travelDaysRemaining = city.travelDays
+    gameData.travelDaysTotal = getTravelDays(getCity(gameData.currentCity), city)
+    gameData.travelDaysRemaining = gameData.travelDaysTotal
+    huntPanelOpen = false
+    document.getElementById("cityActions").open = false
     selectedWorldCityId = city.id
-    addStoryEntry(`You set out from ${getCityName(gameData.currentCity)} for ${city.name}. The journey should take ${city.travelDays} days.`)
+    addStoryEntry(`You set out from ${getCityName(gameData.currentCity)} for ${city.name}. The journey should take ${gameData.travelDaysTotal} days.`)
     renderHunting()
     updateUI()
     saveGameData()
@@ -1377,12 +1389,14 @@ function advanceTravel(gameDaysElapsed) {
     if (!destination) {
         gameData.travelDestination = null
         gameData.travelDaysRemaining = 0
+        gameData.travelDaysTotal = 0
         return
     }
 
     gameData.currentCity = destination.id
     gameData.travelDestination = null
     gameData.travelDaysRemaining = 0
+    gameData.travelDaysTotal = 0
     selectedWorldCityId = destination.id
     resolveTravelEncounter(destination)
     addStoryEntry(`You arrived in ${destination.name}.`)
@@ -1416,34 +1430,31 @@ function resolveTravelEncounter(destination) {
 }
 
 function updateTravelReadout() {
-    const status = document.getElementById("travelStatus")
     const selectedCity = getCity(selectedWorldCityId || gameData.travelDestination || gameData.currentCity)
     const currentCity = getCity(gameData.currentCity)
     const richness = getCityQiMultiplier(currentCity)
     document.getElementById("cityRichness").textContent = gameData.travelDestination
-        ? "Traveling · Qi generation -15%"
-        : `${currentCity?.name || "Unknown"} · Qi richness ${richness >= 1 ? "+" : ""}${Math.round((richness - 1) * 100)}% this year`
+        ? "Qi richness: -15%"
+        : `Qi richness: ${richness >= 1 ? "+" : ""}${Math.round((richness - 1) * 100)}%`
 
     if (gameData.travelDestination) {
         const destination = getCity(gameData.travelDestination)
-        const totalDays = destination?.travelDays || 1
-        const progress = Math.max(0, Math.min(100, (1 - gameData.travelDaysRemaining / totalDays) * 100))
-        status.classList.remove("hidden")
-        status.querySelector(".travel-status-text").textContent =
-            `Traveling from ${currentCity?.name} to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days remaining`
-        status.querySelector(".travel-progress-fill").style.width = `${progress}%`
-    } else {
-        status.classList.add("hidden")
-        status.querySelector(".travel-progress-fill").style.width = "0%"
+        document.getElementById("travelButton").textContent =
+            `Traveling to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days`
     }
 
     const city = selectedCity || currentCity
     const travelButton = document.getElementById("travelButton")
-    travelButton.textContent = city.id === gameData.currentCity
-        ? "You are here"
-        : `Travel · ${city.travelDays} days`
-    travelButton.disabled = !isCityUnlocked(city) || city.id === gameData.currentCity
+    if (!gameData.travelDestination) {
+        travelButton.textContent = city.id === gameData.currentCity
+            ? "Hunt"
+            : `Travel · ${getTravelDays(currentCity, city)} days`
+    }
+    travelButton.disabled = !isCityUnlocked(city)
+        || city.id === gameData.currentCity && Boolean(gameData.travelDestination)
         || Boolean(gameData.travelDestination) || gameData.playerHp <= 0
+    document.getElementById("huntOverlay").classList.toggle("hidden", !huntPanelOpen)
+    document.getElementById("huntCityName").textContent = city.name
     document.getElementById("cityProgressLabel").textContent =
         `Local exploration · ${getCityProgress(city)} / 3 hunts`
     document.getElementById("cityProgressFill").style.width = `${getCityProgress(city) / 3 * 100}%`
@@ -1451,14 +1462,23 @@ function updateTravelReadout() {
 
 function renderCityDetails(cityId) {
     const city = getCity(cityId) || getCity(gameData.currentCity)
-    const title = document.getElementById("selectedCityName")
-    title.textContent = city.name
-    document.getElementById("selectedCityDescription").textContent = city.description
-    document.getElementById("travelButton").onclick = () => travelToCity(city.id)
+    document.getElementById("selectedCityName").textContent = city.name
+    document.getElementById("travelButton").onclick = () => {
+        document.getElementById("cityActions").open = false
+        if (city.id === gameData.currentCity && !gameData.travelDestination) {
+            if (isCityUnlocked(city)) {
+                huntPanelOpen = true
+                renderHunting()
+            }
+        } else {
+            travelToCity(city.id)
+        }
+    }
     updateTravelReadout()
 
     const huntList = document.getElementById("huntList")
     huntList.replaceChildren()
+    document.getElementById("huntRecovery").classList.toggle("hidden", gameData.playerHp > 0)
     const enemies = city.enemies.map(name => enemyData.find(enemy => enemy.name === name)).filter(Boolean)
     if (!isCityUnlocked(city)) {
         const locked = document.createElement("p")
@@ -1513,7 +1533,6 @@ function renderCityDetails(cityId) {
         card.append(title, details, drops, actions)
         huntList.appendChild(card)
     })
-    document.getElementById("huntRecovery").classList.toggle("hidden", gameData.playerHp > 0)
 }
 
 function renderInventory() {
@@ -2180,6 +2199,7 @@ function rebirthReset() {
     gameData.currentCity = worldCityData[0].id
     gameData.travelDestination = null
     gameData.travelDaysRemaining = 0
+    gameData.travelDaysTotal = 0
     selectedWorldCityId = gameData.currentCity
     activeHuntStartedAt = 0
     huntPausedAt = null
@@ -2449,8 +2469,15 @@ function validateGameSave(data) {
     if ("travelDaysRemaining" in data && (!Number.isFinite(data.travelDaysRemaining)
         || data.travelDaysRemaining < 0
         || data.travelDestination === null && data.travelDaysRemaining !== 0
-        || data.travelDestination && data.travelDaysRemaining > getCity(data.travelDestination).travelDays)) {
+        || data.travelDestination && data.travelDaysRemaining > data.travelDaysTotal)) {
         throw new Error("The save has an invalid travel duration.")
+    }
+    if ("travelDaysTotal" in data && (!Number.isFinite(data.travelDaysTotal)
+        || data.travelDaysTotal < 0
+        || data.travelDaysTotal > 250
+        || data.travelDestination === null && data.travelDaysTotal !== 0
+        || data.travelDestination && data.travelDaysTotal < data.travelDaysRemaining)) {
+        throw new Error("The save has an invalid total travel duration.")
     }
     if ("cityProgress" in data && (!isRecord(data.cityProgress)
         || Object.entries(data.cityProgress).some(([cityId, progress]) =>
@@ -2639,10 +2666,21 @@ function normalizeGameSave(data) {
         normalized.travelDaysRemaining = 0
         normalized.travelDestination = null
         markRepaired()
-    } else if (normalized.travelDestination
-        && normalized.travelDaysRemaining > getCity(normalized.travelDestination).travelDays) {
-        normalized.travelDaysRemaining = getCity(normalized.travelDestination).travelDays
-        markRepaired()
+    }
+    if (!normalized.travelDestination) {
+        if (normalized.travelDaysTotal !== 0) markRepaired()
+        normalized.travelDaysTotal = 0
+    } else {
+        const routeDuration = getTravelDays(
+            getCity(normalized.currentCity),
+            getCity(normalized.travelDestination),
+        )
+        if (data.travelDaysTotal !== routeDuration
+            || normalized.travelDaysRemaining > routeDuration) {
+            normalized.travelDaysTotal = routeDuration
+            normalized.travelDaysRemaining = routeDuration
+            markRepaired()
+        }
     }
     if (!isRecord(data.cityProgress)) {
         normalized.cityProgress = {...defaults.cityProgress}
