@@ -5,7 +5,6 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css">
     <link rel="stylesheet" type="text/css" href="css/styles.css">
-    <link rel="stylesheet" type="text/css" href="css/dark.css">
     <meta name="theme-color" content="#111a18">
     <title>Cultivation Rebirth</title>
 </head>
@@ -38,6 +37,11 @@
                     <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
                 </div>
                 <div class="mobile-focus" title="Multiplier for job and skill practice XP; it does not increase Qi/day.">Practice multiplier <b id="mobileFocusDisplay">x1.0</b></div>
+                <div class="mobile-qi-richness">
+                    <span>Qi Richness: <b id="mobileQiRichness">100%</b></span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
+                    <p class="qi-richness-info hidden">The location on the World map affects how much Qi you gain per day. Higher Qi richness increases daily Qi gains.</p>
+                </div>
             </div>
             <div class="mobile-attributes">
                 <span>Strength <b id="mobileStrengthDisplay">10</b></span>
@@ -112,6 +116,11 @@
                 </div>
                 <div class="vitality-readout">Practice multiplier <strong id="focusDisplay">1.0</strong></div>
                 <div class="muted sidebar-element">Boosts job and skill XP, not Qi/day.</div>
+                <div class="sidebar-qi-richness">
+                    <span>Qi Richness: <strong id="qiRichnessDisplay">100%</strong></span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
+                    <p class="qi-richness-info hidden">The location on the World map affects how much Qi you gain per day. Higher Qi richness increases daily Qi gains.</p>
+                </div>
 
                 <span id="evilInfo">
                     <div class="demonic-readout">Demonic qi <strong id="evilDisplay"></strong></div>
@@ -320,14 +329,13 @@
                                     <path d="M856 355q13-20 26 0 14-20 28 0 14-20 27 0v12h-81Z"/>
                                 </g>
                             </svg>
-                            <div id="cityRichness" class="map-qi-richness" aria-live="polite"></div>
                             <div id="mapHuntStatus" class="map-hunt-status hidden" aria-live="polite">
                                 <span id="huntTimer">Choose a beast to begin an auto-hunt.</span>
                                 <span class="hunt-progress-track"><span id="huntProgress"></span></span>
                             </div>
                             <details id="cityActions" class="map-actions">
-                                <summary aria-label="Location actions">
-                                    <span id="selectedCityName">Mortal Village</span>
+                                <summary aria-label="Actions">
+                                    <span>Action</span>
                                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                                 </summary>
                                 <div class="map-action-menu">
@@ -433,7 +441,6 @@
                         <li>
                             <h2>Display</h2>
                             <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen · landscape</button>
-                            <button id="themeModeButton" class="w3-button button" type="button" onClick="setLightDarkMode()">Light mode</button>
                         </li>
                         <li>
                             <h2>Testing</h2>

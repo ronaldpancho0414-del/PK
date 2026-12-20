@@ -520,6 +520,53 @@ input[type="checkbox"] {
     color: var(--ink);
 }
 
+.sidebar-qi-richness,
+.mobile-qi-richness {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--jade);
+    font: 700 11px/1.35 system-ui, sans-serif;
+}
+
+.sidebar-qi-richness {
+    margin: 6px 0;
+}
+
+.qi-richness-info-button {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    color: var(--gold);
+    background: var(--panel-deep);
+    font: 700 11px/1 system-ui, sans-serif;
+}
+
+.qi-richness-info-button[aria-expanded="true"] {
+    color: var(--panel-deep);
+    background: var(--gold);
+}
+
+.qi-richness-info {
+    flex-basis: 100%;
+    margin: 2px 0 0;
+    color: var(--muted);
+    font: 10px/1.4 system-ui, sans-serif;
+}
+
+.sidebar-qi-richness {
+    flex-wrap: wrap;
+}
+
+.sidebar-qi-richness .qi-richness-info {
+    max-width: 100%;
+}
+
 .hunt-list,
 .inventory-list {
     display: grid;
@@ -537,6 +584,15 @@ input[type="checkbox"] {
     border: 1px solid rgb(115 133 116 / 30%);
     border-radius: 9px;
     background: rgb(12 19 16 / 24%);
+}
+
+.hunt-card {
+    position: relative;
+    padding-top: 44px;
+}
+
+.hunt-card-actionable {
+    cursor: pointer;
 }
 
 .hunt-card-title,
@@ -571,6 +627,38 @@ input[type="checkbox"] {
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
+}
+
+.hunt-card .hunt-actions {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    justify-items: end;
+}
+
+.hunt-card .hunt-actions .w3-button {
+    min-width: 82px;
+    min-height: 30px;
+    padding: 4px 8px;
+    border-color: var(--gold);
+    color: var(--ink);
+    background: var(--panel-raised);
+    font: 700 10px/1.2 system-ui, sans-serif;
+}
+
+.hunt-card .hunt-actions .w3-button:disabled {
+    border-color: var(--line);
+    color: var(--muted);
+    background: var(--panel-deep);
+    cursor: not-allowed;
+}
+
+.hunt-card .hunt-actions .muted {
+    max-width: 100%;
+    font: 9px/1.3 system-ui, sans-serif;
+    text-align: right;
 }
 
 .hunt-reward {
@@ -1440,23 +1528,6 @@ textarea:focus-visible {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-}
-
-.map-qi-richness {
-    position: absolute;
-    z-index: 4;
-    top: 50%;
-    left: 50%;
-    max-width: calc(100% - 32px);
-    padding: 6px 10px;
-    border: 1px solid rgb(143 200 154 / 30%);
-    border-radius: 7px;
-    color: var(--jade);
-    background: var(--panel-deep);
-    font: 700 11px/1.4 system-ui, sans-serif;
-    text-align: center;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
 }
 
 .world-map {
@@ -2348,7 +2419,7 @@ textarea:focus-visible {
 
     .hunt-card {
         gap: 6px;
-        padding: 8px;
+        padding: 44px 8px 8px;
         border-radius: 4px;
     }
 
@@ -2610,10 +2681,6 @@ textarea:focus-visible {
         --shadow: 0 8px 22px rgb(0 0 0 / 28%);
     }
 
-    .cultivation-app:not(.dark) .game-shell {
-        background: linear-gradient(145deg, #e6decb, #f3ecd9 58%, #e1d6c1);
-    }
-
     .game-shell {
         position: fixed;
         inset: 0;
@@ -2695,10 +2762,6 @@ textarea:focus-visible {
         border-color: rgb(158 213 165 / 34%);
         border-radius: 9px;
         background: rgb(8 17 13 / 34%);
-    }
-
-    .cultivation-app:not(.dark) .sidebar-panel > .realm-card {
-        background: rgb(255 255 255 / 35%);
     }
 
     .realm-card-top {
@@ -2966,19 +3029,37 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+    .world-screen-active .game-shell {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .world-screen-active .game-layout {
+        min-height: 0;
+    }
+
+    .world-screen-active .content-panel {
+        height: 100%;
+        min-height: 0;
+        padding: 8px;
+        overflow: hidden;
+    }
+
     #hunting.tab-active,
     #huntingGrounds {
-        height: auto;
+        height: 100%;
         min-height: 0;
     }
 
     .world-panel {
+        min-height: 0;
         gap: 8px;
     }
 
     .world-map {
-        height: min(64dvh, 560px);
-        min-height: 340px;
+        height: 100%;
+        min-height: 0;
         border-width: 5px;
     }
 
@@ -3001,11 +3082,6 @@ textarea:focus-visible {
         height: 17px;
     }
 
-    .map-qi-richness {
-        max-width: 50%;
-        font-size: 10px;
-    }
-
     .hunt-overlay {
         inset: 56px 8px 8px;
         width: auto;
@@ -3026,8 +3102,8 @@ textarea:focus-visible {
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
     .world-map {
-        height: calc(100dvh - 120px);
-        min-height: 230px;
+        height: 100%;
+        min-height: 0;
     }
 
     .city-node {
@@ -3040,7 +3116,7 @@ textarea:focus-visible {
 
     #hunting.tab-active,
     #huntingGrounds {
-        height: auto;
+        height: 100%;
         min-height: 0;
     }
 

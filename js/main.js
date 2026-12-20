@@ -650,6 +650,7 @@ function setTab(element, selectedTab) {
         tab.style.removeProperty("display")
     })
     document.getElementById(selectedTab).classList.add("tab-active")
+    document.getElementById("body").classList.toggle("world-screen-active", selectedTab === "hunting")
 
     const activeButton = document.querySelector(`.tabButton[onclick*="'${selectedTab}'"]`)
     var tabButtons = document.getElementsByClassName("tabButton")
@@ -902,8 +903,7 @@ function getAttributes() {
 
 function isEnemyUnlocked(enemy) {
     const attributes = getAttributes()
-    return daysToYears(gameData.days) >= 18
-        && (gameData.realmIndex > enemy.realm
+    return (gameData.realmIndex > enemy.realm
         || (gameData.realmIndex === enemy.realm && gameData.stage >= enemy.stage))
         && attributes.strength >= enemy.strengthRequired
 }
@@ -1432,10 +1432,10 @@ function resolveTravelEncounter(destination) {
 function updateTravelReadout() {
     const selectedCity = getCity(selectedWorldCityId || gameData.travelDestination || gameData.currentCity)
     const currentCity = getCity(gameData.currentCity)
-    const richness = getCityQiMultiplier(currentCity)
-    document.getElementById("cityRichness").textContent = gameData.travelDestination
-        ? "Qi richness: -15%"
-        : `Qi richness: ${richness >= 1 ? "+" : ""}${Math.round((richness - 1) * 100)}%`
+    const richness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(currentCity)
+    const richnessText = `${Math.round(richness * 100)}%`
+    document.getElementById("qiRichnessDisplay").textContent = richnessText
+    document.getElementById("mobileQiRichness").textContent = richnessText
 
     if (gameData.travelDestination) {
         const destination = getCity(gameData.travelDestination)
@@ -1462,7 +1462,6 @@ function updateTravelReadout() {
 
 function renderCityDetails(cityId) {
     const city = getCity(cityId) || getCity(gameData.currentCity)
-    document.getElementById("selectedCityName").textContent = city.name
     document.getElementById("travelButton").onclick = () => {
         document.getElementById("cityActions").open = false
         if (city.id === gameData.currentCity && !gameData.travelDestination) {
@@ -1495,6 +1494,14 @@ function renderCityDetails(cityId) {
     enemies.forEach(enemy => {
         const card = document.createElement("article")
         card.className = `hunt-card${gameData.selectedEnemy === enemy.name ? " hunting-selected" : ""}`
+        const unlocked = isEnemyUnlocked(enemy)
+        const presentHere = city.id === gameData.currentCity && !gameData.travelDestination
+        const hunting = gameData.selectedEnemy === enemy.name
+        const canHunt = unlocked && presentHere && gameData.playerHp > 0
+        card.classList.toggle("hunt-card-actionable", canHunt)
+        if (canHunt) {
+            card.onclick = () => selectHuntEnemy(enemy.name)
+        }
         const title = document.createElement("div")
         title.className = "hunt-card-title"
         const icon = document.createElement("span")
@@ -1515,19 +1522,28 @@ function renderCityDetails(cityId) {
         actions.className = "hunt-actions"
         const huntButton = document.createElement("button")
         huntButton.className = "w3-button"
-        const unlocked = isEnemyUnlocked(enemy)
-        const presentHere = city.id === gameData.currentCity && !gameData.travelDestination
-        huntButton.textContent = !unlocked
-            ? "Locked"
-            : !presentHere ? "Travel here to hunt"
-                : gameData.selectedEnemy === enemy.name ? "Stop auto-hunt" : "Auto-hunt"
-        huntButton.disabled = !unlocked || !presentHere || gameData.playerHp <= 0
-        huntButton.onclick = () => selectHuntEnemy(enemy.name)
-        if (unlocked) actions.append(huntButton)
-        else {
+        huntButton.textContent = hunting ? "Cancel Hunt" : "Hunt"
+        huntButton.disabled = !canHunt
+        huntButton.setAttribute("aria-label", hunting ? `Cancel hunting ${enemy.name}` : `Hunt ${enemy.name}`)
+        huntButton.onclick = event => {
+            event.stopPropagation()
+            if (canHunt) selectHuntEnemy(enemy.name)
+        }
+        actions.append(huntButton)
+        if (!unlocked) {
             const requirement = document.createElement("span")
             requirement.className = "muted"
             requirement.textContent = `Reach ${cultivationRealms[enemy.realm].name}, stage ${enemy.stage}, and strength ${enemy.strengthRequired}.`
+            actions.append(requirement)
+        } else if (!presentHere) {
+            const requirement = document.createElement("span")
+            requirement.className = "muted"
+            requirement.textContent = "Travel here to hunt."
+            actions.append(requirement)
+        } else if (gameData.playerHp <= 0) {
+            const requirement = document.createElement("span")
+            requirement.className = "muted"
+            requirement.textContent = "Recover before hunting again."
             actions.append(requirement)
         }
         card.append(title, details, drops, actions)
@@ -2114,12 +2130,6 @@ function getElementsByClass(className) {
     return elements
 }
 
-function setLightDarkMode() {
-    var body = document.getElementById("body")
-    body.classList.contains("dark") ? body.classList.remove("dark") : body.classList.add("dark")
-    updateThemeModeButton()
-}
-
 function addTestYear() {
     gameData.days += yearsToDays(1)
     const age = daysToYears(gameData.days)
@@ -2131,12 +2141,11 @@ function addTestYear() {
     saveGameData()
 }
 
-function updateThemeModeButton() {
-    const body = document.getElementById("body")
-    const button = document.getElementById("themeModeButton")
-    const isDarkMode = body.classList.contains("dark")
-    button.textContent = isDarkMode ? "Light mode" : "Dark mode"
-    button.setAttribute("aria-pressed", String(isDarkMode))
+function toggleQiRichnessInfo(button) {
+    const info = button.parentElement.querySelector(".qi-richness-info")
+    const isExpanded = button.getAttribute("aria-expanded") === "true"
+    button.setAttribute("aria-expanded", String(!isExpanded))
+    info.classList.toggle("hidden", isExpanded)
 }
 
 function removeSpaces(string) {
@@ -3254,7 +3263,6 @@ async function initializeGame() {
     await loadGameData()
     setCustomEffects()
     addMultipliers()
-    updateThemeModeButton()
     configureResponsiveLayout()
     configureInventoryControls()
     configureAutoRecover()
