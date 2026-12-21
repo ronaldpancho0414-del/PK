@@ -477,8 +477,19 @@
                         </li>
                         <li>
                             <h2>Testing</h2>
-                            <p>Advance the current age by one year to test age and lifespan thresholds.</p>
-                            <button class="w3-button button" type="button" onClick="addTestYear()">Add 1 year (test)</button>
+                            <p>Directly set your current age or maximum age (lifespan) to test progression and rebirth thresholds.</p>
+                            <div class="settings-test-controls">
+                                <label class="settings-test-row">
+                                    <span>Current age</span>
+                                    <input id="testCurrentAgeInput" type="number" min="0" step="1" placeholder="e.g. 70">
+                                    <button class="w3-button button" type="button" onClick="setTestCurrentAge()">Set</button>
+                                </label>
+                                <label class="settings-test-row">
+                                    <span>Max age</span>
+                                    <input id="testMaxAgeInput" type="number" min="1" step="1" placeholder="e.g. 250">
+                                    <button class="w3-button button" type="button" onClick="setTestMaxAge()">Set</button>
+                                </label>
+                            </div>
                         </li>
                         <li>
                             <h2>Return to the beginning</h2>

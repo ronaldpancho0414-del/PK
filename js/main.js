@@ -718,36 +718,36 @@ const cultivationRealms = [
 ]
 
 const headerRowColors = {
-    "Common work": "#55a630",
-    "Military": "#e63946",
-    "The Arcane Association": "#C71585",
-    "Alchemy Guild": "#3f8f72",
-    "Sky Vault Commerce": "#b08a3b",
-    "Awakening Jobs": "#4e8d7c",
-    "Breakseal Jobs": "#6c75a8",
-    "Tribulation Jobs": "#5e7fa3",
-    "Ascendant Jobs": "#a88240",
-    "Nirvana Jobs": "#8b638f",
-    "Fundamentals": "#4a4e69",
-    "Combat": "#ff704d",
-    "Magic": "#875F9A",
-    "Dark magic": "#73000f",
-    "Alchemy Arts": "#478a6a",
-    "Array Arts": "#4a7599",
-    "Awakening Paths": "#4d917e",
-    "Breakseal Paths": "#7272aa",
-    "Tribulation Paths": "#5d87ab",
-    "Ascendant Paths": "#ad8644",
-    "Nirvana Paths": "#925e94",
-    "Properties": "#219ebc",
-    "Misc": "#b56576",
-    "Alchemy Misc": "#4d8d6c",
-    "Array Misc": "#4e7c9e",
-    "Awakening Misc": "#549181",
-    "Breakseal Misc": "#7a74a6",
-    "Tribulation Misc": "#6286a6",
-    "Ascendant Misc": "#b08943",
-    "Nirvana Misc": "#915f90",
+    "Common work": "#587d56",
+    "Military": "#91534a",
+    "The Arcane Association": "#7d5370",
+    "Alchemy Guild": "#467565",
+    "Sky Vault Commerce": "#947743",
+    "Awakening Jobs": "#4d786d",
+    "Breakseal Jobs": "#626b8c",
+    "Tribulation Jobs": "#556f87",
+    "Ascendant Jobs": "#917344",
+    "Nirvana Jobs": "#765c7a",
+    "Fundamentals": "#535d6e",
+    "Combat": "#9e6248",
+    "Magic": "#715a82",
+    "Dark magic": "#783a3f",
+    "Alchemy Arts": "#4b7560",
+    "Array Arts": "#4d6b82",
+    "Awakening Paths": "#4c7a6e",
+    "Breakseal Paths": "#68698c",
+    "Tribulation Paths": "#56738c",
+    "Ascendant Paths": "#947647",
+    "Nirvana Paths": "#7a5b7c",
+    "Properties": "#457482",
+    "Misc": "#8c5c69",
+    "Alchemy Misc": "#4c7862",
+    "Array Misc": "#4f6f85",
+    "Awakening Misc": "#517a70",
+    "Breakseal Misc": "#6d6a8a",
+    "Tribulation Misc": "#587287",
+    "Ascendant Misc": "#947846",
+    "Nirvana Misc": "#7a5b79",
 }
 
 const tooltips = {
@@ -2962,7 +2962,16 @@ function updateRequiredRows(data, categoryType) {
     }
 }
 
+const itemCategoryColorMap = {}
+for (const [cat, items] of Object.entries(itemCategories)) {
+    const color = headerRowColors[cat] || headerRowColors["Misc"]
+    for (const itemName of items) itemCategoryColorMap[itemName] = color
+}
+
 function updateTaskRows() {
+    const mobile = window.matchMedia(mobileLayoutQuery).matches
+    const upkeepUnit = mobile ? "SS" : "spirit stones"
+    const showMaxLevel = gameData.rebirthOneCount > 0
     for (key in gameData.taskData) {
         var task = gameData.taskData[key]
         var row = document.getElementById("row " + task.name)
@@ -2972,7 +2981,7 @@ function updateTaskRows() {
 
         var maxLevel = row.getElementsByClassName("maxLevel")[0]
         maxLevel.textContent = task.maxLevel
-        gameData.rebirthOneCount > 0 ? maxLevel.classList.remove("hidden") : maxLevel.classList.add("hidden")
+        showMaxLevel ? maxLevel.classList.remove("hidden") : maxLevel.classList.add("hidden")
 
         var progressFill = row.getElementsByClassName("progressFill")[0]
         progressFill.style.width = task.xp / task.getMaxXp() * 100 + "%"
@@ -2982,8 +2991,7 @@ function updateTaskRows() {
         valueElement.getElementsByClassName("income")[0].style.display = task instanceof Job
         valueElement.getElementsByClassName("effect")[0].style.display = task instanceof Skill
         const upkeepElement = row.getElementsByClassName("task-upkeep")[0]
-        const mobile = window.matchMedia(mobileLayoutQuery).matches
-        upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(2)))} ${mobile ? "SS" : "spirit stones"}`
+        upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(2)))} ${upkeepUnit}`
         upkeepElement.title = task instanceof Job
             ? "Daily food and supply upkeep scales with job income."
             : "Every selected path has the same daily cultivation upkeep."
@@ -3017,8 +3025,7 @@ function updateItemRows() {
         var button = row.getElementsByClassName("button")[0]
         button.disabled = gameData.coins < item.getExpense()
         var active = row.getElementsByClassName("active")[0]
-        const itemCategory = Object.keys(itemCategories).find(cat => itemCategories[cat].includes(item.name))
-        var color = headerRowColors[itemCategory] || headerRowColors["Misc"]
+        var color = itemCategoryColorMap[item.name] || headerRowColors["Misc"]
         active.style.backgroundColor = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
         const effectElement = row.getElementsByClassName("effect")[0]
         effectElement.querySelector(".effect-desktop-label").textContent = item.getEffectDescription()
@@ -3422,15 +3429,42 @@ function getElementsByClass(className) {
     return elements
 }
 
-function addTestYear() {
-    gameData.days += yearsToDays(1)
-    const age = daysToYears(gameData.days)
-    document.getElementById("ageDisplay").textContent = age
-    document.getElementById("mobileAgeDisplay").textContent = age
-    document.getElementById("mobileAgeShortDisplay").textContent = age
-    document.getElementById("dayDisplay").textContent = getDay()
-    document.getElementById("mobileDayDisplay").textContent = getDay()
+function setTestCurrentAge() {
+    const input = document.getElementById("testCurrentAgeInput")
+    const years = Math.floor(Number(input?.value))
+    if (!Number.isFinite(years) || years < 0) {
+        showToast("Enter a valid age (0 or higher).", true)
+        return
+    }
+    gameData.days = yearsToDays(years)
+    gameData.lastLoggedYear = Math.max(14, years)
+    advanceMajorEvents()
+    isAlive()
+    updateUI()
     saveGameData()
+    showToast(`Current age set to ${years}.`)
+}
+
+function setTestMaxAge() {
+    const input = document.getElementById("testMaxAgeInput")
+    const targetYears = Math.floor(Number(input?.value))
+    if (!Number.isFinite(targetYears) || targetYears < 1) {
+        showToast("Enter a valid max age (1 or higher).", true)
+        return
+    }
+    if (gameData.realmIndex >= 7) {
+        showToast("Max age is infinite at the Immortal realm.")
+        return
+    }
+    const baseLifespanDays = getLifespan() - yearsToDays(gameData.lifespanBonus - gameData.lifespanPenalty)
+    const baseYears = Math.floor(baseLifespanDays / 365)
+    const diff = targetYears - baseYears
+    gameData.lifespanBonus = diff >= 0 ? diff : 0
+    gameData.lifespanPenalty = diff < 0 ? -diff : 0
+    isAlive()
+    updateUI()
+    saveGameData()
+    showToast(`Max age set to ${targetYears}.`)
 }
 
 function toggleQiRichnessInfo(button) {

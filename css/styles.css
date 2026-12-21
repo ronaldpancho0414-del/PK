@@ -1,9 +1,9 @@
 :root {
     color-scheme: dark;
     --ink: #e8dfc7;
-    --muted: #a9a28d;
+    --muted: #b9b29c;
     --panel: #1c2724;
-    --panel-raised: #26332e;
+    --panel-raised: #24312c;
     --panel-deep: #141d1a;
     --line: #46564a;
     --jade: #8fc89a;
@@ -13,7 +13,7 @@
     --scroll-rail: #594632;
     --scroll-cap: #b08a51;
     --scroll-edge: rgb(215 183 106 / 36%);
-    --shadow: 0 2px 0 rgb(0 0 0 / 18%);
+    --shadow: none;
 }
 
 * {
@@ -31,8 +31,7 @@ body {
 
 body {
     color: var(--ink);
-    background:
-        linear-gradient(135deg, #17201c, #1d2822 56%, #151d19);
+    background: #17201c;
     font: 14px/1.45 "Palatino Linotype", Palatino, Georgia, serif;
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -99,8 +98,7 @@ button {
     border: 1px solid var(--line);
     border-bottom: 2px solid var(--gold);
     border-radius: 8px;
-    background: linear-gradient(105deg, var(--panel-raised), var(--panel) 62%);
-    box-shadow: var(--shadow);
+    background: var(--panel);
 }
 
 .sect-mark {
@@ -190,8 +188,7 @@ button {
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #59936d, #d7b76a);
-    transition: width 0.25s ease;
+    background: #6da87f;
 }
 
 .realm-stats {
@@ -269,9 +266,9 @@ button {
     border-top: 7px solid var(--scroll-rail);
     border-bottom: 7px solid var(--scroll-rail);
     border-radius: 5px;
-    outline: 1px solid rgb(0 0 0 / 15%);
+    outline: 1px solid rgb(0 0 0 / 18%);
     outline-offset: -4px;
-    background: linear-gradient(155deg, var(--panel-raised), var(--panel));
+    background: var(--panel);
 }
 
 .sidebar-panel::-webkit-scrollbar,
@@ -655,8 +652,7 @@ input[type="checkbox"] {
     border-radius: 8px;
     padding: 12px 14px;
     color: var(--ink);
-    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
-    box-shadow: 0 8px 24px rgb(0 0 0 / 48%);
+    background: var(--panel-raised);
     pointer-events: auto;
 }
 
@@ -686,8 +682,7 @@ input[type="checkbox"] {
     border-radius: 8px;
     padding: 10px 12px;
     color: var(--ink);
-    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
-    box-shadow: 0 8px 24px rgb(0 0 0 / 48%);
+    background: var(--panel-raised);
     pointer-events: auto;
 }
 
@@ -792,12 +787,11 @@ input[type="checkbox"] {
     border-left: 3px solid var(--jade);
     border-radius: 8px;
     color: var(--ink);
-    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
-    box-shadow: 0 10px 28px rgb(0 0 0 / 48%);
+    background: var(--panel-raised);
     pointer-events: none;
     opacity: 0;
     transform: translateX(18px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .reward-event-banner.visible {
@@ -837,8 +831,7 @@ input[type="checkbox"] {
     border-radius: 12px;
     padding: 24px;
     color: var(--ink);
-    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
-    box-shadow: 0 16px 48px rgb(0 0 0 / 48%);
+    background: var(--panel-raised);
     cursor: pointer;
     text-align: center;
 }
@@ -1035,6 +1028,37 @@ input[type="checkbox"] {
     grid-column: 1 / -1;
     color: var(--muted);
     font-size: 11px;
+}
+
+.settings-test-controls {
+    display: grid;
+    gap: 8px;
+    max-width: 360px;
+    margin-top: 8px;
+}
+
+.settings-test-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: var(--ink);
+}
+
+.settings-test-row input {
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--panel-deep);
+    color: var(--ink);
+    font: 12px/1.2 system-ui, sans-serif;
+}
+
+.settings-test-row .w3-button {
+    min-height: 30px;
+    padding: 5px 12px;
 }
 
 .log-tabs {
@@ -1934,8 +1958,7 @@ textarea:focus-visible {
     border-radius: 12px;
     padding: 22px;
     color: var(--ink);
-    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
-    box-shadow: 0 16px 48px rgb(0 0 0 / 42%);
+    background: var(--panel-raised);
 }
 
 .market-item-details-dialog::backdrop {
@@ -2065,7 +2088,8 @@ textarea:focus-visible {
     border: 8px solid #554632;
     border-radius: 12px;
     background: #d7ccb0;
-    box-shadow: inset 0 0 0 3px #d2bd91, 0 4px 14px rgb(0 0 0 / 24%);
+    outline: 3px solid #d2bd91;
+    outline-offset: -3px;
 }
 
 .world-map::before {
@@ -2154,7 +2178,6 @@ textarea:focus-visible {
     border: 1px solid #7a694b;
     border-radius: 7px;
     background: #1c2724;
-    box-shadow: 0 5px 16px rgb(0 0 0 / 40%);
 }
 
 .map-action-menu .w3-button {
@@ -2176,7 +2199,6 @@ textarea:focus-visible {
     border: 2px solid #786344;
     border-radius: 9px;
     background: rgb(24 37 31 / 97%);
-    box-shadow: 0 5px 18px rgb(0 0 0 / 40%);
 }
 
 .hunt-overlay.hidden {
@@ -2266,25 +2288,29 @@ textarea:focus-visible {
     border: 3px solid #433a2e;
     border-radius: 50%;
     color: #f0dfb1;
-    background: linear-gradient(145deg, #82745e, #473f33);
-    box-shadow: 0 2px 6px rgb(0 0 0 / 40%), inset 0 0 0 2px #c9b890;
+    background: #615544;
+    outline: 2px solid #c9b890;
+    outline-offset: -5px;
     font-size: 16px;
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    transition: transform 0.16s ease;
 }
 
 .city-node.city-unlocked .city-marker {
     color: #eff8df;
-    background: linear-gradient(145deg, #73a779, #386448);
+    background: #4e8057;
 }
 
 .city-node.city-current .city-marker {
-    border-color: #493c2c;
-    background: linear-gradient(145deg, #90cf9d, #397653);
-    box-shadow: 0 0 0 5px rgb(91 167 105 / 25%), 0 2px 8px rgb(0 0 0 / 42%), inset 0 0 0 2px #e5d19b;
+    border-color: #2f5b41;
+    background: #5ca273;
+    outline: 2px solid #e5d19b;
+    outline-offset: -5px;
 }
 
 .city-node.city-selected:not(.city-current) .city-marker {
-    box-shadow: 0 0 0 5px rgb(215 183 106 / 30%), 0 2px 8px rgb(0 0 0 / 42%), inset 0 0 0 2px #e5d19b;
+    border-color: var(--gold);
+    outline: 2px solid #e5d19b;
+    outline-offset: -5px;
 }
 
 .city-node.city-traveling .city-marker {
@@ -2292,8 +2318,11 @@ textarea:focus-visible {
 }
 
 @keyframes map-travel-pulse {
+    from {
+        transform: scale(1);
+    }
     to {
-        box-shadow: 0 0 0 9px rgb(215 183 106 / 12%), 0 2px 8px rgb(0 0 0 / 42%), inset 0 0 0 2px #e5d19b;
+        transform: scale(1.1);
     }
 }
 
@@ -2302,8 +2331,7 @@ textarea:focus-visible {
     padding: 2px 6px;
     border: 1px solid rgb(78 62 43 / 70%);
     border-radius: 4px;
-    background: rgb(247 239 218 / 92%);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 24%);
+    background: rgb(247 239 218 / 94%);
     font-size: clamp(9px, 1vw, 12px);
     font-weight: 700;
     line-height: 1.15;
@@ -2331,7 +2359,6 @@ textarea:focus-visible {
     border-radius: 50%;
     color: #fdf8e8;
     background: #6f5940;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 34%);
     font: 700 8px system-ui, sans-serif;
 }
 
@@ -2362,8 +2389,7 @@ textarea:focus-visible {
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--jade-deep), var(--gold));
-    transition: width 0.2s ease;
+    background: #6da87f;
 }
 
 .city-locked-message {
@@ -2537,7 +2563,6 @@ textarea:focus-visible {
     left: 16px;
     color: #f0dfb1;
     font: 700 12px/1.25 system-ui, sans-serif;
-    text-shadow: 0 1px 3px rgb(0 0 0 / 78%);
     transform: translateY(-50%);
     pointer-events: none;
 }
@@ -2658,10 +2683,7 @@ textarea:focus-visible {
         border-top: 5px solid var(--scroll-rail);
         border-bottom: 5px solid var(--scroll-rail);
         border-radius: 4px;
-        background:
-            linear-gradient(90deg, var(--scroll-cap) 0 8px, var(--scroll-rail) 8px calc(100% - 8px), var(--scroll-cap) calc(100% - 8px)) top / 100% 5px no-repeat,
-            linear-gradient(90deg, var(--scroll-cap) 0 8px, var(--scroll-rail) 8px calc(100% - 8px), var(--scroll-cap) calc(100% - 8px)) bottom / 100% 5px no-repeat,
-            linear-gradient(145deg, var(--panel-raised), var(--panel));
+        background: var(--panel);
     }
 
     .mobile-status > .sidebar-qi-richness,
@@ -3242,8 +3264,7 @@ textarea:focus-visible {
         gap: 8px;
         padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
         overflow: hidden;
-        background:
-            linear-gradient(145deg, #101a16, #19251f 58%, #111a16);
+        background: #141e19;
     }
 
     .cultivation-header {
