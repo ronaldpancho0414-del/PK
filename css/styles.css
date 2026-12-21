@@ -601,6 +601,26 @@ input[type="checkbox"] {
     font: 700 11px/1 system-ui, sans-serif;
 }
 
+.table-info-button {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    vertical-align: middle;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    color: var(--gold);
+    background: var(--panel-deep);
+    font: 700 11px/1 system-ui, sans-serif;
+}
+
+.table-info-button[aria-expanded="true"] {
+    color: var(--panel-deep);
+    background: var(--gold);
+}
+
 .qi-richness-info-button[aria-expanded="true"] {
     color: var(--panel-deep);
     background: var(--gold);
@@ -621,7 +641,7 @@ input[type="checkbox"] {
 }
 
 .qi-richness-dialog h2 {
-    margin: 0 26px 6px 0;
+    margin: 0 0 6px;
     color: #e8d59f;
     font-size: 14px;
 }
@@ -1736,20 +1756,6 @@ textarea:focus-visible {
     stroke-width: 1.5;
     stroke-dasharray: 4 7;
     opacity: .24;
-}
-
-.world-map-art .map-compass {
-    fill: #76664c;
-    stroke: #f0dfb1;
-    stroke-width: 2;
-    opacity: .62;
-}
-
-.world-map-art .map-inscription {
-    fill: #78674c;
-    font: 700 11px Georgia, serif;
-    letter-spacing: 3px;
-    opacity: .48;
 }
 
 .city-route {
