@@ -2000,6 +2000,10 @@ textarea:focus-visible {
     border-bottom: 1px solid rgb(115 133 116 / 28%);
 }
 
+.market-switch-button {
+    flex: 1;
+}
+
 .market-table-scroll {
     max-height: none;
     overflow-y: visible;
@@ -4833,7 +4837,7 @@ textarea:focus-visible {
     border-radius: 8px;
     background:
         linear-gradient(180deg, rgb(10 14 13 / 30%) 0%, rgb(10 14 13 / 46%) 100%),
-        url("/assets/images/duel_arena_bg_1797879358078.jpg") center / cover no-repeat;
+        url("../assets/images/duel_arena_bg_1797879358078.jpg") center / cover no-repeat;
 }
 
 .battle-hud-plate {

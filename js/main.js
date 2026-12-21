@@ -495,7 +495,7 @@ const skillBaseData = {
 
     "Mana control": {name: "Mana control", maxXp: 100, effect: 0.01, description: "Formation-job XP"},
     "Immortality": {name: "Immortality", maxXp: 100, effect: 0.01, description: "Lifespan"},
-    "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Game speed"},
+    "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Time Array speed"},
     "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.01, description: "Lifespan"},
 
     "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.01, description: "All XP"},
@@ -693,7 +693,7 @@ const cultivationNames = {
     "Muscle memory": "Iron Body Method",
     "Mana control": "Qi Circulation",
     "Immortality": "Longevity Scripture",
-    "Time warping": "Temporal Dao",
+    "Time warping": "Time Array",
     "Super immortality": "Immortal Constitution",
     "Dark influence": "Demonic Dao",
     "Evil control": "Demonic Qi Control",
@@ -831,7 +831,7 @@ const tooltips = {
 
     "Mana control": "Strengthen your mana channels throughout your body, aiding you in becoming a more powerful magical user.",
     "Immortality": "Lengthen your lifespan through the means of magic. However, is this truly the immortality you have tried seeking for...?",
-    "Time warping": "Bend space and time through forbidden techniques, resulting in a faster gamespeed.",
+    "Time warping": "Inscribe a forbidden spirit array around your cultivation chamber, compressing days so time flows faster inside.",
     "Super immortality": "Through harnessing ancient, forbidden techniques, lengthen your lifespan drastically beyond comprehension.",
 
     "Dark influence": "Encompass yourself with formidable power bestowed upon you by evil, allowing you to pick up and absorb any job or skill with ease.",
@@ -860,7 +860,7 @@ const tooltips = {
     "Library": "Stores a collection of books, each containing vast amounts of information from basic life skills to complex magic spells.",
 }
 
-const units = ["", "k", "M", "B", "T", "q", "Q", "Sx", "Sp", "Oc"];
+const units = ["", "k", "M", "B", "T", "q", "Q", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "qd", "Qd"];
 
 const jobTabButton = document.getElementById("jobTabButton")
 
@@ -1218,15 +1218,16 @@ function gainCultivationQi() {
         const demonicRate = getDemonicQiPerDay()
         if (demonicRate > 0) gameData.evil += demonicRate * applySpeed(1)
     }
-    if (gameData.stage >= 12) {
-        if (gameData.realmIndex < cultivationRealms.length - 1) attemptBreakthrough()
+    const atFinalRealmCap = gameData.realmIndex >= cultivationRealms.length - 1 && gameData.stage >= 12
+    if (gameData.stage >= 12 && !atFinalRealmCap) {
+        attemptBreakthrough()
         return
     }
     const flatQiGained = (!gameData.paused && isAlive()) ? getFlatQiPerSec() / updateSpeed : 0
     const qiGained = getQiPerDay() * applySpeed(1) + flatQiGained
     gameData.qi += qiGained
     gameData.totalQi += qiGained
-    if (gameData.qi >= getStageQiRequirement()) {
+    if (!atFinalRealmCap && gameData.qi >= getStageQiRequirement()) {
         gameData.qi -= getStageQiRequirement()
         gameData.stage += 1
         gameData.lifespanBonus += 2
@@ -3209,7 +3210,7 @@ function getMobileTaskEffectLabel(task) {
     const percent = Math.round(Math.abs(task.getEffect() - 1) * 100)
     if (task.baseData.qiBonus) return `Qi +${Math.round(task.baseData.qiBonus * 100)}%`
     if (task.name === "Strength") return `Combat +${task.level} · Sect-job income +${(task.level * 1).toFixed(0)}%`
-    if (task.name === "Time warping") return `Game speed ×${task.getEffect().toFixed(2)}`
+    if (task.name === "Time warping") return `Array speed ×${task.getEffect().toFixed(2)}`
     if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${percent}%`
     if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) return `Lifespan ×${task.getEffect().toFixed(2)}`
     if (["Evil control", "Blood meditation"].includes(task.name)) return `Demonic Qi ×${task.getEffect().toFixed(2)}`
@@ -3406,7 +3407,7 @@ function updateText() {
     }
 
     document.getElementById("timeWarpingDisplay").textContent = "x" + gameData.taskData["Time warping"].getEffect().toFixed(2)
-    document.getElementById("timeWarpingButton").textContent = gameData.timeWarpingEnabled ? "Disable warp" : "Enable warp"
+    document.getElementById("timeWarpingButton").textContent = gameData.timeWarpingEnabled ? "Dispel Array" : "Activate Array"
 
     const cultivationProfile = getCultivationProfile()
     document.getElementById("realmName").textContent = cultivationProfile.realm.name
@@ -3414,8 +3415,9 @@ function updateText() {
     document.getElementById("qiDisplay").textContent = format(Number(cultivationProfile.qi.toFixed(1)))
     document.getElementById("daoDisplay").textContent = format(cultivationProfile.daoInsight)
     document.getElementById("stageDisplay").textContent = gameData.stage
-    const flatQiPerSec = gameData.stage >= 12 ? 0 : getFlatQiPerSec()
-    const qiRateText = format(Number((gameData.stage >= 12 ? 0 : getQiPerDay()).toFixed(2)))
+    const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
+    const flatQiPerSec = stopPreBreakthroughQi ? 0 : getFlatQiPerSec()
+    const qiRateText = format(Number((stopPreBreakthroughQi ? 0 : getQiPerDay()).toFixed(2)))
     document.getElementById("qiRateDisplay").textContent = flatQiPerSec > 0
         ? `${qiRateText} (+${format(flatQiPerSec)}/s)`
         : qiRateText
@@ -3597,12 +3599,15 @@ function increaseDays() {
 }
 
 function format(number) {
+    if (!Number.isFinite(number)) return "0"
+    if (Math.abs(number) < 1000) return number
 
     // what tier? (determines SI symbol)
-    var tier = Math.log10(number) / 3 | 0;
+    var tier = Math.floor(Math.log10(Math.abs(number)) / 3);
 
     // if zero, we don't need a suffix
-    if(tier == 0) return number;
+    if (tier <= 0) return number;
+    if (tier >= units.length) return number.toExponential(2);
 
     // get suffix and determine scale
     var suffix = units[tier];
@@ -5648,10 +5653,10 @@ function upgradeFoundationPart(partId) {
 // Ashen Sovereign Sanctum (2nd Map), Monk Duel Arena & Game Complete Modal
 // ============================================================================
 
-const MONK_READY_IMG = "/assets/images/monk_player_ready.png"
-const MONK_STRIKE_IMG = "/assets/images/monk_player_strike.png"
-const BOSS_READY_IMG = "/assets/images/boss_patriarch_ready.png"
-const BOSS_STRIKE_IMG = "/assets/images/boss_patriarch_strike.png"
+const MONK_READY_IMG = "assets/images/monk_player_ready.png"
+const MONK_STRIKE_IMG = "assets/images/monk_player_strike.png"
+const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.png"
+const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.png"
 const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
 const BOSS_BASE_MAX_HP = 240000
 const BOSS_BASE_ATTACK = 18000
