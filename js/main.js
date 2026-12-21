@@ -75,7 +75,7 @@ const saveFormatName = "cultivation-chronicles-save"
 const saveFormatVersion = 1
 const maxEquippedItems = 10
 const maxMarketOffers = 15
-const maxRebirthUpgradeLevel = 5
+const maxRebirthUpgradeLevel = 15
 const spiritStoneEarningsMultiplier = 0.25
 const firstMajorEventDay = 365 * 17
 const majorEventInterval = 365 * 7
@@ -251,9 +251,9 @@ const worldCityData = [
 ]
 
 const rebirthUpgradeData = [
-    {id: "qi", name: "Spirit-Vein Attunement", description: "+8% Qi generation per rank."},
-    {id: "hunt", name: "Beast-Slaying Legacy", description: "+8% combat strength per rank."},
-    {id: "study", name: "Inherited Insight", description: "+8% job and skill XP per rank."},
+    {id: "qi", name: "Spirit-Vein Attunement", description: "+8% Qi/day per rank (compounded)."},
+    {id: "hunt", name: "Beast-Slaying Legacy", description: "+8% Strength per rank (compounded)."},
+    {id: "study", name: "Inherited Insight", description: "+8% Job & Path XP per rank (compounded)."},
 ]
 
 const realmTravelReductions = [0, 0.15, 0.30, 0.45, 0.60, 0.75, 0.85, 0.90]
@@ -897,7 +897,7 @@ function getQiPerDay() {
     const city = worldCityData.find(candidate => candidate.id === gameData.currentCity)
     const localRichness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(city)
     const epiphanyBonus = getEpiphanyMultiplier()
-    const legacyQiBonus = 1 + (gameData.rebirthUpgrades?.qi || 0) * 0.08
+    const legacyQiBonus = Math.pow(1.08, gameData.rebirthUpgrades?.qi || 0)
     const miscQiBonus = (gameData.currentMisc || []).reduce(
         (multiplier, item) => item.baseData?.description === "Qi generation"
             ? multiplier * item.getEffect()
@@ -1146,6 +1146,7 @@ function addMultipliers() {
         if (task instanceof Job) {
             task.incomeMultipliers.push(task.getLevelMultiplier.bind(task))
             task.incomeMultipliers.push(getBindedTaskEffect("Demon's wealth"))
+            task.incomeMultipliers.push(() => getMajorEventMultiplier("jobIncomeMultiplier"))
             for (const extraIncomeSkill of ["Herb Affinity", "Seal Shackle Art", "Cloud Sovereignty", "Boundless Mind"]) {
                 if (gameData.taskData[extraIncomeSkill]) task.incomeMultipliers.push(getBindedTaskEffect(extraIncomeSkill))
             }
@@ -1154,6 +1155,7 @@ function addMultipliers() {
             }
             task.xpMultipliers.push(getBindedTaskEffect("Productivity"))
             task.xpMultipliers.push(getBindedItemEffect("Personal squire"))
+            task.xpMultipliers.push(() => getMajorEventMultiplier("jobXpMultiplier"))
             for (const extraJobXpSkill of ["Spirit Anchor"]) {
                 if (gameData.taskData[extraJobXpSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraJobXpSkill))
             }
@@ -1165,6 +1167,7 @@ function addMultipliers() {
             task.xpMultipliers.push(getBindedItemEffect("Book"))
             task.xpMultipliers.push(getBindedItemEffect("Study desk"))
             task.xpMultipliers.push(getBindedItemEffect("Library"))
+            task.xpMultipliers.push(() => getMajorEventMultiplier("skillXpMultiplier"))
             for (const extraSkillXp of ["Rune Etching", "Dawn Circulation", "Empty Vessel"]) {
                 if (gameData.taskData[extraSkillXp]) task.xpMultipliers.push(getBindedTaskEffect(extraSkillXp))
             }
@@ -1238,7 +1241,7 @@ function setCustomEffects() {
 function getCultivationFocus() {
     var meditationEffect = getBindedTaskEffect("Meditation")
     var butlerEffect = getBindedItemEffect("Butler")
-    const legacyStudyBonus = 1 + (gameData.rebirthUpgrades?.study || 0) * 0.08
+    const legacyStudyBonus = Math.pow(1.08, gameData.rebirthUpgrades?.study || 0)
     const practiceBonus = 1 + getEquippedItemStat("practiceMultiplier")
     return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect() * legacyStudyBonus * practiceBonus
 }
@@ -1671,7 +1674,7 @@ function updateRebirthPanel() {
             description.textContent = upgrade.description
             const rank = document.createElement("span")
             rank.className = "legacy-upgrade-rank"
-            rank.textContent = `Rank ${level} / ${maxRebirthUpgradeLevel}`
+            rank.textContent = `Rank ${level} / ${maxRebirthUpgradeLevel} · x${Math.pow(1.08, level).toFixed(2)}`
             const button = document.createElement("button")
             button.className = "w3-button"
             button.type = "button"
@@ -1749,7 +1752,7 @@ function setMisc(miscName) {
 function getAttributes() {
     const equipped = gameData.inventory.filter(item => item.equipped)
     const itemStat = key => equipped.reduce((total, item) => total + (item.stats?.[key] || 0), 0)
-    const legacyHuntBonus = 1 + (gameData.rebirthUpgrades?.hunt || 0) * 0.08
+    const legacyHuntBonus = Math.pow(1.08, gameData.rebirthUpgrades?.hunt || 0)
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength"))
         * legacyHuntBonus
     const vitality = 10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
@@ -3474,6 +3477,50 @@ function setTestMaxAge() {
     updateUI()
     saveGameData()
     showToast(`Max age set to ${targetYears}.`)
+}
+
+function setTestForbiddenReady() {
+    const forbiddenTier = majorRebirthTiers.find(tier => tier.id === "forbidden")
+    if (!forbiddenTier) return
+    const priorIds = majorRebirthTiers
+        .filter(tier => !tier.repeatable && tier.id !== "forbidden")
+        .map(tier => tier.id)
+    if (!Array.isArray(gameData.majorRebirthsCompleted)) gameData.majorRebirthsCompleted = []
+    priorIds.forEach(id => {
+        if (!gameData.majorRebirthsCompleted.includes(id)) {
+            gameData.majorRebirthsCompleted.push(id)
+        }
+    })
+    gameData.majorRebirthsCompleted = gameData.majorRebirthsCompleted.filter(id => id !== "forbidden")
+    gameData.rebirthOneCount = Math.max(gameData.rebirthOneCount || 0, priorIds.length)
+    gameData.realmIndex = Math.max(gameData.realmIndex || 0, forbiddenTier.realm)
+    gameData.stage = Math.max(gameData.stage || 1, forbiddenTier.stage || 1)
+    gameData.days = Math.max(gameData.days || 0, yearsToDays(forbiddenTier.age))
+    gameData.lastLoggedYear = Math.max(gameData.lastLoggedYear || 14, forbiddenTier.age)
+    const attrsNow = getAttributes()
+    if (attrsNow.strength < forbiddenTier.strength && gameData.taskData["Strength"]) {
+        const legacyHuntBonus = Math.pow(1.08, gameData.rebirthUpgrades?.hunt || 0)
+        const neededBase = Math.ceil(forbiddenTier.strength / legacyHuntBonus)
+        const currentItemStrength = gameData.inventory
+            .filter(item => item.equipped)
+            .reduce((total, item) => total + (item.stats?.strength || 0), 0)
+        const targetSkillLevel = Math.max(0, neededBase - 10 - currentItemStrength)
+        gameData.taskData["Strength"].level = Math.max(gameData.taskData["Strength"].level || 0, targetSkillLevel)
+    }
+    if (attrsNow.vitality < forbiddenTier.vitality && gameData.taskData["Meditation"]) {
+        const currentItemVitality = gameData.inventory
+            .filter(item => item.equipped)
+            .reduce((total, item) => total + (item.stats?.vitality || 0), 0)
+        const targetMedLevel = Math.max(0, forbiddenTier.vitality - 10 - currentItemVitality)
+        gameData.taskData["Meditation"].level = Math.max(gameData.taskData["Meditation"].level || 0, targetMedLevel)
+    }
+    gameData.playerHp = getAttributes().maxHealth
+    advanceMajorEvents()
+    isAlive()
+    updateRebirthPanel()
+    updateUI()
+    saveGameData()
+    showToast("Ready for Forbidden Rebirth.")
 }
 
 function toggleQiRichnessInfo(button) {
