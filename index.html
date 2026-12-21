@@ -82,7 +82,7 @@
                 <div class="realm-card-top"><span id="realmName">Qi Gathering</span><span id="realmLandscapeProgress" class="realm-landscape-progress">1%</span><span class="realm-seal">REALM</span></div>
                 <div class="realm-progress"><span id="realmProgress"></span></div>
                 <div class="realm-stats realm-stage-stats"><span>Stage <b id="stageDisplay">1</b> / 12</span><span class="realm-qi-group"><span><b id="qiDisplay">0</b> Qi</span><span id="evilStatGroup" class="realm-demonic-stat hidden"><b id="evilDisplay">0.0</b> Demonic Qi</span></span></div>
-                <div class="realm-stats realm-rate-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b></span><span class="realm-qi-group"><span>Qi/day <b id="qiRateDisplay">0</b></span><span id="evilRateStatGroup" class="realm-demonic-stat hidden"><b id="evilRateDisplay">+0.01/d</b></span></span></div>
+                <div class="realm-stats realm-rate-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b></span><span class="realm-qi-group"><span>Qi/day <b id="qiRateDisplay">0</b></span><span id="evilRateStatGroup" class="realm-demonic-stat hidden"><b id="evilRateDisplay">+0.01/d</b> Demonic Qi</span></span></div>
             </div>
         </header>
         <div id="mobileStatus" class="mobile-status" aria-label="Cultivator status">
@@ -326,7 +326,10 @@
                     <section class="foundation-panel" aria-label="Cultivation Foundation vessel">
                         <div class="foundation-stage">
                             <div class="foundation-hud">
-                                <span id="foundationRarityBadge" class="foundation-rarity-badge">Common · 1x</span>
+                                <div class="foundation-hud-left">
+                                    <button class="qi-richness-info-button" type="button" aria-label="Foundation hint" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Foundation', 'Double clicking the name of the foundation parts would show its details.', this)">!</button>
+                                    <span id="foundationRarityBadge" class="foundation-rarity-badge">Common · 1x</span>
+                                </div>
                                 <span id="foundationSummaryText" class="foundation-summary-text">Tier 0 / 60 total</span>
                             </div>
                             <div class="foundation-diagram-wrap">
@@ -419,19 +422,19 @@
                                 </svg>
 
                                 <!-- Clickable underlined labels aligned to leader lines -->
-                                <button id="foundationLabelBone" class="foundation-label foundation-label-bone" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('bone', this)" ondblclick="openFoundationPart('bone', this)">
+                                <button id="foundationLabelBone" class="foundation-label foundation-label-bone" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('bone', this)" ondblclick="openFoundationPart('bone', this, true)">
                                     <span class="foundation-label-name">Bone</span>
                                     <span class="foundation-label-tier">0/15</span>
                                 </button>
-                                <button id="foundationLabelDantian" class="foundation-label foundation-label-dantian" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('dantian', this)" ondblclick="openFoundationPart('dantian', this)">
+                                <button id="foundationLabelDantian" class="foundation-label foundation-label-dantian" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('dantian', this)" ondblclick="openFoundationPart('dantian', this, true)">
                                     <span class="foundation-label-name">Dantian</span>
                                     <span class="foundation-label-tier">0/15</span>
                                 </button>
-                                <button id="foundationLabelSkin" class="foundation-label foundation-label-skin" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('skin', this)" ondblclick="openFoundationPart('skin', this)">
+                                <button id="foundationLabelSkin" class="foundation-label foundation-label-skin" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('skin', this)" ondblclick="openFoundationPart('skin', this, true)">
                                     <span class="foundation-label-name">Skin</span>
                                     <span class="foundation-label-tier">0/15</span>
                                 </button>
-                                <button id="foundationLabelOrgans" class="foundation-label foundation-label-organs" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('organs', this)" ondblclick="openFoundationPart('organs', this)">
+                                <button id="foundationLabelOrgans" class="foundation-label foundation-label-organs" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('organs', this)" ondblclick="openFoundationPart('organs', this, true)">
                                     <span class="foundation-label-name">Organs</span>
                                     <span class="foundation-label-tier">0/15</span>
                                 </button>
@@ -515,6 +518,80 @@
                                     <path d="M856 355q13-20 26 0 14-20 28 0 14-20 27 0v12h-81Z"/>
                                 </g>
                             </svg>
+                            <div id="sanctumMapLayer" class="sanctum-map-layer hidden" aria-label="Ashen Sovereign Sanctum second map">
+                                <svg class="sanctum-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Dark Elden-inspired sanctum realm map">
+                                    <defs>
+                                        <radialGradient id="sanctumAbyss" cx="50%" cy="50%" r="65%">
+                                            <stop offset="0" stop-color="#2a241a"/>
+                                            <stop offset="0.42" stop-color="#171918"/>
+                                            <stop offset="1" stop-color="#0a0c0c"/>
+                                        </radialGradient>
+                                        <radialGradient id="sanctumAltarGlow" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0" stop-color="#d7b76a" stop-opacity="0.34"/>
+                                            <stop offset="0.55" stop-color="#8b4d3b" stop-opacity="0.12"/>
+                                            <stop offset="1" stop-color="#0a0c0c" stop-opacity="0"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <rect width="1000" height="560" fill="url(#sanctumAbyss)"/>
+                                    <circle cx="500" cy="280" r="245" fill="url(#sanctumAltarGlow)"/>
+                                    <!-- Shattered stone continent silhouette & tarnished gold fractures -->
+                                    <path d="M128 158 192 94 282 76 364 114 446 66 544 68 642 108 730 78 828 112 888 182 864 268 906 342 848 430 758 476 662 454 576 504 448 502 356 462 248 482 154 424 108 336 136 246Z" fill="#141817" stroke="#6d5936" stroke-width="4"/>
+                                    <path d="M168 186 238 128 330 132 414 102 504 114 606 100 704 134 794 136 832 214 810 318 764 404 664 428 548 456 436 450 326 422 226 392 178 300Z" fill="none" stroke="#9e7f43" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.45"/>
+                                    <!-- Elden ring & concentric sanctum sigils -->
+                                    <circle cx="500" cy="280" r="205" fill="none" stroke="#7d6438" stroke-width="1.6" stroke-dasharray="14 8" opacity="0.45"/>
+                                    <circle cx="500" cy="280" r="142" fill="none" stroke="#b8934b" stroke-width="2" opacity="0.52"/>
+                                    <circle cx="500" cy="280" r="88" fill="#1a1d19" stroke="#d7b76a" stroke-width="2.4" opacity="0.72"/>
+                                    <circle cx="500" cy="280" r="56" fill="none" stroke="#ef6f66" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.55"/>
+                                    <!-- Cracked cardinal spirit bridges leading toward the Patriarch altar -->
+                                    <path d="M180 280 L412 280 M588 280 L820 280 M500 72 L500 192 M500 368 L500 488" stroke="#6f5a35" stroke-width="3" stroke-dasharray="18 7" opacity="0.68"/>
+                                    <path d="M240 130 L435 232 M760 130 L565 232 M240 430 L435 328 M760 430 L565 328" stroke="#57472c" stroke-width="1.8" opacity="0.55"/>
+                                    <!-- Ruined pillars & jagged cliffs -->
+                                    <g fill="#222521" stroke="#6b593a" stroke-width="1.8">
+                                        <polygon points="195,215 215,172 242,215"/>
+                                        <polygon points="758,208 784,164 812,208"/>
+                                        <polygon points="222,388 244,348 268,388"/>
+                                        <polygon points="736,386 762,344 786,386"/>
+                                    </g>
+                                </svg>
+                                <div class="sanctum-plaque">
+                                    <div class="sanctum-plaque-title">Ashen Sovereign Sanctum</div>
+                                    <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% Demonic Qi/day</div>
+                                </div>
+                                <button id="sanctumBossNode" class="sanctum-boss-node" type="button" onclick="openBossDossier()">
+                                    <span class="sanctum-boss-crest" aria-hidden="true"><i class="fa-solid fa-dharmachakra"></i></span>
+                                    <span class="sanctum-boss-name">Ashen Dao Patriarch</span>
+                                    <span id="sanctumBossStatus" class="sanctum-boss-status">Click to inspect</span>
+                                </button>
+                                <aside id="bossDossierPanel" class="boss-dossier-panel hidden" aria-label="Ashen Dao Patriarch dossier">
+                                    <div id="bossDossierContent" class="boss-dossier-content">
+                                        <div class="boss-dossier-header">
+                                            <img class="boss-dossier-portrait" src="/assets/images/boss_patriarch_ready.png" alt="Ashen Dao Patriarch hand-inked monk portrait" referrerPolicy="no-referrer">
+                                            <div class="boss-dossier-title-group">
+                                                <div class="boss-dossier-kicker">FINAL SANCTUM MONK</div>
+                                                <h3>Ashen Dao Patriarch</h3>
+                                                <p class="boss-dossier-lore">Fallen abbot of the First Meridian, awaiting a peerless disciple.</p>
+                                            </div>
+                                            <button id="closeBossDossierButton" class="w3-button boss-dossier-close" type="button" aria-label="Close boss dossier" onclick="closeBossDossier()">×</button>
+                                        </div>
+                                        <div id="bossDossierStats" class="boss-dossier-stats"></div>
+                                        <div class="boss-dossier-section">
+                                            <h4>Challenge Requirements</h4>
+                                            <ul id="bossReqList" class="city-req-list"></ul>
+                                        </div>
+                                        <div class="boss-dossier-section">
+                                            <div class="boss-moves-toggle-row">
+                                                <h4>Patriarch Cultivation Arts (6)</h4>
+                                            </div>
+                                            <ul id="bossMovesPreviewList" class="boss-moves-preview-list"></ul>
+                                        </div>
+                                        <p id="bossCooldownBanner" class="boss-cooldown-banner hidden"></p>
+                                        <div class="boss-dossier-actions">
+                                            <button id="challengeBossButton" class="w3-button boss-challenge-btn" type="button" onclick="startBossBattle()">Challenge Patriarch</button>
+                                            <button id="bossViewVictoryButton" class="w3-button boss-victory-review-btn hidden" type="button" onclick="openGameCompletedModal()">Victory Scroll</button>
+                                        </div>
+                                    </div>
+                                </aside>
+                            </div>
                             <details id="cityActions" class="map-actions">
                                 <summary aria-label="Actions">
                                     <span>Action</span>
@@ -522,6 +599,8 @@
                                 </summary>
                                 <div class="map-action-menu">
                                     <button id="travelButton" class="w3-button" type="button">Hunt</button>
+                                    <button id="openSanctumDossierButton" class="w3-button hidden" type="button" onclick="openBossDossier()">Inspect Patriarch</button>
+                                    <button id="switchWorldMapButton" class="w3-button hidden" type="button" onclick="toggleWorldMap()">Ashen Sanctum</button>
                                 </div>
                             </details>
                             <section id="huntOverlay" class="hunt-overlay hidden" aria-labelledby="huntCityName">
@@ -566,7 +645,10 @@
                         <h2>Rebirth &amp; Legacy</h2>
                         <button class="dialog-close rebirth-close" type="button" aria-label="Close ascension dialog" onClick="document.getElementById('ascensionDialog').close()">×</button>
                     </div>
-                    <p id="gameCompletedBanner" class="rebirth-complete-banner hidden">Game Completed · True Immortality Achieved</p>
+                    <div id="gameCompletedBanner" class="rebirth-complete-row hidden">
+                        <p class="rebirth-complete-banner">Game Completed · True Immortality Achieved</p>
+                        <button class="w3-button rebirth-nav-btn" type="button" onClick="openGameCompletedModal()">Victory Panel</button>
+                    </div>
                     <div class="rebirth-nav-bar">
                         <div id="rebirthTierNav" class="rebirth-mode-switch" role="tablist" aria-label="Rebirth tiers"></div>
                         <div class="rebirth-desktop-actions">
@@ -596,7 +678,7 @@
                                 <h4>Benefits</h4>
                                 <p id="daoEssenceRewardPreview" class="dao-essence-reward"></p>
                                 <p id="rebirthTierBenefit" class="rebirth-benefit-line"></p>
-                                <p id="rebirthBreaksealEvilRow" class="rebirth-benefit-line hidden">Demonic Qi unlocked: <b>+0.01/d</b> base (+<span id="evilGainDisplay">0.0</span> on rebirth) &amp; activates Dantian Demonic Qi/day.</p>
+                                <p id="rebirthBreaksealEvilRow" class="rebirth-benefit-line hidden">Demonic Qi unlocked: <b>+0.01/d</b> base (+<span id="evilGainDisplay">0.0</span> on rebirth), activates Dantian Demonic Qi/day, and opens <b>Ashen Sovereign Sanctum</b> in World Actions.</p>
                                 <p id="rebirthFinaleProgress" class="rebirth-finale-line hidden"></p>
                             </section>
                         </div>
@@ -647,7 +729,7 @@
                         <li>
                             <h2>Display</h2>
                             <div class="settings-display-controls">
-                                <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen · landscape</button>
+                                <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen</button>
                                 <div class="settings-zoom-control" role="group" aria-label="Display zoom">
                                     <span class="settings-zoom-label">Zoom</span>
                                     <button id="zoomOutButton" class="w3-button button zoom-step-btn" type="button" aria-label="Zoom out" onClick="stepUiZoom(-0.1)">&lt;</button>
@@ -674,6 +756,10 @@
                                 <div class="settings-test-preset-row">
                                     <span>Forbidden Asc.</span>
                                     <button class="w3-button button" type="button" onClick="setTestForbiddenReady()">Set ready</button>
+                                </div>
+                                <div class="settings-test-preset-row">
+                                    <span>Patriarch Duel</span>
+                                    <button class="w3-button button" type="button" onClick="setTestBossReady()">Max all reqs</button>
                                 </div>
                             </div>
                         </li>
@@ -741,7 +827,7 @@
         <p id="foundationPartDesc"></p>
         <div id="foundationPartTier" class="foundation-dialog-tier">Tier 0 / 15</div>
         <div id="foundationPartDesktopInfo" class="foundation-desktop-info">
-            <ul id="foundationPartEffects" class="city-req-list"></ul>
+            <ul id="foundationPartEffects" class="foundation-effects-list"></ul>
             <p id="foundationPartCost" class="foundation-cost-line"></p>
             <p id="foundationPartWarning" class="foundation-warning-line hidden"></p>
         </div>
@@ -752,9 +838,102 @@
     </dialog>
     <dialog id="foundationDetailsDialog" class="qi-richness-dialog foundation-details-dialog" aria-labelledby="foundationDetailsTitle">
         <h2 id="foundationDetailsTitle">Effects &amp; Requirements</h2>
-        <ul id="foundationDetailsEffects" class="city-req-list"></ul>
+        <ul id="foundationDetailsEffects" class="foundation-effects-list"></ul>
         <p id="foundationDetailsCost" class="foundation-cost-line"></p>
         <p id="foundationDetailsWarning" class="foundation-warning-line hidden"></p>
+    </dialog>
+    <dialog id="bossDossierDialog" class="ascension-dialog boss-dossier-dialog" aria-label="Ashen Dao Patriarch dossier">
+        <div id="bossDossierDialogBody"></div>
+    </dialog>
+    <dialog id="bossBattleDialog" class="ascension-dialog boss-battle-dialog" aria-label="Monk duel arena">
+        <div class="boss-battle-shell">
+            <div class="boss-battle-topbar">
+                <span class="boss-battle-stage-title">Ashen Sovereign Sanctum · Mortal-to-Immortal Duel</span>
+                <span id="bossBattleTurnBadge" class="boss-battle-turn-badge">Turn 1</span>
+            </div>
+            <div id="bossBattleArena" class="boss-battle-arena">
+                <!-- Top-left Boss status plate -->
+                <div id="bossBattleEnemyPlate" class="battle-hud-plate battle-hud-enemy">
+                    <div class="battle-hud-row">
+                        <strong class="battle-hud-name">Ashen Dao Patriarch</strong>
+                        <span id="bossPhaseTag" class="battle-hud-phase">Phase I</span>
+                    </div>
+                    <div class="battle-hp-track">
+                        <span id="bossHpFill" class="battle-hp-fill battle-hp-boss"></span>
+                    </div>
+                    <div class="battle-hud-subrow">
+                        <span id="bossHpText" class="battle-hp-text">HP 240.0k / 240.0k</span>
+                        <span id="bossStatusTag" class="battle-status-tag">Ready</span>
+                    </div>
+                </div>
+                <!-- Top-right Boss Monk platform & sprite -->
+                <div id="bossSpriteStage" class="battle-sprite-stage battle-stage-enemy">
+                    <div class="battle-platform"></div>
+                    <img id="bossBattleSprite" class="battle-sprite-img" src="/assets/images/boss_patriarch_ready.png" alt="Ashen Dao Patriarch combatant" referrerPolicy="no-referrer">
+                    <img id="bossVfxOverlay" class="battle-vfx-img" src="/assets/images/ink_slash_fx.png" alt="" aria-hidden="true" referrerPolicy="no-referrer">
+                    <div id="bossDamagePopup" class="battle-damage-popup" aria-live="off"></div>
+                </div>
+                <!-- Bottom-left Player Monk platform & sprite -->
+                <div id="playerSpriteStage" class="battle-sprite-stage battle-stage-player">
+                    <div class="battle-platform"></div>
+                    <img id="playerBattleSprite" class="battle-sprite-img" src="/assets/images/monk_player_ready.png" alt="Player cultivation monk" referrerPolicy="no-referrer">
+                    <img id="playerVfxOverlay" class="battle-vfx-img" src="/assets/images/ink_slash_fx.png" alt="" aria-hidden="true" referrerPolicy="no-referrer">
+                    <div id="playerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
+                </div>
+                <!-- Bottom-right Player status plate -->
+                <div id="bossBattlePlayerPlate" class="battle-hud-plate battle-hud-player">
+                    <div class="battle-hud-row">
+                        <strong class="battle-hud-name">Disciple Monk</strong>
+                        <span id="playerBattleRealmTag" class="battle-hud-phase">Immortal</span>
+                    </div>
+                    <div class="battle-hp-track">
+                        <span id="playerBattleHpFill" class="battle-hp-fill battle-hp-player"></span>
+                    </div>
+                    <div class="battle-hud-subrow">
+                        <span id="playerBattleHpText" class="battle-hp-text">HP 0 / 0</span>
+                        <span id="playerStatusTag" class="battle-status-tag">Ready</span>
+                    </div>
+                    <div class="battle-momentum-row">
+                        <span class="battle-momentum-label">Dao Momentum</span>
+                        <div class="battle-momentum-track"><span id="playerMomentumFill" class="battle-momentum-fill"></span></div>
+                        <span id="playerMomentumText" class="battle-momentum-pct">0%</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Classic two-column Pokemon-style bottom console -->
+            <div class="boss-battle-console">
+                <div class="boss-battle-dialogue">
+                    <p id="bossBattleLogText" class="boss-battle-log-main">The Ashen Dao Patriarch opens his eyes. Steel your Dao.</p>
+                    <p id="bossBattleNextText" class="boss-battle-log-next">Next Art: Quiet Mountain Palm</p>
+                    <div id="bossBattleSubPanel" class="boss-battle-subpanel hidden"></div>
+                </div>
+                <div class="boss-battle-menu" role="group" aria-label="Battle controls">
+                    <button id="bossBattleSpeedBtn" class="w3-button battle-menu-btn battle-btn-speed" type="button" onclick="toggleBossBattleSpeed()">Speed: 1x</button>
+                    <button id="bossBattleArtsBtn" class="w3-button battle-menu-btn battle-btn-arts" type="button" onclick="toggleBossBattleSubpanel('arts')">Arts</button>
+                    <button id="bossBattleStatsBtn" class="w3-button battle-menu-btn battle-btn-stats" type="button" onclick="toggleBossBattleSubpanel('stats')">Stats</button>
+                    <button id="bossBattleRetreatBtn" class="w3-button battle-menu-btn battle-btn-retreat" type="button" onclick="retreatFromBossBattle()">Retreat</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="gameCompleteDialog" class="ascension-dialog game-complete-dialog" aria-labelledby="gameCompleteTitle">
+        <button class="dialog-close" type="button" aria-label="Close victory screen" onclick="document.getElementById('gameCompleteDialog').close()">×</button>
+        <div class="game-complete-banner-wrap">
+            <img class="game-complete-art" src="/assets/images/victory_immortal_scroll_1797876980298.jpg" alt="Lonely monk standing atop immortal ink-wash peaks at dawn" referrerPolicy="no-referrer">
+            <div class="game-complete-scrim">
+                <p class="eyebrow">APEX CULTIVATION FINALE</p>
+                <h2 id="gameCompleteTitle">Game Complete</h2>
+            </div>
+        </div>
+        <div class="game-complete-body">
+            <p class="game-complete-lead">You conquered the Ashen Dao Patriarch in ink-and-spirit combat, perfected all 60 Foundation tiers, mastered every mortal path, and ascended as a True Immortal.</p>
+            <div id="gameCompleteSummaryGrid" class="game-complete-grid"></div>
+            <div class="game-complete-actions">
+                <button class="w3-button boss-challenge-btn" type="button" onclick="document.getElementById('gameCompleteDialog').close()">Continue Playing</button>
+                <button class="w3-button button" type="button" onclick="exportGameData()">Export Save (.txt)</button>
+                <button class="w3-button button w3-red" type="button" onclick="resetGameData()">Start New Cycle</button>
+            </div>
+        </div>
     </dialog>
 </body>
 

@@ -53,6 +53,9 @@ var gameData = {
     nextRewardEventDay: 0,
     majorRebirthsCompleted: [],
     foundation: {skin: 0, bone: 0, organs: 0, dantian: 0},
+    activeWorldMap: "mortal",
+    bossDefeated: false,
+    bossCooldownUntil: 0,
     gameCompleted: false,
 }
 
@@ -347,7 +350,7 @@ const majorRebirthTiers = [
         vitality: 30,
         essenceBonus: 8,
         essenceMultiplier: 1.5,
-        unlocksLabel: "Demonic Qi (+0.01/d) · Foundation Rare (3.5x) + Breakseal sets",
+        unlocksLabel: "Demonic Qi (+0.01/d) · 2nd Map (Ashen Sanctum) · Foundation Rare (3.5x) + Breakseal sets",
         sets: {job: "Breakseal Jobs", skill: "Breakseal Paths", item: "Breakseal Misc"},
         unlocksDemonicQi: true,
     },
@@ -412,7 +415,7 @@ const majorRebirthTiers = [
         vitality: 220,
         essenceBonus: 60,
         essenceMultiplier: 3.5,
-        unlocksLabel: "Foundation Mythic (15x) + Apex Finale path",
+        unlocksLabel: "Foundation Mythic (15x) · Unlock Ashen Patriarch Duel & Apex Finale",
         sets: null,
         forbidden: true,
     },
@@ -953,10 +956,15 @@ function getFoundationEffects(tierOverrides = null) {
     }
 }
 
+function isInSanctumMap() {
+    return isBreaksealUnlocked() && gameData.activeWorldMap === "sanctum"
+}
+
 function getDemonicQiPerDay() {
     if (!isBreaksealUnlocked()) return 0
     const foundationBonus = isFoundationUnlocked() ? getFoundationEffects().dantianDemonicQiPerDay : 0
-    return foundationBaseDemonicQiPerDay + foundationBonus
+    const sanctumMult = isInSanctumMap() ? 1.5 : 1
+    return (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult
 }
 
 function getFoundationMasteryProgress() {
@@ -1006,7 +1014,9 @@ function getQiPerDay() {
     const currentArtLevel = gameData.currentSkill?.level || 0
     const pathBonus = gameData.currentSkill?.baseData.qiBonus || 0
     const city = worldCityData.find(candidate => candidate.id === gameData.currentCity)
-    const localRichness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(city)
+    const localRichness = isInSanctumMap()
+        ? 1.5
+        : (gameData.travelDestination ? 0.85 : getCityQiMultiplier(city))
     const epiphanyBonus = getEpiphanyMultiplier()
     const legacyQiBonus = Math.pow(1.08, gameData.rebirthUpgrades?.qi || 0)
     const foundationQiBonus = isFoundationUnlocked() ? getFoundationEffects().dantianQiPerDay : 0
@@ -1590,10 +1600,11 @@ function checkGameCompletion() {
     const atLastRealm = gameData.realmIndex >= cultivationRealms.length - 1
     const {mastered, total} = getTaskMasteryProgress()
     const {allMaxed: foundationMaxed} = getFoundationMasteryProgress()
-    if (forbiddenDone && atLastRealm && mastered >= total && total > 0 && foundationMaxed) {
+    const bossDone = gameData.bossDefeated === true
+    if (forbiddenDone && atLastRealm && mastered >= total && total > 0 && foundationMaxed && bossDone) {
         gameData.gameCompleted = true
-        addStoryEntry("Game Completed! You mastered every job and Dao path, maxed your Foundation vessel, completed Forbidden Rebirth, and ascended as an Immortal.", true, "event")
-        showToast("Game Completed! You reached true Immortality.")
+        addStoryEntry("Game Completed! You defeated the Ashen Dao Patriarch, mastered every job and Dao path, maxed your Foundation vessel, completed Forbidden Rebirth, and ascended as a True Immortal.", true, "event")
+        showToast("Game Completed! True Immortality Achieved.")
         saveGameData()
         return true
     }
@@ -1744,7 +1755,8 @@ function updateRebirthPanel() {
             const {totalTiers, maxTotal} = getFoundationMasteryProgress()
             const realmDone = gameData.realmIndex >= cultivationRealms.length - 1
             const forbiddenDone = isMajorRebirthCompleted("forbidden")
-            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${masteryLevelRequirement}+: ${mastered}/${total} · Foundation ${totalTiers}/${maxTotal}`
+            const bossDone = gameData.bossDefeated === true
+            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${masteryLevelRequirement}+: ${mastered}/${total} · Foundation ${totalTiers}/${maxTotal} · Patriarch ${bossDone ? "✓" : "✗"}`
         }
     }
 
@@ -2348,6 +2360,7 @@ function formatItemStats(stats) {
 function renderHunting() {
     updateHuntVisibility()
     renderCityRoute()
+    renderWorldMapMode()
     renderCityDetails(selectedWorldCityId || gameData.currentCity)
 }
 
@@ -2544,29 +2557,44 @@ function toggleCityReqInfo(button, city) {
 function updateTravelReadout() {
     const selectedCity = getCity(selectedWorldCityId || gameData.travelDestination || gameData.currentCity)
     const currentCity = getCity(gameData.currentCity)
-    const richness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(currentCity)
+    const sanctum = isInSanctumMap()
+    const richness = sanctum ? 1.5 : (gameData.travelDestination ? 0.85 : getCityQiMultiplier(currentCity))
     const richnessText = `${Math.round(richness * 100)}%`
     document.getElementById("qiRichnessDisplay").textContent = richnessText
 
     const city = selectedCity || currentCity
     const unlocked = isCityUnlocked(city)
     const travelButton = document.getElementById("travelButton")
-    if (gameData.travelDestination) {
-        const destination = getCity(gameData.travelDestination)
-        travelButton.textContent =
-            `Traveling to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days`
-        travelButton.disabled = true
-    } else if (!unlocked) {
-        travelButton.textContent = "Req"
-        travelButton.disabled = false
-    } else if (city.id === gameData.currentCity) {
-        travelButton.textContent = "Hunt"
-        travelButton.disabled = false
+    if (sanctum) {
+        travelButton.classList.add("hidden")
     } else {
-        travelButton.textContent = `Travel · ${getTravelDays(currentCity, city)} days`
-        travelButton.disabled = false
+        travelButton.classList.remove("hidden")
+        if (gameData.travelDestination) {
+            const destination = getCity(gameData.travelDestination)
+            travelButton.textContent =
+                `Traveling to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days`
+            travelButton.disabled = true
+        } else if (!unlocked) {
+            travelButton.textContent = "Req"
+            travelButton.disabled = false
+        } else if (city.id === gameData.currentCity) {
+            travelButton.textContent = "Hunt"
+            travelButton.disabled = false
+        } else {
+            travelButton.textContent = `Travel · ${getTravelDays(currentCity, city)} days`
+            travelButton.disabled = false
+        }
     }
-    document.getElementById("huntOverlay").classList.toggle("hidden", !huntPanelOpen)
+    const switchMapButton = document.getElementById("switchWorldMapButton")
+    if (switchMapButton) {
+        switchMapButton.classList.toggle("hidden", !isBreaksealUnlocked())
+        switchMapButton.textContent = sanctum ? "Mortal Realm" : "Ashen Sanctum"
+    }
+    const inspectButton = document.getElementById("openSanctumDossierButton")
+    if (inspectButton) {
+        inspectButton.classList.toggle("hidden", !sanctum)
+    }
+    document.getElementById("huntOverlay").classList.toggle("hidden", sanctum || !huntPanelOpen)
     document.getElementById("huntCityName").textContent = city.name
     updateHuntProgressLabel(enemyData.find(enemy => enemy.name === gameData.selectedEnemy))
 }
@@ -3373,6 +3401,9 @@ function updateText() {
             populateFoundationDialog(activeFoundationPartId)
         }
     }
+    if (isBreaksealUnlocked()) {
+        updateSanctumLiveStatus()
+    }
 
     document.getElementById("timeWarpingDisplay").textContent = "x" + gameData.taskData["Time warping"].getEffect().toFixed(2)
     document.getElementById("timeWarpingButton").textContent = gameData.timeWarpingEnabled ? "Disable warp" : "Enable warp"
@@ -3687,6 +3718,49 @@ function setTestForbiddenReady() {
     showToast("Ready for Forbidden Rebirth.")
 }
 
+function setTestBossReady() {
+    const forbiddenTier = majorRebirthTiers.find(tier => tier.id === "forbidden")
+    const priorIds = majorRebirthTiers
+        .filter(tier => !tier.repeatable)
+        .map(tier => tier.id)
+    if (!Array.isArray(gameData.majorRebirthsCompleted)) gameData.majorRebirthsCompleted = []
+    priorIds.forEach(id => {
+        if (!gameData.majorRebirthsCompleted.includes(id)) {
+            gameData.majorRebirthsCompleted.push(id)
+        }
+    })
+    gameData.rebirthOneCount = Math.max(gameData.rebirthOneCount || 0, priorIds.length)
+    gameData.realmIndex = cultivationRealms.length - 1
+    gameData.stage = 12
+    const minYears = forbiddenTier ? forbiddenTier.age : 200
+    gameData.days = Math.max(gameData.days || 0, yearsToDays(minYears))
+    gameData.lastLoggedYear = Math.max(gameData.lastLoggedYear || 14, minYears)
+    gameData.evil = Math.max(gameData.evil || 0, 10000)
+
+    Object.values(gameData.taskData || {}).forEach(task => {
+        if (!task) return
+        task.level = Math.max(task.level || 0, masteryLevelRequirement)
+    })
+
+    if (!gameData.foundation || typeof gameData.foundation !== "object") {
+        gameData.foundation = {}
+    }
+    foundationPartData.forEach(part => {
+        gameData.foundation[part.id] = Math.max(gameData.foundation[part.id] || 0, maxFoundationTier)
+    })
+
+    gameData.bossCooldownUntil = 0
+    gameData.playerHp = getAttributes().maxHealth
+    advanceMajorEvents()
+    isAlive()
+    renderHunting()
+    updateSanctumLiveStatus(true)
+    updateRebirthPanel()
+    updateUI()
+    saveGameData()
+    showToast("Maxed all Patriarch challenge requirements.")
+}
+
 function toggleQiRichnessInfo(button) {
     toggleAnchoredInfo(button, document.getElementById("qiRichnessDialog"))
 }
@@ -3846,6 +3920,7 @@ function rebirthReset() {
     gameData.nextRewardEventDay = rollNextRewardEventDay(365 * 14)
     gameData.selectedEnemy = null
     gameData.currentCity = worldCityData[0].id
+    gameData.activeWorldMap = "mortal"
     gameData.travelDestination = null
     gameData.travelDaysRemaining = 0
     gameData.travelDaysTotal = 0
@@ -4178,6 +4253,15 @@ function validateGameSave(data) {
             || data.foundation[part.id] > maxFoundationTier))) {
         throw new Error("The save has invalid Foundation records.")
     }
+    if ("activeWorldMap" in data && !["mortal", "sanctum"].includes(data.activeWorldMap)) {
+        throw new Error("The save has an invalid active world map.")
+    }
+    if ("bossDefeated" in data && typeof data.bossDefeated !== "boolean") {
+        throw new Error("The save has an invalid boss defeat record.")
+    }
+    if ("bossCooldownUntil" in data && (!Number.isFinite(data.bossCooldownUntil) || data.bossCooldownUntil < 0)) {
+        throw new Error("The save has an invalid boss cooldown timer.")
+    }
     if ("gameCompleted" in data && typeof data.gameCompleted !== "boolean") {
         throw new Error("The save has an invalid completion state.")
     }
@@ -4442,6 +4526,18 @@ function normalizeGameSave(data) {
             }
         })
     }
+    if (!["mortal", "sanctum"].includes(data.activeWorldMap)) {
+        normalized.activeWorldMap = "mortal"
+        if ("activeWorldMap" in data) markRepaired()
+    }
+    if (typeof data.bossDefeated !== "boolean") {
+        normalized.bossDefeated = false
+        if ("bossDefeated" in data) markRepaired()
+    }
+    if (!Number.isFinite(data.bossCooldownUntil) || data.bossCooldownUntil < 0) {
+        normalized.bossCooldownUntil = 0
+        if ("bossCooldownUntil" in data) markRepaired()
+    }
     if (typeof data.gameCompleted !== "boolean") {
         normalized.gameCompleted = false
         if ("gameCompleted" in data) markRepaired()
@@ -4681,9 +4777,15 @@ function configureResponsiveLayout() {
             status.append(mobileAge, mobileActions, mobileAttributes)
             status.classList.remove("landscape-status-hidden")
         }
+        updateFullscreenButtonLabel()
     }
     moveRealmCard()
     window.addEventListener("resize", moveRealmCard)
+    window.matchMedia(mobileLayoutQuery).addEventListener("change", () => {
+        loadUiZoom()
+        updateFullscreenButtonLabel()
+        syncBossDossierContainer()
+    })
 }
 
 function configureInventoryControls() {
@@ -4891,14 +4993,28 @@ async function exportGameData() {
     }
 }
 
-const UI_ZOOM_KEY = "cultivationRebirthUiZoom"
+const UI_ZOOM_KEY_DESKTOP = "cultivationRebirthUiZoomDesktop"
+const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobile"
 const UI_ZOOM_MIN = 0.5
 const UI_ZOOM_MAX = 1.5
-const UI_ZOOM_DEFAULT = 0.8
-let currentUiZoom = UI_ZOOM_DEFAULT
+const UI_ZOOM_DEFAULT_DESKTOP = 1.2
+const UI_ZOOM_DEFAULT_MOBILE = 0.8
+let currentUiZoom = UI_ZOOM_DEFAULT_DESKTOP
+
+function isMobileViewport() {
+    return window.matchMedia(mobileLayoutQuery).matches
+}
+
+function getDefaultUiZoom() {
+    return isMobileViewport() ? UI_ZOOM_DEFAULT_MOBILE : UI_ZOOM_DEFAULT_DESKTOP
+}
+
+function getUiZoomStorageKey() {
+    return isMobileViewport() ? UI_ZOOM_KEY_MOBILE : UI_ZOOM_KEY_DESKTOP
+}
 
 function clampUiZoom(value) {
-    if (!Number.isFinite(value)) return UI_ZOOM_DEFAULT
+    if (!Number.isFinite(value)) return getDefaultUiZoom()
     const rounded = Math.round(value * 10) / 10
     return Math.min(UI_ZOOM_MAX, Math.max(UI_ZOOM_MIN, rounded))
 }
@@ -4915,7 +5031,7 @@ function applyUiZoom(value, persist = true) {
     if (inButton) inButton.disabled = currentUiZoom >= UI_ZOOM_MAX
     if (persist) {
         try {
-            localStorage.setItem(UI_ZOOM_KEY, String(currentUiZoom))
+            localStorage.setItem(getUiZoomStorageKey(), String(currentUiZoom))
         } catch {
             // Ignore storage errors in restricted contexts.
         }
@@ -4923,9 +5039,9 @@ function applyUiZoom(value, persist = true) {
 }
 
 function loadUiZoom() {
-    let saved = UI_ZOOM_DEFAULT
+    let saved = getDefaultUiZoom()
     try {
-        const raw = localStorage.getItem(UI_ZOOM_KEY)
+        const raw = localStorage.getItem(getUiZoomStorageKey())
         if (raw !== null) saved = Number(raw)
     } catch {
         // Ignore storage errors in restricted contexts.
@@ -4938,16 +5054,46 @@ function stepUiZoom(delta) {
 }
 
 function resetUiZoom() {
-    applyUiZoom(UI_ZOOM_DEFAULT, true)
+    applyUiZoom(getDefaultUiZoom(), true)
+}
+
+function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null
+}
+
+function updateFullscreenButtonLabel() {
+    const fullscreenButton = document.getElementById("fullscreenButton")
+    if (!fullscreenButton) return
+    if (getFullscreenElement()) {
+        fullscreenButton.textContent = "Exit fullscreen"
+    } else {
+        fullscreenButton.textContent = isMobileViewport() ? "Fullscreen · landscape" : "Fullscreen"
+    }
+}
+
+async function requestDocumentFullscreen() {
+    const root = document.documentElement
+    if (root.requestFullscreen) {
+        try {
+            await root.requestFullscreen({navigationUI: "hide"})
+            return
+        } catch (error) {
+            if (error?.name !== "TypeError") throw error
+        }
+        await root.requestFullscreen()
+        return
+    }
+    if (root.webkitRequestFullscreen) {
+        root.webkitRequestFullscreen()
+        return
+    }
+    throw new Error("Fullscreen is unavailable in this browser.")
 }
 
 async function toggleFullscreen() {
     try {
-        if (!document.fullscreenElement) {
-            if (!document.documentElement.requestFullscreen) {
-                throw new Error("Fullscreen is unavailable in this browser.")
-            }
-            await document.documentElement.requestFullscreen()
+        if (!getFullscreenElement()) {
+            await requestDocumentFullscreen()
             if (window.matchMedia("(max-width: 1100px)").matches) {
                 if (typeof screen.orientation?.lock === "function") {
                     try {
@@ -4959,23 +5105,30 @@ async function toggleFullscreen() {
                     showToast("Fullscreen is on. Rotate your phone to landscape to use the wide layout.")
                 }
             }
-        } else {
+        } else if (document.exitFullscreen) {
             await document.exitFullscreen()
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen()
         }
     } catch (error) {
-        reportSaveError("change display mode", error)
+        const message = String(error?.message || "")
+        if (error?.name === "SecurityError" || /permission|disallow/i.test(message)) {
+            showToast("Embedded view blocked fullscreen. Press F11 on desktop or open in a standalone tab.", true)
+        } else {
+            reportSaveError("change display mode", error)
+        }
     }
 }
 
 //Init
 
-document.addEventListener("fullscreenchange", () => {
-    const fullscreenButton = document.getElementById("fullscreenButton")
-    if (fullscreenButton) {
-        fullscreenButton.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen · landscape"
-    }
-    if (!document.fullscreenElement) screen.orientation?.unlock?.()
-})
+function handleFullscreenChange() {
+    updateFullscreenButtonLabel()
+    if (!getFullscreenElement()) screen.orientation?.unlock?.()
+}
+
+document.addEventListener("fullscreenchange", handleFullscreenChange)
+document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
 
 createAllRows(jobCategories, "jobTable")
 createAllRows(skillCategories, "skillTable")
@@ -5278,28 +5431,28 @@ function getFoundationPartEffectLines(partId) {
     const f = getFoundationEffects()
     if (partId === "skin") {
         return [
-            `Strength: +${format(f.skinStrength)}`,
-            `Practice multiplier: +${Math.round(f.skinPractice * 100)}% (compounded)`,
+            {label: "Strength:", value: `+${format(f.skinStrength)}`},
+            {label: "Practice multiplier:", value: `+${Math.round(f.skinPractice * 100)}% (compounded)`},
         ]
     }
     if (partId === "bone") {
         return [
-            `Vitality: +${format(f.boneVitality)}`,
-            `Strength: +${format(f.boneStrength)}`,
-            `Job XP & Income: +${(f.boneJobBonus * 100).toFixed(1)}% (compounded)`,
+            {label: "Vitality:", value: `+${format(f.boneVitality)}`},
+            {label: "Strength:", value: `+${format(f.boneStrength)}`},
+            {label: "Job XP & Income:", value: `+${(f.boneJobBonus * 100).toFixed(1)}% (compounded)`},
         ]
     }
     if (partId === "organs") {
         return [
-            `Vitality: +${Math.round(f.organsVitalityPct * 100)}% (compounded)`,
-            `Max lifespan: +${Math.round(f.organsLifespanPct * 100)}%`,
+            {label: "Vitality:", value: `+${Math.round(f.organsVitalityPct * 100)}% (compounded)`},
+            {label: "Max lifespan:", value: `+${Math.round(f.organsLifespanPct * 100)}%`},
         ]
     }
     return [
-        `Practice multiplier: +${Math.round(f.dantianPractice * 100)}% (compounded)`,
-        `Base Qi/day: +${format(Math.round(f.dantianQiPerDay))}`,
-        `Epiphany: +${Math.round(f.dantianEpiphany * 100)}% (compounded)`,
-        `Demonic Qi/day: +${f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`,
+        {label: "Practice multiplier:", value: `+${Math.round(f.dantianPractice * 100)}% (compounded)`},
+        {label: "Base Qi/day:", value: `+${format(Math.round(f.dantianQiPerDay))}`},
+        {label: "Epiphany:", value: `+${Math.round(f.dantianEpiphany * 100)}% (compounded)`},
+        {label: "Demonic Qi/day:", value: `+${f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`},
     ]
 }
 
@@ -5364,9 +5517,15 @@ function populateFoundationDialog(partId) {
     const fillList = el => {
         if (!el) return
         el.replaceChildren()
-        effectLines.forEach(line => {
+        effectLines.forEach(({label, value}) => {
             const li = document.createElement("li")
-            li.textContent = line
+            const labelSpan = document.createElement("span")
+            labelSpan.className = "foundation-effect-label"
+            labelSpan.textContent = label
+            const valueSpan = document.createElement("span")
+            valueSpan.className = "foundation-effect-value"
+            valueSpan.textContent = value
+            li.append(labelSpan, valueSpan)
             el.appendChild(li)
         })
     }
@@ -5397,14 +5556,17 @@ function populateFoundationDialog(partId) {
     }
 }
 
-function openFoundationPart(partId, button) {
+function openFoundationPart(partId, button, forceOpen = false) {
+    const partDialog = document.getElementById("foundationPartDialog")
+    if (forceOpen && partDialog?.open && activeFoundationPartId === partId) {
+        return
+    }
     activeFoundationPartId = partId
     populateFoundationDialog(partId)
     const detailsDialog = document.getElementById("foundationDetailsDialog")
     if (detailsDialog?.open) detailsDialog.close()
     const part = foundationPartData.find(candidate => candidate.id === partId)
     const preferredSide = part?.side === "left" ? "right" : "left"
-    const partDialog = document.getElementById("foundationPartDialog")
     partDialog.addEventListener("close", () => {
         if (detailsDialog?.open) detailsDialog.close()
     }, {once: true})
@@ -5428,11 +5590,19 @@ function toggleFoundationDetails(button, partName) {
     dialog.show()
     const triggerRect = button.getBoundingClientRect()
     const dialogRect = dialog.getBoundingClientRect()
+    const dialogWidth = dialogRect.width / zoom
+    const dialogHeight = dialogRect.height / zoom
     const viewportWidth = window.innerWidth / zoom
     const viewportHeight = window.innerHeight / zoom
     const margin = 12
-    const left = Math.max(margin, Math.min(triggerRect.right / zoom + 8, viewportWidth - dialogRect.width / zoom - margin))
-    const top = Math.max(margin, Math.min(triggerRect.top / zoom - dialogRect.height / zoom / 2, viewportHeight - dialogRect.height / zoom - margin))
+    let left = triggerRect.right / zoom + 8
+    if (left + dialogWidth > viewportWidth - margin) {
+        const partDialogRect = document.getElementById("foundationPartDialog")?.getBoundingClientRect()
+        const leftAnchor = partDialogRect ? partDialogRect.left / zoom - dialogWidth - 8 : triggerRect.left / zoom - dialogWidth - 8
+        left = leftAnchor >= margin ? leftAnchor : viewportWidth - dialogWidth - margin
+    }
+    left = Math.max(margin, Math.min(left, viewportWidth - dialogWidth - margin))
+    const top = Math.max(margin, Math.min(triggerRect.top / zoom - dialogHeight / 2, viewportHeight - dialogHeight - margin))
     dialog.style.left = `${left}px`
     dialog.style.top = `${top}px`
     button.setAttribute("aria-expanded", "true")
@@ -5472,6 +5642,805 @@ function upgradeFoundationPart(partId) {
     if (activeFoundationPartId === partId) populateFoundationDialog(partId)
     updateUI()
     saveGameData()
+}
+
+// ============================================================================
+// Ashen Sovereign Sanctum (2nd Map), Monk Duel Arena & Game Complete Modal
+// ============================================================================
+
+const MONK_READY_IMG = "/assets/images/monk_player_ready.png"
+const MONK_STRIKE_IMG = "/assets/images/monk_player_strike.png"
+const BOSS_READY_IMG = "/assets/images/boss_patriarch_ready.png"
+const BOSS_STRIKE_IMG = "/assets/images/boss_patriarch_strike.png"
+const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
+const BOSS_BASE_MAX_HP = 240000
+const BOSS_BASE_ATTACK = 18000
+const BOSS_BASE_DEFENSE = 0.12
+
+const monkBattleArts = [
+    {
+        id: "mountain-palm",
+        name: "Quiet Mountain Palm",
+        tag: "Foundation Strike",
+        description: "Body-hardened palm thrust granting 25% Qi Guard for the next blow.",
+        vfx: "vfx-burst-jade",
+        multiplier: 1.0,
+        guardBonus: 0.25,
+    },
+    {
+        id: "lotus-breath",
+        name: "Lotus Breath Recovery",
+        tag: "Dao Breathing",
+        description: "Draws inner Dantian Qi to restore 9% Max HP with a 0.45x counter wave.",
+        vfx: "vfx-burst-jade",
+        multiplier: 0.45,
+        healPct: 0.09,
+    },
+    {
+        id: "burning-youth",
+        name: "Burning Youth Ink-Sweep",
+        tag: "Dual-Qi Multi-Hit",
+        description: "Unleashes 3 sweeping ink-and-demonic-Qi arcs (0.52x each).",
+        vfx: "vfx-burst-crimson",
+        hits: 3,
+        multiplier: 0.52,
+    },
+    {
+        id: "earth-shaker",
+        name: "Earth-Shaker Meridian Stomp",
+        tag: "Armor Shatter",
+        description: "Pierces Patriarch defense and shatters 15% guard for 2 turns (1.25x).",
+        vfx: "vfx-burst-gold",
+        multiplier: 1.25,
+        pierce: true,
+        shatterTurns: 2,
+    },
+    {
+        id: "void-finger",
+        name: "Void Needle Finger",
+        tag: "Insight Precision",
+        description: "Focused Qi beam with elevated critical chance scaled from Insight (1.15x).",
+        vfx: "vfx-burst-jade",
+        multiplier: 1.15,
+        bonusCrit: 0.35,
+    },
+    {
+        id: "nine-bead-severance",
+        name: "Nine-Bead Dao Severance",
+        tag: "100% Momentum Ultimate",
+        description: "Channels full Dao Momentum into a guaranteed-crit gold-ink slash (2.35x).",
+        vfx: "vfx-burst-gold",
+        multiplier: 2.35,
+        pierce: true,
+        guaranteedCrit: true,
+        ultimate: true,
+    },
+]
+
+const patriarchBattleArts = [
+    {
+        id: "kasaya-sweep",
+        name: "Ashen Kasaya Sweep",
+        tag: "Monk Sleeve Wave",
+        description: "Wide monastic sleeve strike rippling with ash-gray Qi (0.95x).",
+        vfx: "vfx-burst-crimson",
+        multiplier: 0.95,
+    },
+    {
+        id: "bead-barrage",
+        name: "Shattered Prayer-Bead Barrage",
+        tag: "3-Bead Flurry",
+        description: "Launches 3 orbiting obsidian prayer beads (0.38x each, dodged per bead).",
+        vfx: "vfx-burst-gold",
+        hits: 3,
+        multiplier: 0.38,
+    },
+    {
+        id: "still-water",
+        name: "Still-Water Iron Body",
+        tag: "Patriarch Guard",
+        description: "Hardens ink aura (+18% defense for 1 turn) with a 0.65x shockwave.",
+        vfx: "vfx-burst-jade",
+        multiplier: 0.65,
+        bossGuardTurns: 1,
+    },
+    {
+        id: "reverse-meridian",
+        name: "Reverse Meridian Palm",
+        tag: "Qi Siphon",
+        description: "Strikes player meridians (1.05x) and restores 25% of damage as Boss HP.",
+        vfx: "vfx-burst-crimson",
+        multiplier: 1.05,
+        lifesteal: 0.25,
+    },
+    {
+        id: "crimson-seal",
+        name: "Crimson Seal Chains",
+        tag: "Binding Pressure",
+        description: "Summons crimson seal rings (1.15x piercing) and empowers his next art +30%.",
+        vfx: "vfx-burst-crimson",
+        multiplier: 1.15,
+        pierce: true,
+        empowerNext: true,
+    },
+    {
+        id: "heaven-splitting-brush",
+        name: "Heaven-Splitting Silent Brush",
+        tag: "Phase II Telegraphed Ult",
+        description: "Below 55% HP, pauses 1 turn to gather Heaven & Ash before a 2.10x vertical cleave.",
+        vfx: "vfx-burst-gold",
+        multiplier: 2.10,
+        pierce: true,
+        ultimate: true,
+    },
+]
+
+let bossDossierOpen = false
+let bossBattleState = null
+let bossBattleTimer = null
+let bossBattleSpeed = 1
+let activeBossSubpanel = null
+
+function getBossRemainingCooldownMs() {
+    if (!gameData.bossCooldownUntil) return 0
+    return Math.max(0, gameData.bossCooldownUntil - Date.now())
+}
+
+function formatCooldownTimer(ms) {
+    const totalSec = Math.ceil(ms / 1000)
+    const min = Math.floor(totalSec / 60)
+    const sec = totalSec % 60
+    return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+}
+
+function getBossChallengeRequirements() {
+    const forbiddenDone = isMajorRebirthCompleted("forbidden")
+    const atLastRealm = gameData.realmIndex >= cultivationRealms.length - 1
+    const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Qi Gathering"
+    const {mastered, total} = getTaskMasteryProgress()
+    const {totalTiers, maxTotal, allMaxed: foundationMaxed} = getFoundationMasteryProgress()
+    const cooldownMs = getBossRemainingCooldownMs()
+    return [
+        {
+            label: `Forbidden Rebirth completed (${forbiddenDone ? "Done" : "Locked"})`,
+            met: forbiddenDone,
+        },
+        {
+            label: `Immortal Realm reached (${currentRealmName})`,
+            met: atLastRealm,
+        },
+        {
+            label: `All Jobs & Paths Lv.${masteryLevelRequirement}+ (${mastered} / ${total})`,
+            met: total > 0 && mastered >= total,
+        },
+        {
+            label: `Foundation Vessel maxed (${totalTiers} / ${maxTotal})`,
+            met: foundationMaxed,
+        },
+        {
+            label: cooldownMs > 0
+                ? `Patriarch duel cooldown (${formatCooldownTimer(cooldownMs)} remaining)`
+                : "Patriarch duel ready (no cooldown)",
+            met: cooldownMs <= 0,
+        },
+    ]
+}
+
+function canChallengeBoss() {
+    return getBossChallengeRequirements().every(req => req.met)
+}
+
+function toggleWorldMap(targetMap = null) {
+    if (!isBreaksealUnlocked()) {
+        showToast("Complete Breakseal Rebirth to enter the Ashen Sovereign Sanctum.", true)
+        return
+    }
+    const nextMap = targetMap || (isInSanctumMap() ? "mortal" : "sanctum")
+    if (nextMap === "sanctum") {
+        if (gameData.selectedEnemy !== null) {
+            gameData.selectedEnemy = null
+            activeHuntStartedAt = 0
+            huntPausedAt = null
+        }
+        huntPanelOpen = false
+    } else {
+        bossDossierOpen = false
+        const mobileDossier = document.getElementById("bossDossierDialog")
+        if (mobileDossier?.open) mobileDossier.close()
+    }
+    gameData.activeWorldMap = nextMap
+    const cityActions = document.getElementById("cityActions")
+    if (cityActions) cityActions.open = false
+    addStoryEntry(nextMap === "sanctum"
+        ? "Stepped into the Ashen Sovereign Sanctum (+50% Qi Richness, +50% Demonic Qi/day)."
+        : "Returned to the Mortal Realm map.")
+    renderHunting()
+    updateUI()
+    saveGameData()
+}
+
+function renderWorldMapMode() {
+    const sanctum = isInSanctumMap()
+    const mapContainer = document.getElementById("cityRoute")
+    const mortalArt = mapContainer?.querySelector(".world-map-art")
+    const mortalRoute = mapContainer?.querySelector(".city-route")
+    const sanctumLayer = document.getElementById("sanctumMapLayer")
+    if (mapContainer) mapContainer.classList.toggle("sanctum-active", sanctum)
+    if (mortalArt) mortalArt.classList.toggle("hidden", sanctum)
+    if (mortalRoute) mortalRoute.classList.toggle("hidden", sanctum)
+    if (sanctumLayer) sanctumLayer.classList.toggle("hidden", !sanctum)
+    updateSanctumLiveStatus()
+    syncBossDossierContainer()
+}
+
+function syncBossDossierContainer() {
+    const content = document.getElementById("bossDossierContent")
+    const desktopPanel = document.getElementById("bossDossierPanel")
+    const mobileBody = document.getElementById("bossDossierDialogBody")
+    if (!content || !desktopPanel || !mobileBody) return
+    if (isMobileViewport()) {
+        if (content.parentNode !== mobileBody) mobileBody.appendChild(content)
+        desktopPanel.classList.add("hidden")
+    } else {
+        if (content.parentNode !== desktopPanel) desktopPanel.appendChild(content)
+        const mobileDialog = document.getElementById("bossDossierDialog")
+        if (mobileDialog?.open) mobileDialog.close()
+        desktopPanel.classList.toggle("hidden", !(isInSanctumMap() && bossDossierOpen))
+    }
+}
+
+let lastSanctumUiKey = ""
+
+function updateSanctumLiveStatus(force = false) {
+    const cooldownMs = getBossRemainingCooldownMs()
+    const cooldownSec = Math.ceil(cooldownMs / 1000)
+    const reqs = getBossChallengeRequirements()
+    const met = reqs.filter(req => req.met).length
+    const isDesktopOpen = isInSanctumMap() && bossDossierOpen && !isMobileViewport()
+    const mobileDialog = document.getElementById("bossDossierDialog")
+    const dossierVisible = isDesktopOpen || Boolean(mobileDialog?.open)
+    const {mastered} = getTaskMasteryProgress()
+    const {totalTiers} = getFoundationMasteryProgress()
+    const nextKey = [
+        cooldownSec,
+        gameData.bossDefeated ? 1 : 0,
+        met,
+        gameData.realmIndex,
+        mastered,
+        totalTiers,
+        gameData.gameCompleted ? 1 : 0,
+        dossierVisible ? 1 : 0,
+    ].join("|")
+    if (!force && nextKey === lastSanctumUiKey) return
+    lastSanctumUiKey = nextKey
+
+    const node = document.getElementById("sanctumBossNode")
+    const statusEl = document.getElementById("sanctumBossStatus")
+    if (node && statusEl) {
+        node.classList.toggle("boss-defeated", gameData.bossDefeated === true)
+        node.classList.toggle("boss-cooldown", cooldownMs > 0)
+        if (cooldownMs > 0) {
+            statusEl.textContent = `Cooldown ${formatCooldownTimer(cooldownMs)}`
+        } else if (gameData.bossDefeated) {
+            statusEl.textContent = "Defeated · Rematch Ready"
+        } else if (met >= reqs.length) {
+            statusEl.textContent = "Ready to Challenge"
+        } else {
+            statusEl.textContent = `Locked · ${met}/${reqs.length} Reqs`
+        }
+    }
+    if (dossierVisible) {
+        populateBossDossier()
+    }
+}
+
+function populateBossDossier() {
+    const statsEl = document.getElementById("bossDossierStats")
+    if (statsEl) {
+        statsEl.replaceChildren()
+        const rows = [
+            ["Health", format(BOSS_BASE_MAX_HP)],
+            ["Strike Power", format(BOSS_BASE_ATTACK)],
+            ["Guard / Defense", `${Math.round(BOSS_BASE_DEFENSE * 100)}%`],
+            ["Status", gameData.bossDefeated ? "Conquered" : "Undefeated"],
+        ]
+        rows.forEach(([label, val]) => {
+            const cell = document.createElement("div")
+            const s = document.createElement("span")
+            s.textContent = `${label}: `
+            const b = document.createElement("b")
+            b.textContent = val
+            cell.append(s, b)
+            statsEl.appendChild(cell)
+        })
+    }
+    const reqList = document.getElementById("bossReqList")
+    if (reqList) {
+        reqList.replaceChildren()
+        getBossChallengeRequirements().forEach(req => {
+            const li = document.createElement("li")
+            li.className = req.met ? "req-met" : "req-unmet"
+            const mark = document.createElement("span")
+            mark.className = "city-req-status"
+            mark.textContent = req.met ? "✓" : "✗"
+            const text = document.createElement("span")
+            text.textContent = req.label
+            li.append(mark, text)
+            reqList.appendChild(li)
+        })
+    }
+    const movesList = document.getElementById("bossMovesPreviewList")
+    if (movesList && !movesList.childElementCount) {
+        patriarchBattleArts.forEach(art => {
+            const li = document.createElement("li")
+            const name = document.createElement("b")
+            name.textContent = art.name
+            const tag = document.createElement("span")
+            tag.textContent = art.tag
+            li.append(name, tag)
+            movesList.appendChild(li)
+        })
+    }
+    const cooldownMs = getBossRemainingCooldownMs()
+    const cooldownBanner = document.getElementById("bossCooldownBanner")
+    if (cooldownBanner) {
+        cooldownBanner.classList.toggle("hidden", cooldownMs <= 0)
+        if (cooldownMs > 0) {
+            cooldownBanner.textContent = `Defeat cooldown active: ${formatCooldownTimer(cooldownMs)} remaining before you may challenge the Patriarch again.`
+        }
+    }
+    const challengeBtn = document.getElementById("challengeBossButton")
+    if (challengeBtn) {
+        const ready = canChallengeBoss()
+        challengeBtn.disabled = !ready
+        challengeBtn.textContent = cooldownMs > 0
+            ? `Wait ${formatCooldownTimer(cooldownMs)}`
+            : (gameData.bossDefeated ? "Rematch Patriarch" : "Challenge Patriarch")
+    }
+    const victoryBtn = document.getElementById("bossViewVictoryButton")
+    if (victoryBtn) {
+        victoryBtn.classList.toggle("hidden", !gameData.gameCompleted)
+    }
+}
+
+function openBossDossier() {
+    if (!isInSanctumMap()) return
+    const cityActions = document.getElementById("cityActions")
+    if (cityActions) cityActions.open = false
+    bossDossierOpen = true
+    syncBossDossierContainer()
+    populateBossDossier()
+    if (isMobileViewport()) {
+        const dialog = document.getElementById("bossDossierDialog")
+        if (dialog) {
+            dialog.onclose = () => {
+                if (isMobileViewport()) bossDossierOpen = false
+            }
+            if (!dialog.open) dialog.showModal()
+        }
+    }
+}
+
+function closeBossDossier() {
+    bossDossierOpen = false
+    const desktopPanel = document.getElementById("bossDossierPanel")
+    if (desktopPanel) desktopPanel.classList.add("hidden")
+    const mobileDialog = document.getElementById("bossDossierDialog")
+    if (mobileDialog?.open) mobileDialog.close()
+}
+
+function startBossBattle() {
+    if (!canChallengeBoss()) {
+        showToast("Meet all Patriarch challenge requirements and wait out any cooldown first.", true)
+        return
+    }
+    closeBossDossier()
+    const attrs = getAttributes()
+    const playerMaxHp = Math.max(1000, attrs.maxHealth)
+    const realmName = cultivationRealms[gameData.realmIndex]?.name || "Cultivator"
+    bossBattleState = {
+        turn: 1,
+        actor: "player",
+        finished: false,
+        playerHp: playerMaxHp,
+        playerMaxHp,
+        playerStrength: attrs.strength,
+        playerDodge: attrs.dodge,
+        playerGuard: 0,
+        playerMomentum: 0,
+        playerCycleIndex: 0,
+        bossHp: BOSS_BASE_MAX_HP,
+        bossMaxHp: BOSS_BASE_MAX_HP,
+        bossDefense: BOSS_BASE_DEFENSE,
+        bossGuardBonus: 0,
+        bossShatterTurns: 0,
+        bossGuardTurns: 0,
+        bossEmpowered: false,
+        bossChargingUlt: false,
+        bossUltUsedOnce: false,
+        bossCycleIndex: 0,
+        realmName,
+        lastLog: "The Ashen Dao Patriarch rises from meditation. Two monks clash under dark clouds!",
+    }
+    activeBossSubpanel = null
+    document.getElementById("bossBattleSubPanel")?.classList.add("hidden")
+    resetBattleVisuals()
+    renderBossBattleHud()
+    const dialog = document.getElementById("bossBattleDialog")
+    dialog.onclose = () => cleanupBossBattleLoop()
+    if (!dialog.open) dialog.showModal()
+    scheduleNextBossTurn(900)
+}
+
+function cleanupBossBattleLoop() {
+    if (bossBattleTimer) {
+        clearTimeout(bossBattleTimer)
+        bossBattleTimer = null
+    }
+    bossBattleState = null
+}
+
+function scheduleNextBossTurn(delayMs = null) {
+    if (bossBattleTimer) clearTimeout(bossBattleTimer)
+    if (!bossBattleState || bossBattleState.finished) return
+    const baseDelay = delayMs ?? (bossBattleSpeed === 2 ? 700 : 1350)
+    bossBattleTimer = setTimeout(stepBossBattleTurn, baseDelay)
+}
+
+function resetBattleVisuals() {
+    const playerSprite = document.getElementById("playerBattleSprite")
+    const bossSprite = document.getElementById("bossBattleSprite")
+    if (playerSprite) {
+        playerSprite.src = MONK_READY_IMG
+        playerSprite.className = "battle-sprite-img"
+    }
+    if (bossSprite) {
+        bossSprite.src = BOSS_READY_IMG
+        bossSprite.className = "battle-sprite-img"
+    }
+    const pVfx = document.getElementById("playerVfxOverlay")
+    const bVfx = document.getElementById("bossVfxOverlay")
+    if (pVfx) pVfx.className = "battle-vfx-img"
+    if (bVfx) bVfx.className = "battle-vfx-img"
+}
+
+function triggerBattleAnimation(spriteId, animClass, strikeSrc = null, readySrc = null) {
+    const el = document.getElementById(spriteId)
+    if (!el) return
+    if (strikeSrc) el.src = strikeSrc
+    el.classList.remove("anim-player-lunge", "anim-enemy-lunge", "anim-hit-shake", "anim-guard-pulse")
+    void el.offsetWidth
+    el.classList.add(animClass)
+    setTimeout(() => {
+        if (readySrc && el) el.src = readySrc
+    }, bossBattleSpeed === 2 ? 320 : 520)
+}
+
+function triggerBattleVfx(vfxId, vfxClass) {
+    const el = document.getElementById(vfxId)
+    if (!el || !vfxClass) return
+    el.className = "battle-vfx-img"
+    void el.offsetWidth
+    el.classList.add(vfxClass)
+}
+
+function showBattlePopup(popupId, text, variant = "") {
+    const el = document.getElementById(popupId)
+    if (!el) return
+    el.textContent = text
+    el.className = `battle-damage-popup${variant ? ` ${variant}` : ""}`
+    void el.offsetWidth
+    el.classList.add("show-dmg")
+}
+
+function getNextPlayerArt(state) {
+    if (state.playerMomentum >= 100) {
+        return monkBattleArts.find(art => art.id === "nine-bead-severance")
+    }
+    const rotation = monkBattleArts.filter(art => !art.ultimate)
+    return rotation[state.playerCycleIndex % rotation.length]
+}
+
+function getNextBossArt(state) {
+    if (state.bossChargingUlt) {
+        return patriarchBattleArts.find(art => art.id === "heaven-splitting-brush")
+    }
+    const rotation = patriarchBattleArts.filter(art => !art.ultimate)
+    return rotation[state.bossCycleIndex % rotation.length]
+}
+
+function stepBossBattleTurn() {
+    const s = bossBattleState
+    if (!s || s.finished) return
+
+    if (s.actor === "player") {
+        const art = getNextPlayerArt(s)
+        if (art.ultimate) {
+            s.playerMomentum = 0
+        } else {
+            s.playerCycleIndex += 1
+            s.playerMomentum = Math.min(100, s.playerMomentum + 25)
+        }
+
+        const basePower = s.playerStrength * 6.8
+        const enemyGuardMult = Math.max(0, 1 - (art.pierce ? 0 : (s.bossDefense + (s.bossGuardTurns > 0 ? 0.18 : 0) - (s.bossShatterTurns > 0 ? 0.15 : 0))))
+        const hits = art.hits || 1
+        let totalDamage = 0
+        let critOccurred = false
+        const critChance = art.guaranteedCrit ? 1 : Math.min(0.65, 0.12 + (art.bonusCrit || 0) + (gameData.taskData["Meditation"]?.level || 0) * 0.001)
+
+        for (let i = 0; i < hits; i += 1) {
+            const variance = 0.92 + Math.random() * 0.16
+            const isCrit = Math.random() < critChance
+            if (isCrit) critOccurred = true
+            totalDamage += Math.round(basePower * art.multiplier * variance * enemyGuardMult * (isCrit ? 1.45 : 1))
+        }
+
+        s.bossHp = Math.max(0, s.bossHp - totalDamage)
+        let extraNote = ""
+        if (art.guardBonus) {
+            s.playerGuard = art.guardBonus
+            extraNote = " Qi Guard raised!"
+        }
+        if (art.healPct) {
+            const heal = Math.round(s.playerMaxHp * art.healPct)
+            s.playerHp = Math.min(s.playerMaxHp, s.playerHp + heal)
+            showBattlePopup("playerDamagePopup", `+${format(heal)} HP`, "dmg-heal")
+            extraNote = ` Restored ${format(heal)} HP!`
+        }
+        if (art.shatterTurns) {
+            s.bossShatterTurns = art.shatterTurns
+            extraNote = " Patriarch guard shattered!"
+        }
+        if (s.bossGuardTurns > 0) s.bossGuardTurns -= 1
+
+        triggerBattleAnimation(
+            "playerBattleSprite",
+            art.healPct ? "anim-guard-pulse" : "anim-player-lunge",
+            MONK_STRIKE_IMG,
+            MONK_READY_IMG,
+        )
+        triggerBattleAnimation("bossBattleSprite", "anim-hit-shake")
+        triggerBattleVfx("bossVfxOverlay", art.vfx)
+        showBattlePopup(
+            "bossDamagePopup",
+            `-${format(totalDamage)}${critOccurred ? "!" : ""}`,
+            critOccurred ? "dmg-crit" : "",
+        )
+        s.lastLog = `Turn ${s.turn} · You cast ${art.name}! Dealt ${format(totalDamage)} damage.${extraNote}`
+
+        if (s.bossHp <= 0) {
+            s.finished = true
+            renderBossBattleHud()
+            setTimeout(handleBossVictory, bossBattleSpeed === 2 ? 450 : 800)
+            return
+        }
+        s.actor = "boss"
+        renderBossBattleHud()
+        scheduleNextBossTurn()
+        return
+    }
+
+    // Boss Patriarch turn
+    const inPhaseTwo = s.bossHp <= s.bossMaxHp * 0.55
+    if (inPhaseTwo && !s.bossChargingUlt && !s.bossUltUsedOnce) {
+        s.bossChargingUlt = true
+        s.bossUltUsedOnce = true
+        triggerBattleAnimation("bossBattleSprite", "anim-guard-pulse")
+        s.lastLog = `Turn ${s.turn} · The Ashen Dao Patriarch stills his breath, gathering Heaven and Ash into one silent brush!`
+        s.actor = "player"
+        s.turn += 1
+        renderBossBattleHud()
+        scheduleNextBossTurn()
+        return
+    }
+
+    const art = getNextBossArt(s)
+    if (art.ultimate) {
+        s.bossChargingUlt = false
+    } else {
+        s.bossCycleIndex += 1
+    }
+
+    const empowerMult = s.bossEmpowered ? 1.3 : 1
+    s.bossEmpowered = Boolean(art.empowerNext)
+    const guardMult = Math.max(0.45, 1 - (art.pierce ? s.playerGuard * 0.4 : s.playerGuard))
+    s.playerGuard = 0
+
+    const hits = art.hits || 1
+    let landedHits = 0
+    let dodgedHits = 0
+    let totalDamage = 0
+
+    for (let i = 0; i < hits; i += 1) {
+        if (Math.random() < s.playerDodge) {
+            dodgedHits += 1
+        } else {
+            landedHits += 1
+            const variance = 0.9 + Math.random() * 0.2
+            totalDamage += Math.round(BOSS_BASE_ATTACK * art.multiplier * empowerMult * guardMult * variance)
+        }
+    }
+
+    if (art.bossGuardTurns) s.bossGuardTurns = art.bossGuardTurns
+    if (s.bossShatterTurns > 0) s.bossShatterTurns -= 1
+
+    let siphonNote = ""
+    if (art.lifesteal && totalDamage > 0) {
+        const healed = Math.round(totalDamage * art.lifesteal)
+        s.bossHp = Math.min(s.bossMaxHp, s.bossHp + healed)
+        showBattlePopup("bossDamagePopup", `+${format(healed)} HP`, "dmg-heal")
+        siphonNote = ` Siphoned ${format(healed)} HP.`
+    }
+
+    s.playerHp = Math.max(0, s.playerHp - totalDamage)
+
+    triggerBattleAnimation(
+        "bossBattleSprite",
+        art.bossGuardTurns ? "anim-guard-pulse" : "anim-enemy-lunge",
+        BOSS_STRIKE_IMG,
+        BOSS_READY_IMG,
+    )
+    if (landedHits > 0) {
+        triggerBattleAnimation("playerBattleSprite", "anim-hit-shake")
+        triggerBattleVfx("playerVfxOverlay", art.vfx)
+        showBattlePopup("playerDamagePopup", `-${format(totalDamage)}`, art.ultimate ? "dmg-crit" : "")
+    } else {
+        showBattlePopup("playerDamagePopup", "Dodged!", "dmg-dodge")
+    }
+
+    if (landedHits === 0) {
+        s.lastLog = `Turn ${s.turn} · Patriarch unleashes ${art.name} — you evaded cleanly!`
+    } else {
+        const evadePart = dodgedHits > 0 ? ` (${dodgedHits} evaded)` : ""
+        s.lastLog = `Turn ${s.turn} · Patriarch casts ${art.name}! Took ${format(totalDamage)} damage${evadePart}.${siphonNote}`
+    }
+
+    if (s.playerHp <= 0) {
+        s.finished = true
+        renderBossBattleHud()
+        setTimeout(handleBossDefeat, bossBattleSpeed === 2 ? 450 : 850)
+        return
+    }
+
+    s.actor = "player"
+    s.turn += 1
+    renderBossBattleHud()
+    scheduleNextBossTurn()
+}
+
+function renderBossBattleHud() {
+    const s = bossBattleState
+    if (!s) return
+    document.getElementById("bossBattleTurnBadge").textContent = `Turn ${s.turn}`
+    const phaseTwo = s.bossHp <= s.bossMaxHp * 0.55
+    document.getElementById("bossPhaseTag").textContent = phaseTwo ? "Phase II · Awakened" : "Phase I"
+    document.getElementById("bossHpFill").style.width = `${Math.max(0, Math.min(100, (s.bossHp / s.bossMaxHp) * 100))}%`
+    document.getElementById("bossHpText").textContent = `HP ${format(s.bossHp)} / ${format(s.bossMaxHp)}`
+    const bossStatus = s.bossChargingUlt
+        ? "Charging Silent Brush!"
+        : (s.bossGuardTurns > 0 ? "Iron Body Guard" : (s.bossShatterTurns > 0 ? "Guard Shattered" : "Ready"))
+    document.getElementById("bossStatusTag").textContent = bossStatus
+
+    document.getElementById("playerBattleRealmTag").textContent = s.realmName
+    document.getElementById("playerBattleHpFill").style.width = `${Math.max(0, Math.min(100, (s.playerHp / s.playerMaxHp) * 100))}%`
+    document.getElementById("playerBattleHpText").textContent = `HP ${format(s.playerHp)} / ${format(s.playerMaxHp)}`
+    document.getElementById("playerStatusTag").textContent = s.playerGuard > 0 ? "Qi Guard" : "Focused"
+    document.getElementById("playerMomentumFill").style.width = `${s.playerMomentum}%`
+    document.getElementById("playerMomentumText").textContent = `${s.playerMomentum}%`
+
+    document.getElementById("bossBattleLogText").textContent = s.lastLog
+    const nextArt = s.actor === "player" ? getNextPlayerArt(s) : getNextBossArt(s)
+    document.getElementById("bossBattleNextText").textContent = s.actor === "player"
+        ? `Next Monk Art: ${nextArt.name}`
+        : (s.bossChargingUlt ? "Incoming: Heaven-Splitting Silent Brush!" : `Incoming Patriarch Art: ${nextArt.name}`)
+}
+
+function toggleBossBattleSpeed() {
+    bossBattleSpeed = bossBattleSpeed === 1 ? 2 : 1
+    const btn = document.getElementById("bossBattleSpeedBtn")
+    if (btn) btn.textContent = `Speed: ${bossBattleSpeed}x`
+}
+
+function toggleBossBattleSubpanel(mode) {
+    const panel = document.getElementById("bossBattleSubPanel")
+    if (!panel) return
+    if (activeBossSubpanel === mode && !panel.classList.contains("hidden")) {
+        activeBossSubpanel = null
+        panel.classList.add("hidden")
+        return
+    }
+    activeBossSubpanel = mode
+    panel.replaceChildren()
+    if (mode === "arts") {
+        const heading = document.createElement("div")
+        heading.innerHTML = "<strong>Monk Cultivation Arts:</strong>"
+        panel.appendChild(heading)
+        monkBattleArts.forEach(art => {
+            const line = document.createElement("div")
+            line.textContent = `• ${art.name} (${art.tag}) — ${art.description}`
+            panel.appendChild(line)
+        })
+    } else if (bossBattleState) {
+        const s = bossBattleState
+        const lines = [
+            `Monk Strength: ${format(s.playerStrength)} · Dodge: ${Math.round(s.playerDodge * 100)}%`,
+            `Monk Guard: ${Math.round(s.playerGuard * 100)}% · Dao Momentum: ${s.playerMomentum}%`,
+            `Patriarch Defense: ${Math.round((s.bossDefense + (s.bossGuardTurns > 0 ? 0.18 : 0) - (s.bossShatterTurns > 0 ? 0.15 : 0)) * 100)}%`,
+        ]
+        lines.forEach(text => {
+            const line = document.createElement("div")
+            line.textContent = text
+            panel.appendChild(line)
+        })
+    }
+    panel.classList.remove("hidden")
+}
+
+function retreatFromBossBattle() {
+    cleanupBossBattleLoop()
+    const dialog = document.getElementById("bossBattleDialog")
+    if (dialog?.open) dialog.close()
+    showToast("Retreated cleanly to the Ashen Sovereign Sanctum.")
+}
+
+function handleBossDefeat() {
+    cleanupBossBattleLoop()
+    const dialog = document.getElementById("bossBattleDialog")
+    if (dialog?.open) dialog.close()
+    gameData.bossCooldownUntil = Date.now() + BOSS_DEFEAT_COOLDOWN_MS
+    addBattleEntry("Defeated by the Ashen Dao Patriarch. Must recover for 15 minutes before challenging again.", "defeat")
+    addStoryEntry("Fell before the Ashen Dao Patriarch's final ink strokes. Re-challenge unlocks in 15 minutes.", true)
+    showToast("Defeated by the Ashen Dao Patriarch · 15:00 cooldown before rematch.", true)
+    updateSanctumLiveStatus()
+    updateRebirthPanel()
+    updateUI()
+    saveGameData()
+}
+
+function handleBossVictory() {
+    cleanupBossBattleLoop()
+    const dialog = document.getElementById("bossBattleDialog")
+    if (dialog?.open) dialog.close()
+    gameData.bossDefeated = true
+    gameData.bossCooldownUntil = 0
+    addBattleEntry("Defeated the Ashen Dao Patriarch in mortal-to-immortal monk combat!", "victory")
+    const newlyCompleted = checkGameCompletion()
+    updateSanctumLiveStatus()
+    updateRebirthPanel()
+    updateUI()
+    saveGameData()
+    if (newlyCompleted || gameData.gameCompleted) {
+        openGameCompletedModal()
+    }
+}
+
+function openGameCompletedModal() {
+    const dialog = document.getElementById("gameCompleteDialog")
+    const grid = document.getElementById("gameCompleteSummaryGrid")
+    if (!dialog || !grid) return
+    grid.replaceChildren()
+    const {mastered, total} = getTaskMasteryProgress()
+    const {totalTiers, maxTotal} = getFoundationMasteryProgress()
+    const summaryCards = [
+        ["Age Lived", `${daysToYears(gameData.days)} yrs (Day ${getDay()})`],
+        ["Major Rebirths", `${gameData.majorRebirthsCompleted.length} / 6 Tiers`],
+        ["Total Rebirths", `${gameData.rebirthOneCount + gameData.rebirthTwoCount}`],
+        ["Foundation Vessel", `${totalTiers} / ${maxTotal} · Mythic 15x`],
+        ["Jobs & Paths", `${mastered} / ${total} Mastered`],
+        ["Sanctum Duel", gameData.bossDefeated ? "Patriarch Conquered" : "Pending"],
+    ]
+    summaryCards.forEach(([label, value]) => {
+        const card = document.createElement("div")
+        card.className = "game-complete-stat-card"
+        const labelEl = document.createElement("span")
+        labelEl.textContent = label
+        const valueEl = document.createElement("strong")
+        valueEl.textContent = value
+        card.append(labelEl, valueEl)
+        grid.appendChild(card)
+    })
+    if (!dialog.open) dialog.showModal()
 }
 
 loadUiZoom()
