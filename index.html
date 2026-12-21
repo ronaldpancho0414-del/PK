@@ -13,6 +13,64 @@
 </head>
 <body id="body" class="dark cultivation-app">
     <div class="w3-margin game-shell">
+        <div class="scroll-roller" aria-hidden="true">
+            <svg class="scroll-roller-cap scroll-roller-top" viewBox="0 0 36 58" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="scrollWoodH" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#22170f"/>
+                        <stop offset="30%" stop-color="#614229"/>
+                        <stop offset="55%" stop-color="#48301d"/>
+                        <stop offset="85%" stop-color="#2d1e13"/>
+                        <stop offset="100%" stop-color="#19100a"/>
+                    </linearGradient>
+                    <linearGradient id="scrollGoldH" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#755b2a"/>
+                        <stop offset="38%" stop-color="#e3c575"/>
+                        <stop offset="68%" stop-color="#a8833e"/>
+                        <stop offset="100%" stop-color="#5a431d"/>
+                    </linearGradient>
+                    <linearGradient id="scrollPaperH" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#5f4f33"/>
+                        <stop offset="28%" stop-color="#c9b487"/>
+                        <stop offset="56%" stop-color="#e3d2a7"/>
+                        <stop offset="84%" stop-color="#9e875c"/>
+                        <stop offset="100%" stop-color="#463a25"/>
+                    </linearGradient>
+                </defs>
+                <path d="M18 4 C13 1, 13 11, 18 13 C23 11, 23 1, 18 4 Z" fill="none" stroke="#a64b3f" stroke-width="1.6"/>
+                <path d="M21 12 L27 17" stroke="#a64b3f" stroke-width="1.1"/>
+                <rect x="25.5" y="16.5" width="7" height="11" rx="1.5" transform="rotate(-14 29 22)" fill="#d7b76a" stroke="#6d5324" stroke-width="0.9"/>
+                <line x1="27.2" y1="19" x2="31" y2="18.2" stroke="#4a3717" stroke-width="0.8"/>
+                <line x1="27.8" y1="22" x2="31.5" y2="21.2" stroke="#4a3717" stroke-width="0.8"/>
+                <line x1="28.3" y1="25" x2="31.2" y2="24.3" stroke="#4a3717" stroke-width="0.8"/>
+                <ellipse cx="18" cy="11" rx="3.4" ry="2.2" fill="url(#scrollGoldH)"/>
+                <path d="M14.8 11 L15.5 22 L20.5 22 L21.2 11 Z" fill="url(#scrollWoodH)"/>
+                <ellipse cx="18" cy="22" rx="4.2" ry="1.8" fill="url(#scrollGoldH)"/>
+                <path d="M14 22 L12.5 34 L23.5 34 L22 22 Z" fill="url(#scrollWoodH)"/>
+                <rect x="12.5" y="31" width="11" height="2.4" rx="1.2" fill="#a64b3f"/>
+                <path d="M2 41 C2 36, 34 36, 34 41 L34 44 C34 48, 2 48, 2 44 Z" fill="url(#scrollWoodH)" stroke="#7f6132" stroke-width="0.9"/>
+                <ellipse cx="18" cy="40.5" rx="15.2" ry="3.2" fill="#523721" stroke="#b9934c" stroke-width="0.7"/>
+                <rect x="8" y="45" width="20" height="13" fill="url(#scrollPaperH)"/>
+                <line x1="12" y1="45" x2="12" y2="58" stroke="rgb(68 52 28 / 45%)" stroke-width="0.8"/>
+                <line x1="24" y1="45" x2="24" y2="58" stroke="rgb(68 52 28 / 38%)" stroke-width="0.8"/>
+                <rect x="7.5" y="45" width="21" height="3" rx="0.8" fill="url(#scrollGoldH)"/>
+                <path d="M27 48 L36 52 L36 58 L27 58 Z" fill="#2d3b32" opacity="0.85"/>
+            </svg>
+            <div class="scroll-roller-body"></div>
+            <svg class="scroll-roller-cap scroll-roller-bottom" viewBox="0 0 36 44" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="0" width="20" height="11" fill="url(#scrollPaperH)"/>
+                <line x1="12" y1="0" x2="12" y2="11" stroke="rgb(68 52 28 / 45%)" stroke-width="0.8"/>
+                <line x1="24" y1="0" x2="24" y2="11" stroke="rgb(68 52 28 / 38%)" stroke-width="0.8"/>
+                <path d="M27 0 L36 0 L36 5 L27 9 Z" fill="#2d3b32" opacity="0.85"/>
+                <rect x="7.5" y="8" width="21" height="3" rx="0.8" fill="url(#scrollGoldH)"/>
+                <path d="M2 13 C2 9, 34 9, 34 13 L34 17 C34 21, 2 21, 2 17 Z" fill="url(#scrollWoodH)" stroke="#7f6132" stroke-width="0.9"/>
+                <ellipse cx="18" cy="13.5" rx="15.2" ry="3.2" fill="#261910" stroke="#9e7b3f" stroke-width="0.7"/>
+                <path d="M12.5 19 L14 31 L22 31 L23.5 19 Z" fill="url(#scrollWoodH)"/>
+                <ellipse cx="18" cy="31" rx="4.2" ry="1.8" fill="url(#scrollGoldH)"/>
+                <path d="M15.5 31 L14.8 40 L21.2 40 L20.5 31 Z" fill="url(#scrollWoodH)"/>
+                <ellipse cx="18" cy="40.5" rx="3.4" ry="2.2" fill="url(#scrollGoldH)"/>
+            </svg>
+        </div>
         <header class="cultivation-header">
             <div class="sect-mark" aria-hidden="true">✦</div>
             <div class="sect-title">
@@ -473,7 +531,16 @@
                         </li>
                         <li>
                             <h2>Display</h2>
-                            <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen · landscape</button>
+                            <div class="settings-display-controls">
+                                <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen · landscape</button>
+                                <div class="settings-zoom-control" role="group" aria-label="Display zoom">
+                                    <span class="settings-zoom-label">Zoom</span>
+                                    <button id="zoomOutButton" class="w3-button button zoom-step-btn" type="button" aria-label="Zoom out" onClick="stepUiZoom(-0.1)">&lt;</button>
+                                    <span id="uiZoomDisplay" class="zoom-value">0.8x</span>
+                                    <button id="zoomInButton" class="w3-button button zoom-step-btn" type="button" aria-label="Zoom in" onClick="stepUiZoom(0.1)">&gt;</button>
+                                    <button id="zoomResetButton" class="w3-button button zoom-reset-btn" type="button" onClick="resetUiZoom()">Reset</button>
+                                </div>
+                            </div>
                         </li>
                         <li>
                             <h2>Testing</h2>

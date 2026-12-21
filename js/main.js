@@ -2621,7 +2621,7 @@ function renderInventory() {
         equipButton.onclick = () => toggleEquipItem(item.id)
         const sellButton = document.createElement("button")
         sellButton.className = "w3-button sell-button"
-        sellButton.textContent = `Sell · ${getSellPrice(item)}`
+        sellButton.textContent = `Sell: ${getSellPrice(item)}`
         sellButton.onclick = () => sellInventoryItem(item.id)
         const detailsButton = document.createElement("button")
         detailsButton.className = "w3-button inventory-details-button"
@@ -3096,32 +3096,41 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
     }
 
     const positionDialog = () => {
+        const zoom = currentUiZoom || 1
         const triggerRect = button.getBoundingClientRect()
+        const triggerLeft = triggerRect.left / zoom
+        const triggerRight = triggerRect.right / zoom
+        const triggerTop = triggerRect.top / zoom
+        const triggerHeight = triggerRect.height / zoom
+        const viewportWidth = window.innerWidth / zoom
+        const viewportHeight = window.innerHeight / zoom
         dialog.style.right = "auto"
         dialog.style.bottom = "auto"
         dialog.style.left = "12px"
         dialog.style.top = "12px"
         const dialogRect = dialog.getBoundingClientRect()
+        const dialogWidth = dialogRect.width / zoom
+        const dialogHeight = dialogRect.height / zoom
         const gap = 8
         const margin = 12
         let left
         if (preferredSide === "left") {
-            left = triggerRect.left - dialogRect.width - gap
+            left = triggerLeft - dialogWidth - gap
             if (left < margin) {
-                left = triggerRect.right + gap
+                left = triggerRight + gap
             }
         } else {
-            left = triggerRect.right + gap
-            if (left + dialogRect.width > window.innerWidth - margin) {
-                left = triggerRect.left - dialogRect.width - gap
+            left = triggerRight + gap
+            if (left + dialogWidth > viewportWidth - margin) {
+                left = triggerLeft - dialogWidth - gap
             }
         }
-        left = Math.max(margin, Math.min(left, window.innerWidth - dialogRect.width - margin))
+        left = Math.max(margin, Math.min(left, viewportWidth - dialogWidth - margin))
         const top = Math.max(
             margin,
             Math.min(
-                triggerRect.top + (triggerRect.height - dialogRect.height) / 2,
-                window.innerHeight - dialogRect.height - margin,
+                triggerTop + (triggerHeight - dialogHeight) / 2,
+                viewportHeight - dialogHeight - margin,
             ),
         )
         dialog.style.left = `${left}px`
@@ -4650,6 +4659,56 @@ async function exportGameData() {
     }
 }
 
+const UI_ZOOM_KEY = "cultivationRebirthUiZoom"
+const UI_ZOOM_MIN = 0.5
+const UI_ZOOM_MAX = 1.5
+const UI_ZOOM_DEFAULT = 0.8
+let currentUiZoom = UI_ZOOM_DEFAULT
+
+function clampUiZoom(value) {
+    if (!Number.isFinite(value)) return UI_ZOOM_DEFAULT
+    const rounded = Math.round(value * 10) / 10
+    return Math.min(UI_ZOOM_MAX, Math.max(UI_ZOOM_MIN, rounded))
+}
+
+function applyUiZoom(value, persist = true) {
+    currentUiZoom = clampUiZoom(value)
+    document.documentElement.style.setProperty("--ui-zoom", String(currentUiZoom))
+    document.documentElement.style.zoom = String(currentUiZoom)
+    const display = document.getElementById("uiZoomDisplay")
+    if (display) display.textContent = `${currentUiZoom.toFixed(1)}x`
+    const outButton = document.getElementById("zoomOutButton")
+    if (outButton) outButton.disabled = currentUiZoom <= UI_ZOOM_MIN
+    const inButton = document.getElementById("zoomInButton")
+    if (inButton) inButton.disabled = currentUiZoom >= UI_ZOOM_MAX
+    if (persist) {
+        try {
+            localStorage.setItem(UI_ZOOM_KEY, String(currentUiZoom))
+        } catch {
+            // Ignore storage errors in restricted contexts.
+        }
+    }
+}
+
+function loadUiZoom() {
+    let saved = UI_ZOOM_DEFAULT
+    try {
+        const raw = localStorage.getItem(UI_ZOOM_KEY)
+        if (raw !== null) saved = Number(raw)
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+    applyUiZoom(saved, false)
+}
+
+function stepUiZoom(delta) {
+    applyUiZoom(currentUiZoom + delta, true)
+}
+
+function resetUiZoom() {
+    applyUiZoom(UI_ZOOM_DEFAULT, true)
+}
+
 async function toggleFullscreen() {
     try {
         if (!document.fullscreenElement) {
@@ -4981,4 +5040,5 @@ async function initializeGame() {
     setInterval(setSkillWithLowestMaxXp, 1000)
 }
 
+loadUiZoom()
 initializeGame().catch(error => reportSaveError("start the game", error))
