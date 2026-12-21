@@ -78,15 +78,15 @@ class Skill extends Task {
             return `Qi generation: +${Math.round(this.baseData.qiBonus * 100)}% while selected; +0.01 base Qi/day per level while selected`
         }
         if (this.name === "Meditation") {
-            return `All practice: +${Math.round((this.getEffect() - 1) * 100)}%; +0.05 base Qi/day per level, plus +0.01 per level while selected`
+            return `All XP: +${Math.round((this.getEffect() - 1) * 100)}%; +0.05 base Qi/day per level, plus +0.01 per level while selected`
         }
         const effect = this.getEffect()
         const percent = Math.round(Math.abs(effect - 1) * 100)
         if (this.baseData.description === "Expenses") {
-            return `Property and treasure costs/upkeep: ${percent}% lower; +0.01 base Qi/day per level while selected`
+            return `Property, treasure, job, and path upkeep: ${percent}% lower; +0.01 base Qi/day per level while selected`
         }
         if (this.name === "Strength") {
-            return `Combat strength: +${this.level}; military job income: +${percent}%; +0.01 base Qi/day per level while selected`
+            return `Combat strength: +${this.level}; sect-job income: +${percent}%; +0.01 base Qi/day per level while selected`
         }
         const change = effect < 1 ? `${percent}% lower` : `+${percent}%`
         return `${this.baseData.description}: ${change}; +0.01 base Qi/day per level while selected`
@@ -110,7 +110,7 @@ class Item {
 
     getEffectDescription() {
         var description = this.baseData.description
-        if (itemCategories["Properties"].includes(this.name)) description = "All practice"
+        if (itemCategories["Properties"].includes(this.name)) description = "All XP"
         const percent = Math.round((this.baseData.effect - 1) * 100)
         return `${description}: +${percent}% while equipped`
     }
