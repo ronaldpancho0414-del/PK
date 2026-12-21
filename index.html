@@ -36,7 +36,10 @@
                     <button id="mobileInventoryButton" class="w3-button button" type="button" onClick="openPanel('inventory')">Invt</button>
                     <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
                 </div>
-                <div class="mobile-focus" title="Multiplier for job and skill practice XP; it does not increase Qi/day.">Practice multiplier <b id="mobileFocusDisplay">x1.0</b></div>
+                <div class="mobile-focus">
+                    <span>Practice multiplier <b id="mobileFocusDisplay">x1.0</b></span>
+                    <button class="mobile-info-button" type="button" aria-label="About the practice multiplier" onclick="showEffectInfo('Practice multiplier', 'Increases job and skill XP. It does not directly increase Qi/day.')">!</button>
+                </div>
             </div>
             <div class="mobile-attributes">
                 <span>Strength <b id="mobileStrengthDisplay">10</b></span>
@@ -115,6 +118,10 @@
                     <span>Qi Richness: <strong id="qiRichnessDisplay">100%</strong></span>
                     <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-haspopup="dialog" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
                 </div>
+                <div class="sidebar-event-readout">
+                    <span>Event: <strong id="majorEventStatus">Next at age 17</strong> <span id="majorEventEffect">None</span></span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About the current event" onclick="showMajorEventInfo()">!</button>
+                </div>
 
                 <span id="evilInfo">
                     <div class="demonic-readout">Demonic qi <strong id="evilDisplay"></strong></div>
@@ -155,8 +162,9 @@
                 <template class="headerRowTaskTemplate">
                     <tr>
                         <th class="category">Cultivation</th>
-                        <th data-desktop-label="Stage progress" data-mobile-label="Stage progress">Stage</th>
+                        <th data-desktop-label="Stage progress" data-mobile-label="Stage">Stage</th>
                         <th class="valueType">Yield / day</th>
+                        <th data-desktop-label="Upkeep / day" data-mobile-label="Upkeep">Upkeep / day</th>
                         <th data-desktop-label="Practice gained / day" data-mobile-label="XP Gain" title="Experience earned per game day; this advances the task's level.">Practice gained / day</th>
                         <th data-desktop-label="Practice needed for next level" data-mobile-label="Needed" title="Additional practice needed to reach the next level.">Practice needed for next level</th>
                         <th class="maxLevel">Peak</th>
@@ -184,14 +192,14 @@
                         </td>
                         <td class="level">Level</td>
                         <td class="value">
-                            <div class="effect"></div>
-                            <div class="income">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
+                            <div class="effect">
+                                <span class="effect-desktop-label"></span>
+                                <span class="effect-mobile-label"></span>
+                                <button class="mobile-info-button effect-info-button" type="button" aria-label="About this effect">!</button>
                             </div>
+                            <div class="income"></div>
                         </td>
+                        <td class="task-upkeep"></td>
                         <td class="xpGain">Practice gained / day</td>
                         <td class="xpLeft">Practice needed for next level</td>
                         <td class="maxLevel">Max level</td>
@@ -216,7 +224,11 @@
                                 <div class="active w3-circle" style="width: 24px; height: 24px;"></div>
                             </div>
                         </td>
-                        <td class="effect"></td>
+                        <td class="effect">
+                            <span class="effect-desktop-label"></span>
+                            <span class="effect-mobile-label"></span>
+                            <button class="mobile-info-button effect-info-button" type="button" aria-label="About this effect">!</button>
+                        </td>
                         <td class="expense">
                             <span></span>
                             <span></span>
@@ -303,7 +315,16 @@
                                 <path d="M72 138 119 83 200 68 253 97 319 75 387 94 445 80 509 113 573 93 648 108 715 87 790 115 870 99 932 145 916 205 948 253 909 312 927 369 882 417 858 482 801 503 739 488 679 521 601 498 540 523 462 493 397 520 331 486 262 501 220 470 163 462 126 415 85 380 98 324 61 272 90 221Z" fill="url(#mapPaper)" opacity=".8"/>
                                 <path d="M145 350q100-130 202-48t198 24q94-87 171-1t147 58" fill="none" stroke="#86a4a0" stroke-width="30" opacity=".34"/>
                                 <path d="M145 350q100-130 202-48t198 24q94-87 171-1t147 58" fill="none" stroke="#edf0d9" stroke-width="8" opacity=".8"/>
+                                <path class="map-contour" d="M125 131q38-55 106-39t74 57q12 42-35 60t-55 49q-8 32 43 40m164-176q40-43 92-17t47 53q-5 37-54 42t-55 41m165 101q24-48 83-47t70 34q11 31-31 50t-46 39"/>
+                                <path class="map-contour" d="M117 153q28-42 76-32t55 44q6 28-29 43t-41 41m353-117q31-31 71-12t35 41q-2 28-41 32t-40 31m207 102q19-35 63-34t51 25q8 22-24 37t-33 30"/>
                                 <path d="M235 170q34-30 70-3t64 2m116-57q39-28 76 0t67-1m83 194q38-27 79-2t65-1" fill="none" stroke="#fff8e4" stroke-width="3" opacity=".65"/>
+                                <g transform="translate(882 118)" class="map-compass">
+                                    <circle r="24" fill="#e5d5b1" fill-opacity=".4"/>
+                                    <path d="M0-18 5-3 0 0-5-3Zm0 36-5-15 5-3 5 3Z"/>
+                                    <path d="M-18 0-3-5 0 0-3 5Zm36 0L3 5 0 0 3-5Z"/>
+                                    <circle r="3" fill="#75644b"/>
+                                </g>
+                                <text class="map-inscription" x="500" y="500" text-anchor="middle">FIVE REALMS · ONE CULTIVATION PATH</text>
                                 <g opacity=".8">
                                     <use href="#mapMountain" transform="translate(98 185) scale(1.05)"/>
                                     <use href="#mapMountain" transform="translate(344 295) scale(.8)"/>
@@ -338,9 +359,7 @@
                                     <span id="cityProgressLabel" class="city-progress-label">0/100%</span>
                                     <button id="closeHuntOverlay" class="w3-button" type="button" aria-label="Close hunting panel" onClick="closeHuntPanel()">×</button>
                                 </div>
-                                <div id="huntRecovery" class="hunt-player-status hidden">
-                                    <button id="recoverButton" class="w3-button" type="button" onClick="recoverFromHunt()">Recover</button>
-                                </div>
+                                <div id="revivalStatus" class="revival-status hidden" aria-live="polite"></div>
                                 <div id="huntList" class="hunt-list"></div>
                             </section>
                             <div class="city-route" role="group" aria-label="Choose a region on the map"></div>
@@ -414,7 +433,6 @@
                                 <label class="auto-toggle"><input type="checkbox" id="autoPromote"><span>Automatically promote to the next eligible job</span></label>
                                 <label class="auto-toggle"><input type="checkbox" id="autoLearn"><span>Automatically train the lowest-level Dao practice</span></label>
                             </div>
-                            <label id="autoRecoverSettingWrap" class="auto-toggle hidden"><input type="checkbox" id="autoRecoverSetting"><span>Automatically recover health after defeat</span></label>
                         </li>
                         <li>
                             <h2>Save backup</h2>
@@ -451,6 +469,18 @@
         <button class="dialog-close" type="button" aria-label="Close Qi Richness details" onclick="closeQiRichnessInfo()">×</button>
         <h2 id="qiRichnessDialogTitle">Qi Richness</h2>
         <p>Qi Richness improves the Qi you gain per day. Its value depends on your current location on the World map.</p>
+    </dialog>
+    <dialog id="effectInfoDialog" class="qi-richness-dialog effect-info-dialog" aria-labelledby="effectInfoDialogTitle">
+        <button class="dialog-close" type="button" aria-label="Close effect details" onclick="closeEffectInfo()">×</button>
+        <h2 id="effectInfoDialogTitle"></h2>
+        <p id="effectInfoDialogDescription"></p>
+    </dialog>
+    <dialog id="majorEventDialog" class="major-event-dialog" aria-labelledby="majorEventDialogTitle">
+        <h2 id="majorEventDialogTitle"></h2>
+        <p id="majorEventDialogDescription"></p>
+        <p id="majorEventDialogEffect" class="major-event-dialog-effect"></p>
+        <p id="majorEventDialogDuration"></p>
+        <p class="major-event-dismiss-hint">Click anywhere to close</p>
     </dialog>
     <dialog id="huntDropsDialog" class="hunt-drops-dialog" aria-labelledby="huntDropsDialogTitle">
         <h2 id="huntDropsDialogTitle">Possible drops</h2>

@@ -25,7 +25,10 @@ class Task {
     }
 
     getXpGain() {
-        return applyMultipliers(10, this.xpMultipliers)
+        const eventMultiplier = this instanceof Job
+            ? getMajorEventMultiplier("jobXpMultiplier")
+            : getMajorEventMultiplier("skillXpMultiplier")
+        return applyMultipliers(10, this.xpMultipliers) * eventMultiplier
     }
 
     increaseXp() {
@@ -55,6 +58,8 @@ class Job extends Task {
 
     getIncome() {
         return applyMultipliers(this.baseData.income, this.incomeMultipliers)
+            * spiritStoneEarningsMultiplier
+            * getMajorEventMultiplier("jobIncomeMultiplier")
     }
 }
 
