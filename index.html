@@ -6,6 +6,9 @@
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css">
     <link rel="stylesheet" type="text/css" href="css/styles.css">
     <meta name="theme-color" content="#111a18">
+    <meta name="description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
+    <meta property="og:title" content="Cultivation Rebirth">
+    <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <title>Cultivation Rebirth</title>
 </head>
 <body id="body" class="dark cultivation-app">
@@ -117,6 +120,10 @@
                 <div class="sidebar-qi-richness">
                     <span>Qi Richness: <strong id="qiRichnessDisplay">100%</strong></span>
                     <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-haspopup="dialog" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
+                </div>
+                <div class="sidebar-epiphany">
+                    <span>Epiphany: <strong id="epiphanyDisplay">+0%</strong></span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About Epiphany" aria-haspopup="dialog" aria-expanded="false" onClick="toggleEpiphanyInfo(this)">!</button>
                 </div>
                 <div class="sidebar-event-readout">
                     <span>Event: <strong id="majorEventStatus">Next at age 17</strong> <span id="majorEventEffect">None</span></span>
@@ -459,6 +466,10 @@
     <dialog id="qiRichnessDialog" class="qi-richness-dialog" aria-labelledby="qiRichnessDialogTitle">
         <h2 id="qiRichnessDialogTitle">Qi Richness</h2>
         <p>Qi Richness improves the Qi you gain per day. Its value depends on your current location on the World map.</p>
+    </dialog>
+    <dialog id="epiphanyDialog" class="qi-richness-dialog" aria-labelledby="epiphanyDialogTitle">
+        <h2 id="epiphanyDialogTitle">Epiphany</h2>
+        <p id="epiphanyDialogDescription">Epiphany increases your Qi per day by a percentage, compounded with Qi Richness.</p>
     </dialog>
     <dialog id="effectInfoDialog" class="qi-richness-dialog effect-info-dialog" aria-labelledby="effectInfoDialogTitle">
         <h2 id="effectInfoDialogTitle"></h2>

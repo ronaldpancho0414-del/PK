@@ -70,6 +70,7 @@ const saveRecordKey = "main-save"
 const saveFormatName = "cultivation-chronicles-save"
 const saveFormatVersion = 1
 const maxEquippedItems = 10
+const maxMarketOffers = 15
 const maxRebirthUpgradeLevel = 5
 const spiritStoneEarningsMultiplier = 0.25
 const firstMajorEventDay = 365 * 17
@@ -528,15 +529,55 @@ function getStageQiRequirement() {
     return Math.round((500 + 3000 * (gameData.stage - 1)) * Math.pow(1.5, gameData.realmIndex))
 }
 
+function getEquippedItemStat(key) {
+    return gameData.inventory
+        .filter(item => item.equipped)
+        .reduce((total, item) => total + (item.stats?.[key] || 0), 0)
+}
+
+function getEpiphanyMultiplier() {
+    return 1 + getEquippedItemStat("epiphany")
+}
+
+function getEquippedXpMultiplier() {
+    return 1 + getEquippedItemStat("xpMultiplier")
+}
+
+function getFlatQiPerSec() {
+    const age = daysToYears(gameData.days)
+    return gameData.inventory
+        .filter(item => item.equipped)
+        .reduce((total, item) => {
+            const base = item.stats?.flatQiPerSec || 0
+            const perAge = item.stats?.flatQiPerSecPerAge || 0
+            return total + base + perAge * age
+        }, 0)
+}
+
+function getItemStatObject(itemDefinition) {
+    return {
+        strength: itemDefinition.strength || 0,
+        vitality: itemDefinition.vitality || 0,
+        dodge: itemDefinition.dodge || 0,
+        maxAge: itemDefinition.lifespan || 0,
+        practiceMultiplier: itemDefinition.practiceMultiplier || 0,
+        xpMultiplier: itemDefinition.xpMultiplier || 0,
+        epiphany: itemDefinition.epiphany || 0,
+        flatQiPerSec: itemDefinition.flatQiPerSec || 0,
+        flatQiPerSecPerAge: itemDefinition.flatQiPerSecPerAge || 0,
+    }
+}
+
 function getQiPerDay() {
     const meditation = gameData.taskData["Meditation"]?.level || 0
     const currentArtLevel = gameData.currentSkill?.level || 0
     const pathBonus = gameData.currentSkill?.baseData.qiBonus || 0
     const city = worldCityData.find(candidate => candidate.id === gameData.currentCity)
     const localRichness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(city)
+    const epiphanyBonus = getEpiphanyMultiplier()
     const legacyQiBonus = 1 + (gameData.rebirthUpgrades?.qi || 0) * 0.08
     return (2 + meditation * 0.05 + currentArtLevel * 0.01)
-        * (1 + pathBonus) * localRichness * legacyQiBonus
+        * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus
         * getMajorEventMultiplier("qiMultiplier")
 }
 
@@ -634,7 +675,8 @@ function gainCultivationQi() {
         if (gameData.realmIndex < cultivationRealms.length - 1) attemptBreakthrough()
         return
     }
-    const qiGained = getQiPerDay() * applySpeed(1)
+    const flatQiGained = (!gameData.paused && isAlive()) ? getFlatQiPerSec() / updateSpeed : 0
+    const qiGained = getQiPerDay() * applySpeed(1) + flatQiGained
     gameData.qi += qiGained
     gameData.totalQi += qiGained
     if (gameData.qi >= getStageQiRequirement()) {
@@ -670,6 +712,7 @@ function addMultipliers() {
 
         task.xpMultipliers.push(task.getMaxLevelMultiplier.bind(task))
         task.xpMultipliers.push(getCultivationFocus)
+        task.xpMultipliers.push(getEquippedXpMultiplier)
         task.xpMultipliers.push(getBindedTaskEffect("Dark influence"))
         task.xpMultipliers.push(getBindedTaskEffect("Demon training"))
 
@@ -741,7 +784,8 @@ function getCultivationFocus() {
     var meditationEffect = getBindedTaskEffect("Meditation")
     var butlerEffect = getBindedItemEffect("Butler")
     const legacyStudyBonus = 1 + (gameData.rebirthUpgrades?.study || 0) * 0.08
-    return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect() * legacyStudyBonus
+    const practiceBonus = 1 + getEquippedItemStat("practiceMultiplier")
+    return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect() * legacyStudyBonus * practiceBonus
 }
 
 function getEvil() {
@@ -1112,12 +1156,7 @@ function addInventoryItem(itemDefinition, fromHunt = false) {
         description: itemDefinition.description,
         tier: itemDefinition.tier,
         sellPrice: itemDefinition.sellPrice,
-        stats: {
-            strength: itemDefinition.strength,
-            vitality: itemDefinition.vitality,
-            dodge: itemDefinition.dodge,
-            maxAge: itemDefinition.lifespan,
-        },
+        stats: getItemStatObject(itemDefinition),
         equipped: false,
     }
     gameData.inventory.push(item)
@@ -1306,17 +1345,17 @@ function buyMarketOffer(offerId) {
 
 function initializeMarket() {
     const currentOffers = gameData.marketRefreshAt > Date.now()
-        ? gameData.marketOffers.slice(0, 10)
+        ? gameData.marketOffers.slice(0, maxMarketOffers)
         : []
-    if (currentOffers.length === 10) return
+    if (currentOffers.length === maxMarketOffers) return
     const previousItems = new Set(gameData.marketOffers.map(offer => offer.itemName))
     const availableItems = huntItemData.filter(item => !previousItems.has(item.name))
-    const pool = availableItems.length >= 10 - currentOffers.length
+    const pool = availableItems.length >= maxMarketOffers - currentOffers.length
         ? availableItems
         : huntItemData.filter(item => !currentOffers.some(offer => offer.itemName === item.name))
     const additionalOffers = [...pool]
         .sort(() => Math.random() - 0.5)
-        .slice(0, 10 - currentOffers.length)
+        .slice(0, maxMarketOffers - currentOffers.length)
         .map(item => ({id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, itemName: item.name, purchased: false}))
     gameData.marketOffers = currentOffers.concat(additionalOffers)
     if (!currentOffers.length) gameData.marketRefreshAt = Date.now() + marketRefreshInterval
@@ -1359,7 +1398,7 @@ function renderMarketItems() {
         title.textContent = item.name
         const description = document.createElement("p")
         description.className = "market-item-description"
-        description.textContent = `${item.description} ${formatItemStats({strength: item.strength, vitality: item.vitality, dodge: item.dodge, maxAge: item.lifespan})}`
+        description.textContent = `${item.description} ${formatItemStats(getItemStatObject(item))}`
         const detailsButton = document.createElement("button")
         detailsButton.className = "w3-button market-item-details-button"
         detailsButton.type = "button"
@@ -1423,12 +1462,7 @@ function openMarketItemDetails(itemName) {
     description.textContent = item.description
     const stats = document.createElement("p")
     stats.className = "item-details-stats"
-    stats.textContent = formatItemStats({
-        strength: item.strength,
-        vitality: item.vitality,
-        dodge: item.dodge,
-        maxAge: item.lifespan,
-    })
+    stats.textContent = formatItemStats(getItemStatObject(item))
     content.append(heading, description, stats)
     document.getElementById("marketItemDetailsDialog").showModal()
 }
@@ -1448,10 +1482,24 @@ function toggleEquipItem(itemId) {
 }
 
 function formatItemStats(stats) {
+    if (!stats) return ""
+    const perAge = stats.flatQiPerSecPerAge || 0
+    const age = daysToYears(gameData.days)
     return Object.entries(stats).map(([name, value]) => {
         if (!value) return null
         if (name === "dodge") return `${name}: +${Math.round(value * 100)}%`
         if (name === "maxAge") return `lifespan: +${value} years`
+        if (name === "practiceMultiplier") return `practice multiplier: +${Math.round(value * 100)}%`
+        if (name === "xpMultiplier") return `XP multiplier: +${Math.round(value * 100)}%`
+        if (name === "epiphany") return `Epiphany: +${Math.round(value * 100)}%`
+        if (name === "flatQiPerSec") {
+            return perAge
+                ? `flat Qi/sec: +${format(value + perAge * age)} (${value} + ${perAge}/age)`
+                : `flat Qi/sec: +${format(value)}`
+        }
+        if (name === "flatQiPerSecPerAge") {
+            return stats.flatQiPerSec ? null : `flat Qi/sec: +${perAge}/age`
+        }
         return `${name}: +${value}`
     }).filter(Boolean).join(", ")
 }
@@ -2118,7 +2166,7 @@ function updateTaskRows() {
             : "Every selected path has the same daily cultivation upkeep."
 
         var skipSkillElement = row.getElementsByClassName("skipSkill")[0]
-        skipSkillElement.style.display = task instanceof Skill && autoLearnElement.checked ? "block" : "none"
+        skipSkillElement.style.display = task instanceof Skill && autoLearnElement.checked ? "table-cell" : "none"
 
         if (task instanceof Job) {
             const incomeElement = valueElement.getElementsByClassName("income")[0]
@@ -2215,6 +2263,8 @@ function toggleAnchoredInfo(button, dialog) {
 
     const positionDialog = () => {
         const triggerRect = button.getBoundingClientRect()
+        dialog.style.right = "auto"
+        dialog.style.bottom = "auto"
         dialog.style.left = "12px"
         dialog.style.top = "12px"
         const dialogRect = dialog.getBoundingClientRect()
@@ -2279,7 +2329,7 @@ function updateHeaderRows(categories) {
         var maxLevelElement = headerRow.getElementsByClassName("maxLevel")[0]
         gameData.rebirthOneCount > 0 ? maxLevelElement.classList.remove("hidden") : maxLevelElement.classList.add("hidden")
         var skipSkillElement = headerRow.getElementsByClassName("skipSkill")[0]
-        skipSkillElement.style.display = categories == skillCategories && autoLearnElement.checked ? "block" : "none"
+        skipSkillElement.style.display = categories == skillCategories && autoLearnElement.checked ? "table-cell" : "none"
     }
 }
 
@@ -2313,8 +2363,14 @@ function updateText() {
     document.getElementById("qiDisplay").textContent = format(Number(cultivationProfile.qi.toFixed(1)))
     document.getElementById("daoDisplay").textContent = format(cultivationProfile.daoInsight)
     document.getElementById("stageDisplay").textContent = gameData.stage
-    document.getElementById("qiRateDisplay").textContent =
-        format(Number((gameData.stage >= 12 ? 0 : getQiPerDay()).toFixed(2)))
+    const flatQiPerSec = gameData.stage >= 12 ? 0 : getFlatQiPerSec()
+    const qiRateText = format(Number((gameData.stage >= 12 ? 0 : getQiPerDay()).toFixed(2)))
+    document.getElementById("qiRateDisplay").textContent = flatQiPerSec > 0
+        ? `${qiRateText} (+${format(flatQiPerSec)}/s)`
+        : qiRateText
+    const epiphanyPercent = Math.round(getEquippedItemStat("epiphany") * 100)
+    const epiphanyDisplay = document.getElementById("epiphanyDisplay")
+    if (epiphanyDisplay) epiphanyDisplay.textContent = `+${epiphanyPercent}%`
     document.getElementById("realmProgress").style.width = cultivationProfile.progress + "%"
     const attributes = getAttributes()
     document.getElementById("strengthDisplay").textContent = format(attributes.strength)
@@ -2546,6 +2602,17 @@ function closeQiRichnessInfo() {
     document.getElementById("qiRichnessDialog").close()
 }
 
+function toggleEpiphanyInfo(button) {
+    const epiphanyPercent = Math.round(getEquippedItemStat("epiphany") * 100)
+    const flatQiPerSec = getFlatQiPerSec()
+    const description = document.getElementById("epiphanyDialogDescription")
+    if (description) {
+        description.textContent = `Epiphany increases your Qi per day by a percentage (compounded with Qi Richness). Current bonus: +${epiphanyPercent}%.`
+            + (flatQiPerSec > 0 ? ` Equipped flat Qi/sec: +${format(flatQiPerSec)}/s.` : "")
+    }
+    toggleAnchoredInfo(button, document.getElementById("epiphanyDialog"))
+}
+
 function toggleHuntDropsInfo(button, enemy) {
     const dialog = document.getElementById("huntDropsDialog")
     if (dialog.open) {
@@ -2567,6 +2634,8 @@ function toggleHuntDropsInfo(button, enemy) {
 
     const positionDialog = () => {
         const triggerRect = button.getBoundingClientRect()
+        dialog.style.right = "auto"
+        dialog.style.bottom = "auto"
         dialog.style.left = "12px"
         dialog.style.top = "12px"
         const dialogRect = dialog.getBoundingClientRect()
@@ -2987,14 +3056,24 @@ function validateGameSave(data) {
     if ("marketRefreshAt" in data && (!Number.isFinite(data.marketRefreshAt) || data.marketRefreshAt < 0)) {
         throw new Error("The save has an invalid market refresh time.")
     }
-    if ("marketOffers" in data && (!Array.isArray(data.marketOffers) || data.marketOffers.length > 10
+    if ("marketOffers" in data && (!Array.isArray(data.marketOffers) || data.marketOffers.length > maxMarketOffers
         || data.marketOffers.some(offer => !isRecord(offer) || typeof offer.id !== "string"
             || !huntItemData.some(item => item.name === offer.itemName)
             || ("purchased" in offer && typeof offer.purchased !== "boolean"))
         || new Set(data.marketOffers.map(offer => offer.itemName)).size !== data.marketOffers.length)) {
         throw new Error("The save has invalid market offers.")
     }
-    const attributeNames = ["strength", "vitality", "dodge", "maxAge"]
+    const attributeNames = [
+        "strength",
+        "vitality",
+        "dodge",
+        "maxAge",
+        "practiceMultiplier",
+        "xpMultiplier",
+        "epiphany",
+        "flatQiPerSec",
+        "flatQiPerSecPerAge",
+    ]
     if ("inventory" in data && (!Array.isArray(data.inventory)
         || data.inventory.filter(item => item?.equipped === true).length > maxEquippedItems
         || data.inventory.some(item =>
@@ -3232,6 +3311,11 @@ function normalizeGameSave(data) {
                     vitality: Number.isFinite(stats.vitality) ? stats.vitality : 0,
                     dodge: Number.isFinite(stats.dodge) ? stats.dodge : 0,
                     maxAge: Number.isFinite(stats.maxAge) ? stats.maxAge : 0,
+                    practiceMultiplier: Number.isFinite(stats.practiceMultiplier) ? stats.practiceMultiplier : 0,
+                    xpMultiplier: Number.isFinite(stats.xpMultiplier) ? stats.xpMultiplier : 0,
+                    epiphany: Number.isFinite(stats.epiphany) ? stats.epiphany : 0,
+                    flatQiPerSec: Number.isFinite(stats.flatQiPerSec) ? stats.flatQiPerSec : 0,
+                    flatQiPerSecPerAge: Number.isFinite(stats.flatQiPerSecPerAge) ? stats.flatQiPerSecPerAge : 0,
                 },
                 tier: typeof item.tier === "string" ? item.tier : definition.tier,
                 sellPrice: Number.isFinite(item.sellPrice) && item.sellPrice >= 0 ? item.sellPrice : definition.sellPrice,
@@ -3267,7 +3351,7 @@ function normalizeGameSave(data) {
                 || offeredItems.has(offer.itemName)) return false
             offeredItems.add(offer.itemName)
             return {...offer, purchased: offer.purchased === true}
-        }).slice(0, 10)
+        }).slice(0, maxMarketOffers)
         if (normalized.marketOffers.length !== data.marketOffers.length) markRepaired()
     }
     if (normalized.activeEventId !== null
@@ -3378,13 +3462,17 @@ function configureResponsiveLayout() {
     const mobileActions = status.querySelector(".mobile-actions")
     const mobileAttributes = status.querySelector(".mobile-attributes")
     const qiRichness = sidebar.querySelector(".sidebar-qi-richness")
+    const epiphany = sidebar.querySelector(".sidebar-epiphany")
     const eventReadout = sidebar.querySelector(".sidebar-event-readout")
     const qiRichnessParent = qiRichness.parentNode
     const qiRichnessNextSibling = qiRichness.nextSibling
+    const epiphanyParent = epiphany.parentNode
+    const epiphanyNextSibling = epiphany.nextSibling
     const eventReadoutParent = eventReadout.parentNode
     const eventReadoutNextSibling = eventReadout.nextSibling
     const restoreQiRichness = () => {
         qiRichnessParent.insertBefore(qiRichness, qiRichnessNextSibling)
+        epiphanyParent.insertBefore(epiphany, epiphanyNextSibling)
         eventReadoutParent.insertBefore(eventReadout, eventReadoutNextSibling)
     }
     const moveRealmCard = () => {
@@ -3396,7 +3484,7 @@ function configureResponsiveLayout() {
             sidebar.insertBefore(mobileActions, mobileAge.nextSibling)
             status.classList.add("landscape-status-hidden")
         } else if (window.matchMedia("(max-width: 760px)").matches) {
-            status.append(mobileAge, mobileActions, realmCard, mobileAttributes, qiRichness, eventReadout)
+            status.append(mobileAge, mobileActions, realmCard, mobileAttributes, qiRichness, epiphany, eventReadout)
             status.classList.remove("landscape-status-hidden")
         } else {
             restoreQiRichness()
@@ -3434,7 +3522,7 @@ function configureMajorEventDialog() {
     const dialog = document.getElementById("majorEventDialog")
     dialog.addEventListener("click", closeMajorEvent)
     dialog.addEventListener("close", () => {
-        showToast("Event details are available from the ! below Qi Richness.")
+        showToast("Event details are available from the ! beside Event.")
     })
 }
 
