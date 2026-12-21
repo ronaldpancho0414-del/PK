@@ -1052,6 +1052,7 @@ function updateHuntTimer() {
     if (!activeHuntStartedAt) activeHuntStartedAt = Date.now()
     if (gameData.paused) {
         if (huntPausedAt === null) huntPausedAt = Date.now()
+        updateHuntProgressLabel(selected)
         return
     }
     if (huntPausedAt !== null) {
@@ -1059,12 +1060,25 @@ function updateHuntTimer() {
         huntPausedAt = null
     }
     const elapsed = (Date.now() - activeHuntStartedAt) / 1000
+    updateHuntProgressLabel(selected, elapsed)
     const remaining = Math.max(0, selected.durationSec - elapsed)
     if (remaining <= 0) {
         activeHuntStartedAt = 0
         resolveHuntBattle(selected)
         if (gameData.selectedEnemy) activeHuntStartedAt = Date.now()
     }
+}
+
+function updateHuntProgressLabel(enemy, elapsed) {
+    const label = document.getElementById("cityProgressLabel")
+    if (!enemy || !activeHuntStartedAt) {
+        label.textContent = "0/100%"
+        return
+    }
+    const effectiveNow = gameData.paused && huntPausedAt !== null ? huntPausedAt : Date.now()
+    const fightElapsed = elapsed ?? Math.max(0, (effectiveNow - activeHuntStartedAt) / 1000)
+    const progress = Math.min(100, Math.max(1, Math.ceil(fightElapsed / enemy.durationSec * 100)))
+    label.textContent = `${progress}/100%`
 }
 
 function recoverFromHunt() {
@@ -1441,8 +1455,7 @@ function updateTravelReadout() {
         || Boolean(gameData.travelDestination) || gameData.playerHp <= 0
     document.getElementById("huntOverlay").classList.toggle("hidden", !huntPanelOpen)
     document.getElementById("huntCityName").textContent = city.name
-    document.getElementById("cityProgressLabel").textContent =
-        `${Math.round(getCityProgress(city) / 3 * 100)}/100%`
+    updateHuntProgressLabel(enemyData.find(enemy => enemy.name === gameData.selectedEnemy))
 }
 
 function renderCityDetails(cityId) {
@@ -1497,24 +1510,32 @@ function renderCityDetails(cityId) {
         glyph.setAttribute("aria-hidden", "true")
         icon.appendChild(glyph)
         const enemyName = document.createElement("span")
+        enemyName.className = "hunt-enemy-name"
         enemyName.textContent = enemy.name
-        title.append(icon, enemyName)
-        const details = document.createElement("p")
-        details.textContent = `HP ${enemy.hp} · damage ${enemy.damage} · reward ${format(enemy.reward)} stones · ${enemy.durationSec}s`
-        const drops = document.createElement("p")
-        drops.textContent = `Rare drop chance: 0.1%–1.8% · possible: ${enemy.drops.join(", ")}`
-        const actions = document.createElement("div")
-        actions.className = "hunt-actions"
         const huntButton = document.createElement("button")
-        huntButton.className = "w3-button"
-        huntButton.textContent = hunting ? "Cancel Hunt" : "Hunt"
+        huntButton.className = "w3-button hunt-action-button"
+        huntButton.type = "button"
+        const fullButtonLabel = document.createElement("span")
+        fullButtonLabel.className = "hunt-action-label-full"
+        fullButtonLabel.textContent = hunting ? "Cancel Hunt" : "Hunt"
+        const mobileButtonLabel = document.createElement("span")
+        mobileButtonLabel.className = "hunt-action-label-mobile"
+        mobileButtonLabel.setAttribute("aria-hidden", "true")
+        mobileButtonLabel.textContent = hunting ? "Can" : "Hunt"
+        huntButton.append(fullButtonLabel, mobileButtonLabel)
         huntButton.disabled = !canHunt
         huntButton.setAttribute("aria-label", hunting ? `Cancel hunting ${enemy.name}` : `Hunt ${enemy.name}`)
         huntButton.onclick = event => {
             event.stopPropagation()
             if (canHunt) selectHuntEnemy(enemy.name)
         }
-        actions.append(huntButton)
+        title.append(icon, enemyName, huntButton)
+        const details = document.createElement("p")
+        details.textContent = `HP ${enemy.hp} · damage ${enemy.damage} · reward ${format(enemy.reward)} stones · ${enemy.durationSec}s`
+        const drops = document.createElement("p")
+        drops.textContent = `Rare drop chance: 0.1%–1.8% · possible: ${enemy.drops.join(", ")}`
+        const actions = document.createElement("div")
+        actions.className = "hunt-actions"
         if (!unlocked) {
             const requirement = document.createElement("span")
             requirement.className = "muted"

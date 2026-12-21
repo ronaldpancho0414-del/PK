@@ -605,7 +605,6 @@ input[type="checkbox"] {
 
 .hunt-card {
     position: relative;
-    padding-top: 44px;
 }
 
 .hunt-card-actionable {
@@ -615,10 +614,21 @@ input[type="checkbox"] {
 .hunt-card-title,
 .inventory-card-title {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 9px;
     color: #e8d59f;
     font-weight: 700;
+}
+
+.hunt-card-title {
+    width: 100%;
+}
+
+.hunt-enemy-name {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
 }
 
 .hunt-icon {
@@ -647,15 +657,12 @@ input[type="checkbox"] {
 }
 
 .hunt-card .hunt-actions {
-    position: absolute;
-    z-index: 1;
-    top: 8px;
-    right: 8px;
-    display: grid;
-    justify-items: end;
+    display: flex;
+    align-items: center;
 }
 
-.hunt-card .hunt-actions .w3-button {
+.hunt-card .hunt-action-button {
+    flex: 0 0 auto;
     min-width: 82px;
     min-height: 30px;
     padding: 4px 8px;
@@ -665,11 +672,15 @@ input[type="checkbox"] {
     font: 700 10px/1.2 system-ui, sans-serif;
 }
 
-.hunt-card .hunt-actions .w3-button:disabled {
+.hunt-card .hunt-action-button:disabled {
     border-color: var(--line);
     color: var(--muted);
     background: var(--panel-deep);
     cursor: not-allowed;
+}
+
+.hunt-action-label-mobile {
+    display: none;
 }
 
 .hunt-card .hunt-actions .muted {
@@ -2406,7 +2417,7 @@ textarea:focus-visible {
 
     .hunt-card {
         gap: 6px;
-        padding: 44px 8px 8px;
+        padding: 8px;
         border-radius: 4px;
     }
 
@@ -2466,11 +2477,19 @@ textarea:focus-visible {
         font-size: 14px;
     }
 
-    .hunt-actions .w3-button {
-        width: 100%;
-        min-height: 34px;
-        padding: 5px;
+    .hunt-card .hunt-action-button {
+        min-width: 0;
+        min-height: 28px;
+        padding: 4px 7px;
         font-size: 10px;
+    }
+
+    .hunt-action-label-full {
+        display: none;
+    }
+
+    .hunt-action-label-mobile {
+        display: inline;
     }
 
     .inventory-heading {
@@ -3070,8 +3089,13 @@ textarea:focus-visible {
     }
 
     .hunt-overlay {
-        inset: 56px 8px 8px;
-        width: auto;
+        top: 50%;
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: calc(100% - 16px);
+        height: calc(100% - 16px);
+        transform: translate(-50%, -50%);
         padding: 8px;
     }
 
@@ -3087,10 +3111,24 @@ textarea:focus-visible {
     }
 }
 
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1400px) {
+    .world-screen-active .content-panel {
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+    }
+
     .world-map {
         height: 100%;
         min-height: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .world-map::before {
+        display: none;
     }
 
     .city-node {
@@ -3113,13 +3151,55 @@ textarea:focus-visible {
 
     .map-actions {
         top: 8px;
-        right: 8px;
+        right: auto;
+        left: 50%;
+        width: max-content;
+        max-width: none;
+        transform: translateX(-50%);
+    }
+
+    .map-actions summary {
+        width: max-content;
+        min-height: 34px;
+        padding: 4px 12px;
+        justify-content: center;
+        font-size: 10px;
     }
 
     .hunt-overlay {
-        inset: 52px 8px 8px auto;
-        width: min(440px, 58%);
+        top: 50%;
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: min(440px, calc(100% - 16px));
+        height: calc(100% - 56px);
+        transform: translate(-50%, -50%);
         padding: 7px;
+    }
+
+    .hunt-card {
+        gap: 6px;
+        padding: 7px;
+    }
+
+    .hunt-card-title {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .hunt-card .hunt-action-button {
+        min-width: 0;
+        min-height: 28px;
+        padding: 4px 7px;
+        font-size: 10px;
+    }
+
+    .hunt-action-label-full {
+        display: none;
+    }
+
+    .hunt-action-label-mobile {
+        display: inline;
     }
 
     #huntList {
