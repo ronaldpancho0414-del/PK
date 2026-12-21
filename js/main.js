@@ -30,6 +30,7 @@ var gameData = {
     lastLoggedYear: 14,
     huntCount: 0,
     playerHp: 300,
+    recoveryUntil: 0,
     selectedEnemy: null,
     currentCity: "mortal-village",
     travelDestination: null,
@@ -42,10 +43,12 @@ var gameData = {
         "cloudveil-summit": 0,
         "heavenly-capital": 0,
     },
-    autoRecover: false,
     marketOffers: [],
     marketRefreshAt: 0,
     autoSellDuplicates: true,
+    activeEventId: null,
+    eventStartedAtDay: 0,
+    eventEndsAtDay: 0,
 }
 
 var tempData = {}
@@ -68,6 +71,12 @@ const saveFormatName = "cultivation-chronicles-save"
 const saveFormatVersion = 1
 const maxEquippedItems = 10
 const maxRebirthUpgradeLevel = 5
+const spiritStoneEarningsMultiplier = 0.25
+const firstMajorEventDay = 365 * 17
+const majorEventInterval = 365 * 3
+const huntRecoveryDurationMs = 15 * 1000
+const basePathUpkeep = 0.25
+const jobUpkeepRate = 0.1
 const marketRefreshInterval = 60 * 60 * 1000
 const mobileLayoutQuery = "(max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
 const landscapeMobileQuery = "(orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
@@ -82,6 +91,83 @@ let lastHuntUiUpdate = 0
 let lastMarketUiUpdate = 0
 let lastRenderedHuntStrength = null
 let lastHuntingUnlocked = null
+
+const majorEventData = [
+    {
+        id: "rice-shortage",
+        name: "Rice Shortage",
+        description: "Poor harvests have made food scarce. The cost of keeping a worker or cultivator fed has risen.",
+        summary: "Upkeep +100%",
+        upkeepMultiplier: 2,
+    },
+    {
+        id: "harvest-surplus",
+        name: "Harvest Surplus",
+        description: "A generous harvest has filled local granaries. Food costs fall, and ordinary work is more profitable.",
+        summary: "Upkeep -50%, job income +10%",
+        upkeepMultiplier: 0.5,
+        jobIncomeMultiplier: 1.1,
+    },
+    {
+        id: "spirit-vein-surge",
+        name: "Spirit Vein Surge",
+        description: "A pulse of rich qi flows through the land, aiding cultivation and making every path more rewarding.",
+        summary: "Qi/day +25%, path XP +10%",
+        qiMultiplier: 1.25,
+        skillXpMultiplier: 1.1,
+    },
+    {
+        id: "qi-drought",
+        name: "Qi Drought",
+        description: "The local spirit veins have weakened. Cultivators gather qi more slowly until the flow returns.",
+        summary: "Qi/day -20%",
+        qiMultiplier: 0.8,
+    },
+    {
+        id: "work-stoppage",
+        name: "Work Stoppage",
+        description: "Disruptions across the region slow job training and reduce the day's wages.",
+        summary: "Job XP -20%, job income -10%",
+        jobXpMultiplier: 0.8,
+        jobIncomeMultiplier: 0.9,
+    },
+    {
+        id: "dao-epiphany",
+        name: "Dao Epiphany",
+        description: "A rare moment of clarity sharpens every path and brings the surrounding qi into harmony.",
+        summary: "Path XP +30%, Qi/day +10%",
+        skillXpMultiplier: 1.3,
+        qiMultiplier: 1.1,
+    },
+    {
+        id: "beast-migration",
+        name: "Beast Migration",
+        description: "Beasts roam farther in search of food. Hunts yield more stones, but workers face higher upkeep.",
+        summary: "Hunt rewards +25%, upkeep +20%",
+        huntRewardMultiplier: 1.25,
+        upkeepMultiplier: 1.2,
+    },
+]
+
+const taskEffectDetails = {
+    "Concentration": "Adds skill XP. It does not increase job XP or job income.",
+    "Productivity": "Adds job XP. It does not increase job income.",
+    "Bargaining": "Reduces residence and treasure upkeep costs.",
+    "Meditation": "Adds XP to all jobs and skills, and increases Qi/day by 0.05 per level. Any selected skill also adds 0.01 base Qi/day per level.",
+    "Strength": "Adds 1 combat Strength per level and increases military job income by 1% per level.",
+    "Battle tactics": "Adds military job XP and gives 0.1 percentage points of dodge per level.",
+    "Muscle memory": "Adds XP when training Strength.",
+    "Mana control": "Adds XP to jobs in the Formation & Alchemy Hall.",
+    "Immortality": "Increases your lifespan multiplier.",
+    "Time warping": "Increases game speed while time dilation is enabled.",
+    "Super immortality": "Increases your lifespan multiplier.",
+    "Dark influence": "Adds XP to all jobs and skills.",
+    "Evil control": "Increases Demonic Qi gained between rebirths.",
+    "Intimidation": "Reduces residence and treasure upkeep costs.",
+    "Demon training": "Adds XP to all jobs and skills.",
+    "Blood meditation": "Increases Demonic Qi gained between rebirths.",
+    "Demon's wealth": "Increases income from your current job.",
+}
 
 const permanentUnlocks = ["Scheduling", "Shop", "Automation", "Quick task display"]
 
@@ -469,6 +555,90 @@ function getQiPerDay() {
     const legacyQiBonus = 1 + (gameData.rebirthUpgrades?.qi || 0) * 0.08
     return (2 + meditation * 0.05 + currentArtLevel * 0.01)
         * (1 + pathBonus) * localRichness * legacyQiBonus
+        * getMajorEventMultiplier("qiMultiplier")
+}
+
+function getCurrentMajorEvent() {
+    return majorEventData.find(event => event.id === gameData.activeEventId) || null
+}
+
+function getMajorEventMultiplier(effect) {
+    return getCurrentMajorEvent()?.[effect] || 1
+}
+
+function getMajorEventEffectSummary(event = getCurrentMajorEvent()) {
+    return event?.summary || "No active event"
+}
+
+function getTaskUpkeep(task) {
+    const baseUpkeep = task instanceof Job
+        ? task.getIncome() * jobUpkeepRate
+        : basePathUpkeep
+    return baseUpkeep * getMajorEventMultiplier("upkeepMultiplier")
+}
+
+function startMajorEvent(startDay) {
+    const previousEventId = gameData.activeEventId
+    const candidates = majorEventData.filter(event => event.id !== previousEventId)
+    const event = candidates[Math.floor(Math.random() * candidates.length)]
+    if (!event) throw new Error("No major cultivation events are configured.")
+    gameData.activeEventId = event.id
+    gameData.eventStartedAtDay = startDay
+    gameData.eventEndsAtDay = startDay + majorEventInterval
+    addStoryEntry(`Major event: ${event.name}. ${event.description} Effect: ${event.summary}.`, true, "event")
+    showMajorEvent(event)
+    updateMajorEventReadout()
+}
+
+function advanceMajorEvents() {
+    if (gameData.days < firstMajorEventDay) return
+    if (!getCurrentMajorEvent()) {
+        const eventStart = firstMajorEventDay
+            + Math.floor((gameData.days - firstMajorEventDay) / majorEventInterval) * majorEventInterval
+        startMajorEvent(eventStart)
+        return
+    }
+    while (gameData.days >= gameData.eventEndsAtDay) {
+        startMajorEvent(gameData.eventEndsAtDay)
+    }
+}
+
+function showMajorEvent(event) {
+    const dialog = document.getElementById("majorEventDialog")
+    document.getElementById("majorEventDialogTitle").textContent = event.name
+    document.getElementById("majorEventDialogDescription").textContent = event.description
+    document.getElementById("majorEventDialogEffect").textContent = `Effect: ${event.summary}.`
+    document.getElementById("majorEventDialogDuration").textContent =
+        `This event lasts 3 years, until age ${daysToYears(gameData.eventEndsAtDay)}.`
+    if (!dialog.open) dialog.showModal()
+}
+
+function closeMajorEvent() {
+    const dialog = document.getElementById("majorEventDialog")
+    if (dialog.open) dialog.close()
+}
+
+function showMajorEventInfo() {
+    const event = getCurrentMajorEvent()
+    if (!event) {
+        showEffectInfo(
+            "Major events",
+            `The first random event begins at age 17. New events appear every 3 years. Next event at age ${daysToYears(firstMajorEventDay)}.`,
+        )
+        return
+    }
+    const daysRemaining = Math.ceil(Math.max(0, gameData.eventEndsAtDay - gameData.days))
+    const yearsRemaining = (daysRemaining / 365).toFixed(1)
+    showEffectInfo(
+        event.name,
+        `${event.description} Effect: ${event.summary}. Lasts until age ${daysToYears(gameData.eventEndsAtDay)} (${daysRemaining} days, ${yearsRemaining} years remaining).`,
+    )
+}
+
+function updateMajorEventReadout() {
+    const event = getCurrentMajorEvent()
+    document.getElementById("majorEventStatus").textContent = event?.name || "Next at age 17"
+    document.getElementById("majorEventEffect").textContent = getMajorEventEffectSummary(event)
 }
 
 function gainCultivationQi() {
@@ -631,6 +801,8 @@ function getExpense() {
     for (misc of gameData.currentMisc) {
         expense += misc.getExpense()
     }
+    expense += getTaskUpkeep(gameData.currentJob)
+    expense += getTaskUpkeep(gameData.currentSkill)
     return expense
 }
 
@@ -661,8 +833,8 @@ function setTab(element, selectedTab) {
     if (activeButton) activeButton.classList.add("w3-blue-gray")
 }
 
-function addStoryEntry(message, shouldRender = true) {
-    gameData.storyLog.unshift({year: daysToYears(gameData.days), message})
+function addStoryEntry(message, shouldRender = true, type = "story") {
+    gameData.storyLog.unshift({year: daysToYears(gameData.days), message, type})
     gameData.storyLog.length = Math.min(gameData.storyLog.length, 100)
     if (shouldRender) renderLogs()
     persistLogsSoon()
@@ -932,7 +1104,6 @@ function isCityUnlocked(city) {
 function updateHuntVisibility() {
     const unlocked = isHuntingUnlocked()
     const automationUnlocked = !document.getElementById("settingsAutomation").classList.contains("hidden")
-    document.getElementById("autoRecoverSettingWrap").classList.toggle("hidden", !unlocked)
     document.getElementById("automationSettingsPanel").classList.toggle("hidden", !unlocked && !automationUnlocked)
     if (lastHuntingUnlocked === false && unlocked) {
         showToast("Hunting is available! Check each beast's requirements on the map.")
@@ -943,8 +1114,9 @@ function updateHuntVisibility() {
 function addInventoryItem(itemDefinition, fromHunt = false) {
     if (fromHunt && gameData.autoSellDuplicates
         && gameData.inventory.some(item => item.name === itemDefinition.name)) {
-        gameData.coins += itemDefinition.sellPrice
-        return {name: itemDefinition.name, sold: true, sellPrice: itemDefinition.sellPrice}
+        const sellPrice = getSellPrice(itemDefinition)
+        gameData.coins += sellPrice
+        return {name: itemDefinition.name, sold: true, sellPrice}
     }
     const item = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -962,6 +1134,11 @@ function addInventoryItem(itemDefinition, fromHunt = false) {
     }
     gameData.inventory.push(item)
     return {...item, sold: false}
+}
+
+function getSellPrice(item) {
+    const basePrice = item.sellPrice || huntItemData.find(entry => entry.name === item.name)?.sellPrice || 1
+    return Math.max(1, Math.floor(basePrice * spiritStoneEarningsMultiplier))
 }
 
 function selectHuntEnemy(enemyName) {
@@ -1000,7 +1177,11 @@ function resolveHuntBattle(enemy) {
     gameData.playerHp = Math.max(0, Math.min(stats.maxHealth, playerHealth))
     const victorious = enemyHealth <= 0 && gameData.playerHp > 0
     if (victorious) {
-        const stones = Math.round(enemy.reward * (1 + gameData.realmIndex * 0.2))
+        const stones = Math.max(1, Math.round(
+            enemy.reward * (1 + gameData.realmIndex * 0.2)
+            * spiritStoneEarningsMultiplier
+            * getMajorEventMultiplier("huntRewardMultiplier"),
+        ))
         gameData.coins += stones
         awardCityProgress()
         const candidates = huntItemData.filter(item => enemy.drops.includes(item.name))
@@ -1020,6 +1201,7 @@ function resolveHuntBattle(enemy) {
         })
     } else {
         gameData.playerHp = 0
+        gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
         gameData.selectedEnemy = null
         activeHuntStartedAt = 0
         huntPausedAt = null
@@ -1027,10 +1209,9 @@ function resolveHuntBattle(enemy) {
             result: "defeat",
             year: daysToYears(gameData.days),
             enemy: enemy.name,
-            message: `Defeat against ${enemy.name} after ${rounds} rounds. You lost your remaining ${format(startingPlayerHealth)} HP and must recover before hunting again.`,
+            message: `Defeat against ${enemy.name} after ${rounds} rounds. You lost your remaining ${format(startingPlayerHealth)} HP. Automatic revival begins and restores you in 15 seconds.`,
             item: null,
         })
-        if (gameData.autoRecover) gameData.playerHp = getAttributes().maxHealth
     }
     renderHunting()
     renderInventory()
@@ -1069,20 +1250,49 @@ function updateHuntTimer() {
     }
 }
 
+function animateHuntProgress() {
+    updateHuntRecovery()
+    updateHuntTimer()
+    window.requestAnimationFrame(animateHuntProgress)
+}
+
+function updateHuntRecovery() {
+    const status = document.getElementById("revivalStatus")
+    if (gameData.playerHp > 0) {
+        status.classList.add("hidden")
+        status.textContent = ""
+        return
+    }
+    if (!gameData.recoveryUntil) gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
+    const remaining = gameData.recoveryUntil - Date.now()
+    if (remaining <= 0) {
+        recoverFromHunt()
+        return
+    }
+    status.textContent = `Reviving... ${Math.ceil(remaining / 1000)}s`
+    status.classList.remove("hidden")
+}
+
 function updateHuntProgressLabel(enemy, elapsed) {
     const label = document.getElementById("cityProgressLabel")
     if (!enemy || !activeHuntStartedAt) {
         label.textContent = "0/100%"
+        label.title = ""
         return
     }
     const effectiveNow = gameData.paused && huntPausedAt !== null ? huntPausedAt : Date.now()
     const fightElapsed = elapsed ?? Math.max(0, (effectiveNow - activeHuntStartedAt) / 1000)
     const progress = Math.min(100, Math.max(1, Math.ceil(fightElapsed / enemy.durationSec * 100)))
     label.textContent = `${progress}/100%`
+    label.title = gameData.paused ? "Hunt progress is paused with the game." : ""
 }
 
 function recoverFromHunt() {
     gameData.playerHp = getAttributes().maxHealth
+    gameData.recoveryUntil = 0
+    const status = document.getElementById("revivalStatus")
+    status.classList.add("hidden")
+    status.textContent = ""
     gameData.selectedEnemy = null
     activeHuntStartedAt = 0
     huntPausedAt = null
@@ -1451,8 +1661,7 @@ function updateTravelReadout() {
             : `Travel · ${getTravelDays(currentCity, city)} days`
     }
     travelButton.disabled = !isCityUnlocked(city)
-        || city.id === gameData.currentCity && Boolean(gameData.travelDestination)
-        || Boolean(gameData.travelDestination) || gameData.playerHp <= 0
+        || Boolean(gameData.travelDestination)
     document.getElementById("huntOverlay").classList.toggle("hidden", !huntPanelOpen)
     document.getElementById("huntCityName").textContent = city.name
     updateHuntProgressLabel(enemyData.find(enemy => enemy.name === gameData.selectedEnemy))
@@ -1467,6 +1676,10 @@ function renderCityDetails(cityId) {
                 huntPanelOpen = true
                 renderHunting()
             }
+        } else if (gameData.playerHp <= 0) {
+            huntPanelOpen = true
+            renderHunting()
+            showToast("You will recover automatically in 15 seconds.")
         } else {
             travelToCity(city.id)
         }
@@ -1475,7 +1688,6 @@ function renderCityDetails(cityId) {
 
     const huntList = document.getElementById("huntList")
     huntList.replaceChildren()
-    document.getElementById("huntRecovery").classList.toggle("hidden", gameData.playerHp > 0)
     const enemies = city.enemies.map(name => enemyData.find(enemy => enemy.name === name)).filter(Boolean)
     if (!isCityUnlocked(city)) {
         const locked = document.createElement("p")
@@ -1591,7 +1803,7 @@ function renderInventory() {
         equipButton.onclick = () => toggleEquipItem(item.id)
         const sellButton = document.createElement("button")
         sellButton.className = "w3-button sell-button"
-        sellButton.textContent = `Sell · ${item.sellPrice || huntItemData.find(entry => entry.name === item.name)?.sellPrice || 1}`
+        sellButton.textContent = `Sell · ${getSellPrice(item)}`
         sellButton.onclick = () => sellInventoryItem(item.id)
         actions.append(equipButton, sellButton)
         card.append(title, description, actions)
@@ -1604,7 +1816,7 @@ function sellInventoryItem(itemId) {
     const index = gameData.inventory.findIndex(item => item.id === itemId)
     if (index < 0) return
     const [item] = gameData.inventory.splice(index, 1)
-    const price = item.sellPrice || huntItemData.find(entry => entry.name === item.name)?.sellPrice || 1
+    const price = getSellPrice(item)
     gameData.coins += price
     renderInventory()
     updateUI()
@@ -1618,7 +1830,7 @@ function sellDuplicateItems() {
             seen.add(item.name)
             return true
         }
-        earnings += item.sellPrice || huntItemData.find(entry => entry.name === item.name)?.sellPrice || 1
+        earnings += getSellPrice(item)
         return false
     })
     if (earnings) {
@@ -1639,7 +1851,7 @@ function renderLogs() {
     gameData.storyLog
         .forEach(entry => {
         const row = document.createElement("div")
-        row.className = "log-entry"
+        row.className = `log-entry${entry.type === "event" ? " log-major-event" : ""}`
         row.textContent = `Year ${entry.year}: ${entry.message}`
         storyLog.appendChild(row)
     })
@@ -1714,7 +1926,7 @@ function createHeaderRow(templates, categoryType, categoryName) {
     if (categoryType != itemCategories) {
         const valueType = headerRow.getElementsByClassName("valueType")[0]
         valueType.dataset.desktopLabel = categoryType == jobCategories ? "Income gained per day" : "Cultivation effect"
-        valueType.dataset.mobileLabel = categoryType == jobCategories ? "SS Gain" : "Effect"
+        valueType.dataset.mobileLabel = categoryType == jobCategories ? "SS" : "Effect"
     }
 
     headerRow.classList.add(removeSpaces(categoryName))
@@ -1727,6 +1939,19 @@ function updateResponsiveTableLabels() {
     const mobile = window.matchMedia(mobileLayoutQuery).matches
     document.querySelectorAll(".w3-table th[data-desktop-label]").forEach(header => {
         header.textContent = mobile ? header.dataset.mobileLabel : header.dataset.desktopLabel
+        const mobileHelp = {
+            "SS": ["Spirit stones (SS)", "SS means spirit stones, the game's currency. Job income and hunt rewards are paid in spirit stones."],
+            "XP Gain": ["XP gained per day", "Experience points earned each game day. XP advances that job or skill's level; it is separate from Qi/day and spirit-stone income."],
+        }[header.dataset.mobileLabel]
+        if (mobile && mobileHelp) {
+            const infoButton = document.createElement("button")
+            infoButton.className = "mobile-info-button"
+            infoButton.type = "button"
+            infoButton.setAttribute("aria-label", `About ${mobileHelp[0]}`)
+            infoButton.textContent = "!"
+            infoButton.onclick = () => showEffectInfo(...mobileHelp)
+            header.append(" ", infoButton)
+        }
     })
 }
 
@@ -1866,14 +2091,46 @@ function updateTaskRows() {
         var valueElement = row.getElementsByClassName("value")[0]
         valueElement.getElementsByClassName("income")[0].style.display = task instanceof Job
         valueElement.getElementsByClassName("effect")[0].style.display = task instanceof Skill
+        const upkeepElement = row.getElementsByClassName("task-upkeep")[0]
+        const mobile = window.matchMedia(mobileLayoutQuery).matches
+        upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(1)))} ${mobile ? "SS" : "spirit stones"}`
+        upkeepElement.title = task instanceof Job
+            ? "Daily food and supply upkeep scales with job income."
+            : "Every selected path has the same daily cultivation upkeep."
 
         var skipSkillElement = row.getElementsByClassName("skipSkill")[0]
         skipSkillElement.style.display = task instanceof Skill && autoLearnElement.checked ? "block" : "none"
 
         if (task instanceof Job) {
-            formatCoins(task.getIncome(), valueElement.getElementsByClassName("income")[0])
+            const incomeElement = valueElement.getElementsByClassName("income")[0]
+            const income = task.getIncome()
+            let incomeText = incomeElement.firstChild?.nodeType === Node.TEXT_NODE
+                ? incomeElement.firstChild
+                : null
+            if (!incomeText) {
+                incomeText = document.createTextNode("")
+                incomeElement.prepend(incomeText)
+            }
+            incomeText.nodeValue = mobile
+                ? `${format(Number(income.toFixed(1)))} SS`
+                : `${format(Number(income.toFixed(1)))} spirit stones`
+            let infoButton = incomeElement.querySelector(".effect-info-button")
+            if (!infoButton) {
+                infoButton = document.createElement("button")
+                infoButton.className = "mobile-info-button effect-info-button"
+                infoButton.type = "button"
+                infoButton.setAttribute("aria-label", "About job income")
+                infoButton.textContent = "!"
+                incomeElement.append(infoButton)
+            }
+            infoButton.onclick = () => showEffectInfo("Job income", "Spirit stones earned per game day. Job level and applicable bonuses affect this amount.")
         } else {
-            valueElement.getElementsByClassName("effect")[0].textContent = task.getEffectDescription()
+            const effectElement = valueElement.getElementsByClassName("effect")[0]
+            effectElement.querySelector(".effect-desktop-label").textContent = task.getEffectDescription()
+            effectElement.querySelector(".effect-mobile-label").textContent = getMobileTaskEffectLabel(task)
+            const infoButton = effectElement.querySelector(".effect-info-button")
+            const effectTask = task
+            infoButton.onclick = () => showEffectInfo(getCultivationName(effectTask.name), getTaskEffectDetails(effectTask))
         }
     }
 }
@@ -1887,9 +2144,91 @@ function updateItemRows() {
         var active = row.getElementsByClassName("active")[0]
         var color = itemCategories["Properties"].includes(item.name) ? headerRowColors["Properties"] : headerRowColors["Misc"]
         active.style.backgroundColor = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
-        row.getElementsByClassName("effect")[0].textContent = item.getEffectDescription()
+        const effectElement = row.getElementsByClassName("effect")[0]
+        effectElement.querySelector(".effect-desktop-label").textContent = item.getEffectDescription()
+        effectElement.querySelector(".effect-mobile-label").textContent = getMobileItemEffectLabel(item)
+        const infoButton = effectElement.querySelector(".effect-info-button")
+        const effectItem = item
+        infoButton.onclick = () => showEffectInfo(getCultivationName(effectItem.name), getItemEffectDetails(effectItem))
         formatCoins(item.getExpense(), row.getElementsByClassName("expense")[0])
     }
+}
+
+function getMobileTaskEffectLabel(task) {
+    const percent = Math.round(Math.abs(task.getEffect() - 1) * 100)
+    if (task.baseData.qiBonus) return `Qi +${Math.round(task.baseData.qiBonus * 100)}%`
+    if (task.name === "Strength") return `Combat +${task.level} · Military income +${(task.level * 1).toFixed(0)}%`
+    if (task.name === "Time warping") return `Game speed ×${task.getEffect().toFixed(2)}`
+    if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${percent}%`
+    if (["Immortality", "Super immortality"].includes(task.name)) return `Lifespan ×${task.getEffect().toFixed(2)}`
+    if (["Evil control", "Blood meditation"].includes(task.name)) return `Demonic Qi ×${task.getEffect().toFixed(2)}`
+    if (task.name === "Demon's wealth") return `Job income +${(task.level * 0.2).toFixed(1)}%`
+    const labels = {
+        "Concentration": "Skill XP",
+        "Productivity": "Job XP",
+        "Meditation": "All XP",
+        "Battle tactics": "Military job XP",
+        "Muscle memory": "Strength XP",
+        "Mana control": "Formation job XP",
+        "Dark influence": "All XP",
+        "Demon training": "All XP",
+        "Demon's wealth": "Job income",
+    }
+    return `${labels[task.name] || task.baseData.description} +${percent}%`
+}
+
+function getTaskEffectDetails(task) {
+    if (task.baseData.qiBonus) {
+        return `Adds ${Math.round(task.baseData.qiBonus * 100)}% Qi generation while selected, plus 0.01 base Qi/day per level while selected.`
+    }
+    let details = taskEffectDetails[task.name] || `${task.baseData.description}: ${task.getEffectDescription()}.`
+    if (task.name === "Concentration") details = "Adds skill XP; it does not increase job XP or job income."
+    if (task.name !== "Meditation") {
+        details += " Any skill also adds 0.01 base Qi/day per level while selected."
+    }
+    return details
+}
+
+function getMobileItemEffectLabel(item) {
+    const percent = Math.round((item.baseData.effect - 1) * 100)
+    const labels = {
+        "All practice": "All XP",
+        "Job practice": "Job XP",
+        "Military job practice": "Military job XP",
+        "Skill practice": "Skill XP",
+        "Strength practice": "Strength XP",
+        "Magic skill practice": "Magic skill XP",
+    }
+    const label = itemCategories.Properties.includes(item.name)
+        ? "All XP"
+        : labels[item.baseData.description] || item.baseData.description
+    return `${label} +${percent}%`
+}
+
+function getItemEffectDetails(item) {
+    const labels = {
+        "All practice": "Increases XP gained by every job and skill.",
+        "Job practice": "Increases XP gained by every job, not spirit-stone income.",
+        "Military job practice": "Increases XP gained by military jobs, not their spirit-stone income.",
+        "Skill practice": "Increases XP gained by every skill.",
+        "Strength practice": "Increases XP gained while training Strength.",
+        "Magic skill practice": "Increases XP gained by Magic skills.",
+    }
+    if (itemCategories.Properties.includes(item.name)) {
+        return "Increases XP gained by all jobs and skills while this residence is equipped."
+    }
+    return `${labels[item.baseData.description] || item.baseData.description} The bonus applies while equipped.`
+}
+
+function showEffectInfo(title, description) {
+    document.getElementById("effectInfoDialogTitle").textContent = title
+    document.getElementById("effectInfoDialogDescription").textContent = description
+    const dialog = document.getElementById("effectInfoDialog")
+    if (!dialog.open) dialog.showModal()
+}
+
+function closeEffectInfo() {
+    document.getElementById("effectInfoDialog").close()
 }
 
 function updateHeaderRows(categories) {
@@ -1951,8 +2290,7 @@ function updateText() {
     document.getElementById("mobileDodgeDisplay").textContent = Math.round(attributes.dodge * 100) + "%"
     document.getElementById("mobileHealthDisplay").textContent =
         `${format(gameData.playerHp)} / ${format(attributes.maxHealth)}`
-    document.getElementById("huntRecovery").classList.toggle("hidden", gameData.playerHp > 0)
-    document.getElementById("autoRecoverSetting").checked = gameData.autoRecover
+    updateMajorEventReadout()
 }
 
 function setSignDisplay() {
@@ -2343,6 +2681,10 @@ function rebirthReset() {
     gameData.lifespanStagesGranted = 0
     gameData.lifespanPenalty = 0
     gameData.playerHp = 300
+    gameData.recoveryUntil = 0
+    gameData.activeEventId = null
+    gameData.eventStartedAtDay = 0
+    gameData.eventEndsAtDay = 0
     gameData.selectedEnemy = null
     gameData.currentCity = worldCityData[0].id
     gameData.travelDestination = null
@@ -2597,11 +2939,24 @@ function validateGameSave(data) {
     if ("playerHp" in data && (!Number.isFinite(data.playerHp) || data.playerHp < 0)) {
         throw new Error("The save has invalid player health.")
     }
+    if ("recoveryUntil" in data && (!Number.isFinite(data.recoveryUntil) || data.recoveryUntil < 0)) {
+        throw new Error("The save has an invalid recovery timer.")
+    }
+    if ("activeEventId" in data && data.activeEventId !== null
+        && !majorEventData.some(event => event.id === data.activeEventId)) {
+        throw new Error("The save has an invalid major event.")
+    }
+    for (const field of ["eventStartedAtDay", "eventEndsAtDay"]) {
+        if (field in data && (!Number.isInteger(data[field]) || data[field] < 0)) {
+            throw new Error(`The save has an invalid ${field} value.`)
+        }
+    }
+    if (data.activeEventId
+        && data.eventEndsAtDay - data.eventStartedAtDay !== majorEventInterval) {
+        throw new Error("The save has an invalid major event duration.")
+    }
     if ("autoSellDuplicates" in data && typeof data.autoSellDuplicates !== "boolean") {
         throw new Error("The save has an invalid duplicate-sale setting.")
-    }
-    if ("autoRecover" in data && typeof data.autoRecover !== "boolean") {
-        throw new Error("The save has an invalid auto-recovery setting.")
     }
     if ("selectedEnemy" in data && data.selectedEnemy !== null
         && !enemyData.some(enemy => enemy.name === data.selectedEnemy)) {
@@ -2779,7 +3134,7 @@ function normalizeGameSave(data) {
     if (!Array.isArray(data.currentMisc) || normalized.currentMisc.length !== data.currentMisc.length) markRepaired()
 
     for (const field of ["coins", "days", "evil", "daoEssence", "rebirthOneCount", "rebirthTwoCount", "qi", "totalQi",
-        "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount", "marketRefreshAt", "playerHp"]) {
+        "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount", "marketRefreshAt", "playerHp", "recoveryUntil"]) {
         if (!Number.isFinite(normalized[field]) || normalized[field] < 0) {
             normalized[field] = defaults[field]
             markRepaired()
@@ -2925,9 +3280,25 @@ function normalizeGameSave(data) {
         }).slice(0, 10)
         if (normalized.marketOffers.length !== data.marketOffers.length) markRepaired()
     }
-    if (typeof normalized.autoRecover !== "boolean") {
-        normalized.autoRecover = defaults.autoRecover
+    if (normalized.activeEventId !== null
+        && !majorEventData.some(event => event.id === normalized.activeEventId)) {
+        normalized.activeEventId = null
+        normalized.eventStartedAtDay = 0
+        normalized.eventEndsAtDay = 0
         markRepaired()
+    } else if (normalized.activeEventId) {
+        if (!Number.isInteger(normalized.eventStartedAtDay)
+            || !Number.isInteger(normalized.eventEndsAtDay)
+            || normalized.eventStartedAtDay < 0
+            || normalized.eventEndsAtDay - normalized.eventStartedAtDay !== majorEventInterval) {
+            normalized.activeEventId = null
+            normalized.eventStartedAtDay = 0
+            normalized.eventEndsAtDay = 0
+            markRepaired()
+        }
+    } else {
+        normalized.eventStartedAtDay = 0
+        normalized.eventEndsAtDay = 0
     }
     if (typeof normalized.autoSellDuplicates !== "boolean") {
         normalized.autoSellDuplicates = defaults.autoSellDuplicates
@@ -2941,6 +3312,7 @@ function normalizeGameSave(data) {
         markRepaired()
     }
     delete normalized.activePath
+    delete normalized.autoRecover
 
     return {data: normalized, repaired}
 }
@@ -3012,10 +3384,14 @@ function configureResponsiveLayout() {
     const mobileActions = status.querySelector(".mobile-actions")
     const mobileAttributes = status.querySelector(".mobile-attributes")
     const qiRichness = sidebar.querySelector(".sidebar-qi-richness")
+    const eventReadout = sidebar.querySelector(".sidebar-event-readout")
     const qiRichnessParent = qiRichness.parentNode
     const qiRichnessNextSibling = qiRichness.nextSibling
+    const eventReadoutParent = eventReadout.parentNode
+    const eventReadoutNextSibling = eventReadout.nextSibling
     const restoreQiRichness = () => {
         qiRichnessParent.insertBefore(qiRichness, qiRichnessNextSibling)
+        eventReadoutParent.insertBefore(eventReadout, eventReadoutNextSibling)
     }
     const moveRealmCard = () => {
         updateResponsiveTableLabels()
@@ -3026,7 +3402,7 @@ function configureResponsiveLayout() {
             sidebar.insertBefore(mobileActions, mobileAge.nextSibling)
             status.classList.add("landscape-status-hidden")
         } else if (window.matchMedia("(max-width: 760px)").matches) {
-            status.append(mobileAge, mobileActions, realmCard, mobileAttributes, qiRichness)
+            status.append(mobileAge, mobileActions, realmCard, mobileAttributes, qiRichness, eventReadout)
             status.classList.remove("landscape-status-hidden")
         } else {
             restoreQiRichness()
@@ -3047,15 +3423,6 @@ function configureInventoryControls() {
     })
 }
 
-function configureAutoRecover() {
-    const control = document.getElementById("autoRecoverSetting")
-    control.checked = gameData.autoRecover
-    control.addEventListener("change", () => {
-        gameData.autoRecover = control.checked
-        if (gameData.autoRecover && gameData.playerHp <= 0) recoverFromHunt()
-    })
-}
-
 function configureResponsiveSwitches() {
     const selectedLog = document.querySelector(".log-tab-button.selected")
     showLog(selectedLog?.textContent.includes("Battle") ? "battle" : "story")
@@ -3066,6 +3433,14 @@ function configureResponsiveSwitches() {
         showLog(currentLog?.textContent.includes("Battle") ? "battle" : "story")
         const currentMarket = document.querySelector(".market-switch-button.selected")
         showMarket(currentMarket?.textContent.includes("Items") ? "items" : "misc")
+    })
+}
+
+function configureMajorEventDialog() {
+    const dialog = document.getElementById("majorEventDialog")
+    dialog.addEventListener("click", closeMajorEvent)
+    dialog.addEventListener("close", () => {
+        showToast("Event details are available from the ! below Qi Richness.")
     })
 }
 
@@ -3172,10 +3547,10 @@ function updateYearlyChronicle() {
 function update() {
     const previousDays = gameData.days
     increaseDays()
+    advanceMajorEvents()
     advanceTravel(gameData.days - previousDays)
     updateYearlyChronicle()
     gainCultivationQi()
-    updateHuntTimer()
     updateMarketCountdown()
     autoPromote()
     autoLearn()
@@ -3409,12 +3784,15 @@ freshGameData = JSON.parse(JSON.stringify(gameData))
 
 async function initializeGame() {
     await loadGameData()
+    if (gameData.playerHp <= 0 && !gameData.recoveryUntil) {
+        gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
+    }
     setCustomEffects()
     addMultipliers()
     configureResponsiveLayout()
     configureInventoryControls()
-    configureAutoRecover()
     configureResponsiveSwitches()
+    configureMajorEventDialog()
     configureSaveImport()
     initializeMarket()
     setTab(jobTabButton, "jobs")
@@ -3423,6 +3801,7 @@ async function initializeGame() {
     renderMarketItems()
     renderLogs()
     update()
+    window.requestAnimationFrame(animateHuntProgress)
     setInterval(update, 1000 / updateSpeed)
     setInterval(saveGameData, 3000)
     setInterval(setSkillWithLowestMaxXp, 1000)
