@@ -52,6 +52,7 @@ var gameData = {
     eventEndsAtDay: 0,
     nextRewardEventDay: 0,
     majorRebirthsCompleted: [],
+    foundation: {skin: 0, bone: 0, organs: 0, dantian: 0},
     gameCompleted: false,
 }
 
@@ -259,6 +260,47 @@ const rebirthUpgradeData = [
 const realmTravelReductions = [0, 0.15, 0.30, 0.45, 0.60, 0.75, 0.85, 0.90]
 const masteryLevelRequirement = 10
 
+const maxFoundationTier = 15
+const foundationDemonicQiTiers = {10: 10, 15: 50}
+const foundationBaseDemonicQiPerDay = 0.01
+
+const foundationRarities = [
+    {minCompleted: 0, name: "Common", multiplier: 1, color: "#e5e7eb"},
+    {minCompleted: 1, name: "Uncommon", multiplier: 2, color: "#8fc89a"},
+    {minCompleted: 2, name: "Rare", multiplier: 3.5, color: "#60a5fa"},
+    {minCompleted: 3, name: "Epic", multiplier: 5.5, color: "#c084fc"},
+    {minCompleted: 4, name: "Legendary", multiplier: 9, color: "#f0c869"},
+    {minCompleted: 5, name: "Immortal", multiplier: 12, color: "#fb923c"},
+    {minCompleted: 6, name: "Mythic", multiplier: 15, color: "#f87171"},
+]
+
+const foundationPartData = [
+    {
+        id: "skin",
+        name: "Skin",
+        description: "Tempers the outer vessel, strengthening strikes and daily practice.",
+        side: "right",
+    },
+    {
+        id: "bone",
+        name: "Bone",
+        description: "Hardens the inner frame for endurance, strength, and worldly labor.",
+        side: "left",
+    },
+    {
+        id: "organs",
+        name: "Organs",
+        description: "Nourishes the five viscera to deepen vitality and extend lifespan.",
+        side: "right",
+    },
+    {
+        id: "dantian",
+        name: "Dantian",
+        description: "Expands the spirit sea at your core to draw Qi, Epiphany, and Demonic Qi.",
+        side: "left",
+    },
+]
+
 const majorRebirthTiers = [
     {
         id: "normal",
@@ -289,7 +331,7 @@ const majorRebirthTiers = [
         vitality: 15,
         essenceBonus: 4,
         essenceMultiplier: 1.25,
-        unlocksLabel: "Awakening Jobs, Paths & Relics",
+        unlocksLabel: "Foundation tab (Uncommon 2x) + Awakening sets",
         sets: {job: "Awakening Jobs", skill: "Awakening Paths", item: "Awakening Misc"},
     },
     {
@@ -305,8 +347,9 @@ const majorRebirthTiers = [
         vitality: 30,
         essenceBonus: 8,
         essenceMultiplier: 1.5,
-        unlocksLabel: "Breakseal Jobs, Paths & Relics",
+        unlocksLabel: "Demonic Qi (+0.01/d) · Foundation Rare (3.5x) + Breakseal sets",
         sets: {job: "Breakseal Jobs", skill: "Breakseal Paths", item: "Breakseal Misc"},
+        unlocksDemonicQi: true,
     },
     {
         id: "tribulation",
@@ -321,7 +364,7 @@ const majorRebirthTiers = [
         vitality: 55,
         essenceBonus: 14,
         essenceMultiplier: 1.85,
-        unlocksLabel: "Tribulation Jobs, Paths & Relics",
+        unlocksLabel: "Foundation Epic (5.5x) + Tribulation sets",
         sets: {job: "Tribulation Jobs", skill: "Tribulation Paths", item: "Tribulation Misc"},
     },
     {
@@ -337,7 +380,7 @@ const majorRebirthTiers = [
         vitality: 95,
         essenceBonus: 24,
         essenceMultiplier: 2.3,
-        unlocksLabel: "Ascendant Jobs, Paths & Relics",
+        unlocksLabel: "Foundation Legendary (9x) + Ascendant sets",
         sets: {job: "Ascendant Jobs", skill: "Ascendant Paths", item: "Ascendant Misc"},
     },
     {
@@ -353,7 +396,7 @@ const majorRebirthTiers = [
         vitality: 150,
         essenceBonus: 36,
         essenceMultiplier: 2.8,
-        unlocksLabel: "Nirvana Jobs, Paths & Relics",
+        unlocksLabel: "Foundation Immortal (12x) + Nirvana sets",
         sets: {job: "Nirvana Jobs", skill: "Nirvana Paths", item: "Nirvana Misc"},
     },
     {
@@ -369,7 +412,7 @@ const majorRebirthTiers = [
         vitality: 220,
         essenceBonus: 60,
         essenceMultiplier: 3.5,
-        unlocksLabel: "Demonic Qi + Game Finale path",
+        unlocksLabel: "Foundation Mythic (15x) + Apex Finale path",
         sets: null,
         forbidden: true,
     },
@@ -857,8 +900,76 @@ function getEquippedItemStat(key) {
         .reduce((total, item) => total + (item.stats?.[key] || 0), 0)
 }
 
+function isFoundationUnlocked() {
+    return Array.isArray(gameData.majorRebirthsCompleted) && gameData.majorRebirthsCompleted.length > 0
+}
+
+function isBreaksealUnlocked() {
+    return isMajorRebirthCompleted("breakseal")
+}
+
+function getFoundationRarity() {
+    const completedCount = Array.isArray(gameData.majorRebirthsCompleted)
+        ? gameData.majorRebirthsCompleted.length
+        : 0
+    let current = foundationRarities[0]
+    for (const rarity of foundationRarities) {
+        if (completedCount >= rarity.minCompleted) current = rarity
+    }
+    return current
+}
+
+function getFoundationUpgradeCost(currentTier) {
+    const nextTier = currentTier + 1
+    const qiCost = Math.round(5000 * Math.pow(2.4, currentTier))
+    const demonicQiCost = foundationDemonicQiTiers[nextTier] || 0
+    return {nextTier, qiCost, demonicQiCost}
+}
+
+function getFoundationEffects(tierOverrides = null) {
+    const rarity = getFoundationRarity()
+    const mult = rarity.multiplier
+    const f = tierOverrides || gameData.foundation || {}
+    const skinTier = f.skin || 0
+    const boneTier = f.bone || 0
+    const organsTier = f.organs || 0
+    const dantianTier = f.dantian || 0
+    const breaksealUnlocked = isBreaksealUnlocked()
+    return {
+        rarity,
+        breaksealUnlocked,
+        skinStrength: Math.round((15 + skinTier * 5) * mult),
+        skinPractice: (0.10 + skinTier * 0.07) * mult,
+        boneVitality: Math.round((10 + boneTier * 10) * mult),
+        boneStrength: Math.round((10 + boneTier * 10) * mult),
+        boneJobBonus: (0.025 + boneTier * 0.025) * mult,
+        organsVitalityPct: (0.10 + organsTier * 0.05) * mult,
+        organsLifespanPct: (0.05 + organsTier * 0.05) * mult,
+        dantianPractice: (0.10 + dantianTier * 0.05) * mult,
+        dantianQiPerDay: (15 + dantianTier * 25) * mult,
+        dantianEpiphany: (0.05 + dantianTier * 0.05) * mult,
+        dantianDemonicQiPerDay: (0.125 + dantianTier * 0.125) * mult,
+        activeDemonicQiPerDay: breaksealUnlocked ? (0.125 + dantianTier * 0.125) * mult : 0,
+    }
+}
+
+function getDemonicQiPerDay() {
+    if (!isBreaksealUnlocked()) return 0
+    const foundationBonus = isFoundationUnlocked() ? getFoundationEffects().dantianDemonicQiPerDay : 0
+    return foundationBaseDemonicQiPerDay + foundationBonus
+}
+
+function getFoundationMasteryProgress() {
+    const f = gameData.foundation || {}
+    const totalTiers = foundationPartData.reduce((sum, part) => sum + (f[part.id] || 0), 0)
+    const maxTotal = foundationPartData.length * maxFoundationTier
+    const allMaxed = foundationPartData.every(part => (f[part.id] || 0) >= maxFoundationTier)
+    return {totalTiers, maxTotal, allMaxed}
+}
+
 function getEpiphanyMultiplier() {
-    return 1 + getEquippedItemStat("epiphany")
+    const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
+    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany)
 }
 
 function getEquippedXpMultiplier() {
@@ -898,13 +1009,14 @@ function getQiPerDay() {
     const localRichness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(city)
     const epiphanyBonus = getEpiphanyMultiplier()
     const legacyQiBonus = Math.pow(1.08, gameData.rebirthUpgrades?.qi || 0)
+    const foundationQiBonus = isFoundationUnlocked() ? getFoundationEffects().dantianQiPerDay : 0
     const miscQiBonus = (gameData.currentMisc || []).reduce(
         (multiplier, item) => item.baseData?.description === "Qi generation"
             ? multiplier * item.getEffect()
             : multiplier,
         1,
     )
-    return (2 + meditation * 0.05 + currentArtLevel * 0.01)
+    return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
         * getMajorEventMultiplier("qiMultiplier")
 }
@@ -1092,6 +1204,10 @@ function updateMajorEventReadout() {
 }
 
 function gainCultivationQi() {
+    if (!gameData.paused && isAlive()) {
+        const demonicRate = getDemonicQiPerDay()
+        if (demonicRate > 0) gameData.evil += demonicRate * applySpeed(1)
+    }
     if (gameData.stage >= 12) {
         if (gameData.realmIndex < cultivationRealms.length - 1) attemptBreakthrough()
         return
@@ -1147,6 +1263,7 @@ function addMultipliers() {
             task.incomeMultipliers.push(task.getLevelMultiplier.bind(task))
             task.incomeMultipliers.push(getBindedTaskEffect("Demon's wealth"))
             task.incomeMultipliers.push(() => getMajorEventMultiplier("jobIncomeMultiplier"))
+            task.incomeMultipliers.push(() => 1 + (isFoundationUnlocked() ? getFoundationEffects().boneJobBonus : 0))
             for (const extraIncomeSkill of ["Herb Affinity", "Seal Shackle Art", "Cloud Sovereignty", "Boundless Mind"]) {
                 if (gameData.taskData[extraIncomeSkill]) task.incomeMultipliers.push(getBindedTaskEffect(extraIncomeSkill))
             }
@@ -1156,6 +1273,7 @@ function addMultipliers() {
             task.xpMultipliers.push(getBindedTaskEffect("Productivity"))
             task.xpMultipliers.push(getBindedItemEffect("Personal squire"))
             task.xpMultipliers.push(() => getMajorEventMultiplier("jobXpMultiplier"))
+            task.xpMultipliers.push(() => 1 + (isFoundationUnlocked() ? getFoundationEffects().boneJobBonus : 0))
             for (const extraJobXpSkill of ["Spirit Anchor"]) {
                 if (gameData.taskData[extraJobXpSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraJobXpSkill))
             }
@@ -1243,7 +1361,11 @@ function getCultivationFocus() {
     var butlerEffect = getBindedItemEffect("Butler")
     const legacyStudyBonus = Math.pow(1.08, gameData.rebirthUpgrades?.study || 0)
     const practiceBonus = 1 + getEquippedItemStat("practiceMultiplier")
-    return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect() * legacyStudyBonus * practiceBonus
+    const foundationPractice = isFoundationUnlocked() ? getFoundationEffects() : null
+    const skinPracticeMult = foundationPractice ? (1 + foundationPractice.skinPractice) : 1
+    const dantianPracticeMult = foundationPractice ? (1 + foundationPractice.dantianPractice) : 1
+    return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
+        * legacyStudyBonus * practiceBonus * skinPracticeMult * dantianPracticeMult
 }
 
 function getEvil() {
@@ -1467,9 +1589,10 @@ function checkGameCompletion() {
     const forbiddenDone = isMajorRebirthCompleted("forbidden")
     const atLastRealm = gameData.realmIndex >= cultivationRealms.length - 1
     const {mastered, total} = getTaskMasteryProgress()
-    if (forbiddenDone && atLastRealm && mastered >= total && total > 0) {
+    const {allMaxed: foundationMaxed} = getFoundationMasteryProgress()
+    if (forbiddenDone && atLastRealm && mastered >= total && total > 0 && foundationMaxed) {
         gameData.gameCompleted = true
-        addStoryEntry("Game Completed! You mastered every job and Dao path, completed Forbidden Rebirth, and ascended as an Immortal.", true, "event")
+        addStoryEntry("Game Completed! You mastered every job and Dao path, maxed your Foundation vessel, completed Forbidden Rebirth, and ascended as an Immortal.", true, "event")
         showToast("Game Completed! You reached true Immortality.")
         saveGameData()
         return true
@@ -1489,18 +1612,18 @@ function getRebirthResetSummary() {
         "Return to Mortal Village & Homeless abode.",
         "Non-permanent task, path & item unlocks reset.",
         "Story & battle logs clear for the new life.",
-        "Forbidden Rebirth also resets peak task levels.",
+        "Peak task levels stay across rebirths.",
     ]
 }
 
 function getRebirthCarrySummary() {
     return [
         "Major rebirth completions & unlocked sets.",
+        "Foundation vessel tiers & rarity multiplier.",
         "Dao Essence, permanent upgrades & Demonic Qi.",
         "Inventory, equipped hunt relics & bonuses.",
         "Map progress, enemy defeats & unlocked cities.",
         "Automation, settings, hunt count & market offers.",
-        "Peak task levels (except on Forbidden Rebirth).",
     ]
 }
 
@@ -1605,9 +1728,9 @@ function updateRebirthPanel() {
     if (benefitEl) {
         benefitEl.textContent = tier.unlocksLabel
     }
-    const evilRow = document.getElementById("rebirthForbiddenEvilRow")
+    const evilRow = document.getElementById("rebirthBreaksealEvilRow")
     if (evilRow) {
-        evilRow.classList.toggle("hidden", !tier.forbidden)
+        evilRow.classList.toggle("hidden", !tier.unlocksDemonicQi)
     }
     const evilGainEl = document.getElementById("evilGainDisplay")
     if (evilGainEl) {
@@ -1618,9 +1741,10 @@ function updateRebirthPanel() {
         finaleBox.classList.toggle("hidden", !tier.forbidden)
         if (tier.forbidden) {
             const {mastered, total} = getTaskMasteryProgress()
+            const {totalTiers, maxTotal} = getFoundationMasteryProgress()
             const realmDone = gameData.realmIndex >= cultivationRealms.length - 1
             const forbiddenDone = isMajorRebirthCompleted("forbidden")
-            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${masteryLevelRequirement}+: ${mastered}/${total}`
+            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${masteryLevelRequirement}+: ${mastered}/${total} · Foundation ${totalTiers}/${maxTotal}`
         }
     }
 
@@ -1753,9 +1877,13 @@ function getAttributes() {
     const equipped = gameData.inventory.filter(item => item.equipped)
     const itemStat = key => equipped.reduce((total, item) => total + (item.stats?.[key] || 0), 0)
     const legacyHuntBonus = Math.pow(1.08, gameData.rebirthUpgrades?.hunt || 0)
-    const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength"))
+    const f = isFoundationUnlocked() ? getFoundationEffects() : null
+    const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
+        + (f ? f.skinStrength + f.boneStrength : 0))
         * legacyHuntBonus
-    const vitality = 10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
+    const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
+        + (f ? f.boneVitality : 0))
+        * (1 + (f ? f.organsVitalityPct : 0))
     const dodge = Math.min(0.55, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge"))
     const maxHealth = Math.round(100 + vitality * 20)
     return {strength, vitality, dodge, maxHealth}
@@ -2809,6 +2937,10 @@ function updateTableHeader(header, label) {
             "Treasure effects",
             "Equipped treasures can increase job XP, sect-job XP, skill XP, Magic-skill XP, all XP, or Strength XP. These bonuses apply while equipped and do not directly increase Qi/day or SS gains.",
         ],
+        peak: [
+            "Peak stage",
+            "Peak records the highest stage you reached for this job or path in a previous life. It grants a diminishing XP bonus in later lives so you progress faster.",
+        ],
     }[header.dataset.infoTopic]
     infoButton.setAttribute("aria-label", `About ${help[0]}`)
     infoButton.onclick = () => showEffectInfo(help[0], help[1], infoButton)
@@ -2848,6 +2980,14 @@ function createAllRows(categoryType, tableId) {
                     ? "treasures"
                     : categoryType === jobCategories ? "ss" : "effects"
                 if (categoryType === itemCategories) infoHeader.dataset.desktopLabel = "Spirit effect"
+            }
+            if (categoryType !== itemCategories) {
+                const peakHeader = headerRow.querySelector(".maxLevel")
+                if (peakHeader) {
+                    peakHeader.dataset.infoTopic = "peak"
+                    peakHeader.dataset.desktopLabel = "Peak"
+                    peakHeader.dataset.mobileLabel = "Peak"
+                }
             }
         }
         table.appendChild(headerRow)
@@ -3140,7 +3280,7 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
         dialog.style.top = `${top}px`
     }
     const dismissOutside = event => {
-        if (event.target.closest?.(".mobile-info-button, .qi-richness-info-button, .table-info-button")) return
+        if (event.target.closest?.(".mobile-info-button, .qi-richness-info-button, .table-info-button, .foundation-label")) return
         if (event.target === button || button.contains?.(event.target)) return
         if (!dialog.contains(event.target)) dialog.close()
     }
@@ -3207,10 +3347,32 @@ function updateText() {
 
     document.getElementById("focusDisplay").textContent = "x" + getCultivationFocus().toFixed(1)
 
-    document.getElementById("evilDisplay").textContent = gameData.evil.toFixed(1)
+    const showDemonic = isBreaksealUnlocked() || gameData.evil > 0
+    const evilStatGroup = document.getElementById("evilStatGroup")
+    if (evilStatGroup) evilStatGroup.classList.toggle("hidden", !showDemonic)
+    const evilRateStatGroup = document.getElementById("evilRateStatGroup")
+    if (evilRateStatGroup) evilRateStatGroup.classList.toggle("hidden", !showDemonic)
+    const evilDisplayEl = document.getElementById("evilDisplay")
+    if (evilDisplayEl) evilDisplayEl.textContent = gameData.evil.toFixed(2)
+    const evilRateDisplayEl = document.getElementById("evilRateDisplay")
+    if (evilRateDisplayEl) {
+        const dRate = getDemonicQiPerDay()
+        evilRateDisplayEl.textContent = `+${dRate.toFixed(3).replace(/\.?0+$/, "")}/d`
+    }
     const evilGainEl = document.getElementById("evilGainDisplay")
     if (evilGainEl) evilGainEl.textContent = getEvilGain().toFixed(1)
     document.getElementById("daoEssenceDisplay").textContent = format(gameData.daoEssence)
+    const foundationTabButton = document.getElementById("foundationTabButton")
+    if (foundationTabButton) {
+        foundationTabButton.classList.toggle("hidden", !isFoundationUnlocked())
+    }
+    if (isFoundationUnlocked()) {
+        renderFoundation()
+        const partDialog = document.getElementById("foundationPartDialog")
+        if (partDialog?.open && activeFoundationPartId) {
+            populateFoundationDialog(activeFoundationPartId)
+        }
+    }
 
     document.getElementById("timeWarpingDisplay").textContent = "x" + gameData.taskData["Time warping"].getEffect().toFixed(2)
     document.getElementById("timeWarpingButton").textContent = gameData.timeWarpingEnabled ? "Disable warp" : "Enable warp"
@@ -3226,7 +3388,8 @@ function updateText() {
     document.getElementById("qiRateDisplay").textContent = flatQiPerSec > 0
         ? `${qiRateText} (+${format(flatQiPerSec)}/s)`
         : qiRateText
-    const epiphanyPercent = Math.round(getEquippedItemStat("epiphany") * 100)
+    const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
+    const epiphanyPercent = Math.round(((1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) - 1) * 100)
     const epiphanyDisplay = document.getElementById("epiphanyDisplay")
     if (epiphanyDisplay) epiphanyDisplay.textContent = `+${epiphanyPercent}%`
     document.getElementById("realmProgress").style.width = cultivationProfile.progress + "%"
@@ -3272,6 +3435,7 @@ function hideEntities() {
         var requirement = gameData.requirements[key]
         var completed = requirement.isCompleted()
         for (element of requirement.elements) {
+            if (!element) continue
             if (completed) {
                 element.classList.remove("hidden")
             } else {
@@ -3624,6 +3788,9 @@ function rebirthOne(tierId = "normal") {
     if (!tier.repeatable && !isMajorRebirthCompleted(tier.id)) {
         gameData.majorRebirthsCompleted.push(tier.id)
     }
+    if (tier.unlocksDemonicQi) {
+        gameData.evil += getEvilGain()
+    }
     completeRebirth(tier.id)
 }
 
@@ -3634,7 +3801,6 @@ function rebirthTwo() {
     if (!isMajorRebirthCompleted("forbidden")) {
         gameData.majorRebirthsCompleted.push("forbidden")
     }
-    gameData.evil += getEvilGain()
     completeRebirth("forbidden")
 }
 
@@ -3643,15 +3809,11 @@ function completeRebirth(mode) {
     const essenceGained = getDaoEssenceReward(mode)
     gameData.daoEssence += essenceGained
     rebirthReset()
-    if (mode === "forbidden") {
-        Object.values(gameData.taskData).forEach(task => {
-            task.maxLevel = 0
-        })
-    }
     const unlockedNotice = tier.sets ? ` Unlocked ${tier.unlocksLabel}.` : ""
     addStoryEntry(`A new life begins after ${tier.title}. You gained ${essenceGained} Dao Essence.${unlockedNotice}`)
-    showToast(`${tier.title} complete · +${essenceGained} DE${tier.sets ? " · New sets unlocked!" : ""}`)
+    showToast(`${tier.title} complete · +${essenceGained} DE${tier.sets || tier.unlocksDemonicQi ? " · New upgrades unlocked!" : ""}`)
     updateRebirthPanel()
+    renderFoundation()
     renderHunting()
     renderInventory()
     updateUI()
@@ -3718,11 +3880,12 @@ function getLifespan() {
         .filter(item => item.equipped)
         .reduce((bonus, item) => bonus + (item.stats?.maxAge || 0), 0)
     const ascendantBonus = gameData.realmIndex >= 6 ? 10000 : 0
+    const organsBonus = isFoundationUnlocked() ? getFoundationEffects().organsLifespanPct : 0
     var lifespan = baseLifespan * immortality.getEffect() * superImmortality.getEffect()
         * (goldenElixir ? goldenElixir.getEffect() : 1)
         * (starlightMarrow ? starlightMarrow.getEffect() : 1)
         + yearsToDays(ageBonus + gameData.lifespanBonus + ascendantBonus - gameData.lifespanPenalty)
-    return lifespan
+    return lifespan * (1 + organsBonus)
 }
 
 function isAlive() {
@@ -4009,6 +4172,12 @@ function validateGameSave(data) {
         || data.majorRebirthsCompleted.some(id => !majorRebirthTiers.some(tier => tier.id === id && !tier.repeatable)))) {
         throw new Error("The save has invalid major rebirth records.")
     }
+    if ("foundation" in data && (!isRecord(data.foundation)
+        || foundationPartData.some(part => !Number.isInteger(data.foundation[part.id])
+            || data.foundation[part.id] < 0
+            || data.foundation[part.id] > maxFoundationTier))) {
+        throw new Error("The save has invalid Foundation records.")
+    }
     if ("gameCompleted" in data && typeof data.gameCompleted !== "boolean") {
         throw new Error("The save has an invalid completion state.")
     }
@@ -4256,6 +4425,22 @@ function normalizeGameSave(data) {
         const validIds = new Set(majorRebirthTiers.filter(tier => !tier.repeatable).map(tier => tier.id))
         normalized.majorRebirthsCompleted = [...new Set(data.majorRebirthsCompleted.filter(id => validIds.has(id)))]
         if (normalized.majorRebirthsCompleted.length !== data.majorRebirthsCompleted.length) markRepaired()
+    }
+    if (!isRecord(data.foundation)) {
+        normalized.foundation = {skin: 0, bone: 0, organs: 0, dantian: 0}
+        if ("foundation" in data) markRepaired()
+    } else {
+        normalized.foundation = {}
+        foundationPartData.forEach(part => {
+            const tier = data.foundation[part.id]
+            if (Number.isInteger(tier) && tier >= 0) {
+                normalized.foundation[part.id] = Math.min(maxFoundationTier, tier)
+                if (tier > maxFoundationTier) markRepaired()
+            } else {
+                normalized.foundation[part.id] = 0
+                if (tier !== undefined) markRepaired()
+            }
+        })
     }
     if (typeof data.gameCompleted !== "boolean") {
         normalized.gameCompleted = false
@@ -4831,7 +5016,6 @@ gameData.requirements = {
     "Tribulation Misc": new RebirthRequirement(getElementsByClass("Tribulation Misc"), [{majorRebirth: "tribulation"}]),
     "Ascendant Misc": new RebirthRequirement(getElementsByClass("Ascendant Misc"), [{majorRebirth: "ascendant"}]),
     "Nirvana Misc": new RebirthRequirement(getElementsByClass("Nirvana Misc"), [{majorRebirth: "nirvana"}]),
-    "Evil info": new EvilRequirement([document.getElementById("evilInfo")], [{requirement: 1}]),
     "Time warping info": new TaskRequirement([document.getElementById("timeWarping")], [{task: "Mage", requirement: 10}]),
     "Automation": new AgeRequirement([document.getElementById("settingsAutomation")], [{requirement: 20}]),
     "Quick task display": new AgeRequirement([document.getElementById("quickTaskDisplay")], [{requirement: 20}]),
@@ -5076,6 +5260,7 @@ async function initializeGame() {
     configureSaveImport()
     initializeMarket()
     setTab(jobTabButton, "jobs")
+    renderFoundation()
     renderHunting()
     renderInventory()
     renderMarketItems()
@@ -5085,6 +5270,208 @@ async function initializeGame() {
     setInterval(update, 1000 / updateSpeed)
     setInterval(saveGameData, 3000)
     setInterval(setSkillWithLowestMaxXp, 1000)
+}
+
+let activeFoundationPartId = null
+
+function getFoundationPartEffectLines(partId) {
+    const f = getFoundationEffects()
+    if (partId === "skin") {
+        return [
+            `Strength: +${format(f.skinStrength)}`,
+            `Practice multiplier: +${Math.round(f.skinPractice * 100)}% (compounded)`,
+        ]
+    }
+    if (partId === "bone") {
+        return [
+            `Vitality: +${format(f.boneVitality)}`,
+            `Strength: +${format(f.boneStrength)}`,
+            `Job XP & Income: +${(f.boneJobBonus * 100).toFixed(1)}% (compounded)`,
+        ]
+    }
+    if (partId === "organs") {
+        return [
+            `Vitality: +${Math.round(f.organsVitalityPct * 100)}% (compounded)`,
+            `Max lifespan: +${Math.round(f.organsLifespanPct * 100)}%`,
+        ]
+    }
+    return [
+        `Practice multiplier: +${Math.round(f.dantianPractice * 100)}% (compounded)`,
+        `Base Qi/day: +${format(Math.round(f.dantianQiPerDay))}`,
+        `Epiphany: +${Math.round(f.dantianEpiphany * 100)}% (compounded)`,
+        `Demonic Qi/day: +${f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`,
+    ]
+}
+
+function renderFoundation() {
+    const rarity = getFoundationRarity()
+    const badge = document.getElementById("foundationRarityBadge")
+    if (badge) {
+        badge.textContent = `${rarity.name} · ${rarity.multiplier}x`
+        badge.style.color = rarity.color
+        badge.style.borderColor = rarity.color
+    }
+    const {totalTiers, maxTotal} = getFoundationMasteryProgress()
+    const summary = document.getElementById("foundationSummaryText")
+    if (summary) {
+        summary.textContent = `Tier ${totalTiers} / ${maxTotal} total`
+    }
+    const f = gameData.foundation || {}
+    foundationPartData.forEach(part => {
+        const tier = f[part.id] || 0
+        const capId = part.id.charAt(0).toUpperCase() + part.id.slice(1)
+        const layer = document.getElementById(`foundationLayer${capId}`)
+        if (layer) layer.style.color = rarity.color
+        const line = document.getElementById(`foundationLine${capId}`)
+        if (line) line.setAttribute("stroke", rarity.color)
+        const dot = document.getElementById(`foundationDot${capId}`)
+        if (dot) dot.setAttribute("fill", rarity.color)
+        const labelBtn = document.getElementById(`foundationLabel${capId}`)
+        if (labelBtn) {
+            labelBtn.style.color = rarity.color
+            labelBtn.style.borderColor = rarity.color
+            const tierSpan = labelBtn.querySelector(".foundation-label-tier")
+            if (tierSpan) tierSpan.textContent = `${tier}/${maxFoundationTier}`
+        }
+    })
+}
+
+function populateFoundationDialog(partId) {
+    const part = foundationPartData.find(candidate => candidate.id === partId)
+    if (!part) return
+    const rarity = getFoundationRarity()
+    const currentTier = gameData.foundation?.[partId] || 0
+    const isMax = currentTier >= maxFoundationTier
+    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier)
+    const canAffordQi = gameData.qi >= qiCost
+    const canAffordDemonic = gameData.evil >= demonicQiCost
+
+    document.getElementById("foundationPartTitle").textContent = part.name
+    const rarityEl = document.getElementById("foundationPartRarity")
+    rarityEl.textContent = `${rarity.name} · ${rarity.multiplier}x`
+    rarityEl.style.color = rarity.color
+    rarityEl.style.borderColor = rarity.color
+    document.getElementById("foundationPartDesc").textContent = part.description
+    document.getElementById("foundationPartTier").textContent = `Tier ${currentTier} / ${maxFoundationTier}`
+
+    const effectLines = getFoundationPartEffectLines(partId)
+    const costText = isMax
+        ? "Max tier reached."
+        : `Upgrade to ${nextTier}: ${format(qiCost)} Qi${demonicQiCost > 0 ? ` + ${demonicQiCost} Demonic Qi` : ""} (reduces current Qi)`
+    const showWarning = partId === "dantian" && !isBreaksealUnlocked()
+    const warningText = "Warning: Demonic Qi/day is postponed until Breakseal Rebirth is completed."
+
+    const fillList = el => {
+        if (!el) return
+        el.replaceChildren()
+        effectLines.forEach(line => {
+            const li = document.createElement("li")
+            li.textContent = line
+            el.appendChild(li)
+        })
+    }
+    fillList(document.getElementById("foundationPartEffects"))
+    fillList(document.getElementById("foundationDetailsEffects"))
+
+    for (const id of ["foundationPartCost", "foundationDetailsCost"]) {
+        const el = document.getElementById(id)
+        if (el) el.textContent = costText
+    }
+    for (const id of ["foundationPartWarning", "foundationDetailsWarning"]) {
+        const el = document.getElementById(id)
+        if (el) {
+            el.textContent = warningText
+            el.classList.toggle("hidden", !showWarning)
+        }
+    }
+
+    const upgradeBtn = document.getElementById("foundationUpgradeButton")
+    if (upgradeBtn) {
+        upgradeBtn.textContent = isMax ? "Maxed" : `Upgrade (${nextTier})`
+        upgradeBtn.disabled = isMax || !canAffordQi || !canAffordDemonic
+        upgradeBtn.onclick = () => upgradeFoundationPart(partId)
+    }
+    const detailsBtn = document.getElementById("foundationDetailsButton")
+    if (detailsBtn) {
+        detailsBtn.onclick = () => toggleFoundationDetails(detailsBtn, part.name)
+    }
+}
+
+function openFoundationPart(partId, button) {
+    activeFoundationPartId = partId
+    populateFoundationDialog(partId)
+    const detailsDialog = document.getElementById("foundationDetailsDialog")
+    if (detailsDialog?.open) detailsDialog.close()
+    const part = foundationPartData.find(candidate => candidate.id === partId)
+    const preferredSide = part?.side === "left" ? "right" : "left"
+    const partDialog = document.getElementById("foundationPartDialog")
+    partDialog.addEventListener("close", () => {
+        if (detailsDialog?.open) detailsDialog.close()
+    }, {once: true})
+    toggleAnchoredInfo(button, partDialog, preferredSide)
+}
+
+function toggleFoundationDetails(button, partName) {
+    const dialog = document.getElementById("foundationDetailsDialog")
+    if (!dialog) return
+    if (dialog.open) {
+        dialog.close()
+        return
+    }
+    const title = document.getElementById("foundationDetailsTitle")
+    if (title) title.textContent = `${partName} · Effects & Costs`
+    const zoom = currentUiZoom || 1
+    dialog.style.right = "auto"
+    dialog.style.bottom = "auto"
+    dialog.style.left = "12px"
+    dialog.style.top = "12px"
+    dialog.show()
+    const triggerRect = button.getBoundingClientRect()
+    const dialogRect = dialog.getBoundingClientRect()
+    const viewportWidth = window.innerWidth / zoom
+    const viewportHeight = window.innerHeight / zoom
+    const margin = 12
+    const left = Math.max(margin, Math.min(triggerRect.right / zoom + 8, viewportWidth - dialogRect.width / zoom - margin))
+    const top = Math.max(margin, Math.min(triggerRect.top / zoom - dialogRect.height / zoom / 2, viewportHeight - dialogRect.height / zoom - margin))
+    dialog.style.left = `${left}px`
+    dialog.style.top = `${top}px`
+    button.setAttribute("aria-expanded", "true")
+    const onOutside = event => {
+        if (event.target === button || button.contains?.(event.target)) return
+        if (!dialog.contains(event.target)) dialog.close()
+    }
+    dialog.addEventListener("close", () => {
+        button.setAttribute("aria-expanded", "false")
+        document.removeEventListener("pointerdown", onOutside)
+    }, {once: true})
+    document.addEventListener("pointerdown", onOutside)
+}
+
+function upgradeFoundationPart(partId) {
+    const part = foundationPartData.find(candidate => candidate.id === partId)
+    if (!part) return
+    if (!gameData.foundation) gameData.foundation = {skin: 0, bone: 0, organs: 0, dantian: 0}
+    const currentTier = gameData.foundation[partId] || 0
+    if (currentTier >= maxFoundationTier) return
+    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier)
+    if (gameData.qi < qiCost) {
+        showToast(`Need ${format(qiCost)} Qi to upgrade ${part.name}.`, true)
+        return
+    }
+    if (gameData.evil < demonicQiCost) {
+        showToast(`Need ${demonicQiCost} Demonic Qi to upgrade ${part.name}.`, true)
+        return
+    }
+    gameData.qi = Math.max(0, gameData.qi - qiCost)
+    if (demonicQiCost > 0) gameData.evil = Math.max(0, gameData.evil - demonicQiCost)
+    gameData.foundation[partId] = nextTier
+    gameData.playerHp = Math.min(getAttributes().maxHealth, gameData.playerHp)
+    addStoryEntry(`Refined Foundation ${part.name} to Tier ${nextTier}.`)
+    showToast(`${part.name} refined to Tier ${nextTier}!`)
+    renderFoundation()
+    if (activeFoundationPartId === partId) populateFoundationDialog(partId)
+    updateUI()
+    saveGameData()
 }
 
 loadUiZoom()

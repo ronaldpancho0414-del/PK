@@ -81,8 +81,8 @@
             <div class="realm-card" aria-live="polite">
                 <div class="realm-card-top"><span id="realmName">Qi Gathering</span><span id="realmLandscapeProgress" class="realm-landscape-progress">1%</span><span class="realm-seal">REALM</span></div>
                 <div class="realm-progress"><span id="realmProgress"></span></div>
-                <div class="realm-stats realm-stage-stats"><span>Stage <b id="stageDisplay">1</b> / 12</span><span><b id="qiDisplay">0</b> qi</span></div>
-                <div class="realm-stats realm-rate-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b></span><span>Qi/day <b id="qiRateDisplay">0</b></span></div>
+                <div class="realm-stats realm-stage-stats"><span>Stage <b id="stageDisplay">1</b> / 12</span><span class="realm-qi-group"><span><b id="qiDisplay">0</b> Qi</span><span id="evilStatGroup" class="realm-demonic-stat hidden"><b id="evilDisplay">0.0</b> Demonic Qi</span></span></div>
+                <div class="realm-stats realm-rate-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b></span><span class="realm-qi-group"><span>Qi/day <b id="qiRateDisplay">0</b></span><span id="evilRateStatGroup" class="realm-demonic-stat hidden"><b id="evilRateDisplay">+0.01/d</b></span></span></div>
             </div>
         </header>
         <div id="mobileStatus" class="mobile-status" aria-label="Cultivator status">
@@ -188,10 +188,6 @@
                     <button class="qi-richness-info-button" type="button" aria-label="About the current event" aria-haspopup="dialog" aria-expanded="false" onclick="showMajorEventInfo(this)">!</button>
                 </div>
 
-                <span id="evilInfo">
-                    <div class="demonic-readout">Demonic qi <strong id="evilDisplay"></strong></div>
-                    <div class="muted sidebar-element">Feeds forbidden arts</div>
-                </span>
                 <div class="dao-essence-readout">Dao Essence <strong id="daoEssenceDisplay">0</strong></div>
                 <div class="muted sidebar-element">Persistent rebirth currency</div>
 
@@ -217,6 +213,7 @@
             <div class="panel w3-margin-left tab-bar">
                 <div class="w3-button w3-bar-item tabButton" id="jobTabButton" onClick="setTab(this, 'jobs')">Job</div>
                 <div class="w3-button w3-bar-item tabButton" onClick="setTab(this, 'skills')">Paths</div>
+                <button class="w3-button w3-bar-item tabButton hidden" id="foundationTabButton" type="button" onClick="setTab(this, 'foundation')">Foundation</button>
                 <button class="w3-button w3-bar-item tabButton" id="miscTabButton" type="button" onClick="setTab(this, 'hunting')">World</button>
                 <div class="w3-button w3-bar-item tabButton" id="shopTabButton" onClick="setTab(this, 'shop')">Market</div>
                 <div class="w3-button w3-bar-item tabButton" onClick="setTab(this, 'chronicle')">Logs</div>
@@ -323,6 +320,124 @@
 
                 <div class="tab" id="skills">
                     <div class="table-scroll"><table id="skillTable" class="w3-table w3-bordered"></table></div>
+                </div>
+
+                <div class="tab" id="foundation">
+                    <section class="foundation-panel" aria-label="Cultivation Foundation vessel">
+                        <div class="foundation-stage">
+                            <div class="foundation-hud">
+                                <span id="foundationRarityBadge" class="foundation-rarity-badge">Common · 1x</span>
+                                <span id="foundationSummaryText" class="foundation-summary-text">Tier 0 / 60 total</span>
+                            </div>
+                            <div class="foundation-diagram-wrap">
+                                <svg class="foundation-svg" viewBox="0 0 640 360" role="img" aria-label="Transparent meditating cultivator showing skin, bone, organs, and dantian">
+                                    <defs>
+                                        <radialGradient id="foundationAura" cx="50%" cy="52%" r="46%">
+                                            <stop offset="0%" stop-color="#3d7755" stop-opacity="0.28"/>
+                                            <stop offset="55%" stop-color="#1c2f27" stop-opacity="0.16"/>
+                                            <stop offset="100%" stop-color="#101914" stop-opacity="0"/>
+                                        </radialGradient>
+                                        <radialGradient id="dantianGlow" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                                            <stop offset="45%" stop-color="currentColor" stop-opacity="0.72"/>
+                                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <!-- Subtle cultivation array rings -->
+                                    <circle cx="320" cy="184" r="158" fill="url(#foundationAura)"/>
+                                    <circle cx="320" cy="184" r="142" fill="none" stroke="rgb(215 183 106 / 16%)" stroke-width="1" stroke-dasharray="6 8"/>
+                                    <circle cx="320" cy="184" r="112" fill="none" stroke="rgb(143 200 154 / 18%)" stroke-width="1"/>
+                                    <ellipse cx="320" cy="306" rx="118" ry="18" fill="none" stroke="rgb(215 183 106 / 22%)" stroke-width="1.2"/>
+
+                                    <!-- Transparent meditating silhouette (SKIN layer) -->
+                                    <g id="foundationLayerSkin" class="foundation-part-layer" data-part="skin">
+                                        <!-- Head & hair topknot -->
+                                        <ellipse cx="320" cy="54" rx="11" ry="8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.4"/>
+                                        <ellipse cx="320" cy="88" rx="26" ry="31" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2"/>
+                                        <!-- Neck & Torso & Shoulders -->
+                                        <path d="M306 116 L306 130 Q272 135 256 154 L232 222 Q226 238 238 242 L264 238 L272 192 L274 252 L212 280 Q196 289 208 304 Q256 320 320 318 Q384 320 432 304 Q444 289 428 280 L366 252 L368 192 L376 238 L402 242 Q414 238 408 222 L384 154 Q368 135 334 130 L334 116 Z" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                        <!-- Left & right open meditating hands -->
+                                        <ellipse cx="226" cy="242" rx="13" ry="7" transform="rotate(-10 226 242)" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
+                                        <ellipse cx="414" cy="242" rx="13" ry="7" transform="rotate(10 414 242)" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
+                                        <!-- Inner translucent meridian stems / roots -->
+                                        <path d="M320 118 L320 262 M320 144 Q282 152 262 178 L234 236 M320 144 Q358 152 378 178 L406 236 M320 248 Q272 266 226 292 M320 248 Q368 266 414 292 M320 256 L296 298 M320 256 L344 298" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.52" stroke-dasharray="3 3"/>
+                                    </g>
+
+                                    <!-- Internal BONE layer -->
+                                    <g id="foundationLayerBone" class="foundation-part-layer" data-part="bone">
+                                        <!-- Spine -->
+                                        <line x1="320" y1="118" x2="320" y2="254" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.82"/>
+                                        <circle cx="320" cy="134" r="3" fill="currentColor" fill-opacity="0.8"/>
+                                        <circle cx="320" cy="152" r="3" fill="currentColor" fill-opacity="0.8"/>
+                                        <circle cx="320" cy="170" r="3" fill="currentColor" fill-opacity="0.8"/>
+                                        <circle cx="320" cy="188" r="3" fill="currentColor" fill-opacity="0.8"/>
+                                        <circle cx="320" cy="206" r="2.8" fill="currentColor" fill-opacity="0.72"/>
+                                        <!-- Collarbones -->
+                                        <path d="M276 144 Q298 136 320 142 Q342 136 364 144" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.85"/>
+                                        <!-- Ribcage -->
+                                        <path d="M286 156 Q320 148 354 156 M282 169 Q320 160 358 169 M286 182 Q320 174 354 182 M292 195 Q320 188 348 195" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.78"/>
+                                        <!-- Arm bones -->
+                                        <path d="M274 146 L256 186 L234 236 M366 146 L384 186 L406 236" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8"/>
+                                        <!-- Pelvis & crossed leg bones -->
+                                        <path d="M288 250 Q320 264 352 250 M290 256 L222 290 L308 304 M350 256 L418 290 L332 304" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+                                    </g>
+
+                                    <!-- Internal ORGANS layer -->
+                                    <g id="foundationLayerOrgans" class="foundation-part-layer" data-part="organs">
+                                        <!-- Lungs -->
+                                        <path d="M316 154 C296 150 288 168 291 186 C294 198 308 196 316 190 Z" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M324 154 C344 150 352 168 349 186 C346 198 332 196 324 190 Z" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.5"/>
+                                        <!-- Heart -->
+                                        <path d="M326 168 C323 162 314 164 316 173 C318 180 326 184 326 184 C326 184 334 179 336 172 C338 164 329 162 326 168 Z" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1.2"/>
+                                        <!-- Lower viscera -->
+                                        <ellipse cx="308" cy="204" rx="14" ry="8" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.2"/>
+                                        <ellipse cx="332" cy="206" rx="12" ry="7" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.2"/>
+                                    </g>
+
+                                    <!-- Center DANTIAN core layer -->
+                                    <g id="foundationLayerDantian" class="foundation-part-layer" data-part="dantian">
+                                        <circle cx="320" cy="232" r="24" fill="url(#dantianGlow)"/>
+                                        <circle cx="320" cy="232" r="14" fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="1.8"/>
+                                        <circle cx="320" cy="232" r="7" fill="#fff7dc" fill-opacity="0.92"/>
+                                    </g>
+
+                                    <!-- Leader lines matching reference layout -->
+                                    <g class="foundation-leader-lines" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                                        <!-- Bone (left) -->
+                                        <path id="foundationLineBone" d="M256 174 L172 152 L74 152" stroke="#e5e7eb" stroke-width="2"/>
+                                        <circle id="foundationDotBone" cx="256" cy="174" r="3.5" fill="#e5e7eb"/>
+                                        <!-- Dantian (left lower) -->
+                                        <path id="foundationLineDantian" d="M312 232 L182 264 L74 264" stroke="#e5e7eb" stroke-width="2"/>
+                                        <circle id="foundationDotDantian" cx="312" cy="232" r="3.5" fill="#e5e7eb"/>
+                                        <!-- Skin (right upper) -->
+                                        <path id="foundationLineSkin" d="M378 148 L468 118 L566 118" stroke="#e5e7eb" stroke-width="2"/>
+                                        <circle id="foundationDotSkin" cx="378" cy="148" r="3.5" fill="#e5e7eb"/>
+                                        <!-- Organs (right lower) -->
+                                        <path id="foundationLineOrgans" d="M338 182 L468 232 L566 232" stroke="#e5e7eb" stroke-width="2"/>
+                                        <circle id="foundationDotOrgans" cx="338" cy="182" r="3.5" fill="#e5e7eb"/>
+                                    </g>
+                                </svg>
+
+                                <!-- Clickable underlined labels aligned to leader lines -->
+                                <button id="foundationLabelBone" class="foundation-label foundation-label-bone" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('bone', this)" ondblclick="openFoundationPart('bone', this)">
+                                    <span class="foundation-label-name">Bone</span>
+                                    <span class="foundation-label-tier">0/15</span>
+                                </button>
+                                <button id="foundationLabelDantian" class="foundation-label foundation-label-dantian" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('dantian', this)" ondblclick="openFoundationPart('dantian', this)">
+                                    <span class="foundation-label-name">Dantian</span>
+                                    <span class="foundation-label-tier">0/15</span>
+                                </button>
+                                <button id="foundationLabelSkin" class="foundation-label foundation-label-skin" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('skin', this)" ondblclick="openFoundationPart('skin', this)">
+                                    <span class="foundation-label-name">Skin</span>
+                                    <span class="foundation-label-tier">0/15</span>
+                                </button>
+                                <button id="foundationLabelOrgans" class="foundation-label foundation-label-organs" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('organs', this)" ondblclick="openFoundationPart('organs', this)">
+                                    <span class="foundation-label-name">Organs</span>
+                                    <span class="foundation-label-tier">0/15</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
                 </div>
 
                 <div class="tab" id="shop">
@@ -481,7 +596,7 @@
                                 <h4>Benefits</h4>
                                 <p id="daoEssenceRewardPreview" class="dao-essence-reward"></p>
                                 <p id="rebirthTierBenefit" class="rebirth-benefit-line"></p>
-                                <p id="rebirthForbiddenEvilRow" class="rebirth-benefit-line hidden">Demonic Qi gain: <b><span id="evilGainDisplay">0.0</span></b> (resets peak task levels)</p>
+                                <p id="rebirthBreaksealEvilRow" class="rebirth-benefit-line hidden">Demonic Qi unlocked: <b>+0.01/d</b> base (+<span id="evilGainDisplay">0.0</span> on rebirth) &amp; activates Dantian Demonic Qi/day.</p>
                                 <p id="rebirthFinaleProgress" class="rebirth-finale-line hidden"></p>
                             </section>
                         </div>
@@ -617,6 +732,30 @@
     </div>
     <p id="saveStatus" class="sr-only" role="status" aria-live="polite"></p>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="foundationPartDialog" class="qi-richness-dialog foundation-part-dialog" aria-labelledby="foundationPartTitle">
+        <button class="dialog-close" type="button" aria-label="Close foundation part" onclick="document.getElementById('foundationPartDialog').close()">×</button>
+        <div class="foundation-dialog-head">
+            <h2 id="foundationPartTitle">Skin</h2>
+            <span id="foundationPartRarity" class="foundation-dialog-rarity">Common · 1x</span>
+        </div>
+        <p id="foundationPartDesc"></p>
+        <div id="foundationPartTier" class="foundation-dialog-tier">Tier 0 / 15</div>
+        <div id="foundationPartDesktopInfo" class="foundation-desktop-info">
+            <ul id="foundationPartEffects" class="city-req-list"></ul>
+            <p id="foundationPartCost" class="foundation-cost-line"></p>
+            <p id="foundationPartWarning" class="foundation-warning-line hidden"></p>
+        </div>
+        <div class="foundation-dialog-actions">
+            <button id="foundationUpgradeButton" class="w3-button button foundation-upgrade-btn" type="button">Upgrade</button>
+            <button id="foundationDetailsButton" class="w3-button button foundation-details-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Details</button>
+        </div>
+    </dialog>
+    <dialog id="foundationDetailsDialog" class="qi-richness-dialog foundation-details-dialog" aria-labelledby="foundationDetailsTitle">
+        <h2 id="foundationDetailsTitle">Effects &amp; Requirements</h2>
+        <ul id="foundationDetailsEffects" class="city-req-list"></ul>
+        <p id="foundationDetailsCost" class="foundation-cost-line"></p>
+        <p id="foundationDetailsWarning" class="foundation-warning-line hidden"></p>
+    </dialog>
 </body>
 
 <script type="text/javascript" src="js/HackTimer.js?v=2"></script>
