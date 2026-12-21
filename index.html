@@ -37,11 +37,6 @@
                     <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
                 </div>
                 <div class="mobile-focus" title="Multiplier for job and skill practice XP; it does not increase Qi/day.">Practice multiplier <b id="mobileFocusDisplay">x1.0</b></div>
-                <div class="mobile-qi-richness">
-                    <span>Qi Richness: <b id="mobileQiRichness">100%</b></span>
-                    <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
-                    <p class="qi-richness-info hidden">The location on the World map affects how much Qi you gain per day. Higher Qi richness increases daily Qi gains.</p>
-                </div>
             </div>
             <div class="mobile-attributes">
                 <span>Strength <b id="mobileStrengthDisplay">10</b></span>
@@ -118,8 +113,7 @@
                 <div class="muted sidebar-element">Boosts job and skill XP, not Qi/day.</div>
                 <div class="sidebar-qi-richness">
                     <span>Qi Richness: <strong id="qiRichnessDisplay">100%</strong></span>
-                    <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
-                    <p class="qi-richness-info hidden">The location on the World map affects how much Qi you gain per day. Higher Qi richness increases daily Qi gains.</p>
+                    <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-haspopup="dialog" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
                 </div>
 
                 <span id="evilInfo">
@@ -329,10 +323,6 @@
                                     <path d="M856 355q13-20 26 0 14-20 28 0 14-20 27 0v12h-81Z"/>
                                 </g>
                             </svg>
-                            <div id="mapHuntStatus" class="map-hunt-status hidden" aria-live="polite">
-                                <span id="huntTimer">Choose a beast to begin an auto-hunt.</span>
-                                <span class="hunt-progress-track"><span id="huntProgress"></span></span>
-                            </div>
                             <details id="cityActions" class="map-actions">
                                 <summary aria-label="Actions">
                                     <span>Action</span>
@@ -345,11 +335,8 @@
                             <section id="huntOverlay" class="hunt-overlay hidden" aria-labelledby="huntCityName">
                                 <div class="hunt-overlay-heading">
                                     <h3 id="huntCityName">Mortal Village</h3>
+                                    <span id="cityProgressLabel" class="city-progress-label">0/100%</span>
                                     <button id="closeHuntOverlay" class="w3-button" type="button" aria-label="Close hunting panel" onClick="closeHuntPanel()">×</button>
-                                </div>
-                                <div class="city-exploration">
-                                    <span id="cityProgressLabel">Local exploration · 0 / 3 hunts</span>
-                                    <span class="city-progress-track"><span id="cityProgressFill"></span></span>
                                 </div>
                                 <div id="huntRecovery" class="hunt-player-status hidden">
                                     <button id="recoverButton" class="w3-button" type="button" onClick="recoverFromHunt()">Recover</button>
@@ -459,6 +446,11 @@
     <dialog id="marketItemDetailsDialog" class="market-item-details-dialog" aria-labelledby="marketItemDetailsTitle">
         <button class="dialog-close" type="button" aria-label="Close item details" onclick="document.getElementById('marketItemDetailsDialog').close()">×</button>
         <div id="marketItemDetailsContent"></div>
+    </dialog>
+    <dialog id="qiRichnessDialog" class="qi-richness-dialog" aria-labelledby="qiRichnessDialogTitle">
+        <button class="dialog-close" type="button" aria-label="Close Qi Richness details" onclick="closeQiRichnessInfo()">×</button>
+        <h2 id="qiRichnessDialogTitle">Qi Richness</h2>
+        <p>Qi Richness improves the Qi you gain per day. Its value depends on your current location on the World map.</p>
     </dialog>
     <p id="saveStatus" class="sr-only" role="status" aria-live="polite"></p>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

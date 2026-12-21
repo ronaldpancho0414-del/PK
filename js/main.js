@@ -1040,26 +1040,15 @@ function resolveHuntBattle(enemy) {
 function updateHuntTimer() {
     if (performance.now() - lastHuntUiUpdate < 100) return
     lastHuntUiUpdate = performance.now()
-    const timer = document.getElementById("huntTimer")
-    const progress = document.getElementById("huntProgress")
-    if (gameData.travelDestination) {
-        document.getElementById("mapHuntStatus").classList.add("hidden")
-        timer.textContent = `Traveling to ${getCityName(gameData.travelDestination)}. Hunting resumes after arrival.`
-        progress.style.width = "0%"
-        return
-    }
+    if (gameData.travelDestination) return
     const selected = enemyData.find(enemy => enemy.name === gameData.selectedEnemy)
     const targetUnlocked = selected && isEnemyUnlocked(selected)
     if (!selected || !targetUnlocked || gameData.playerHp <= 0) {
         if (selected && (!targetUnlocked || gameData.playerHp <= 0)) gameData.selectedEnemy = null
         activeHuntStartedAt = 0
         huntPausedAt = null
-        document.getElementById("mapHuntStatus").classList.add("hidden")
-        timer.textContent = gameData.playerHp <= 0 ? "Recover to hunt again." : "Choose a beast to begin an auto-hunt."
-        progress.style.width = "0%"
         return
     }
-    document.getElementById("mapHuntStatus").classList.remove("hidden")
     if (!activeHuntStartedAt) activeHuntStartedAt = Date.now()
     if (gameData.paused) {
         if (huntPausedAt === null) huntPausedAt = Date.now()
@@ -1071,8 +1060,6 @@ function updateHuntTimer() {
     }
     const elapsed = (Date.now() - activeHuntStartedAt) / 1000
     const remaining = Math.max(0, selected.durationSec - elapsed)
-    progress.style.width = `${Math.min(100, (elapsed / selected.durationSec) * 100)}%`
-    timer.textContent = `${selected.name} · next result in ${remaining.toFixed(1)}s`
     if (remaining <= 0) {
         activeHuntStartedAt = 0
         resolveHuntBattle(selected)
@@ -1435,7 +1422,6 @@ function updateTravelReadout() {
     const richness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(currentCity)
     const richnessText = `${Math.round(richness * 100)}%`
     document.getElementById("qiRichnessDisplay").textContent = richnessText
-    document.getElementById("mobileQiRichness").textContent = richnessText
 
     if (gameData.travelDestination) {
         const destination = getCity(gameData.travelDestination)
@@ -1456,8 +1442,7 @@ function updateTravelReadout() {
     document.getElementById("huntOverlay").classList.toggle("hidden", !huntPanelOpen)
     document.getElementById("huntCityName").textContent = city.name
     document.getElementById("cityProgressLabel").textContent =
-        `Local exploration · ${getCityProgress(city)} / 3 hunts`
-    document.getElementById("cityProgressFill").style.width = `${getCityProgress(city) / 3 * 100}%`
+        `${Math.round(getCityProgress(city) / 3 * 100)}/100%`
 }
 
 function renderCityDetails(cityId) {
@@ -2142,10 +2127,63 @@ function addTestYear() {
 }
 
 function toggleQiRichnessInfo(button) {
-    const info = button.parentElement.querySelector(".qi-richness-info")
-    const isExpanded = button.getAttribute("aria-expanded") === "true"
-    button.setAttribute("aria-expanded", String(!isExpanded))
-    info.classList.toggle("hidden", isExpanded)
+    const dialog = document.getElementById("qiRichnessDialog")
+    if (dialog.open) {
+        dialog.close()
+        return
+    }
+
+    const positionDialog = () => {
+        const triggerRect = button.getBoundingClientRect()
+        dialog.style.left = "12px"
+        dialog.style.top = "12px"
+        const dialogRect = dialog.getBoundingClientRect()
+        const gap = 8
+        const margin = 12
+        let left = triggerRect.right + gap
+        if (left + dialogRect.width > window.innerWidth - margin) {
+            left = triggerRect.left - dialogRect.width - gap
+        }
+        left = Math.max(margin, Math.min(left, window.innerWidth - dialogRect.width - margin))
+        const top = Math.max(
+            margin,
+            Math.min(
+                triggerRect.top + (triggerRect.height - dialogRect.height) / 2,
+                window.innerHeight - dialogRect.height - margin,
+            ),
+        )
+        dialog.style.left = `${left}px`
+        dialog.style.top = `${top}px`
+    }
+    const dismissOutside = event => {
+        if (event.target !== button && !dialog.contains(event.target)) dialog.close()
+    }
+    const dismissOnEscape = event => {
+        if (event.key === "Escape") {
+            event.preventDefault()
+            dialog.close()
+        }
+    }
+    const cleanup = () => {
+        button.setAttribute("aria-expanded", "false")
+        document.removeEventListener("pointerdown", dismissOutside)
+        document.removeEventListener("keydown", dismissOnEscape)
+        window.removeEventListener("resize", positionDialog)
+        window.removeEventListener("scroll", positionDialog, true)
+    }
+
+    dialog.addEventListener("close", cleanup, {once: true})
+    dialog.show()
+    button.setAttribute("aria-expanded", "true")
+    positionDialog()
+    document.addEventListener("pointerdown", dismissOutside)
+    document.addEventListener("keydown", dismissOnEscape)
+    window.addEventListener("resize", positionDialog)
+    window.addEventListener("scroll", positionDialog, true)
+}
+
+function closeQiRichnessInfo() {
+    document.getElementById("qiRichnessDialog").close()
 }
 
 function removeSpaces(string) {
@@ -2871,19 +2909,28 @@ function configureResponsiveLayout() {
     const sidebar = document.querySelector(".sidebar-panel")
     const mobileAge = status.querySelector(".mobile-age")
     const mobileActions = status.querySelector(".mobile-actions")
+    const mobileAttributes = status.querySelector(".mobile-attributes")
+    const qiRichness = sidebar.querySelector(".sidebar-qi-richness")
+    const qiRichnessParent = qiRichness.parentNode
+    const qiRichnessNextSibling = qiRichness.nextSibling
+    const restoreQiRichness = () => {
+        qiRichnessParent.insertBefore(qiRichness, qiRichnessNextSibling)
+    }
     const moveRealmCard = () => {
         updateResponsiveTableLabels()
         if (window.matchMedia(landscapeMobileQuery).matches) {
+            restoreQiRichness()
             sidebar.insertBefore(realmCard, sidebar.firstChild)
             sidebar.insertBefore(mobileAge, realmCard.nextSibling)
             sidebar.insertBefore(mobileActions, mobileAge.nextSibling)
             status.classList.add("landscape-status-hidden")
         } else if (window.matchMedia("(max-width: 760px)").matches) {
-            status.append(mobileAge, mobileActions, realmCard, status.querySelector(".mobile-attributes"))
+            status.append(mobileAge, mobileActions, realmCard, mobileAttributes, qiRichness)
             status.classList.remove("landscape-status-hidden")
         } else {
+            restoreQiRichness()
             header.appendChild(realmCard)
-            status.append(mobileAge, mobileActions, status.querySelector(".mobile-attributes"))
+            status.append(mobileAge, mobileActions, mobileAttributes)
             status.classList.remove("landscape-status-hidden")
         }
     }
