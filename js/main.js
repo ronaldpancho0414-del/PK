@@ -73,7 +73,8 @@ const maxEquippedItems = 10
 const maxRebirthUpgradeLevel = 5
 const spiritStoneEarningsMultiplier = 0.25
 const firstMajorEventDay = 365 * 17
-const majorEventInterval = 365 * 3
+const majorEventInterval = 365 * 7
+const legacyMajorEventInterval = 365 * 3
 const huntRecoveryDurationMs = 15 * 1000
 const basePathUpkeep = 0.25
 const jobUpkeepRate = 0.1
@@ -91,6 +92,7 @@ let lastHuntUiUpdate = 0
 let lastMarketUiUpdate = 0
 let lastRenderedHuntStrength = null
 let lastHuntingUnlocked = null
+let activeInfoPanel = null
 
 const majorEventData = [
     {
@@ -148,26 +150,6 @@ const majorEventData = [
         upkeepMultiplier: 1.2,
     },
 ]
-
-const taskEffectDetails = {
-    "Concentration": "Adds skill XP. It does not increase job XP or job income.",
-    "Productivity": "Adds job XP. It does not increase job income.",
-    "Bargaining": "Reduces residence and treasure upkeep costs.",
-    "Meditation": "Adds XP to all jobs and skills, and increases Qi/day by 0.05 per level. Any selected skill also adds 0.01 base Qi/day per level.",
-    "Strength": "Adds 1 combat Strength per level and increases military job income by 1% per level.",
-    "Battle tactics": "Adds military job XP and gives 0.1 percentage points of dodge per level.",
-    "Muscle memory": "Adds XP when training Strength.",
-    "Mana control": "Adds XP to jobs in the Formation & Alchemy Hall.",
-    "Immortality": "Increases your lifespan multiplier.",
-    "Time warping": "Increases game speed while time dilation is enabled.",
-    "Super immortality": "Increases your lifespan multiplier.",
-    "Dark influence": "Adds XP to all jobs and skills.",
-    "Evil control": "Increases Demonic Qi gained between rebirths.",
-    "Intimidation": "Reduces residence and treasure upkeep costs.",
-    "Demon training": "Adds XP to all jobs and skills.",
-    "Blood meditation": "Increases Demonic Qi gained between rebirths.",
-    "Demon's wealth": "Increases income from your current job.",
-}
 
 const permanentUnlocks = ["Scheduling", "Shop", "Automation", "Quick task display"]
 
@@ -242,7 +224,7 @@ const worldCityData = [
 const rebirthUpgradeData = [
     {id: "qi", name: "Spirit-Vein Attunement", description: "+8% Qi generation per rank."},
     {id: "hunt", name: "Beast-Slaying Legacy", description: "+8% combat strength per rank."},
-    {id: "study", name: "Inherited Insight", description: "+8% job and skill practice per rank."},
+    {id: "study", name: "Inherited Insight", description: "+8% job and skill XP per rank."},
 ]
 
 const jobBaseData = {
@@ -271,24 +253,24 @@ const jobBaseData = {
 }
 
 const skillBaseData = {
-    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.01, description: "Skill practice"},
-    "Productivity": {name: "Productivity", maxXp: 100, effect: 0.01, description: "Job practice"},
+    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.01, description: "Skill XP"},
+    "Productivity": {name: "Productivity", maxXp: 100, effect: 0.01, description: "Job XP"},
     "Bargaining": {name: "Bargaining", maxXp: 100, effect: -0.01, description: "Expenses"},
-    "Meditation": {name: "Meditation", maxXp: 100, effect: 0.01, description: "All practice"},
+    "Meditation": {name: "Meditation", maxXp: 100, effect: 0.01, description: "All XP"},
 
-    "Strength": {name: "Strength", maxXp: 100, effect: 0.01, description: "Military job income"},
-    "Battle tactics": {name: "Battle tactics", maxXp: 100, effect: 0.01, description: "Military job practice"},
-    "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.01, description: "Strength practice"},
+    "Strength": {name: "Strength", maxXp: 100, effect: 0.01, description: "Sect-job income"},
+    "Battle tactics": {name: "Battle tactics", maxXp: 100, effect: 0.01, description: "Sect-job XP"},
+    "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.01, description: "Strength XP"},
 
-    "Mana control": {name: "Mana control", maxXp: 100, effect: 0.01, description: "Formation job practice"},
+    "Mana control": {name: "Mana control", maxXp: 100, effect: 0.01, description: "Formation-job XP"},
     "Immortality": {name: "Immortality", maxXp: 100, effect: 0.01, description: "Lifespan"},
     "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Game speed"},
     "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.01, description: "Lifespan"},
 
-    "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.01, description: "All practice"},
+    "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.01, description: "All XP"},
     "Evil control": {name: "Evil control", maxXp: 100, effect: 0.01, description: "Evil gain"},
     "Intimidation": {name: "Intimidation", maxXp: 100, effect: -0.01, description: "Expenses"},
-    "Demon training": {name: "Demon training", maxXp: 100, effect: 0.01, description: "All practice"},
+    "Demon training": {name: "Demon training", maxXp: 100, effect: 0.01, description: "All XP"},
     "Blood meditation": {name: "Blood meditation", maxXp: 100, effect: 0.01, description: "Evil gain"},
     "Demon's wealth": {name: "Demon's wealth", maxXp: 100, effect: 0.002, description: "Job income"},
 
@@ -327,14 +309,14 @@ const itemBaseData = {
     "Small palace": {name: "Small palace", expense: 300000, effect: 25},
     "Grand palace": {name: "Grand palace", expense: 5000000, effect: 60},
 
-    "Book": {name: "Book", expense: 10, effect: 1.5, description: "Skill practice"},
-    "Dumbbells": {name: "Dumbbells", expense: 50, effect: 1.5, description: "Strength practice"},
-    "Personal squire": {name: "Personal squire", expense: 200, effect: 2, description: "Job practice"},
-    "Steel longsword": {name: "Steel longsword", expense: 1000, effect: 2, description: "Military job practice"},
-    "Butler": {name: "Butler", expense: 7500, effect: 1.5, description: "All practice"},
-    "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 3, description: "Magic skill practice"},
-    "Study desk": {name: "Study desk", expense: 1000000, effect: 2, description: "Skill practice"},
-    "Library": {name: "Library", expense: 10000000, effect: 1.5, description: "Skill practice"},
+    "Book": {name: "Book", expense: 10, effect: 1.5, description: "Skill XP"},
+    "Dumbbells": {name: "Dumbbells", expense: 50, effect: 1.5, description: "Strength XP"},
+    "Personal squire": {name: "Personal squire", expense: 200, effect: 2, description: "Job XP"},
+    "Steel longsword": {name: "Steel longsword", expense: 1000, effect: 2, description: "Sect-job XP"},
+    "Butler": {name: "Butler", expense: 7500, effect: 1.5, description: "All XP"},
+    "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 3, description: "Magic-skill XP"},
+    "Study desk": {name: "Study desk", expense: 1000000, effect: 2, description: "Skill XP"},
+    "Library": {name: "Library", expense: 10000000, effect: 1.5, description: "Skill XP"},
 }
 
 const jobCategories = {
@@ -412,9 +394,9 @@ const cultivationNames = {
 }
 
 const cultivationCategories = {
-    "Common work": "Mortal Paths",
-    "Military": "Sword Sect",
-    "The Arcane Association": "Formation & Alchemy Hall",
+    "Common work": "Mortal Jobs",
+    "Military": "Sect Jobs",
+    "The Arcane Association": "Formation Jobs",
     "Fundamentals": "Foundational Dao",
     "Combat": "Body & Sword Arts",
     "Magic": "Qi & Longevity",
@@ -450,17 +432,17 @@ const tooltips = {
     "Farmer": "Plow the fields and grow the crops. It's not much but it's honest work.",
     "Fisherman": "Reel in various fish and sell them for a handful of coins. A relaxing but still a poor paying job.",
     "Miner": "Delve into dangerous caverns and mine valuable ores. The pay is quite meager compared to the risk involved.",
-    "Blacksmith": "Smelt ores and carefully forge weapons for the military. A respectable and OK paying commoner job.",
+    "Blacksmith": "Smelt ores and forge weapons for the sect guard. A respectable and well-paying commoner job.",
     "Merchant": "Travel from town to town, bartering fine goods. The job pays decently well and is a lot less manually-intensive.",
 
     "Squire": "Carry around your knight's shield and sword along the battlefield. The pay is meagre, but the training is valuable.",
-    "Footman": "Put down your life to battle with enemy soldiers. A courageous, respectable job but you are still worthless in the grand scheme of things.",
-    "Veteran footman": "More skilled and useful than the average footman, take out enemy forces in battle with your might. The pay is not that bad.",
-    "Knight": "Slash and pierce through enemy soldiers with ease, while covered in steel from head to toe. A decently paying and very respectable job.",
-    "Veteran knight": "Utilising your unmatched combat ability, slaugher enemies effortlessly. Most footmen in the military would never be able to acquire such a well paying job like this.",
-    "Elite knight": "Obliterate squadrons of enemy soldiers in one go with extraordinary proficiency, while equipped with the finest gear. Such a feared unit on the battlefield is paid extremely well.",
-    "Holy knight": "Collapse entire armies in mere seconds with your magically imbued blade. The handful of elite knights who attain this level of power are showered with coins.",
-    "Legendary knight": "Feared worldwide, obliterate entire nations in a blink of an eye. Roughly every century, only one holy knight is worthy of receiving such an esteemed title.",
+    "Footman": "Protect the sect from enemy forces. A courageous, respectable role with modest pay.",
+    "Veteran footman": "A skilled guard trusted to lead the sect's defenders. The pay is not that bad.",
+    "Knight": "Defend the sect with skill and heavy armor. A decently paying and very respectable role.",
+    "Veteran knight": "Use your unmatched combat ability to protect the sect and defeat its enemies. Few guards reach this well-paid rank.",
+    "Elite knight": "Lead the sect's strongest guard units with extraordinary skill and the finest gear. This feared role is paid extremely well.",
+    "Holy knight": "A rare elite guardian whose spirit-blessed blade can turn the tide of a battle.",
+    "Legendary knight": "The realm's most renowned guardian. Roughly every century, one holy knight earns this title.",
 
     "Student": "Study the theory of mana and practice basic spells. There is minor pay to cover living costs, however, this is a necessary stage in becoming a mage.",
     "Apprentice mage": "Under the supervision of a mage, perform basic spells against enemies in battle. Generous pay will be provided to cover living costs.",
@@ -470,12 +452,12 @@ const tooltips = {
     "Chairman": "Spend your days administrating The Arcane Association and investigate the concepts of true immortality. The chairman receives ludicrous amounts of pay daily.",
 
     "Concentration": "Improve your learning speed through practising intense concentration activities.",
-    "Productivity": "Learn to procrastinate less at work and gain more practice each day.",
+    "Productivity": "Learn to procrastinate less at work and gain more job XP each day.",
     "Bargaining": "Study the tricks of the trade and persuasive skills to lower any type of expense.",
-    "Meditation": "Quiet the mind and refine qi more efficiently through focused practice.",
+    "Meditation": "Quiet the mind to increase all XP gains and Qi/day.",
 
-    "Strength": "Condition your body and strength through harsh training. Stronger individuals are paid more in the military.",
-    "Battle tactics": "Create and revise battle strategies, improving military training.",
+    "Strength": "Condition your body through harsh training. Greater strength improves sect combat-job income.",
+    "Battle tactics": "Study combat strategy to improve experience gained from sect jobs.",
     "Muscle memory": "Strengthen your neurons through habit and repetition, improving strength gains throughout the body.",
 
     "Mana control": "Strengthen your mana channels throughout your body, aiding you in becoming a more powerful magical user.",
@@ -502,7 +484,7 @@ const tooltips = {
     "Book": "A place to write down all your thoughts and discoveries, allowing you to learn a lot more quickly.",
     "Dumbbells": "Heavy tools used in strenuous exercise to toughen up and accumulate strength even faster than before. ",
     "Personal squire": "Assists you in completing day to day activities, giving you more time to be productive at work.",
-    "Steel longsword": "A fine blade used to slay enemies more quickly and sharpen combat practice.",
+    "Steel longsword": "A fine blade that improves experience gained from sect jobs.",
     "Butler": "Keeps your household clean at all times and also prepares three delicious meals per day, leaving you in a happier, stress-free mood.",
     "Sapphire charm": "Embedded with a rare sapphire, this charm activates more mana channels within your body, providing a much easier time learning magic.",
     "Study desk": "A dedicated area which provides many fine stationary and equipment designed for furthering your progress in research.",
@@ -526,9 +508,9 @@ function getCultivationTooltip(name, categoryType) {
         return "A sect treasure to support your cultivation and refine the spirit within."
     }
     if (categoryType == skillCategories) {
-        return "Practice this Dao art to deepen your insight and strengthen your cultivation."
+        return "Train this Dao art to increase its listed cultivation effect."
     }
-    return "Follow this cultivation path to gain practice, spirit stones, and standing in the sect."
+    return "Work this role to earn SS and job XP."
 }
 
 function getCultivationProfile() {
@@ -543,7 +525,7 @@ function getCultivationProfile() {
 }
 
 function getStageQiRequirement() {
-    return 300 + 150 * gameData.stage + gameData.realmIndex * 400
+    return Math.round((500 + 3000 * (gameData.stage - 1)) * Math.pow(1.5, gameData.realmIndex))
 }
 
 function getQiPerDay() {
@@ -574,7 +556,11 @@ function getTaskUpkeep(task) {
     const baseUpkeep = task instanceof Job
         ? task.getIncome() * jobUpkeepRate
         : basePathUpkeep
-    return baseUpkeep * getMajorEventMultiplier("upkeepMultiplier")
+    return applyMultipliers(baseUpkeep, [
+        getBindedTaskEffect("Bargaining"),
+        getBindedTaskEffect("Intimidation"),
+        () => getMajorEventMultiplier("upkeepMultiplier"),
+    ])
 }
 
 function startMajorEvent(startDay) {
@@ -609,7 +595,7 @@ function showMajorEvent(event) {
     document.getElementById("majorEventDialogDescription").textContent = event.description
     document.getElementById("majorEventDialogEffect").textContent = `Effect: ${event.summary}.`
     document.getElementById("majorEventDialogDuration").textContent =
-        `This event lasts 3 years, until age ${daysToYears(gameData.eventEndsAtDay)}.`
+        `This event lasts 7 years, until age ${daysToYears(gameData.eventEndsAtDay)}.`
     if (!dialog.open) dialog.showModal()
 }
 
@@ -618,12 +604,13 @@ function closeMajorEvent() {
     if (dialog.open) dialog.close()
 }
 
-function showMajorEventInfo() {
+function showMajorEventInfo(button) {
     const event = getCurrentMajorEvent()
     if (!event) {
         showEffectInfo(
             "Major events",
-            `The first random event begins at age 17. New events appear every 3 years. Next event at age ${daysToYears(firstMajorEventDay)}.`,
+            `The first random event begins at age 17. New events appear every 7 years. Next event at age ${daysToYears(firstMajorEventDay)}.`,
+            button,
         )
         return
     }
@@ -632,6 +619,7 @@ function showMajorEventInfo() {
     showEffectInfo(
         event.name,
         `${event.description} Effect: ${event.summary}. Lasts until age ${daysToYears(gameData.eventEndsAtDay)} (${daysRemaining} days, ${yearsRemaining} years remaining).`,
+        button,
     )
 }
 
@@ -944,7 +932,7 @@ function updateRebirthPanel() {
     document.getElementById("ascensionUnavailable").classList.toggle("hidden", age >= 25)
     document.getElementById("rebirthModeDescription").textContent = forbidden
         ? `Forbidden rebirth grants ${getEvilGain().toFixed(1)} Demonic Qi and resets all recorded task peaks.`
-        : "Ascension keeps your peak task levels, which provide a diminishing practice bonus in the next life."
+        : "Ascension keeps your peak task levels, which provide a diminishing XP bonus in the next life."
     document.getElementById("daoEssenceRewardPreview").textContent =
         `Estimated reward at your current age, realm, and stage: ${reward} Dao Essence.`
 
@@ -1925,8 +1913,8 @@ function createHeaderRow(templates, categoryType, categoryName) {
     headerRow.getElementsByClassName("category")[0].textContent = getCultivationCategory(categoryName)
     if (categoryType != itemCategories) {
         const valueType = headerRow.getElementsByClassName("valueType")[0]
-        valueType.dataset.desktopLabel = categoryType == jobCategories ? "Income gained per day" : "Cultivation effect"
-        valueType.dataset.mobileLabel = categoryType == jobCategories ? "SS" : "Effect"
+        valueType.dataset.desktopLabel = categoryType == jobCategories ? "SS gains" : "Cultivation effect"
+        valueType.dataset.mobileLabel = categoryType == jobCategories ? "SS gains" : "Effect"
     }
 
     headerRow.classList.add(removeSpaces(categoryName))
@@ -1938,21 +1926,41 @@ function createHeaderRow(templates, categoryType, categoryName) {
 function updateResponsiveTableLabels() {
     const mobile = window.matchMedia(mobileLayoutQuery).matches
     document.querySelectorAll(".w3-table th[data-desktop-label]").forEach(header => {
-        header.textContent = mobile ? header.dataset.mobileLabel : header.dataset.desktopLabel
-        const mobileHelp = {
-            "SS": ["Spirit stones (SS)", "SS means spirit stones, the game's currency. Job income and hunt rewards are paid in spirit stones."],
-            "XP Gain": ["XP gained per day", "Experience points earned each game day. XP advances that job or skill's level; it is separate from Qi/day and spirit-stone income."],
-        }[header.dataset.mobileLabel]
-        if (mobile && mobileHelp) {
-            const infoButton = document.createElement("button")
-            infoButton.className = "mobile-info-button"
-            infoButton.type = "button"
-            infoButton.setAttribute("aria-label", `About ${mobileHelp[0]}`)
-            infoButton.textContent = "!"
-            infoButton.onclick = () => showEffectInfo(...mobileHelp)
-            header.append(" ", infoButton)
-        }
+        updateTableHeader(header, mobile ? header.dataset.mobileLabel : header.dataset.desktopLabel)
     })
+    document.querySelectorAll(".item-effect-header[data-info-topic]").forEach(header => {
+        updateTableHeader(header, header.dataset.desktopLabel || "Spirit effect")
+    })
+}
+
+function updateTableHeader(header, label) {
+    let infoButton = header.querySelector(".table-info-button")
+    header.replaceChildren(document.createTextNode(label))
+    if (!header.dataset.infoTopic) return
+
+    if (!infoButton) {
+        infoButton = document.createElement("button")
+        infoButton.className = "table-info-button"
+        infoButton.type = "button"
+        infoButton.textContent = "!"
+        infoButton.setAttribute("aria-haspopup", "dialog")
+        infoButton.setAttribute("aria-expanded", "false")
+    }
+
+    const help = {
+        ss: ["SS gains", "SS = SPIRITUAL STONE. This shows daily job income before upkeep."],
+        effects: [
+            "Cultivation effects",
+            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Other effects change job or path XP, job income, combat strength, dodge, lifespan, game speed, Demonic Qi, or upkeep. XP raises levels; it does not directly increase Qi/day or SS gains unless stated.",
+        ],
+        treasures: [
+            "Treasure effects",
+            "Equipped treasures can increase job XP, sect-job XP, skill XP, Magic-skill XP, all XP, or Strength XP. These bonuses apply while equipped and do not directly increase Qi/day or SS gains.",
+        ],
+    }[header.dataset.infoTopic]
+    infoButton.setAttribute("aria-label", `About ${help[0]}`)
+    infoButton.onclick = () => showEffectInfo(help[0], help[1], infoButton)
+    header.append(" ", infoButton)
 }
 
 function createRow(templates, name, categoryName, categoryType) {
@@ -1979,6 +1987,17 @@ function createAllRows(categoryType, tableId) {
 
     for (categoryName in categoryType) {
         var headerRow = createHeaderRow(templates, categoryType, categoryName)
+        if (categoryName === Object.keys(categoryType)[0]) {
+            const infoHeader = categoryType === itemCategories
+                ? headerRow.querySelector(".item-effect-header")
+                : headerRow.querySelector(".valueType")
+            if (infoHeader) {
+                infoHeader.dataset.infoTopic = categoryType === itemCategories
+                    ? "treasures"
+                    : categoryType === jobCategories ? "ss" : "effects"
+                if (categoryType === itemCategories) infoHeader.dataset.desktopLabel = "Spirit effect"
+            }
+        }
         table.appendChild(headerRow)
 
         var category = categoryType[categoryName]
@@ -2093,7 +2112,7 @@ function updateTaskRows() {
         valueElement.getElementsByClassName("effect")[0].style.display = task instanceof Skill
         const upkeepElement = row.getElementsByClassName("task-upkeep")[0]
         const mobile = window.matchMedia(mobileLayoutQuery).matches
-        upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(1)))} ${mobile ? "SS" : "spirit stones"}`
+        upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(2)))} ${mobile ? "SS" : "spirit stones"}`
         upkeepElement.title = task instanceof Job
             ? "Daily food and supply upkeep scales with job income."
             : "Every selected path has the same daily cultivation upkeep."
@@ -2111,26 +2130,11 @@ function updateTaskRows() {
                 incomeText = document.createTextNode("")
                 incomeElement.prepend(incomeText)
             }
-            incomeText.nodeValue = mobile
-                ? `${format(Number(income.toFixed(1)))} SS`
-                : `${format(Number(income.toFixed(1)))} spirit stones`
-            let infoButton = incomeElement.querySelector(".effect-info-button")
-            if (!infoButton) {
-                infoButton = document.createElement("button")
-                infoButton.className = "mobile-info-button effect-info-button"
-                infoButton.type = "button"
-                infoButton.setAttribute("aria-label", "About job income")
-                infoButton.textContent = "!"
-                incomeElement.append(infoButton)
-            }
-            infoButton.onclick = () => showEffectInfo("Job income", "Spirit stones earned per game day. Job level and applicable bonuses affect this amount.")
+            incomeText.nodeValue = `${format(Number(income.toFixed(1)))} SS`
         } else {
             const effectElement = valueElement.getElementsByClassName("effect")[0]
             effectElement.querySelector(".effect-desktop-label").textContent = task.getEffectDescription()
             effectElement.querySelector(".effect-mobile-label").textContent = getMobileTaskEffectLabel(task)
-            const infoButton = effectElement.querySelector(".effect-info-button")
-            const effectTask = task
-            infoButton.onclick = () => showEffectInfo(getCultivationName(effectTask.name), getTaskEffectDetails(effectTask))
         }
     }
 }
@@ -2147,9 +2151,6 @@ function updateItemRows() {
         const effectElement = row.getElementsByClassName("effect")[0]
         effectElement.querySelector(".effect-desktop-label").textContent = item.getEffectDescription()
         effectElement.querySelector(".effect-mobile-label").textContent = getMobileItemEffectLabel(item)
-        const infoButton = effectElement.querySelector(".effect-info-button")
-        const effectItem = item
-        infoButton.onclick = () => showEffectInfo(getCultivationName(effectItem.name), getItemEffectDetails(effectItem))
         formatCoins(item.getExpense(), row.getElementsByClassName("expense")[0])
     }
 }
@@ -2157,7 +2158,7 @@ function updateItemRows() {
 function getMobileTaskEffectLabel(task) {
     const percent = Math.round(Math.abs(task.getEffect() - 1) * 100)
     if (task.baseData.qiBonus) return `Qi +${Math.round(task.baseData.qiBonus * 100)}%`
-    if (task.name === "Strength") return `Combat +${task.level} · Military income +${(task.level * 1).toFixed(0)}%`
+    if (task.name === "Strength") return `Combat +${task.level} · Sect-job income +${(task.level * 1).toFixed(0)}%`
     if (task.name === "Time warping") return `Game speed ×${task.getEffect().toFixed(2)}`
     if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${percent}%`
     if (["Immortality", "Super immortality"].includes(task.name)) return `Lifespan ×${task.getEffect().toFixed(2)}`
@@ -2167,9 +2168,9 @@ function getMobileTaskEffectLabel(task) {
         "Concentration": "Skill XP",
         "Productivity": "Job XP",
         "Meditation": "All XP",
-        "Battle tactics": "Military job XP",
+        "Battle tactics": "Sect-job XP",
         "Muscle memory": "Strength XP",
-        "Mana control": "Formation job XP",
+        "Mana control": "Formation-job XP",
         "Dark influence": "All XP",
         "Demon training": "All XP",
         "Demon's wealth": "Job income",
@@ -2177,27 +2178,15 @@ function getMobileTaskEffectLabel(task) {
     return `${labels[task.name] || task.baseData.description} +${percent}%`
 }
 
-function getTaskEffectDetails(task) {
-    if (task.baseData.qiBonus) {
-        return `Adds ${Math.round(task.baseData.qiBonus * 100)}% Qi generation while selected, plus 0.01 base Qi/day per level while selected.`
-    }
-    let details = taskEffectDetails[task.name] || `${task.baseData.description}: ${task.getEffectDescription()}.`
-    if (task.name === "Concentration") details = "Adds skill XP; it does not increase job XP or job income."
-    if (task.name !== "Meditation") {
-        details += " Any skill also adds 0.01 base Qi/day per level while selected."
-    }
-    return details
-}
-
 function getMobileItemEffectLabel(item) {
     const percent = Math.round((item.baseData.effect - 1) * 100)
     const labels = {
-        "All practice": "All XP",
-        "Job practice": "Job XP",
-        "Military job practice": "Military job XP",
-        "Skill practice": "Skill XP",
-        "Strength practice": "Strength XP",
-        "Magic skill practice": "Magic skill XP",
+        "All XP": "All XP",
+        "Job XP": "Job XP",
+        "Sect-job XP": "Sect-job XP",
+        "Skill XP": "Skill XP",
+        "Strength XP": "Strength XP",
+        "Magic-skill XP": "Magic-skill XP",
     }
     const label = itemCategories.Properties.includes(item.name)
         ? "All XP"
@@ -2205,26 +2194,78 @@ function getMobileItemEffectLabel(item) {
     return `${label} +${percent}%`
 }
 
-function getItemEffectDetails(item) {
-    const labels = {
-        "All practice": "Increases XP gained by every job and skill.",
-        "Job practice": "Increases XP gained by every job, not spirit-stone income.",
-        "Military job practice": "Increases XP gained by military jobs, not their spirit-stone income.",
-        "Skill practice": "Increases XP gained by every skill.",
-        "Strength practice": "Increases XP gained while training Strength.",
-        "Magic skill practice": "Increases XP gained by Magic skills.",
-    }
-    if (itemCategories.Properties.includes(item.name)) {
-        return "Increases XP gained by all jobs and skills while this residence is equipped."
-    }
-    return `${labels[item.baseData.description] || item.baseData.description} The bonus applies while equipped.`
-}
-
-function showEffectInfo(title, description) {
+function showEffectInfo(title, description, button) {
     document.getElementById("effectInfoDialogTitle").textContent = title
     document.getElementById("effectInfoDialogDescription").textContent = description
-    const dialog = document.getElementById("effectInfoDialog")
-    if (!dialog.open) dialog.showModal()
+    toggleAnchoredInfo(button, document.getElementById("effectInfoDialog"))
+}
+
+function toggleAnchoredInfo(button, dialog) {
+    if (activeInfoPanel?.dialog === dialog && activeInfoPanel.button === button && dialog.open) {
+        dialog.close()
+        return
+    }
+    if (activeInfoPanel) {
+        const previous = activeInfoPanel
+        previous.cleanup()
+        previous.dialog.removeEventListener("close", previous.closeHandler)
+        if (previous.dialog !== dialog && previous.dialog.open) previous.dialog.close()
+        activeInfoPanel = null
+    }
+
+    const positionDialog = () => {
+        const triggerRect = button.getBoundingClientRect()
+        dialog.style.left = "12px"
+        dialog.style.top = "12px"
+        const dialogRect = dialog.getBoundingClientRect()
+        const gap = 8
+        const margin = 12
+        let left = triggerRect.right + gap
+        if (left + dialogRect.width > window.innerWidth - margin) {
+            left = triggerRect.left - dialogRect.width - gap
+        }
+        left = Math.max(margin, Math.min(left, window.innerWidth - dialogRect.width - margin))
+        const top = Math.max(
+            margin,
+            Math.min(
+                triggerRect.top + (triggerRect.height - dialogRect.height) / 2,
+                window.innerHeight - dialogRect.height - margin,
+            ),
+        )
+        dialog.style.left = `${left}px`
+        dialog.style.top = `${top}px`
+    }
+    const dismissOutside = event => {
+        if (event.target.closest?.(".mobile-info-button, .qi-richness-info-button, .table-info-button")) return
+        if (event.target !== button && !dialog.contains(event.target)) dialog.close()
+    }
+    const dismissOnEscape = event => {
+        if (event.key === "Escape") {
+            event.preventDefault()
+            dialog.close()
+        }
+    }
+    const state = {dialog, button}
+    const cleanup = () => {
+        button.setAttribute("aria-expanded", "false")
+        document.removeEventListener("pointerdown", dismissOutside)
+        document.removeEventListener("keydown", dismissOnEscape)
+        window.removeEventListener("resize", positionDialog)
+        window.removeEventListener("scroll", positionDialog, true)
+        if (activeInfoPanel === state) activeInfoPanel = null
+    }
+    state.cleanup = cleanup
+    state.closeHandler = cleanup
+
+    dialog.addEventListener("close", state.closeHandler, {once: true})
+    if (!dialog.open) dialog.show()
+    button.setAttribute("aria-expanded", "true")
+    activeInfoPanel = state
+    positionDialog()
+    document.addEventListener("pointerdown", dismissOutside)
+    document.addEventListener("keydown", dismissOnEscape)
+    window.addEventListener("resize", positionDialog)
+    window.addEventListener("scroll", positionDialog, true)
 }
 
 function closeEffectInfo() {
@@ -2498,59 +2539,7 @@ function addTestYear() {
 }
 
 function toggleQiRichnessInfo(button) {
-    const dialog = document.getElementById("qiRichnessDialog")
-    if (dialog.open) {
-        dialog.close()
-        return
-    }
-
-    const positionDialog = () => {
-        const triggerRect = button.getBoundingClientRect()
-        dialog.style.left = "12px"
-        dialog.style.top = "12px"
-        const dialogRect = dialog.getBoundingClientRect()
-        const gap = 8
-        const margin = 12
-        let left = triggerRect.right + gap
-        if (left + dialogRect.width > window.innerWidth - margin) {
-            left = triggerRect.left - dialogRect.width - gap
-        }
-        left = Math.max(margin, Math.min(left, window.innerWidth - dialogRect.width - margin))
-        const top = Math.max(
-            margin,
-            Math.min(
-                triggerRect.top + (triggerRect.height - dialogRect.height) / 2,
-                window.innerHeight - dialogRect.height - margin,
-            ),
-        )
-        dialog.style.left = `${left}px`
-        dialog.style.top = `${top}px`
-    }
-    const dismissOutside = event => {
-        if (event.target !== button && !dialog.contains(event.target)) dialog.close()
-    }
-    const dismissOnEscape = event => {
-        if (event.key === "Escape") {
-            event.preventDefault()
-            dialog.close()
-        }
-    }
-    const cleanup = () => {
-        button.setAttribute("aria-expanded", "false")
-        document.removeEventListener("pointerdown", dismissOutside)
-        document.removeEventListener("keydown", dismissOnEscape)
-        window.removeEventListener("resize", positionDialog)
-        window.removeEventListener("scroll", positionDialog, true)
-    }
-
-    dialog.addEventListener("close", cleanup, {once: true})
-    dialog.show()
-    button.setAttribute("aria-expanded", "true")
-    positionDialog()
-    document.addEventListener("pointerdown", dismissOutside)
-    document.addEventListener("keydown", dismissOnEscape)
-    window.addEventListener("resize", positionDialog)
-    window.addEventListener("scroll", positionDialog, true)
+    toggleAnchoredInfo(button, document.getElementById("qiRichnessDialog"))
 }
 
 function closeQiRichnessInfo() {
@@ -2952,7 +2941,8 @@ function validateGameSave(data) {
         }
     }
     if (data.activeEventId
-        && data.eventEndsAtDay - data.eventStartedAtDay !== majorEventInterval) {
+        && ![majorEventInterval, legacyMajorEventInterval]
+            .includes(data.eventEndsAtDay - data.eventStartedAtDay)) {
         throw new Error("The save has an invalid major event duration.")
     }
     if ("autoSellDuplicates" in data && typeof data.autoSellDuplicates !== "boolean") {
@@ -3290,10 +3280,14 @@ function normalizeGameSave(data) {
         if (!Number.isInteger(normalized.eventStartedAtDay)
             || !Number.isInteger(normalized.eventEndsAtDay)
             || normalized.eventStartedAtDay < 0
-            || normalized.eventEndsAtDay - normalized.eventStartedAtDay !== majorEventInterval) {
+            || ![majorEventInterval, legacyMajorEventInterval]
+                .includes(normalized.eventEndsAtDay - normalized.eventStartedAtDay)) {
             normalized.activeEventId = null
             normalized.eventStartedAtDay = 0
             normalized.eventEndsAtDay = 0
+            markRepaired()
+        } else if (normalized.eventEndsAtDay - normalized.eventStartedAtDay === legacyMajorEventInterval) {
+            normalized.eventEndsAtDay = normalized.eventStartedAtDay + majorEventInterval
             markRepaired()
         }
     } else {
