@@ -97,7 +97,7 @@ const worldCityData = [
         stage: 1,
         baseQiRichness: 1,
         richnessOffset: 1,
-        enemies: ["Duskfang Hare", "Ironback Boar", "Whispering Crow"],
+        enemies: ["Duskfang Hare", "Cinderstep Fox", "Ironback Boar", "Whispering Crow"],
     },
     {
         id: "jadewood-forest",
@@ -110,7 +110,7 @@ const worldCityData = [
         stage: 7,
         baseQiRichness: 1.12,
         richnessOffset: 5,
-        enemies: ["Stormhorn Stag", "Jade Marsh Serpent"],
+        enemies: ["Mossback Elk", "Stormhorn Stag", "Jade Marsh Serpent", "Verdant Coil Serpent"],
     },
     {
         id: "azure-river-city",
@@ -123,7 +123,7 @@ const worldCityData = [
         stage: 1,
         baseQiRichness: 0.94,
         richnessOffset: 11,
-        enemies: ["Crimson Cliff Drake"],
+        enemies: ["Rivermist Fox", "Spirit-current Turtle", "Crimson Cliff Drake", "Azure Drake"],
     },
     {
         id: "cloudveil-summit",
@@ -136,7 +136,7 @@ const worldCityData = [
         stage: 1,
         baseQiRichness: 1.2,
         richnessOffset: 17,
-        enemies: ["Frostveil Spider", "Thunder Roc"],
+        enemies: ["Cloudpiercer Eagle", "Frostveil Spider", "Snowcrest Yeti", "Thunder Roc"],
     },
     {
         id: "heavenly-capital",
@@ -149,7 +149,7 @@ const worldCityData = [
         stage: 1,
         baseQiRichness: 1.05,
         richnessOffset: 23,
-        enemies: ["Abyssal Kirin", "World-Eater Wyrm"],
+        enemies: ["Sunflare Phoenix", "Abyssal Kirin", "Celestial Lion", "World-Eater Wyrm"],
     },
 ]
 
@@ -1533,9 +1533,21 @@ function renderCityDetails(cityId) {
         const details = document.createElement("p")
         details.textContent = `HP ${enemy.hp} · damage ${enemy.damage} · reward ${format(enemy.reward)} stones · ${enemy.durationSec}s`
         const drops = document.createElement("p")
-        drops.textContent = `Rare drop chance: 0.1%–1.8% · possible: ${enemy.drops.join(", ")}`
+        drops.className = "hunt-drop-summary"
+        drops.textContent = `Rare drops · ${enemy.drops.join(", ")}`
+        const dropsButton = document.createElement("button")
+        dropsButton.className = "w3-button hunt-drops-button"
+        dropsButton.type = "button"
+        dropsButton.textContent = "Drops"
+        dropsButton.setAttribute("aria-haspopup", "dialog")
+        dropsButton.setAttribute("aria-label", `Show possible drops from ${enemy.name}`)
+        dropsButton.onclick = event => {
+            event.stopPropagation()
+            toggleHuntDropsInfo(dropsButton, enemy)
+        }
         const actions = document.createElement("div")
         actions.className = "hunt-actions"
+        actions.append(dropsButton)
         if (!unlocked) {
             const requirement = document.createElement("span")
             requirement.className = "muted"
@@ -2205,6 +2217,74 @@ function toggleQiRichnessInfo(button) {
 
 function closeQiRichnessInfo() {
     document.getElementById("qiRichnessDialog").close()
+}
+
+function toggleHuntDropsInfo(button, enemy) {
+    const dialog = document.getElementById("huntDropsDialog")
+    if (dialog.open) {
+        dialog.close()
+        return
+    }
+
+    document.getElementById("huntDropsDialogTitle").textContent = `${enemy.name} drops`
+    const list = document.getElementById("huntDropsList")
+    list.replaceChildren()
+    enemy.drops.forEach(name => {
+        const item = huntItemData.find(candidate => candidate.name === name)
+        const entry = document.createElement("li")
+        entry.textContent = item
+            ? `${name} · ${(item.dropChance * 100).toFixed(item.dropChance < 0.01 ? 2 : 1)}%`
+            : name
+        list.appendChild(entry)
+    })
+
+    const positionDialog = () => {
+        const triggerRect = button.getBoundingClientRect()
+        dialog.style.left = "12px"
+        dialog.style.top = "12px"
+        const dialogRect = dialog.getBoundingClientRect()
+        const gap = 8
+        const margin = 12
+        let left = triggerRect.right + gap
+        if (left + dialogRect.width > window.innerWidth - margin) {
+            left = triggerRect.left - dialogRect.width - gap
+        }
+        left = Math.max(margin, Math.min(left, window.innerWidth - dialogRect.width - margin))
+        const top = Math.max(
+            margin,
+            Math.min(
+                triggerRect.top + (triggerRect.height - dialogRect.height) / 2,
+                window.innerHeight - dialogRect.height - margin,
+            ),
+        )
+        dialog.style.left = `${left}px`
+        dialog.style.top = `${top}px`
+    }
+    const dismissOutside = event => {
+        if (event.target !== button && !dialog.contains(event.target)) dialog.close()
+    }
+    const dismissOnEscape = event => {
+        if (event.key === "Escape") {
+            event.preventDefault()
+            dialog.close()
+        }
+    }
+    const cleanup = () => {
+        button.setAttribute("aria-expanded", "false")
+        document.removeEventListener("pointerdown", dismissOutside)
+        document.removeEventListener("keydown", dismissOnEscape)
+        window.removeEventListener("resize", positionDialog)
+        window.removeEventListener("scroll", positionDialog, true)
+    }
+
+    dialog.addEventListener("close", cleanup, {once: true})
+    dialog.show()
+    button.setAttribute("aria-expanded", "true")
+    positionDialog()
+    document.addEventListener("pointerdown", dismissOutside)
+    document.addEventListener("keydown", dismissOnEscape)
+    window.addEventListener("resize", positionDialog)
+    window.addEventListener("scroll", positionDialog, true)
 }
 
 function removeSpaces(string) {
