@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css">
-    <link rel="stylesheet" type="text/css" href="css/styles.css">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=2">
     <meta name="theme-color" content="#111a18">
     <meta name="description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <meta property="og:title" content="Cultivation Rebirth">
@@ -389,35 +389,65 @@
                 </div>
 
                 <dialog id="ascensionDialog" class="ascension-dialog rebirth-dialog" aria-label="Rebirth and legacy">
-                    <button class="dialog-close" type="button" aria-label="Close ascension information" onClick="document.getElementById('ascensionDialog').close()">×</button>
-                    <h2>Rebirth &amp; Legacy</h2>
-                    <p id="ascensionUnavailable" class="muted">Your jade token has not awakened yet.</p>
-                    <ul class="rebirth-milestones" aria-label="Rebirth milestones">
-                        <li id="rebirthNote0">Age 25 · The jade token stirs.</li>
-                        <li id="rebirthNote1">Age 45 · The token reveals a hidden seal.</li>
-                        <li id="rebirthNote2">Age 65 · Ascension becomes available.</li>
-                        <li id="rebirthNote3">Age 200 · Forbidden rebirth grants demonic qi (<b><span id="evilGainDisplay"></span></b> preview).</li>
-                    </ul>
-                    <div class="rebirth-mode-switch" role="group" aria-label="Choose rebirth path">
-                        <button id="ascensionModeButton" class="w3-button selected" type="button" onClick="setRebirthMode('ascension')">Ascension · age 65</button>
-                        <button id="forbiddenModeButton" class="w3-button" type="button" onClick="setRebirthMode('forbidden')">Forbidden rebirth · age 200</button>
+                    <div class="rebirth-header">
+                        <h2>Rebirth &amp; Legacy</h2>
+                        <button class="dialog-close rebirth-close" type="button" aria-label="Close ascension dialog" onClick="document.getElementById('ascensionDialog').close()">×</button>
                     </div>
-                    <p id="rebirthModeDescription" class="rebirth-mode-description"></p>
-                    <p id="daoEssenceRewardPreview" class="dao-essence-reward"></p>
-                    <div class="rebirth-preview-grid">
-                        <section>
-                            <h3>This path resets</h3>
-                            <ul id="rebirthResetList"></ul>
-                        </section>
-                        <section>
-                            <h3>This path preserves</h3>
-                            <ul id="rebirthKeepList"></ul>
-                        </section>
+                    <p id="gameCompletedBanner" class="rebirth-complete-banner hidden">Game Completed · True Immortality Achieved</p>
+                    <div class="rebirth-nav-bar">
+                        <div id="rebirthTierNav" class="rebirth-mode-switch" role="tablist" aria-label="Rebirth tiers"></div>
+                        <div class="rebirth-desktop-actions">
+                            <button id="rebirthInfoButton" class="w3-button rebirth-nav-btn" type="button" onClick="setAscensionView('info')">Info</button>
+                            <button id="rebirthUpgradesButton" class="w3-button rebirth-nav-btn" type="button" onClick="setAscensionView('upgrades')">Upgrades</button>
+                        </div>
+                        <details id="rebirthMobileMore" class="rebirth-mobile-more">
+                            <summary class="w3-button rebirth-nav-btn">More ▾</summary>
+                            <div class="rebirth-more-menu">
+                                <button type="button" class="w3-button" onClick="setAscensionView('info')">Info</button>
+                                <button type="button" class="w3-button" onClick="setAscensionView('upgrades')">Upgrades</button>
+                            </div>
+                        </details>
                     </div>
-                    <button id="confirmRebirthButton" class="w3-button rebirth-confirm-button" type="button" onClick="confirmRebirth()">Begin ascension</button>
-                    <section class="legacy-upgrades">
-                        <h3>Permanent Dao upgrades</h3>
-                        <p>Spend Dao Essence earned when you choose to be reborn. Upgrades survive both rebirth paths.</p>
+
+                    <section id="rebirthTierView" class="rebirth-view">
+                        <div class="rebirth-tier-head">
+                            <h3 id="rebirthTierTitle">Normal Rebirth</h3>
+                            <span id="rebirthTierBadge" class="rebirth-tier-badge">Repeatable</span>
+                        </div>
+                        <div class="rebirth-compact-grid">
+                            <section class="rebirth-card">
+                                <h4>Requirements</h4>
+                                <ul id="rebirthReqList" class="rebirth-req-list"></ul>
+                            </section>
+                            <section class="rebirth-card">
+                                <h4>Benefits</h4>
+                                <p id="daoEssenceRewardPreview" class="dao-essence-reward"></p>
+                                <p id="rebirthTierBenefit" class="rebirth-benefit-line"></p>
+                                <p id="rebirthForbiddenEvilRow" class="rebirth-benefit-line hidden">Demonic Qi gain: <b><span id="evilGainDisplay">0.0</span></b> (resets peak task levels)</p>
+                                <p id="rebirthFinaleProgress" class="rebirth-finale-line hidden"></p>
+                            </section>
+                        </div>
+                        <button id="confirmRebirthButton" class="w3-button rebirth-confirm-button" type="button" onClick="confirmRebirth()">Begin Normal Rebirth</button>
+                    </section>
+
+                    <section id="rebirthInfoView" class="rebirth-view hidden">
+                        <div class="rebirth-preview-grid">
+                            <section>
+                                <h3>Resets</h3>
+                                <ul id="rebirthResetList"></ul>
+                            </section>
+                            <section>
+                                <h3>Preserves</h3>
+                                <ul id="rebirthKeepList"></ul>
+                            </section>
+                        </div>
+                    </section>
+
+                    <section id="rebirthUpgradesView" class="rebirth-view hidden">
+                        <div class="rebirth-upgrades-head">
+                            <h3>Permanent Dao Upgrades</h3>
+                            <span id="rebirthUpgradesBalance" class="rebirth-upgrades-balance">Available: 0 Dao Essence</span>
+                        </div>
                         <div id="legacyUpgradeList" class="legacy-upgrade-grid"></div>
                     </section>
                 </dialog>
@@ -429,7 +459,7 @@
                             <p>Optional routines unlock as your cultivation advances.</p>
                             <div id="settingsAutomation" class="hidden">
                                 <label class="auto-toggle"><input type="checkbox" id="autoPromote"><span>Automatically promote to the next eligible job</span></label>
-                                <label class="auto-toggle"><input type="checkbox" id="autoLearn"><span>Automatically train the lowest-level Dao art</span></label>
+                                <label class="auto-toggle"><input type="checkbox" id="autoLearn"><span>Automatically train lowest level path</span></label>
                             </div>
                         </li>
                         <li>
@@ -471,6 +501,19 @@
         <h2 id="epiphanyDialogTitle">Epiphany</h2>
         <p id="epiphanyDialogDescription">Epiphany increases your Qi per day by a percentage, compounded with Qi Richness.</p>
     </dialog>
+    <dialog id="cityReqDialog" class="qi-richness-dialog city-req-dialog" aria-labelledby="cityReqDialogTitle">
+        <h2 id="cityReqDialogTitle">Unlock requirements</h2>
+        <ul id="cityReqList" class="city-req-list"></ul>
+    </dialog>
+    <dialog id="inventoryItemDetailsDialog" class="qi-richness-dialog inventory-item-details-dialog" aria-labelledby="inventoryItemDetailsTitle">
+        <div class="inventory-details-header">
+            <span id="inventoryItemDetailsIcon" class="market-item-icon inventory-details-icon" aria-hidden="true"></span>
+            <h2 id="inventoryItemDetailsTitle"></h2>
+        </div>
+        <p id="inventoryItemDetailsTier" class="item-tier"></p>
+        <p id="inventoryItemDetailsDescription"></p>
+        <ul id="inventoryItemDetailsStats" class="city-req-list inventory-item-stats-list"></ul>
+    </dialog>
     <dialog id="effectInfoDialog" class="qi-richness-dialog effect-info-dialog" aria-labelledby="effectInfoDialogTitle">
         <h2 id="effectInfoDialogTitle"></h2>
         <p id="effectInfoDialogDescription"></p>
@@ -486,13 +529,17 @@
         <h2 id="huntDropsDialogTitle">Possible drops</h2>
         <ul id="huntDropsList"></ul>
     </dialog>
+    <div id="rewardEventBanner" class="reward-event-banner" role="status" aria-live="polite" aria-hidden="true">
+        <div id="rewardEventBannerTitle" class="reward-event-banner-title"></div>
+        <div id="rewardEventBannerReward" class="reward-event-banner-reward"></div>
+    </div>
     <p id="saveStatus" class="sr-only" role="status" aria-live="polite"></p>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 
-<script type="text/javascript" src="js/HackTimer.js"></script>
-<script type="text/javascript" src="js/classes.js"></script>
-<script type="text/javascript" src="js/items.js"></script>
-<script type="text/javascript" src="js/main.js"></script>
+<script type="text/javascript" src="js/HackTimer.js?v=2"></script>
+<script type="text/javascript" src="js/classes.js?v=2"></script>
+<script type="text/javascript" src="js/items.js?v=2"></script>
+<script type="text/javascript" src="js/main.js?v=2"></script>
 
 </html>

@@ -706,6 +706,116 @@ input[type="checkbox"] {
     font: 11px/1.35 system-ui, sans-serif;
 }
 
+.city-req-dialog {
+    width: min(290px, calc(100vw - 24px));
+}
+
+.city-req-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 11px/1.35 system-ui, sans-serif;
+}
+
+.city-req-list li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+    color: var(--muted);
+}
+
+.city-req-list li.req-met {
+    color: var(--jade);
+}
+
+.city-req-list li.req-unmet {
+    color: #f0b1a4;
+}
+
+.city-req-status {
+    font-weight: 700;
+    text-align: center;
+}
+
+.inventory-item-details-dialog {
+    width: min(260px, calc(100vw - 24px));
+}
+
+.inventory-details-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.inventory-details-header h2 {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.inventory-details-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    font-size: 14px;
+}
+
+.inventory-item-details-dialog .item-tier {
+    margin: 0 0 6px;
+}
+
+.inventory-item-stats-list {
+    margin-top: 8px;
+}
+
+.inventory-item-stats-list li {
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--jade);
+}
+
+.inventory-details-button {
+    display: inline-flex;
+}
+
+.reward-event-banner {
+    position: fixed;
+    top: 84px;
+    right: 16px;
+    z-index: 2100;
+    width: min(260px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid var(--gold);
+    border-left: 3px solid var(--jade);
+    border-radius: 8px;
+    color: var(--ink);
+    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
+    box-shadow: 0 10px 28px rgb(0 0 0 / 48%);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(18px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.reward-event-banner.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.reward-event-banner-title {
+    color: #f0dfb1;
+    font: 700 13px/1.25 system-ui, sans-serif;
+}
+
+.reward-event-banner-reward {
+    margin-top: 3px;
+    color: var(--jade);
+    font: 600 11px/1.35 system-ui, sans-serif;
+}
+
 .qi-richness-dialog .dialog-close {
     position: absolute;
     top: 4px;
@@ -799,6 +909,26 @@ input[type="checkbox"] {
     gap: 9px;
     color: #e8d59f;
     font-weight: 700;
+}
+
+.inventory-card {
+    text-align: center;
+}
+
+.inventory-card-title {
+    justify-content: center;
+}
+
+.inventory-card-tier {
+    display: block;
+    margin-top: -3px;
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.inventory-card-description {
+    text-align: center;
 }
 
 .hunt-card-title {
@@ -990,93 +1120,260 @@ input[type="checkbox"] {
 }
 
 .rebirth-dialog {
-    width: min(920px, calc(100vw - 32px));
-    max-height: min(90dvh, 900px);
+    width: min(860px, calc(100vw - 24px));
+    max-height: min(88dvh, 540px);
+    padding: 14px;
+    overflow: auto;
 }
 
-.rebirth-milestones {
+.rebirth-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 7px 18px;
-    margin: 0 0 12px;
-    padding: 10px 12px 10px 28px;
-    border-radius: 7px;
-    color: var(--muted);
-    background: var(--panel-deep);
-    font-size: 11px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.rebirth-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.rebirth-close {
+    position: static;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.rebirth-complete-banner {
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    background: rgb(215 183 106 / 12%);
+    color: #f3df9e;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.rebirth-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
 }
 
 .rebirth-mode-switch {
     display: flex;
     flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+.rebirth-desktop-actions {
+    display: flex;
+    gap: 5px;
+    flex: 0 0 auto;
+}
+
+.rebirth-nav-btn {
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-deep);
+    color: var(--ink);
+    font: 600 11px/1.2 system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+.rebirth-nav-btn.selected {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgb(215 183 106 / 10%);
+}
+
+.rebirth-nav-btn.tier-ready {
+    border-color: var(--jade);
+}
+
+.rebirth-nav-btn.tier-done {
+    color: var(--jade);
+    border-color: rgb(143 200 154 / 50%);
+}
+
+.rebirth-mobile-more {
+    display: none;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.rebirth-mobile-more summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.rebirth-mobile-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.rebirth-more-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 20;
+    display: grid;
+    min-width: 104px;
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    background: var(--panel);
+}
+
+.rebirth-more-menu .w3-button {
+    padding: 5px 8px;
+    font: 600 11px/1.2 system-ui, sans-serif;
+    text-align: left;
+}
+
+.rebirth-view {
+    display: grid;
     gap: 8px;
 }
 
-.rebirth-mode-switch .selected {
+.rebirth-tier-head,
+.rebirth-upgrades-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rebirth-tier-head h3,
+.rebirth-upgrades-head h3 {
+    margin: 0;
+    color: #e8d59f;
+    font-size: 15px;
+}
+
+.rebirth-tier-badge {
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font: 600 10px/1.3 system-ui, sans-serif;
+    color: var(--muted);
+    background: var(--panel-deep);
+}
+
+.rebirth-tier-badge.badge-ready {
+    border-color: var(--jade);
+    color: var(--jade);
+}
+
+.rebirth-tier-badge.badge-done {
     border-color: var(--gold);
     color: var(--gold);
 }
 
-.rebirth-mode-description,
-.dao-essence-reward {
-    margin: 10px 0;
-}
-
-.dao-essence-reward {
-    color: var(--jade);
-    font-weight: 700;
-}
-
+.rebirth-compact-grid,
 .rebirth-preview-grid,
 .legacy-upgrade-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
 }
 
+.rebirth-card,
 .rebirth-preview-grid > section,
 .legacy-upgrade-card {
     min-width: 0;
-    padding: 11px;
+    padding: 9px 10px;
     border: 1px solid rgb(115 133 116 / 30%);
-    border-radius: 8px;
+    border-radius: 7px;
     background: var(--panel-deep);
 }
 
-.rebirth-preview-grid h3,
-.legacy-upgrades h3 {
-    margin: 0 0 7px;
+.rebirth-card h4,
+.rebirth-preview-grid h3 {
+    margin: 0 0 6px;
     color: #e8d59f;
-    font-size: 14px;
+    font-size: 12px;
+}
+
+.rebirth-req-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    font: 11px/1.3 system-ui, sans-serif;
+}
+
+.rebirth-req-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rebirth-req-list .req-met {
+    color: var(--jade);
+}
+
+.rebirth-req-list .req-unmet {
+    color: var(--muted);
+}
+
+.req-mark {
+    display: inline-block;
+    width: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.dao-essence-reward {
+    margin: 0 0 4px;
+    color: var(--jade);
+    font: 700 12px/1.35 system-ui, sans-serif;
+}
+
+.rebirth-benefit-line,
+.rebirth-finale-line {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font: 11px/1.35 system-ui, sans-serif;
+}
+
+.rebirth-finale-line {
+    color: #e8d59f;
 }
 
 .rebirth-preview-grid ul {
     margin: 0;
-    padding-left: 18px;
+    padding-left: 16px;
     color: var(--muted);
-    font-size: 11px;
+    font: 11px/1.35 system-ui, sans-serif;
 }
 
 .rebirth-preview-grid li {
-    margin: 4px 0;
+    margin: 3px 0;
 }
 
 .rebirth-confirm-button {
     width: 100%;
-    margin: 12px 0;
+    margin: 2px 0 0;
+    padding: 8px 12px;
     border-color: var(--gold);
     color: #f0dfb1;
+    font: 700 12px/1.2 system-ui, sans-serif;
 }
 
-.legacy-upgrades {
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
-}
-
-.legacy-upgrades > p {
-    margin: 0 0 10px;
-    color: var(--muted);
-    font-size: 11px;
+.rebirth-upgrades-balance {
+    color: var(--jade);
+    font: 600 11px/1.2 system-ui, sans-serif;
 }
 
 .legacy-upgrade-grid {
@@ -3429,11 +3726,36 @@ textarea:focus-visible {
     }
 
     .rebirth-dialog {
-        width: calc(100vw - 20px);
+        width: calc(100vw - 16px);
         max-height: 92dvh;
-        padding: 14px;
+        padding: 10px;
     }
 
+    .rebirth-desktop-actions {
+        display: none;
+    }
+
+    .rebirth-mobile-more {
+        display: block;
+    }
+
+    .rebirth-mode-switch {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .rebirth-mode-switch::-webkit-scrollbar {
+        display: none;
+    }
+
+    .rebirth-nav-btn {
+        padding: 4px 7px;
+        font-size: 10px;
+    }
+
+    .rebirth-compact-grid,
     .rebirth-preview-grid,
     .legacy-upgrade-grid {
         grid-template-columns: 1fr;
@@ -3569,9 +3891,42 @@ textarea:focus-visible {
     .rebirth-dialog {
         width: calc(100vw - 16px);
         max-height: 96dvh;
-        padding: 12px;
+        padding: 9px 10px;
     }
 
+    .rebirth-header {
+        margin-bottom: 6px;
+    }
+
+    .rebirth-nav-bar {
+        margin-bottom: 6px;
+        padding-bottom: 6px;
+    }
+
+    .rebirth-desktop-actions {
+        display: none;
+    }
+
+    .rebirth-mobile-more {
+        display: block;
+    }
+
+    .rebirth-mode-switch {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .rebirth-mode-switch::-webkit-scrollbar {
+        display: none;
+    }
+
+    .rebirth-nav-btn {
+        padding: 4px 7px;
+        font-size: 10px;
+    }
+
+    .rebirth-compact-grid,
     .rebirth-preview-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3603,5 +3958,13 @@ textarea:focus-visible {
 
     .effect-info-dialog {
         width: min(230px, calc(100vw - 24px));
+    }
+
+    .inventory-card-description {
+        display: block;
+    }
+
+    .inventory-details-button {
+        display: inline-flex;
     }
 }

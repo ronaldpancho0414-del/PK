@@ -43,12 +43,16 @@ var gameData = {
         "cloudveil-summit": 0,
         "heavenly-capital": 0,
     },
+    enemyDefeats: {},
     marketOffers: [],
     marketRefreshAt: 0,
     autoSellDuplicates: true,
     activeEventId: null,
     eventStartedAtDay: 0,
     eventEndsAtDay: 0,
+    nextRewardEventDay: 0,
+    majorRebirthsCompleted: [],
+    gameCompleted: false,
 }
 
 var tempData = {}
@@ -76,6 +80,10 @@ const spiritStoneEarningsMultiplier = 0.25
 const firstMajorEventDay = 365 * 17
 const majorEventInterval = 365 * 7
 const legacyMajorEventInterval = 365 * 3
+const minRewardEventDays = 365 * 3
+const maxRewardEventDays = 365 * 5
+const maxLogEntries = 20
+let rewardBannerTimeout = null
 const huntRecoveryDurationMs = 15 * 1000
 const basePathUpkeep = 0.25
 const jobUpkeepRate = 0.1
@@ -176,7 +184,12 @@ const worldCityData = [
         mapX: 43,
         mapY: 24,
         realm: 0,
-        stage: 7,
+        stage: 8,
+        unlockAge: 20,
+        unlockDefeats: [
+            {enemy: "Whispering Crow", count: 5},
+            {enemy: "Ironback Boar", count: 3},
+        ],
         baseQiRichness: 1.12,
         richnessOffset: 5,
         enemies: ["Mossback Elk", "Stormhorn Stag", "Jade Marsh Serpent", "Verdant Coil Serpent"],
@@ -189,7 +202,12 @@ const worldCityData = [
         mapX: 75,
         mapY: 40,
         realm: 1,
-        stage: 1,
+        stage: 5,
+        unlockAge: 28,
+        unlockDefeats: [
+            {enemy: "Jade Marsh Serpent", count: 4},
+            {enemy: "Stormhorn Stag", count: 3},
+        ],
         baseQiRichness: 0.94,
         richnessOffset: 11,
         enemies: ["Rivermist Fox", "Spirit-current Turtle", "Crimson Cliff Drake", "Azure Drake"],
@@ -202,7 +220,12 @@ const worldCityData = [
         mapX: 49,
         mapY: 68,
         realm: 2,
-        stage: 1,
+        stage: 4,
+        unlockAge: 38,
+        unlockDefeats: [
+            {enemy: "Azure Drake", count: 4},
+            {enemy: "Spirit-current Turtle", count: 3},
+        ],
         baseQiRichness: 1.2,
         richnessOffset: 17,
         enemies: ["Cloudpiercer Eagle", "Frostveil Spider", "Snowcrest Yeti", "Thunder Roc"],
@@ -215,7 +238,12 @@ const worldCityData = [
         mapX: 81,
         mapY: 73,
         realm: 4,
-        stage: 1,
+        stage: 4,
+        unlockAge: 50,
+        unlockDefeats: [
+            {enemy: "Thunder Roc", count: 5},
+            {enemy: "Snowcrest Yeti", count: 3},
+        ],
         baseQiRichness: 1.05,
         richnessOffset: 23,
         enemies: ["Sunflare Phoenix", "Abyssal Kirin", "Celestial Lion", "World-Eater Wyrm"],
@@ -226,6 +254,125 @@ const rebirthUpgradeData = [
     {id: "qi", name: "Spirit-Vein Attunement", description: "+8% Qi generation per rank."},
     {id: "hunt", name: "Beast-Slaying Legacy", description: "+8% combat strength per rank."},
     {id: "study", name: "Inherited Insight", description: "+8% job and skill XP per rank."},
+]
+
+const realmTravelReductions = [0, 0.15, 0.30, 0.45, 0.60, 0.75, 0.85, 0.90]
+const masteryLevelRequirement = 10
+
+const majorRebirthTiers = [
+    {
+        id: "normal",
+        label: "Normal",
+        title: "Normal Rebirth",
+        age: 65,
+        repeatable: true,
+        requiresPrev: null,
+        realm: null,
+        stage: null,
+        strength: 0,
+        vitality: 0,
+        essenceBonus: 0,
+        essenceMultiplier: 1,
+        unlocksLabel: "No new sets · repeatable Dao Essence",
+        sets: null,
+    },
+    {
+        id: "awakening",
+        label: "Awakening",
+        title: "Awakening Rebirth",
+        age: 70,
+        repeatable: false,
+        requiresPrev: null,
+        realm: 1,
+        stage: 1,
+        strength: 25,
+        vitality: 15,
+        essenceBonus: 4,
+        essenceMultiplier: 1.25,
+        unlocksLabel: "Awakening Jobs, Paths & Relics",
+        sets: {job: "Awakening Jobs", skill: "Awakening Paths", item: "Awakening Misc"},
+    },
+    {
+        id: "breakseal",
+        label: "Breakseal",
+        title: "Breakseal Rebirth",
+        age: 85,
+        repeatable: false,
+        requiresPrev: "awakening",
+        realm: 2,
+        stage: 1,
+        strength: 55,
+        vitality: 30,
+        essenceBonus: 8,
+        essenceMultiplier: 1.5,
+        unlocksLabel: "Breakseal Jobs, Paths & Relics",
+        sets: {job: "Breakseal Jobs", skill: "Breakseal Paths", item: "Breakseal Misc"},
+    },
+    {
+        id: "tribulation",
+        label: "Tribulation",
+        title: "Tribulation Rebirth",
+        age: 105,
+        repeatable: false,
+        requiresPrev: "breakseal",
+        realm: 3,
+        stage: 1,
+        strength: 100,
+        vitality: 55,
+        essenceBonus: 14,
+        essenceMultiplier: 1.85,
+        unlocksLabel: "Tribulation Jobs, Paths & Relics",
+        sets: {job: "Tribulation Jobs", skill: "Tribulation Paths", item: "Tribulation Misc"},
+    },
+    {
+        id: "ascendant",
+        label: "Ascendant",
+        title: "Ascendant Rebirth",
+        age: 150,
+        repeatable: false,
+        requiresPrev: "tribulation",
+        realm: 4,
+        stage: 1,
+        strength: 180,
+        vitality: 95,
+        essenceBonus: 24,
+        essenceMultiplier: 2.3,
+        unlocksLabel: "Ascendant Jobs, Paths & Relics",
+        sets: {job: "Ascendant Jobs", skill: "Ascendant Paths", item: "Ascendant Misc"},
+    },
+    {
+        id: "nirvana",
+        label: "Nirvana",
+        title: "Nirvana Rebirth",
+        age: 175,
+        repeatable: false,
+        requiresPrev: "ascendant",
+        realm: 5,
+        stage: 1,
+        strength: 300,
+        vitality: 150,
+        essenceBonus: 36,
+        essenceMultiplier: 2.8,
+        unlocksLabel: "Nirvana Jobs, Paths & Relics",
+        sets: {job: "Nirvana Jobs", skill: "Nirvana Paths", item: "Nirvana Misc"},
+    },
+    {
+        id: "forbidden",
+        label: "Forbidden",
+        title: "Forbidden Rebirth",
+        age: 200,
+        repeatable: false,
+        requiresPrev: "nirvana",
+        realm: 6,
+        stage: 1,
+        strength: 450,
+        vitality: 220,
+        essenceBonus: 60,
+        essenceMultiplier: 3.5,
+        unlocksLabel: "Demonic Qi + Game Finale path",
+        sets: null,
+        forbidden: true,
+    },
 ]
 
 const jobBaseData = {
@@ -251,6 +398,43 @@ const jobBaseData = {
     "Wizard": {name: "Wizard", maxXp: 100000000, income: 50000},
     "Master wizard": {name: "Master wizard", maxXp: 10000000000, income: 250000},
     "Chairman": {name: "Chairman", maxXp: 1000000000000, income: 1000000},
+
+    // Normal expansion sets
+    "Herb Appraiser": {name: "Herb Appraiser", maxXp: 1200000, income: 1800},
+    "Pill Apprentice": {name: "Pill Apprentice", maxXp: 15000000, income: 12000},
+    "Alchemy Master": {name: "Alchemy Master", maxXp: 200000000, income: 90000},
+    "Grand Alchemist": {name: "Grand Alchemist", maxXp: 3000000000, income: 550000},
+
+    "Spirit Courier": {name: "Spirit Courier", maxXp: 80000000, income: 28000},
+    "Auction Broker": {name: "Auction Broker", maxXp: 1200000000, income: 180000},
+    "Caravan Overseer": {name: "Caravan Overseer", maxXp: 18000000000, income: 1100000},
+    "Vault Archon": {name: "Vault Archon", maxXp: 250000000000, income: 5500000},
+
+    // Rebirth-unlocked sets
+    "Token Initiate": {name: "Token Initiate", maxXp: 5000000, income: 5000},
+    "Spirit Seer": {name: "Spirit Seer", maxXp: 40000000, income: 30000},
+    "Vein Warden": {name: "Vein Warden", maxXp: 320000000, income: 180000},
+    "Jade Magistrate": {name: "Jade Magistrate", maxXp: 2500000000, income: 900000},
+
+    "Seal Breaker": {name: "Seal Breaker", maxXp: 25000000, income: 25000},
+    "Rift Scout": {name: "Rift Scout", maxXp: 220000000, income: 140000},
+    "Gate Keeper": {name: "Gate Keeper", maxXp: 2000000000, income: 850000},
+    "Seal Sovereign": {name: "Seal Sovereign", maxXp: 16000000000, income: 4200000},
+
+    "Lightning Herald": {name: "Lightning Herald", maxXp: 180000000, income: 120000},
+    "Sky Warden": {name: "Sky Warden", maxXp: 1600000000, income: 750000},
+    "Storm Arbiter": {name: "Storm Arbiter", maxXp: 15000000000, income: 4000000},
+    "Tribulation Lord": {name: "Tribulation Lord", maxXp: 120000000000, income: 20000000},
+
+    "Cloud Emissary": {name: "Cloud Emissary", maxXp: 1200000000, income: 600000},
+    "Star Steward": {name: "Star Steward", maxXp: 12000000000, income: 3600000},
+    "Astral Chancellor": {name: "Astral Chancellor", maxXp: 110000000000, income: 18000000},
+    "Immortal Regent": {name: "Immortal Regent", maxXp: 900000000000, income: 95000000},
+
+    "Void Walker": {name: "Void Walker", maxXp: 9000000000, income: 3500000},
+    "Samsara Scribe": {name: "Samsara Scribe", maxXp: 85000000000, income: 18000000},
+    "Karma Weaver": {name: "Karma Weaver", maxXp: 750000000000, income: 90000000},
+    "Nirvana Paragon": {name: "Nirvana Paragon", maxXp: 5000000000000, income: 450000000},
 }
 
 const skillBaseData = {
@@ -298,6 +482,43 @@ const skillBaseData = {
     "Spirit Qi Severing": {name: "Spirit Qi Severing", maxXp: 100, effect: 0.01, description: "Qi generation", qiBonus: 0.27},
     "Dao Breath Path": {name: "Dao Breath Path", maxXp: 100, effect: 0.01, description: "Qi generation", qiBonus: 0.34},
     "Immortal Breath Path": {name: "Immortal Breath Path", maxXp: 100, effect: 0.01, description: "Qi generation", qiBonus: 0.43},
+
+    // Normal expansion sets
+    "Herb Affinity": {name: "Herb Affinity", maxXp: 180, effect: 0.01, description: "Job income"},
+    "Flame Control": {name: "Flame Control", maxXp: 240, effect: 0.01, description: "All XP"},
+    "Pill Refinement": {name: "Pill Refinement", maxXp: 320, effect: 0.01, description: "Qi generation", qiBonus: 0.12},
+    "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 420, effect: 0.01, description: "Lifespan"},
+
+    "Rune Etching": {name: "Rune Etching", maxXp: 300, effect: 0.01, description: "Skill XP"},
+    "Spirit Grid": {name: "Spirit Grid", maxXp: 420, effect: 0.01, description: "Qi generation", qiBonus: 0.16},
+    "Formation Lore": {name: "Formation Lore", maxXp: 560, effect: 0.01, description: "Formation-job XP"},
+    "Heavenly Barrier": {name: "Heavenly Barrier", maxXp: 700, effect: -0.008, description: "Expenses"},
+
+    // Rebirth-unlocked sets
+    "Awakened Sense": {name: "Awakened Sense", maxXp: 260, effect: 0.012, description: "All XP"},
+    "Jade Pulse": {name: "Jade Pulse", maxXp: 340, effect: 0.01, description: "Qi generation", qiBonus: 0.18},
+    "Spirit Anchor": {name: "Spirit Anchor", maxXp: 420, effect: 0.012, description: "Job XP"},
+    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 520, effect: 0.012, description: "Skill XP"},
+
+    "Seal Shackle Art": {name: "Seal Shackle Art", maxXp: 500, effect: 0.012, description: "Job income"},
+    "Fractured Meridian": {name: "Fractured Meridian", maxXp: 680, effect: 0.01, description: "Qi generation", qiBonus: 0.24},
+    "Rift Breathing": {name: "Rift Breathing", maxXp: 880, effect: 0.014, description: "All XP"},
+    "Core Resonance": {name: "Core Resonance", maxXp: 1100, effect: 0.014, description: "Sect-job XP"},
+
+    "Thunder Tempering": {name: "Thunder Tempering", maxXp: 1000, effect: 0.015, description: "Strength XP"},
+    "Sky Temper Body": {name: "Sky Temper Body", maxXp: 1350, effect: 0.016, description: "All XP"},
+    "Heavenly Lightning": {name: "Heavenly Lightning", maxXp: 1800, effect: 0.01, description: "Qi generation", qiBonus: 0.30},
+    "Calm Storm Mind": {name: "Calm Storm Mind", maxXp: 2200, effect: 0.016, description: "Formation-job XP"},
+
+    "Starlight Marrow": {name: "Starlight Marrow", maxXp: 2000, effect: 0.015, description: "Lifespan"},
+    "Astral Step": {name: "Astral Step", maxXp: 2800, effect: 0.018, description: "All XP"},
+    "Cloud Sovereignty": {name: "Cloud Sovereignty", maxXp: 3600, effect: 0.016, description: "Job income"},
+    "Immortal Spark": {name: "Immortal Spark", maxXp: 4600, effect: 0.01, description: "Qi generation", qiBonus: 0.38},
+
+    "Empty Vessel": {name: "Empty Vessel", maxXp: 4000, effect: 0.02, description: "Skill XP"},
+    "Cycle Shattering": {name: "Cycle Shattering", maxXp: 5500, effect: 0.022, description: "All XP"},
+    "Boundless Mind": {name: "Boundless Mind", maxXp: 7200, effect: 0.02, description: "Job income"},
+    "True Nirvana": {name: "True Nirvana", maxXp: 9500, effect: 0.01, description: "Qi generation", qiBonus: 0.50},
 }
 
 const itemBaseData = {
@@ -318,24 +539,82 @@ const itemBaseData = {
     "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 3, description: "Magic-skill XP"},
     "Study desk": {name: "Study desk", expense: 1000000, effect: 2, description: "Skill XP"},
     "Library": {name: "Library", expense: 10000000, effect: 1.5, description: "Skill XP"},
+
+    // Normal expansion misc sets
+    "Mortar & Pestle": {name: "Mortar & Pestle", expense: 250000, effect: 1.6, description: "Job XP"},
+    "Copper Furnace": {name: "Copper Furnace", expense: 2500000, effect: 1.8, description: "Skill XP"},
+    "Jade Pill Gourd": {name: "Jade Pill Gourd", expense: 25000000, effect: 1.25, description: "Qi generation"},
+    "Nine-Dragon Cauldron": {name: "Nine-Dragon Cauldron", expense: 200000000, effect: 1.75, description: "All XP"},
+
+    "Chalk Talisman": {name: "Chalk Talisman", expense: 4000000, effect: 1.8, description: "Formation-job XP"},
+    "Spirit Compass": {name: "Spirit Compass", expense: 40000000, effect: 1.9, description: "All XP"},
+    "Formation Banner": {name: "Formation Banner", expense: 350000000, effect: 1.6, description: "Job income"},
+    "Starlight Astrolabe": {name: "Starlight Astrolabe", expense: 2500000000, effect: 2.2, description: "Magic-skill XP"},
+
+    // Rebirth-unlocked misc sets
+    "Awakened Signet": {name: "Awakened Signet", expense: 500000, effect: 1.65, description: "All XP"},
+    "Dawn Incense": {name: "Dawn Incense", expense: 3500000, effect: 1.25, description: "Qi generation"},
+    "Jade Mirror": {name: "Jade Mirror", expense: 22000000, effect: 2.0, description: "Skill XP"},
+    "Spirit Lantern": {name: "Spirit Lantern", expense: 140000000, effect: 1.75, description: "Job income"},
+
+    "Seal Chisel": {name: "Seal Chisel", expense: 4500000, effect: 2.1, description: "Job XP"},
+    "Void Lantern": {name: "Void Lantern", expense: 32000000, effect: 1.35, description: "Qi generation"},
+    "Broken Tablet": {name: "Broken Tablet", expense: 210000000, effect: 2.3, description: "Sect-job XP"},
+    "Sovereign Ring": {name: "Sovereign Ring", expense: 1400000000, effect: 2.0, description: "All XP"},
+
+    "Lightning Rod": {name: "Lightning Rod", expense: 40000000, effect: 2.5, description: "Strength XP"},
+    "Cloud Cloak": {name: "Cloud Cloak", expense: 280000000, effect: 2.2, description: "All XP"},
+    "Thunder Drum": {name: "Thunder Drum", expense: 1800000000, effect: 2.1, description: "Job income"},
+    "Sky Crown": {name: "Sky Crown", expense: 12000000000, effect: 1.45, description: "Qi generation"},
+
+    "Star Map": {name: "Star Map", expense: 350000000, effect: 2.6, description: "Formation-job XP"},
+    "Astral Robe": {name: "Astral Robe", expense: 2400000000, effect: 2.4, description: "All XP"},
+    "Immortal Bell": {name: "Immortal Bell", expense: 16000000000, effect: 1.6, description: "Qi generation"},
+    "Celestial Throne": {name: "Celestial Throne", expense: 110000000000, effect: 2.5, description: "Job income"},
+
+    "Lotus Seat": {name: "Lotus Seat", expense: 3000000000, effect: 1.85, description: "Qi generation"},
+    "Cycle Bead": {name: "Cycle Bead", expense: 22000000000, effect: 2.8, description: "All XP"},
+    "Nirvana Scroll": {name: "Nirvana Scroll", expense: 150000000000, effect: 3.0, description: "Skill XP"},
+    "Eternal Seal": {name: "Eternal Seal", expense: 950000000000, effect: 3.2, description: "Job income"},
 }
 
 const jobCategories = {
     "Common work": ["Beggar", "Farmer", "Fisherman", "Miner", "Blacksmith", "Merchant"],
     "Military" : ["Squire", "Footman", "Veteran footman", "Knight", "Veteran knight", "Elite knight", "Holy knight", "Legendary knight"],
-    "The Arcane Association" : ["Student", "Apprentice mage", "Mage", "Wizard", "Master wizard", "Chairman"]
+    "The Arcane Association" : ["Student", "Apprentice mage", "Mage", "Wizard", "Master wizard", "Chairman"],
+    "Alchemy Guild": ["Herb Appraiser", "Pill Apprentice", "Alchemy Master", "Grand Alchemist"],
+    "Sky Vault Commerce": ["Spirit Courier", "Auction Broker", "Caravan Overseer", "Vault Archon"],
+    "Awakening Jobs": ["Token Initiate", "Spirit Seer", "Vein Warden", "Jade Magistrate"],
+    "Breakseal Jobs": ["Seal Breaker", "Rift Scout", "Gate Keeper", "Seal Sovereign"],
+    "Tribulation Jobs": ["Lightning Herald", "Sky Warden", "Storm Arbiter", "Tribulation Lord"],
+    "Ascendant Jobs": ["Cloud Emissary", "Star Steward", "Astral Chancellor", "Immortal Regent"],
+    "Nirvana Jobs": ["Void Walker", "Samsara Scribe", "Karma Weaver", "Nirvana Paragon"],
 }
 
 const skillCategories = {
     "Fundamentals": ["Concentration", "Productivity", "Bargaining", "Meditation", "Mortal Meridian", "Foundation Meridian", "Core Meridian", "Nascent Soul Meridian", "Severed Meridian", "Dao Meridian", "Immortal Meridian"],
     "Combat": ["Strength", "Battle tactics", "Muscle memory", "Iron Body Path", "Jade Body Path", "Golden Body Path", "Soul Tempering Path", "Spirit Severing Body Path", "Dao Body Path", "Immortal Body Path"],
     "Magic": ["Qi Gathering Path", "Foundation Qi Path", "Golden Core Circulation", "Nascent Soul Nourishment", "Spirit Qi Severing", "Dao Breath Path", "Immortal Breath Path", "Mana control", "Immortality", "Time warping", "Super immortality"],
-    "Dark magic": ["Dark influence", "Evil control", "Intimidation", "Demon training", "Blood meditation", "Demon's wealth"]
+    "Dark magic": ["Dark influence", "Evil control", "Intimidation", "Demon training", "Blood meditation", "Demon's wealth"],
+    "Alchemy Arts": ["Herb Affinity", "Flame Control", "Pill Refinement", "Golden Elixir Craft"],
+    "Array Arts": ["Rune Etching", "Spirit Grid", "Formation Lore", "Heavenly Barrier"],
+    "Awakening Paths": ["Awakened Sense", "Jade Pulse", "Spirit Anchor", "Dawn Circulation"],
+    "Breakseal Paths": ["Seal Shackle Art", "Fractured Meridian", "Rift Breathing", "Core Resonance"],
+    "Tribulation Paths": ["Thunder Tempering", "Sky Temper Body", "Heavenly Lightning", "Calm Storm Mind"],
+    "Ascendant Paths": ["Starlight Marrow", "Astral Step", "Cloud Sovereignty", "Immortal Spark"],
+    "Nirvana Paths": ["Empty Vessel", "Cycle Shattering", "Boundless Mind", "True Nirvana"],
 }
 
 const itemCategories = {
     "Properties": ["Homeless", "Tent", "Wooden hut", "Cottage", "House", "Large house", "Small palace", "Grand palace"],
-    "Misc": ["Book", "Dumbbells", "Personal squire", "Steel longsword", "Butler", "Sapphire charm", "Study desk", "Library"]
+    "Misc": ["Book", "Dumbbells", "Personal squire", "Steel longsword", "Butler", "Sapphire charm", "Study desk", "Library"],
+    "Alchemy Misc": ["Mortar & Pestle", "Copper Furnace", "Jade Pill Gourd", "Nine-Dragon Cauldron"],
+    "Array Misc": ["Chalk Talisman", "Spirit Compass", "Formation Banner", "Starlight Astrolabe"],
+    "Awakening Misc": ["Awakened Signet", "Dawn Incense", "Jade Mirror", "Spirit Lantern"],
+    "Breakseal Misc": ["Seal Chisel", "Void Lantern", "Broken Tablet", "Sovereign Ring"],
+    "Tribulation Misc": ["Lightning Rod", "Cloud Cloak", "Thunder Drum", "Sky Crown"],
+    "Ascendant Misc": ["Star Map", "Astral Robe", "Immortal Bell", "Celestial Throne"],
+    "Nirvana Misc": ["Lotus Seat", "Cycle Bead", "Nirvana Scroll", "Eternal Seal"],
 }
 
 const cultivationNames = {
@@ -398,12 +677,33 @@ const cultivationCategories = {
     "Common work": "Mortal Jobs",
     "Military": "Sect Jobs",
     "The Arcane Association": "Formation Jobs",
+    "Alchemy Guild": "Alchemy Guild",
+    "Sky Vault Commerce": "Sky Vault Commerce",
+    "Awakening Jobs": "Awakening Jobs",
+    "Breakseal Jobs": "Breakseal Jobs",
+    "Tribulation Jobs": "Tribulation Jobs",
+    "Ascendant Jobs": "Ascendant Jobs",
+    "Nirvana Jobs": "Nirvana Jobs",
     "Fundamentals": "Foundational Dao",
     "Combat": "Body & Sword Arts",
     "Magic": "Qi & Longevity",
     "Dark magic": "Forbidden Dao",
+    "Alchemy Arts": "Alchemy Arts",
+    "Array Arts": "Array Arts",
+    "Awakening Paths": "Awakening Paths",
+    "Breakseal Paths": "Breakseal Paths",
+    "Tribulation Paths": "Tribulation Paths",
+    "Ascendant Paths": "Ascendant Paths",
+    "Nirvana Paths": "Nirvana Paths",
     "Properties": "Abodes",
     "Misc": "Treasures",
+    "Alchemy Misc": "Alchemy Tools",
+    "Array Misc": "Array Relics",
+    "Awakening Misc": "Awakening Relics",
+    "Breakseal Misc": "Breakseal Relics",
+    "Tribulation Misc": "Tribulation Relics",
+    "Ascendant Misc": "Ascendant Relics",
+    "Nirvana Misc": "Nirvana Relics",
 }
 
 const cultivationRealms = [
@@ -414,18 +714,40 @@ const cultivationRealms = [
     {name: "Spirit Severing", threshold: 100},
     {name: "Dao Seeking", threshold: 160},
     {name: "Immortal Ascendant", threshold: 240},
+    {name: "Immortal", threshold: 360},
 ]
 
 const headerRowColors = {
     "Common work": "#55a630",
     "Military": "#e63946",
     "The Arcane Association": "#C71585",
+    "Alchemy Guild": "#3f8f72",
+    "Sky Vault Commerce": "#b08a3b",
+    "Awakening Jobs": "#4e8d7c",
+    "Breakseal Jobs": "#6c75a8",
+    "Tribulation Jobs": "#5e7fa3",
+    "Ascendant Jobs": "#a88240",
+    "Nirvana Jobs": "#8b638f",
     "Fundamentals": "#4a4e69",
     "Combat": "#ff704d",
     "Magic": "#875F9A",
     "Dark magic": "#73000f",
+    "Alchemy Arts": "#478a6a",
+    "Array Arts": "#4a7599",
+    "Awakening Paths": "#4d917e",
+    "Breakseal Paths": "#7272aa",
+    "Tribulation Paths": "#5d87ab",
+    "Ascendant Paths": "#ad8644",
+    "Nirvana Paths": "#925e94",
     "Properties": "#219ebc",
     "Misc": "#b56576",
+    "Alchemy Misc": "#4d8d6c",
+    "Array Misc": "#4e7c9e",
+    "Awakening Misc": "#549181",
+    "Breakseal Misc": "#7a74a6",
+    "Tribulation Misc": "#6286a6",
+    "Ascendant Misc": "#b08943",
+    "Nirvana Misc": "#915f90",
 }
 
 const tooltips = {
@@ -576,12 +898,20 @@ function getQiPerDay() {
     const localRichness = gameData.travelDestination ? 0.85 : getCityQiMultiplier(city)
     const epiphanyBonus = getEpiphanyMultiplier()
     const legacyQiBonus = 1 + (gameData.rebirthUpgrades?.qi || 0) * 0.08
+    const miscQiBonus = (gameData.currentMisc || []).reduce(
+        (multiplier, item) => item.baseData?.description === "Qi generation"
+            ? multiplier * item.getEffect()
+            : multiplier,
+        1,
+    )
     return (2 + meditation * 0.05 + currentArtLevel * 0.01)
-        * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus
+        * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
         * getMajorEventMultiplier("qiMultiplier")
 }
 
 function getCurrentMajorEvent() {
+    if (gameData.days < firstMajorEventDay) return null
+    if (!gameData.activeEventId || (gameData.eventEndsAtDay && gameData.days >= gameData.eventEndsAtDay)) return null
     return majorEventData.find(event => event.id === gameData.activeEventId) || null
 }
 
@@ -600,6 +930,7 @@ function getTaskUpkeep(task) {
     return applyMultipliers(baseUpkeep, [
         getBindedTaskEffect("Bargaining"),
         getBindedTaskEffect("Intimidation"),
+        getBindedTaskEffect("Heavenly Barrier"),
         () => getMajorEventMultiplier("upkeepMultiplier"),
     ])
 }
@@ -618,7 +949,14 @@ function startMajorEvent(startDay) {
 }
 
 function advanceMajorEvents() {
-    if (gameData.days < firstMajorEventDay) return
+    if (gameData.days < firstMajorEventDay) {
+        if (gameData.activeEventId || gameData.eventStartedAtDay || gameData.eventEndsAtDay) {
+            gameData.activeEventId = null
+            gameData.eventStartedAtDay = 0
+            gameData.eventEndsAtDay = 0
+        }
+        return
+    }
     if (!getCurrentMajorEvent()) {
         const eventStart = firstMajorEventDay
             + Math.floor((gameData.days - firstMajorEventDay) / majorEventInterval) * majorEventInterval
@@ -627,6 +965,89 @@ function advanceMajorEvents() {
     }
     while (gameData.days >= gameData.eventEndsAtDay) {
         startMajorEvent(gameData.eventEndsAtDay)
+    }
+}
+
+function rollNextRewardEventDay(fromDay = gameData.days) {
+    return fromDay + minRewardEventDays
+        + Math.floor(Math.random() * (maxRewardEventDays - minRewardEventDays + 1))
+}
+
+function showRewardEventBanner(title, rewardText) {
+    const banner = document.getElementById("rewardEventBanner")
+    const titleEl = document.getElementById("rewardEventBannerTitle")
+    const rewardEl = document.getElementById("rewardEventBannerReward")
+    if (!banner || !titleEl || !rewardEl) return
+    titleEl.textContent = title
+    rewardEl.textContent = rewardText
+    banner.setAttribute("aria-hidden", "false")
+    banner.classList.add("visible")
+    if (rewardBannerTimeout) clearTimeout(rewardBannerTimeout)
+    rewardBannerTimeout = setTimeout(() => {
+        banner.classList.remove("visible")
+        banner.setAttribute("aria-hidden", "true")
+        rewardBannerTimeout = null
+    }, 3000)
+}
+
+function triggerRandomRewardEvent() {
+    const roll = Math.random()
+    let title = ""
+    let rewardText = ""
+    if (roll < 0.25) {
+        const stones = Math.max(25, Math.round((gameData.currentJob?.getIncome() || 5) * 6 * (1 + gameData.realmIndex * 0.25)))
+        gameData.coins += stones
+        title = "Hidden Spirit Cache"
+        rewardText = `+${format(stones)} spirit stones`
+    } else if (roll < 0.5) {
+        const qiGain = Math.max(15, Math.round(getStageQiRequirement() * 0.12))
+        gameData.qi += qiGain
+        gameData.totalQi += qiGain
+        title = "Sudden Insight"
+        rewardText = `+${format(qiGain)} qi`
+    } else if (roll < 0.68) {
+        gameData.lifespanBonus += 1
+        title = "Wandering Alchemist"
+        rewardText = "+1 year lifespan"
+    } else if (roll < 0.84) {
+        const maxHealth = getAttributes().maxHealth
+        gameData.playerHp = maxHealth
+        const qiGain = Math.max(10, Math.round(getStageQiRequirement() * 0.06))
+        gameData.qi += qiGain
+        gameData.totalQi += qiGain
+        title = "Spirit Spring Found"
+        rewardText = `Full health & +${format(qiGain)} qi`
+    } else {
+        const allowedTiers = ["Common", "Uncommon", "Rare"]
+        const pool = huntItemData.filter(item => allowedTiers.includes(item.tier))
+        const picked = pool[Math.floor(Math.random() * pool.length)]
+        if (picked) {
+            const added = addInventoryItem(picked, true)
+            renderInventory()
+            title = "Ancient Relic Found"
+            rewardText = added.sold
+                ? `${added.name} (auto-sold +${added.sellPrice} SS)`
+                : `Found ${added.name} (${picked.tier})`
+        } else {
+            const stones = 50
+            gameData.coins += stones
+            title = "Merchant's Gift"
+            rewardText = `+${stones} spirit stones`
+        }
+    }
+    addStoryEntry(`${title}: ${rewardText}.`, true, "event")
+    showRewardEventBanner(title, rewardText)
+}
+
+function advanceRewardEvents() {
+    if (!isAlive() || gameData.paused) return
+    if (!gameData.nextRewardEventDay || gameData.nextRewardEventDay < 365 * 14) {
+        gameData.nextRewardEventDay = rollNextRewardEventDay(gameData.days)
+        return
+    }
+    if (gameData.days >= gameData.nextRewardEventDay) {
+        triggerRandomRewardEvent()
+        gameData.nextRewardEventDay = rollNextRewardEventDay(gameData.days)
     }
 }
 
@@ -715,30 +1136,63 @@ function addMultipliers() {
         task.xpMultipliers.push(getEquippedXpMultiplier)
         task.xpMultipliers.push(getBindedTaskEffect("Dark influence"))
         task.xpMultipliers.push(getBindedTaskEffect("Demon training"))
+        for (const extraSkill of ["Flame Control", "Awakened Sense", "Rift Breathing", "Sky Temper Body", "Astral Step", "Cycle Shattering"]) {
+            if (gameData.taskData[extraSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraSkill))
+        }
+        for (const extraItem of ["Nine-Dragon Cauldron", "Spirit Compass", "Awakened Signet", "Sovereign Ring", "Cloud Cloak", "Astral Robe", "Cycle Bead"]) {
+            if (gameData.itemData[extraItem]) task.xpMultipliers.push(getBindedItemEffect(extraItem))
+        }
 
         if (task instanceof Job) {
             task.incomeMultipliers.push(task.getLevelMultiplier.bind(task))
             task.incomeMultipliers.push(getBindedTaskEffect("Demon's wealth"))
+            for (const extraIncomeSkill of ["Herb Affinity", "Seal Shackle Art", "Cloud Sovereignty", "Boundless Mind"]) {
+                if (gameData.taskData[extraIncomeSkill]) task.incomeMultipliers.push(getBindedTaskEffect(extraIncomeSkill))
+            }
+            for (const extraIncomeItem of ["Formation Banner", "Spirit Lantern", "Thunder Drum", "Celestial Throne", "Eternal Seal"]) {
+                if (gameData.itemData[extraIncomeItem]) task.incomeMultipliers.push(getBindedItemEffect(extraIncomeItem))
+            }
             task.xpMultipliers.push(getBindedTaskEffect("Productivity"))
             task.xpMultipliers.push(getBindedItemEffect("Personal squire"))
+            for (const extraJobXpSkill of ["Spirit Anchor"]) {
+                if (gameData.taskData[extraJobXpSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraJobXpSkill))
+            }
+            for (const extraJobXpItem of ["Mortar & Pestle", "Seal Chisel"]) {
+                if (gameData.itemData[extraJobXpItem]) task.xpMultipliers.push(getBindedItemEffect(extraJobXpItem))
+            }
         } else if (task instanceof Skill) {
             task.xpMultipliers.push(getBindedTaskEffect("Concentration"))
             task.xpMultipliers.push(getBindedItemEffect("Book"))
             task.xpMultipliers.push(getBindedItemEffect("Study desk"))
             task.xpMultipliers.push(getBindedItemEffect("Library"))
+            for (const extraSkillXp of ["Rune Etching", "Dawn Circulation", "Empty Vessel"]) {
+                if (gameData.taskData[extraSkillXp]) task.xpMultipliers.push(getBindedTaskEffect(extraSkillXp))
+            }
+            for (const extraSkillItem of ["Copper Furnace", "Jade Mirror", "Nirvana Scroll"]) {
+                if (gameData.itemData[extraSkillItem]) task.xpMultipliers.push(getBindedItemEffect(extraSkillItem))
+            }
         }
 
         if (jobCategories["Military"].includes(task.name)) {
             task.incomeMultipliers.push(getBindedTaskEffect("Strength"))
             task.xpMultipliers.push(getBindedTaskEffect("Battle tactics"))
+            task.xpMultipliers.push(getBindedTaskEffect("Core Resonance"))
             task.xpMultipliers.push(getBindedItemEffect("Steel longsword"))
+            task.xpMultipliers.push(getBindedItemEffect("Broken Tablet"))
         } else if (task.name == "Strength") {
             task.xpMultipliers.push(getBindedTaskEffect("Muscle memory"))
+            task.xpMultipliers.push(getBindedTaskEffect("Thunder Tempering"))
             task.xpMultipliers.push(getBindedItemEffect("Dumbbells"))
+            task.xpMultipliers.push(getBindedItemEffect("Lightning Rod"))
         } else if (skillCategories["Magic"].includes(task.name)) {
             task.xpMultipliers.push(getBindedItemEffect("Sapphire charm"))
+            task.xpMultipliers.push(getBindedItemEffect("Starlight Astrolabe"))
         } else if (jobCategories["The Arcane Association"].includes(task.name)) {
             task.xpMultipliers.push(getBindedTaskEffect("Mana control"))
+            task.xpMultipliers.push(getBindedTaskEffect("Formation Lore"))
+            task.xpMultipliers.push(getBindedTaskEffect("Calm Storm Mind"))
+            task.xpMultipliers.push(getBindedItemEffect("Chalk Talisman"))
+            task.xpMultipliers.push(getBindedItemEffect("Star Map"))
         } else if (skillCategories["Dark magic"].includes(task.name)) {
             task.xpMultipliers.push(getEvil)
         }
@@ -749,6 +1203,7 @@ function addMultipliers() {
         item.expenseMultipliers = []
         item.expenseMultipliers.push(getBindedTaskEffect("Bargaining"))
         item.expenseMultipliers.push(getBindedTaskEffect("Intimidation"))
+        item.expenseMultipliers.push(getBindedTaskEffect("Heavenly Barrier"))
     }
 }
 
@@ -867,14 +1322,14 @@ function setTab(element, selectedTab) {
 
 function addStoryEntry(message, shouldRender = true, type = "story") {
     gameData.storyLog.unshift({year: daysToYears(gameData.days), message, type})
-    gameData.storyLog.length = Math.min(gameData.storyLog.length, 100)
+    gameData.storyLog.length = Math.min(gameData.storyLog.length, maxLogEntries)
     if (shouldRender) renderLogs()
     persistLogsSoon()
 }
 
 function addBattleEntry(result) {
     gameData.battleLog.unshift(result)
-    gameData.battleLog.length = Math.min(gameData.battleLog.length, 100)
+    gameData.battleLog.length = Math.min(gameData.battleLog.length, maxLogEntries)
     renderLogs()
     persistLogsSoon()
 }
@@ -928,112 +1383,305 @@ function updateMarketButtonStates() {
 
 function openAscension() {
     const dialog = document.getElementById("ascensionDialog")
-    selectedRebirthMode = "ascension"
+    if (!selectedRebirthMode || !majorRebirthTiers.some(tier => tier.id === selectedRebirthMode)) {
+        selectedRebirthMode = "normal"
+    }
+    selectedAscensionView = "tier"
     updateRebirthPanel()
     if (!dialog.open) dialog.showModal()
 }
 
-let selectedRebirthMode = "ascension"
+let selectedRebirthMode = "normal"
+let selectedAscensionView = "tier"
 
-function getDaoEssenceReward() {
-    const age = daysToYears(gameData.days)
-    return 1 + gameData.realmIndex * 2 + Math.floor((gameData.stage - 1) / 3)
-        + Math.floor(Math.max(0, age - 14) / 50)
+function getRebirthTier(mode = selectedRebirthMode) {
+    return majorRebirthTiers.find(tier => tier.id === mode) || majorRebirthTiers[0]
 }
 
-function getRebirthResetSummary(mode) {
-    const common = [
-        "Age returns to 14; job and skill levels and XP reset.",
-        "Realm, stage, current and lifetime Qi, spirit stones, and life-earned lifespan bonuses/penalties reset.",
-        "Return to Mortal Village and the Homeless setup; current travel, hunt target, and health reset.",
-        "Non-permanent task, item, and age unlocks must be earned again.",
-        "Story and battle logs are cleared and replaced with the new-life record.",
-    ]
-    if (mode === "forbidden") {
-        return common.concat("All recorded peak job and skill levels reset.")
+function isMajorRebirthCompleted(tierId) {
+    return Array.isArray(gameData.majorRebirthsCompleted) && gameData.majorRebirthsCompleted.includes(tierId)
+}
+
+function getDaoEssenceReward(mode = selectedRebirthMode) {
+    const tier = getRebirthTier(mode)
+    const age = daysToYears(gameData.days)
+    const base = 1 + gameData.realmIndex * 2 + Math.floor((gameData.stage - 1) / 3)
+        + Math.floor(Math.max(0, age - 14) / 25)
+    return Math.max(1, Math.round((base + tier.essenceBonus) * tier.essenceMultiplier))
+}
+
+function getTierRequirementsStatus(tier) {
+    const age = daysToYears(gameData.days)
+    const attributes = getAttributes()
+    const checks = []
+    if (tier.requiresPrev) {
+        const prev = getRebirthTier(tier.requiresPrev)
+        checks.push({
+            label: `${prev.label} rebirth`,
+            detail: isMajorRebirthCompleted(prev.id) ? "Done" : "Required",
+            met: isMajorRebirthCompleted(prev.id),
+        })
     }
-    return common.concat("Peak job and skill levels are kept for diminishing XP bonuses.")
+    checks.push({
+        label: `Age ${tier.age}`,
+        detail: `${age} / ${tier.age}`,
+        met: age >= tier.age,
+    })
+    if (tier.realm !== null) {
+        const realmMet = gameData.realmIndex > tier.realm
+            || (gameData.realmIndex === tier.realm && gameData.stage >= (tier.stage || 1))
+        checks.push({
+            label: `${cultivationRealms[tier.realm].name}`,
+            detail: realmMet ? "Met" : `Now ${cultivationRealms[gameData.realmIndex].name}`,
+            met: realmMet,
+        })
+    }
+    if (tier.strength > 0) {
+        checks.push({
+            label: `Strength ${tier.strength}`,
+            detail: `${format(Math.floor(attributes.strength))} / ${tier.strength}`,
+            met: attributes.strength >= tier.strength,
+        })
+    }
+    if (tier.vitality > 0) {
+        checks.push({
+            label: `Vitality ${tier.vitality}`,
+            detail: `${format(Math.floor(attributes.vitality))} / ${tier.vitality}`,
+            met: attributes.vitality >= tier.vitality,
+        })
+    }
+    return checks
+}
+
+function getTaskMasteryProgress() {
+    const allTasks = Object.values(gameData.taskData)
+    const mastered = allTasks.filter(task => task.level >= masteryLevelRequirement).length
+    return {mastered, total: allTasks.length}
+}
+
+function checkGameCompletion() {
+    if (gameData.gameCompleted) return true
+    const forbiddenDone = isMajorRebirthCompleted("forbidden")
+    const atLastRealm = gameData.realmIndex >= cultivationRealms.length - 1
+    const {mastered, total} = getTaskMasteryProgress()
+    if (forbiddenDone && atLastRealm && mastered >= total && total > 0) {
+        gameData.gameCompleted = true
+        addStoryEntry("Game Completed! You mastered every job and Dao path, completed Forbidden Rebirth, and ascended as an Immortal.", true, "event")
+        showToast("Game Completed! You reached true Immortality.")
+        saveGameData()
+        return true
+    }
+    return false
+}
+
+function canPerformRebirthTier(tier) {
+    if (!tier.repeatable && isMajorRebirthCompleted(tier.id)) return false
+    return getTierRequirementsStatus(tier).every(check => check.met)
+}
+
+function getRebirthResetSummary() {
+    return [
+        "Age resets to 14; job & path levels/XP reset.",
+        "Realm, stage, Qi, spirit stones & event buffs reset.",
+        "Return to Mortal Village & Homeless abode.",
+        "Non-permanent task, path & item unlocks reset.",
+        "Story & battle logs clear for the new life.",
+        "Forbidden Rebirth also resets peak task levels.",
+    ]
 }
 
 function getRebirthCarrySummary() {
     return [
-        "Inventory and equipped hunt treasures, including their stat bonuses.",
-        "Dao Essence, purchased upgrades, Demonic Qi, and rebirth counts.",
-        "Exploration progress and revealed city routes.",
-        "Permanent systems already unlocked.",
-        "Automation and game settings, lifetime hunt count, and current market rotation.",
+        "Major rebirth completions & unlocked sets.",
+        "Dao Essence, permanent upgrades & Demonic Qi.",
+        "Inventory, equipped hunt relics & bonuses.",
+        "Map progress, enemy defeats & unlocked cities.",
+        "Automation, settings, hunt count & market offers.",
+        "Peak task levels (except on Forbidden Rebirth).",
     ]
 }
 
-function updateRebirthPanel() {
-    const age = daysToYears(gameData.days)
-    const forbidden = selectedRebirthMode === "forbidden"
-    const available = age >= (forbidden ? 200 : 65)
-    const reward = getDaoEssenceReward()
-    document.getElementById("ascensionUnavailable").textContent = age < 25
-        ? `Your jade token awakens at age 25. Current age: ${age}.`
-        : `Current age: ${age} · ${cultivationRealms[gameData.realmIndex].name}, stage ${gameData.stage}.`
-    document.getElementById("ascensionUnavailable").classList.toggle("hidden", age >= 25)
-    document.getElementById("rebirthModeDescription").textContent = forbidden
-        ? `Forbidden rebirth grants ${getEvilGain().toFixed(1)} Demonic Qi and resets all recorded task peaks.`
-        : "Ascension keeps your peak task levels, which provide a diminishing XP bonus in the next life."
-    document.getElementById("daoEssenceRewardPreview").textContent =
-        `Estimated reward at your current age, realm, and stage: ${reward} Dao Essence.`
-
-    document.getElementById("ascensionModeButton").classList.toggle("selected", !forbidden)
-    document.getElementById("forbiddenModeButton").classList.toggle("selected", forbidden)
-    document.getElementById("forbiddenModeButton").disabled = age < 200
-    const confirmButton = document.getElementById("confirmRebirthButton")
-    confirmButton.textContent = forbidden ? "Begin forbidden rebirth" : "Begin ascension"
-    confirmButton.disabled = !available
-    confirmButton.title = available
-        ? ""
-        : `Reach age ${forbidden ? 200 : 65} to choose this path.`
-
-    const resetList = document.getElementById("rebirthResetList")
-    resetList.replaceChildren()
-    getRebirthResetSummary(selectedRebirthMode).forEach(entry => {
-        const row = document.createElement("li")
-        row.textContent = entry
-        resetList.appendChild(row)
-    })
-    const keepList = document.getElementById("rebirthKeepList")
-    keepList.replaceChildren()
-    getRebirthCarrySummary().forEach(entry => {
-        const row = document.createElement("li")
-        row.textContent = entry
-        keepList.appendChild(row)
-    })
-
-    const upgrades = document.getElementById("legacyUpgradeList")
-    upgrades.replaceChildren()
-    rebirthUpgradeData.forEach(upgrade => {
-        const level = gameData.rebirthUpgrades[upgrade.id] || 0
-        const cost = getRebirthUpgradeCost(level)
-        const card = document.createElement("article")
-        card.className = "legacy-upgrade-card"
-        const title = document.createElement("h4")
-        title.textContent = upgrade.name
-        const description = document.createElement("p")
-        description.textContent = upgrade.description
-        const rank = document.createElement("span")
-        rank.className = "legacy-upgrade-rank"
-        rank.textContent = `Rank ${level} / ${maxRebirthUpgradeLevel}`
-        const button = document.createElement("button")
-        button.className = "w3-button"
-        button.type = "button"
-        button.textContent = level >= maxRebirthUpgradeLevel ? "Max rank" : `Upgrade · ${cost} Dao Essence`
-        button.disabled = level >= maxRebirthUpgradeLevel || gameData.daoEssence < cost
-        button.onclick = () => buyRebirthUpgrade(upgrade.id)
-        card.append(title, description, rank, button)
-        upgrades.appendChild(card)
-    })
+function setAscensionView(view) {
+    if (!["tier", "info", "upgrades"].includes(view)) return
+    selectedAscensionView = view
+    const dropdown = document.getElementById("rebirthMobileMore")
+    if (dropdown) dropdown.open = false
+    updateRebirthPanel()
 }
 
 function setRebirthMode(mode) {
-    if (!["ascension", "forbidden"].includes(mode)) return
+    if (!majorRebirthTiers.some(tier => tier.id === mode)) return
     selectedRebirthMode = mode
+    selectedAscensionView = "tier"
+    const dropdown = document.getElementById("rebirthMobileMore")
+    if (dropdown) dropdown.open = false
     updateRebirthPanel()
+}
+
+function updateRebirthPanel() {
+    const tier = getRebirthTier(selectedRebirthMode)
+    const claimed = !tier.repeatable && isMajorRebirthCompleted(tier.id)
+    const checks = getTierRequirementsStatus(tier)
+    const available = !claimed && checks.every(check => check.met)
+    const reward = getDaoEssenceReward(tier.id)
+
+    const nav = document.getElementById("rebirthTierNav")
+    if (nav) {
+        nav.replaceChildren()
+        majorRebirthTiers.forEach(entry => {
+            const btn = document.createElement("button")
+            btn.type = "button"
+            btn.className = "w3-button rebirth-nav-btn"
+            const isDone = !entry.repeatable && isMajorRebirthCompleted(entry.id)
+            const isReady = !isDone && canPerformRebirthTier(entry)
+            if (selectedAscensionView === "tier" && selectedRebirthMode === entry.id) btn.classList.add("selected")
+            if (isDone) btn.classList.add("tier-done")
+            else if (isReady) btn.classList.add("tier-ready")
+            btn.textContent = entry.label
+            btn.onclick = () => setRebirthMode(entry.id)
+            nav.appendChild(btn)
+        })
+    }
+
+    const infoBtn = document.getElementById("rebirthInfoButton")
+    const upgradesBtn = document.getElementById("rebirthUpgradesButton")
+    if (infoBtn) infoBtn.classList.toggle("selected", selectedAscensionView === "info")
+    if (upgradesBtn) upgradesBtn.classList.toggle("selected", selectedAscensionView === "upgrades")
+
+    const tierView = document.getElementById("rebirthTierView")
+    const infoView = document.getElementById("rebirthInfoView")
+    const upgradesView = document.getElementById("rebirthUpgradesView")
+    if (tierView) tierView.classList.toggle("hidden", selectedAscensionView !== "tier")
+    if (infoView) infoView.classList.toggle("hidden", selectedAscensionView !== "info")
+    if (upgradesView) upgradesView.classList.toggle("hidden", selectedAscensionView !== "upgrades")
+
+    const completionBanner = document.getElementById("gameCompletedBanner")
+    if (completionBanner) completionBanner.classList.toggle("hidden", !gameData.gameCompleted)
+
+    // Tier view content
+    const titleEl = document.getElementById("rebirthTierTitle")
+    if (titleEl) titleEl.textContent = tier.title
+    const badgeEl = document.getElementById("rebirthTierBadge")
+    if (badgeEl) {
+        badgeEl.className = "rebirth-tier-badge"
+        if (claimed) {
+            badgeEl.textContent = "Completed"
+            badgeEl.classList.add("badge-done")
+        } else if (tier.repeatable) {
+            badgeEl.textContent = available ? "Ready · Repeatable" : "Repeatable"
+            if (available) badgeEl.classList.add("badge-ready")
+        } else if (available) {
+            badgeEl.textContent = "Ready · One-time"
+            badgeEl.classList.add("badge-ready")
+        } else {
+            badgeEl.textContent = "Locked · One-time"
+        }
+    }
+
+    const reqList = document.getElementById("rebirthReqList")
+    if (reqList) {
+        reqList.replaceChildren()
+        checks.forEach(check => {
+            const li = document.createElement("li")
+            li.className = check.met ? "req-met" : "req-unmet"
+            const mark = document.createElement("span")
+            mark.className = "req-mark"
+            mark.textContent = check.met ? "✓" : "✗"
+            const label = document.createElement("span")
+            label.textContent = `${check.label} (${check.detail})`
+            li.append(mark, label)
+            reqList.appendChild(li)
+        })
+    }
+
+    const rewardPreview = document.getElementById("daoEssenceRewardPreview")
+    if (rewardPreview) {
+        rewardPreview.textContent = `Reward: +${reward} Dao Essence`
+    }
+    const benefitEl = document.getElementById("rebirthTierBenefit")
+    if (benefitEl) {
+        benefitEl.textContent = tier.unlocksLabel
+    }
+    const evilRow = document.getElementById("rebirthForbiddenEvilRow")
+    if (evilRow) {
+        evilRow.classList.toggle("hidden", !tier.forbidden)
+    }
+    const evilGainEl = document.getElementById("evilGainDisplay")
+    if (evilGainEl) {
+        evilGainEl.textContent = getEvilGain().toFixed(1)
+    }
+    const finaleBox = document.getElementById("rebirthFinaleProgress")
+    if (finaleBox) {
+        finaleBox.classList.toggle("hidden", !tier.forbidden)
+        if (tier.forbidden) {
+            const {mastered, total} = getTaskMasteryProgress()
+            const realmDone = gameData.realmIndex >= cultivationRealms.length - 1
+            const forbiddenDone = isMajorRebirthCompleted("forbidden")
+            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${masteryLevelRequirement}+: ${mastered}/${total}`
+        }
+    }
+
+    const confirmButton = document.getElementById("confirmRebirthButton")
+    if (confirmButton) {
+        if (claimed) {
+            confirmButton.textContent = `${tier.label} Completed`
+            confirmButton.disabled = true
+            confirmButton.title = "This major rebirth can only be completed once."
+        } else {
+            confirmButton.textContent = `Begin ${tier.title}`
+            confirmButton.disabled = !available
+            confirmButton.title = available ? "" : "Meet all requirements above to begin."
+        }
+    }
+
+    // Info view lists
+    const resetList = document.getElementById("rebirthResetList")
+    if (resetList) {
+        resetList.replaceChildren()
+        getRebirthResetSummary().forEach(entry => {
+            const row = document.createElement("li")
+            row.textContent = entry
+            resetList.appendChild(row)
+        })
+    }
+    const keepList = document.getElementById("rebirthKeepList")
+    if (keepList) {
+        keepList.replaceChildren()
+        getRebirthCarrySummary().forEach(entry => {
+            const row = document.createElement("li")
+            row.textContent = entry
+            keepList.appendChild(row)
+        })
+    }
+
+    // Upgrades view
+    const essenceBalance = document.getElementById("rebirthUpgradesBalance")
+    if (essenceBalance) essenceBalance.textContent = `Available: ${format(gameData.daoEssence)} Dao Essence`
+    const upgrades = document.getElementById("legacyUpgradeList")
+    if (upgrades) {
+        upgrades.replaceChildren()
+        rebirthUpgradeData.forEach(upgrade => {
+            const level = gameData.rebirthUpgrades[upgrade.id] || 0
+            const cost = getRebirthUpgradeCost(level)
+            const card = document.createElement("article")
+            card.className = "legacy-upgrade-card"
+            const title = document.createElement("h4")
+            title.textContent = upgrade.name
+            const description = document.createElement("p")
+            description.textContent = upgrade.description
+            const rank = document.createElement("span")
+            rank.className = "legacy-upgrade-rank"
+            rank.textContent = `Rank ${level} / ${maxRebirthUpgradeLevel}`
+            const button = document.createElement("button")
+            button.className = "w3-button"
+            button.type = "button"
+            button.textContent = level >= maxRebirthUpgradeLevel ? "Max rank" : `Upgrade · ${cost} DE`
+            button.disabled = level >= maxRebirthUpgradeLevel || gameData.daoEssence < cost
+            button.onclick = () => buyRebirthUpgrade(upgrade.id)
+            card.append(title, description, rank, button)
+            upgrades.appendChild(card)
+        })
+    }
 }
 
 function getRebirthUpgradeCost(level) {
@@ -1055,8 +1703,13 @@ function buyRebirthUpgrade(upgradeId) {
 }
 
 function confirmRebirth() {
-    if (selectedRebirthMode === "forbidden") rebirthTwo()
-    else rebirthOne()
+    const tier = getRebirthTier(selectedRebirthMode)
+    if (!canPerformRebirthTier(tier)) return
+    if (tier.id === "forbidden") {
+        rebirthTwo()
+    } else {
+        rebirthOne(tier.id)
+    }
 }
 
 function setPause() {
@@ -1123,14 +1776,69 @@ function getCityQiMultiplier(city, year = daysToYears(gameData.days)) {
     return Math.max(0.7, Math.min(1.3, city.baseQiRichness + variation))
 }
 
+function getEnemyDefeatCount(enemyName) {
+    return gameData.enemyDefeats?.[enemyName] || 0
+}
+
+function getCityLowestEnemy(city) {
+    if (!city?.enemies?.length) return null
+    const enemies = city.enemies
+        .map(name => enemyData.find(enemy => enemy.name === name))
+        .filter(Boolean)
+    if (!enemies.length) return null
+    return enemies.reduce((lowest, candidate) => {
+        if (candidate.realm !== lowest.realm) return candidate.realm < lowest.realm ? candidate : lowest
+        if (candidate.stage !== lowest.stage) return candidate.stage < lowest.stage ? candidate : lowest
+        return candidate.strengthRequired < lowest.strengthRequired ? candidate : lowest
+    })
+}
+
+function getCityUnlockRequirements(city) {
+    const index = worldCityData.indexOf(city)
+    if (index <= 0) return []
+    const requirements = []
+    if (city.unlockAge) {
+        const currentAge = daysToYears(gameData.days)
+        requirements.push({
+            label: `Age ${city.unlockAge} (${currentAge} / ${city.unlockAge})`,
+            met: currentAge >= city.unlockAge,
+        })
+    }
+    const lowestEnemy = getCityLowestEnemy(city)
+    const reqRealm = lowestEnemy ? lowestEnemy.realm : city.realm
+    const reqStage = lowestEnemy ? lowestEnemy.stage : city.stage
+    const realmMet = gameData.realmIndex > reqRealm
+        || (gameData.realmIndex === reqRealm && gameData.stage >= reqStage)
+    const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Unknown"
+    const reqRealmName = cultivationRealms[reqRealm]?.name || "Unknown"
+    requirements.push({
+        label: `Realm: ${reqRealmName} stage ${reqStage} (current: ${currentRealmName} ${gameData.stage})`,
+        met: realmMet,
+    })
+    if (lowestEnemy) {
+        const currentStrength = Math.floor(getAttributes().strength)
+        requirements.push({
+            label: `Strength ${lowestEnemy.strengthRequired} (${currentStrength} / ${lowestEnemy.strengthRequired})`,
+            met: getAttributes().strength >= lowestEnemy.strengthRequired,
+        })
+    }
+    if (Array.isArray(city.unlockDefeats)) {
+        city.unlockDefeats.forEach(entry => {
+            const defeated = getEnemyDefeatCount(entry.enemy)
+            requirements.push({
+                label: `Defeat ${entry.enemy} (${Math.min(defeated, entry.count)} / ${entry.count})`,
+                met: defeated >= entry.count,
+            })
+        })
+    }
+    return requirements
+}
+
 function isCityUnlocked(city) {
     const index = worldCityData.indexOf(city)
     if (index === 0) return true
     if (index < 0) return false
-    const previousCity = worldCityData[index - 1]
-    return (gameData.cityProgress[previousCity.id] || 0) >= 3
-        && (gameData.realmIndex > city.realm
-        || (gameData.realmIndex === city.realm && gameData.stage >= city.stage))
+    return getCityUnlockRequirements(city).every(req => req.met)
 }
 
 function updateHuntVisibility() {
@@ -1210,6 +1918,8 @@ function resolveHuntBattle(enemy) {
             * getMajorEventMultiplier("huntRewardMultiplier"),
         ))
         gameData.coins += stones
+        if (!gameData.enemyDefeats) gameData.enemyDefeats = {}
+        gameData.enemyDefeats[enemy.name] = (gameData.enemyDefeats[enemy.name] || 0) + 1
         awardCityProgress()
         const candidates = huntItemData.filter(item => enemy.drops.includes(item.name))
         const droppedItem = candidates[Math.floor(Math.random() * candidates.length)]
@@ -1525,7 +2235,9 @@ function getCity(cityId) {
 function getTravelDays(fromCity, toCity) {
     if (!fromCity || !toCity) return 100
     const distance = Math.hypot(toCity.mapX - fromCity.mapX, toCity.mapY - fromCity.mapY)
-    return Math.round(100 + Math.min(150, distance * 2.1))
+    const baseDays = 100 + Math.min(150, distance * 2.1)
+    const reduction = realmTravelReductions[Math.min(gameData.realmIndex, realmTravelReductions.length - 1)] || 0
+    return Math.max(1, Math.round(baseDays * (1 - reduction)))
 }
 
 function getCityName(cityId) {
@@ -1562,16 +2274,20 @@ function renderCityRoute() {
         node.style.left = `${city.mapX}%`
         node.style.top = `${city.mapY}%`
         node.setAttribute("aria-pressed", String(selected))
+        const requirements = unlocked ? [] : getCityUnlockRequirements(city)
+        const metCount = requirements.filter(req => req.met).length
         node.setAttribute("aria-label", `${city.name}, ${unlocked ? "unlocked" : "locked"}, exploration ${getCityProgress(city)} of 3`)
         const travelDays = getTravelDays(getCity(gameData.currentCity), city)
         node.title = unlocked
             ? `${city.name} · ${current ? "Current location" : `${travelDays} travel days`} · ${getCityProgress(city)} / 3 exploration victories`
-            : `${city.name} locked · ${getCityProgress(city)} / 3 exploration victories`
+            : `${city.name} locked · ${metCount} / ${requirements.length} requirements met`
         if (current) node.setAttribute("aria-current", "location")
         node.onclick = () => {
             selectedWorldCityId = city.id
             huntPanelOpen = false
             document.getElementById("cityActions").open = false
+            const reqDialog = document.getElementById("cityReqDialog")
+            if (reqDialog?.open) reqDialog.close()
             renderHunting()
         }
 
@@ -1591,13 +2307,9 @@ function renderCityRoute() {
         else if (current) state.textContent = "Current location"
         else if (unlocked) state.textContent = `${travelDays} travel days`
         else {
-            const previousCity = worldCityData[index - 1]
-            state.textContent = `Locked · ${getCityProgress(previousCity)} / 3`
+            state.textContent = `Locked · ${metCount} / ${requirements.length}`
         }
-        const progress = document.createElement("span")
-        progress.className = "city-node-progress"
-        progress.textContent = `${getCityProgress(city)} / 3`
-        node.append(marker, name, state, progress)
+        node.append(marker, name, state)
         route.appendChild(node)
     })
 }
@@ -1676,6 +2388,28 @@ function resolveTravelEncounter(destination) {
     }
 }
 
+function toggleCityReqInfo(button, city) {
+    const dialog = document.getElementById("cityReqDialog")
+    const title = document.getElementById("cityReqDialogTitle")
+    const list = document.getElementById("cityReqList")
+    title.textContent = `${city.name} requirements`
+    list.replaceChildren()
+    const requirements = getCityUnlockRequirements(city)
+    requirements.forEach(req => {
+        const item = document.createElement("li")
+        item.className = req.met ? "req-met" : "req-unmet"
+        const status = document.createElement("span")
+        status.className = "city-req-status"
+        status.textContent = req.met ? "✓" : "✗"
+        status.setAttribute("aria-hidden", "true")
+        const label = document.createElement("span")
+        label.textContent = req.label
+        item.append(status, label)
+        list.appendChild(item)
+    })
+    toggleAnchoredInfo(button, dialog, "left")
+}
+
 function updateTravelReadout() {
     const selectedCity = getCity(selectedWorldCityId || gameData.travelDestination || gameData.currentCity)
     const currentCity = getCity(gameData.currentCity)
@@ -1683,21 +2417,24 @@ function updateTravelReadout() {
     const richnessText = `${Math.round(richness * 100)}%`
     document.getElementById("qiRichnessDisplay").textContent = richnessText
 
+    const city = selectedCity || currentCity
+    const unlocked = isCityUnlocked(city)
+    const travelButton = document.getElementById("travelButton")
     if (gameData.travelDestination) {
         const destination = getCity(gameData.travelDestination)
-        document.getElementById("travelButton").textContent =
+        travelButton.textContent =
             `Traveling to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days`
+        travelButton.disabled = true
+    } else if (!unlocked) {
+        travelButton.textContent = "Req"
+        travelButton.disabled = false
+    } else if (city.id === gameData.currentCity) {
+        travelButton.textContent = "Hunt"
+        travelButton.disabled = false
+    } else {
+        travelButton.textContent = `Travel · ${getTravelDays(currentCity, city)} days`
+        travelButton.disabled = false
     }
-
-    const city = selectedCity || currentCity
-    const travelButton = document.getElementById("travelButton")
-    if (!gameData.travelDestination) {
-        travelButton.textContent = city.id === gameData.currentCity
-            ? "Hunt"
-            : `Travel · ${getTravelDays(currentCity, city)} days`
-    }
-    travelButton.disabled = !isCityUnlocked(city)
-        || Boolean(gameData.travelDestination)
     document.getElementById("huntOverlay").classList.toggle("hidden", !huntPanelOpen)
     document.getElementById("huntCityName").textContent = city.name
     updateHuntProgressLabel(enemyData.find(enemy => enemy.name === gameData.selectedEnemy))
@@ -1705,13 +2442,24 @@ function updateTravelReadout() {
 
 function renderCityDetails(cityId) {
     const city = getCity(cityId) || getCity(gameData.currentCity)
-    document.getElementById("travelButton").onclick = () => {
-        document.getElementById("cityActions").open = false
-        if (city.id === gameData.currentCity && !gameData.travelDestination) {
-            if (isCityUnlocked(city)) {
-                huntPanelOpen = true
-                renderHunting()
-            }
+    const cityActions = document.getElementById("cityActions")
+    cityActions.ontoggle = () => {
+        if (!cityActions.open) {
+            const reqDialog = document.getElementById("cityReqDialog")
+            if (reqDialog?.open) reqDialog.close()
+        }
+    }
+    const travelButton = document.getElementById("travelButton")
+    travelButton.onclick = () => {
+        if (gameData.travelDestination) return
+        if (!isCityUnlocked(city)) {
+            toggleCityReqInfo(travelButton, city)
+            return
+        }
+        cityActions.open = false
+        if (city.id === gameData.currentCity) {
+            huntPanelOpen = true
+            renderHunting()
         } else if (gameData.playerHp <= 0) {
             huntPanelOpen = true
             renderHunting()
@@ -1728,11 +2476,10 @@ function renderCityDetails(cityId) {
     if (!isCityUnlocked(city)) {
         const locked = document.createElement("p")
         locked.className = "muted city-locked-message"
-        const index = worldCityData.indexOf(city)
-        const previousCity = worldCityData[index - 1]
-        locked.textContent = getCityProgress(previousCity) < 3
-            ? `Explore ${previousCity.name} to ${3 - getCityProgress(previousCity)} more victories to reveal this route.`
-            : `Reach ${cultivationRealms[city.realm].name}, stage ${city.stage} to travel here.`
+        const unmet = getCityUnlockRequirements(city).filter(req => !req.met)
+        locked.textContent = unmet.length
+            ? `Remaining: ${unmet.map(req => req.label).join(" · ")}`
+            : `All requirements met.`
         huntList.appendChild(locked)
         return
     }
@@ -1817,6 +2564,37 @@ function renderCityDetails(cityId) {
     })
 }
 
+function toggleInventoryItemDetails(button, item) {
+    const dialog = document.getElementById("inventoryItemDetailsDialog")
+    const definition = huntItemData.find(candidate => candidate.name === item.name)
+    const tierClass = item.tier ? ` tier-${item.tier.toLowerCase()}` : ""
+    const iconName = item.icon || definition?.icon || "gem"
+    const iconEl = document.getElementById("inventoryItemDetailsIcon")
+    if (iconEl) {
+        iconEl.className = `market-item-icon inventory-details-icon${tierClass}`
+        const glyph = document.createElement("i")
+        glyph.className = `fa-solid fa-${iconName}`
+        glyph.setAttribute("aria-hidden", "true")
+        iconEl.replaceChildren(glyph)
+    }
+    document.getElementById("inventoryItemDetailsTitle").textContent = item.name
+    const tierEl = document.getElementById("inventoryItemDetailsTier")
+    tierEl.textContent = item.tier || ""
+    tierEl.className = `item-tier${tierClass}`
+    document.getElementById("inventoryItemDetailsDescription").textContent = item.description || ""
+    const statsList = document.getElementById("inventoryItemDetailsStats")
+    statsList.replaceChildren()
+    const statsText = formatItemStats(item.stats)
+    if (statsText) {
+        statsText.split(", ").forEach(statLine => {
+            const li = document.createElement("li")
+            li.textContent = statLine
+            statsList.appendChild(li)
+        })
+    }
+    toggleAnchoredInfo(button, dialog)
+}
+
 function renderInventory() {
     const inventoryList = document.getElementById("inventoryList")
     inventoryList.replaceChildren()
@@ -1829,8 +2607,12 @@ function renderInventory() {
         const title = document.createElement("div")
         title.className = "inventory-card-title"
         title.textContent = item.name
+        const rarity = document.createElement("span")
+        rarity.className = "item-tier inventory-card-tier"
+        rarity.textContent = item.tier || ""
         const description = document.createElement("p")
-        description.textContent = `${item.description} ${formatItemStats(item.stats)}`
+        description.className = "inventory-card-description"
+        description.textContent = item.description || ""
         const actions = document.createElement("div")
         actions.className = "inventory-card-actions"
         const equipButton = document.createElement("button")
@@ -1841,14 +2623,23 @@ function renderInventory() {
         sellButton.className = "w3-button sell-button"
         sellButton.textContent = `Sell · ${getSellPrice(item)}`
         sellButton.onclick = () => sellInventoryItem(item.id)
-        actions.append(equipButton, sellButton)
-        card.append(title, description, actions)
+        const detailsButton = document.createElement("button")
+        detailsButton.className = "w3-button inventory-details-button"
+        detailsButton.type = "button"
+        detailsButton.textContent = "Details"
+        detailsButton.setAttribute("aria-haspopup", "dialog")
+        detailsButton.setAttribute("aria-expanded", "false")
+        detailsButton.onclick = () => toggleInventoryItemDetails(detailsButton, item)
+        actions.append(equipButton, sellButton, detailsButton)
+        card.append(title, rarity, description, actions)
         inventoryList.appendChild(card)
     })
     document.getElementById("autoSellDuplicates").checked = gameData.autoSellDuplicates
 }
 
 function sellInventoryItem(itemId) {
+    const detailsDialog = document.getElementById("inventoryItemDetailsDialog")
+    if (detailsDialog?.open) detailsDialog.close()
     const index = gameData.inventory.findIndex(item => item.id === itemId)
     if (index < 0) return
     const [item] = gameData.inventory.splice(index, 1)
@@ -1923,7 +2714,17 @@ function attemptBreakthrough() {
         gameData.stage = 1
         gameData.qi = 0
         gameData.lifespanBonus += 7
-        addStoryEntry(`Tribulation overcome. You broke through to ${cultivationRealms[gameData.realmIndex].name} and gained 7 years of lifespan.`)
+        const realmName = cultivationRealms[gameData.realmIndex].name
+        if (gameData.realmIndex === 6) {
+            addStoryEntry(`Tribulation overcome. You broke through to ${realmName} and gained +10,000 years of lifespan!`)
+            showToast("Immortal Ascendant reached · +10,000 max age!")
+        } else if (gameData.realmIndex === 7) {
+            addStoryEntry(`Tribulation overcome. You ascended to ${realmName}. Your lifespan is now infinite!`)
+            showToast("Immortal realm reached · Infinite lifespan!")
+        } else {
+            addStoryEntry(`Tribulation overcome. You broke through to ${realmName} and gained 7 years of lifespan.`)
+        }
+        checkGameCompletion()
     } else {
         gameData.stage = Math.max(1, gameData.stage - 3)
         gameData.qi = 0
@@ -2111,7 +2912,29 @@ function updateRequiredRows(data, categoryType) {
             evilElement.classList.add("hiddenTask")
 
             var finalText = ""
-            if (data == gameData.taskData) {
+            if (requirementObject instanceof RebirthRequirement) {
+                levelElement.classList.remove("hiddenTask")
+                const parts = []
+                for (const requirement of requirements) {
+                    if ("majorRebirth" in requirement && !isMajorRebirthCompleted(requirement.majorRebirth)) {
+                        parts.push(`${getRebirthTier(requirement.majorRebirth).label} rebirth`)
+                    } else if ("task" in requirement) {
+                        const task = gameData.taskData[requirement.task]
+                        if (task && task.level < requirement.requirement) {
+                            parts.push(`${getCultivationName(requirement.task)} stage ${format(task.level)}/${format(requirement.requirement)}`)
+                        }
+                    } else if ("realm" in requirement) {
+                        const realmMet = gameData.realmIndex > requirement.realm
+                            || (gameData.realmIndex === requirement.realm && gameData.stage >= (requirement.stage || 1))
+                        if (!realmMet) {
+                            parts.push(`${cultivationRealms[requirement.realm].name} stage ${requirement.stage || 1}`)
+                        }
+                    } else if ("coins" in requirement && gameData.coins < requirement.coins) {
+                        parts.push(`${format(requirement.coins)} spirit stones`)
+                    }
+                }
+                levelElement.textContent = parts.join(", ")
+            } else if (data == gameData.taskData) {
                 if (requirementObject instanceof EvilRequirement) {
                     evilElement.classList.remove("hiddenTask")
                     evilElement.textContent = format(requirements[0].requirement) + " demonic qi"
@@ -2166,7 +2989,7 @@ function updateTaskRows() {
             : "Every selected path has the same daily cultivation upkeep."
 
         var skipSkillElement = row.getElementsByClassName("skipSkill")[0]
-        skipSkillElement.style.display = task instanceof Skill && autoLearnElement.checked ? "table-cell" : "none"
+        skipSkillElement.style.display = task instanceof Skill ? "table-cell" : "none"
 
         if (task instanceof Job) {
             const incomeElement = valueElement.getElementsByClassName("income")[0]
@@ -2194,7 +3017,8 @@ function updateItemRows() {
         var button = row.getElementsByClassName("button")[0]
         button.disabled = gameData.coins < item.getExpense()
         var active = row.getElementsByClassName("active")[0]
-        var color = itemCategories["Properties"].includes(item.name) ? headerRowColors["Properties"] : headerRowColors["Misc"]
+        const itemCategory = Object.keys(itemCategories).find(cat => itemCategories[cat].includes(item.name))
+        var color = headerRowColors[itemCategory] || headerRowColors["Misc"]
         active.style.backgroundColor = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
         const effectElement = row.getElementsByClassName("effect")[0]
         effectElement.querySelector(".effect-desktop-label").textContent = item.getEffectDescription()
@@ -2209,7 +3033,7 @@ function getMobileTaskEffectLabel(task) {
     if (task.name === "Strength") return `Combat +${task.level} · Sect-job income +${(task.level * 1).toFixed(0)}%`
     if (task.name === "Time warping") return `Game speed ×${task.getEffect().toFixed(2)}`
     if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${percent}%`
-    if (["Immortality", "Super immortality"].includes(task.name)) return `Lifespan ×${task.getEffect().toFixed(2)}`
+    if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) return `Lifespan ×${task.getEffect().toFixed(2)}`
     if (["Evil control", "Blood meditation"].includes(task.name)) return `Demonic Qi ×${task.getEffect().toFixed(2)}`
     if (task.name === "Demon's wealth") return `Job income +${(task.level * 0.2).toFixed(1)}%`
     const labels = {
@@ -2231,7 +3055,10 @@ function getMobileItemEffectLabel(item) {
     const labels = {
         "All XP": "All XP",
         "Job XP": "Job XP",
+        "Job income": "SS gain",
+        "Qi generation": "Qi/day",
         "Sect-job XP": "Sect-job XP",
+        "Formation-job XP": "Formation XP",
         "Skill XP": "Skill XP",
         "Strength XP": "Strength XP",
         "Magic-skill XP": "Magic-skill XP",
@@ -2248,7 +3075,7 @@ function showEffectInfo(title, description, button) {
     toggleAnchoredInfo(button, document.getElementById("effectInfoDialog"))
 }
 
-function toggleAnchoredInfo(button, dialog) {
+function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
     if (activeInfoPanel?.dialog === dialog && activeInfoPanel.button === button && dialog.open) {
         dialog.close()
         return
@@ -2270,9 +3097,17 @@ function toggleAnchoredInfo(button, dialog) {
         const dialogRect = dialog.getBoundingClientRect()
         const gap = 8
         const margin = 12
-        let left = triggerRect.right + gap
-        if (left + dialogRect.width > window.innerWidth - margin) {
+        let left
+        if (preferredSide === "left") {
             left = triggerRect.left - dialogRect.width - gap
+            if (left < margin) {
+                left = triggerRect.right + gap
+            }
+        } else {
+            left = triggerRect.right + gap
+            if (left + dialogRect.width > window.innerWidth - margin) {
+                left = triggerRect.left - dialogRect.width - gap
+            }
         }
         left = Math.max(margin, Math.min(left, window.innerWidth - dialogRect.width - margin))
         const top = Math.max(
@@ -2287,7 +3122,8 @@ function toggleAnchoredInfo(button, dialog) {
     }
     const dismissOutside = event => {
         if (event.target.closest?.(".mobile-info-button, .qi-richness-info-button, .table-info-button")) return
-        if (event.target !== button && !dialog.contains(event.target)) dialog.close()
+        if (event.target === button || button.contains?.(event.target)) return
+        if (!dialog.contains(event.target)) dialog.close()
     }
     const dismissOnEscape = event => {
         if (event.key === "Escape") {
@@ -2329,7 +3165,7 @@ function updateHeaderRows(categories) {
         var maxLevelElement = headerRow.getElementsByClassName("maxLevel")[0]
         gameData.rebirthOneCount > 0 ? maxLevelElement.classList.remove("hidden") : maxLevelElement.classList.add("hidden")
         var skipSkillElement = headerRow.getElementsByClassName("skipSkill")[0]
-        skipSkillElement.style.display = categories == skillCategories && autoLearnElement.checked ? "table-cell" : "none"
+        skipSkillElement.style.display = categories == skillCategories ? "table-cell" : "none"
     }
 }
 
@@ -2337,7 +3173,9 @@ function updateText() {
     //Sidebar
     document.getElementById("ageDisplay").textContent = daysToYears(gameData.days)
     document.getElementById("dayDisplay").textContent = getDay()
-    document.getElementById("lifespanDisplay").textContent = daysToYears(getLifespan())
+    const lifespan = getLifespan()
+    const lifespanText = Number.isFinite(lifespan) ? daysToYears(lifespan) : "∞"
+    document.getElementById("lifespanDisplay").textContent = lifespanText
     const pauseLabel = gameData.paused ? "Play" : "Pause"
     document.getElementById("pauseButton").textContent = pauseLabel
     document.getElementById("mobilePauseButton").textContent = pauseLabel
@@ -2351,7 +3189,8 @@ function updateText() {
     document.getElementById("focusDisplay").textContent = "x" + getCultivationFocus().toFixed(1)
 
     document.getElementById("evilDisplay").textContent = gameData.evil.toFixed(1)
-    document.getElementById("evilGainDisplay").textContent = getEvilGain().toFixed(1)
+    const evilGainEl = document.getElementById("evilGainDisplay")
+    if (evilGainEl) evilGainEl.textContent = getEvilGain().toFixed(1)
     document.getElementById("daoEssenceDisplay").textContent = format(gameData.daoEssence)
 
     document.getElementById("timeWarpingDisplay").textContent = "x" + gameData.taskData["Time warping"].getEffect().toFixed(2)
@@ -2380,7 +3219,7 @@ function updateText() {
     document.getElementById("mobileAgeDisplay").textContent = daysToYears(gameData.days)
     document.getElementById("mobileAgeShortDisplay").textContent = daysToYears(gameData.days)
     document.getElementById("mobileDayDisplay").textContent = getDay()
-    document.getElementById("mobileLifespanDisplay").textContent = daysToYears(getLifespan())
+    document.getElementById("mobileLifespanDisplay").textContent = lifespanText
     document.getElementById("mobileFocusDisplay").textContent = "x" + getCultivationFocus().toFixed(1)
     document.getElementById("mobileStrengthDisplay").textContent = format(attributes.strength)
     document.getElementById("mobileVitalityDisplay").textContent = format(attributes.vitality)
@@ -2421,7 +3260,7 @@ function hideEntities() {
             }
         }
     }
-    document.getElementById("ascensionUnavailable").classList.toggle("hidden", daysToYears(gameData.days) >= 25)
+    checkGameCompletion()
 }
 
 function createItemData(baseData) {
@@ -2688,21 +3527,30 @@ function removeSpaces(string) {
     return string
 }
 
-function rebirthOne() {
-    if (daysToYears(gameData.days) < 65) return
+function rebirthOne(tierId = "normal") {
+    const tier = getRebirthTier(tierId)
+    if (!canPerformRebirthTier(tier)) return
     gameData.rebirthOneCount += 1
-    completeRebirth("ascension")
+    if (!tier.repeatable && !isMajorRebirthCompleted(tier.id)) {
+        gameData.majorRebirthsCompleted.push(tier.id)
+    }
+    completeRebirth(tier.id)
 }
 
 function rebirthTwo() {
-    if (daysToYears(gameData.days) < 200) return
+    const tier = getRebirthTier("forbidden")
+    if (!canPerformRebirthTier(tier)) return
     gameData.rebirthTwoCount += 1
+    if (!isMajorRebirthCompleted("forbidden")) {
+        gameData.majorRebirthsCompleted.push("forbidden")
+    }
     gameData.evil += getEvilGain()
     completeRebirth("forbidden")
 }
 
 function completeRebirth(mode) {
-    const essenceGained = getDaoEssenceReward()
+    const tier = getRebirthTier(mode)
+    const essenceGained = getDaoEssenceReward(mode)
     gameData.daoEssence += essenceGained
     rebirthReset()
     if (mode === "forbidden") {
@@ -2710,9 +3558,9 @@ function completeRebirth(mode) {
             task.maxLevel = 0
         })
     }
-    const rebirthType = mode === "forbidden" ? "forbidden rebirth" : "ascension"
-    addStoryEntry(`A new life begins after ${rebirthType}. You gained ${essenceGained} Dao Essence.`)
-    showToast(`${rebirthType === "ascension" ? "Ascension" : "Forbidden rebirth"} complete · +${essenceGained} Dao Essence.`)
+    const unlockedNotice = tier.sets ? ` Unlocked ${tier.unlocksLabel}.` : ""
+    addStoryEntry(`A new life begins after ${tier.title}. You gained ${essenceGained} Dao Essence.${unlockedNotice}`)
+    showToast(`${tier.title} complete · +${essenceGained} DE${tier.sets ? " · New sets unlocked!" : ""}`)
     updateRebirthPanel()
     renderHunting()
     renderInventory()
@@ -2743,6 +3591,7 @@ function rebirthReset() {
     gameData.activeEventId = null
     gameData.eventStartedAtDay = 0
     gameData.eventEndsAtDay = 0
+    gameData.nextRewardEventDay = rollNextRewardEventDay(365 * 14)
     gameData.selectedEnemy = null
     gameData.currentCity = worldCityData[0].id
     gameData.travelDestination = null
@@ -2770,21 +3619,32 @@ function rebirthReset() {
 }
 
 function getLifespan() {
+    if (gameData.realmIndex >= 7) return Infinity
     var immortality = gameData.taskData["Immortality"]
     var superImmortality = gameData.taskData["Super immortality"]
+    var goldenElixir = gameData.taskData["Golden Elixir Craft"]
+    var starlightMarrow = gameData.taskData["Starlight Marrow"]
     const ageBonus = gameData.inventory
         .filter(item => item.equipped)
         .reduce((bonus, item) => bonus + (item.stats?.maxAge || 0), 0)
+    const ascendantBonus = gameData.realmIndex >= 6 ? 10000 : 0
     var lifespan = baseLifespan * immortality.getEffect() * superImmortality.getEffect()
-        + yearsToDays(ageBonus + gameData.lifespanBonus - gameData.lifespanPenalty)
+        * (goldenElixir ? goldenElixir.getEffect() : 1)
+        * (starlightMarrow ? starlightMarrow.getEffect() : 1)
+        + yearsToDays(ageBonus + gameData.lifespanBonus + ascendantBonus - gameData.lifespanPenalty)
     return lifespan
 }
 
 function isAlive() {
-    var condition = gameData.days < getLifespan()
+    var lifespan = getLifespan()
     var deathText = document.getElementById("deathText")
+    if (!Number.isFinite(lifespan)) {
+        deathText.classList.add("hidden")
+        return true
+    }
+    var condition = gameData.days < lifespan
     if (!condition) {
-        gameData.days = getLifespan()
+        gameData.days = lifespan
         if (deathText.classList.contains("hidden")) {
             addStoryEntry("Your mortal lifespan has ended. This life cannot progress further.")
         }
@@ -2830,6 +3690,8 @@ function assignMethods() {
             requirement = Object.assign(new EvilRequirement(requirement.elements, requirement.requirements), requirement)
         } else if (requirement.type == "cultivation") {
             requirement = Object.assign(new CultivationRequirement(requirement.elements, requirement.requirements), requirement)
+        } else if (requirement.type == "rebirth") {
+            requirement = Object.assign(new RebirthRequirement(requirement.elements, requirement.requirements), requirement)
         }
 
         var tempRequirement = tempData["requirements"][key]
@@ -2965,7 +3827,7 @@ function validateGameSave(data) {
     }
     for (const [name, requirement] of Object.entries(data.requirements)) {
         if (!isRecord(requirement) || typeof requirement.completed !== "boolean"
-            || !["task", "coins", "age", "evil", "cultivation"].includes(requirement.type)) {
+            || !["task", "coins", "age", "evil", "cultivation", "rebirth"].includes(requirement.type)) {
             throw new Error(`The save has invalid unlock data for ${name}.`)
         }
     }
@@ -3046,6 +3908,19 @@ function validateGameSave(data) {
             !worldCityData.some(city => city.id === cityId)
             || !Number.isInteger(progress) || progress < 0 || progress > 3))) {
         throw new Error("The save has invalid region exploration progress.")
+    }
+    if ("enemyDefeats" in data && (!isRecord(data.enemyDefeats)
+        || Object.entries(data.enemyDefeats).some(([enemyName, count]) =>
+            !enemyData.some(enemy => enemy.name === enemyName)
+            || !Number.isInteger(count) || count < 0))) {
+        throw new Error("The save has invalid enemy defeat counts.")
+    }
+    if ("majorRebirthsCompleted" in data && (!Array.isArray(data.majorRebirthsCompleted)
+        || data.majorRebirthsCompleted.some(id => !majorRebirthTiers.some(tier => tier.id === id && !tier.repeatable)))) {
+        throw new Error("The save has invalid major rebirth records.")
+    }
+    if ("gameCompleted" in data && typeof data.gameCompleted !== "boolean") {
+        throw new Error("The save has an invalid completion state.")
     }
     if ("rebirthUpgrades" in data && (!isRecord(data.rebirthUpgrades)
         || rebirthUpgradeData.some(upgrade => !Number.isInteger(data.rebirthUpgrades[upgrade.id])
@@ -3243,14 +4118,16 @@ function normalizeGameSave(data) {
         if (normalized.travelDaysTotal !== 0) markRepaired()
         normalized.travelDaysTotal = 0
     } else {
-        const routeDuration = getTravelDays(
-            getCity(normalized.currentCity),
-            getCity(normalized.travelDestination),
-        )
-        if (data.travelDaysTotal !== routeDuration
-            || normalized.travelDaysRemaining > routeDuration) {
+        if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 250) {
+            const routeDuration = getTravelDays(
+                getCity(normalized.currentCity),
+                getCity(normalized.travelDestination),
+            )
             normalized.travelDaysTotal = routeDuration
-            normalized.travelDaysRemaining = routeDuration
+            normalized.travelDaysRemaining = Math.min(normalized.travelDaysRemaining, routeDuration)
+            markRepaired()
+        } else if (normalized.travelDaysRemaining > normalized.travelDaysTotal) {
+            normalized.travelDaysRemaining = normalized.travelDaysTotal
             markRepaired()
         }
     }
@@ -3268,6 +4145,31 @@ function normalizeGameSave(data) {
                 markRepaired()
             }
         })
+    }
+    if (!isRecord(data.enemyDefeats)) {
+        normalized.enemyDefeats = {}
+        if ("enemyDefeats" in data) markRepaired()
+    } else {
+        normalized.enemyDefeats = {}
+        Object.entries(data.enemyDefeats).forEach(([enemyName, count]) => {
+            if (enemyData.some(enemy => enemy.name === enemyName) && Number.isInteger(count) && count >= 0) {
+                normalized.enemyDefeats[enemyName] = count
+            } else {
+                markRepaired()
+            }
+        })
+    }
+    if (!Array.isArray(data.majorRebirthsCompleted)) {
+        normalized.majorRebirthsCompleted = []
+        if ("majorRebirthsCompleted" in data) markRepaired()
+    } else {
+        const validIds = new Set(majorRebirthTiers.filter(tier => !tier.repeatable).map(tier => tier.id))
+        normalized.majorRebirthsCompleted = [...new Set(data.majorRebirthsCompleted.filter(id => validIds.has(id)))]
+        if (normalized.majorRebirthsCompleted.length !== data.majorRebirthsCompleted.length) markRepaired()
+    }
+    if (typeof data.gameCompleted !== "boolean") {
+        normalized.gameCompleted = false
+        if ("gameCompleted" in data) markRepaired()
     }
     if (!isRecord(data.rebirthUpgrades)) {
         normalized.rebirthUpgrades = {...defaults.rebirthUpgrades}
@@ -3333,11 +4235,16 @@ function normalizeGameSave(data) {
     })
     for (const field of ["storyLog", "battleLog"]) {
         const entries = Array.isArray(data[field]) ? data[field] : []
-        normalized[field] = entries.filter(entry => isRecord(entry) && Number.isFinite(entry.year)
+        const filtered = entries.filter(entry => isRecord(entry) && Number.isFinite(entry.year)
             && typeof entry.message === "string"
             && (field !== "battleLog" || ["victory", "defeat"].includes(entry.result)))
             .map(entry => field === "battleLog" ? {...entry, item: typeof entry.item === "string" ? entry.item : null} : entry)
+        normalized[field] = filtered.slice(0, maxLogEntries)
         if (normalized[field].length !== entries.length) markRepaired()
+    }
+    if (!Number.isFinite(data.nextRewardEventDay) || data.nextRewardEventDay < 0) {
+        normalized.nextRewardEventDay = 0
+        if ("nextRewardEventDay" in data) markRepaired()
     }
     if (!Array.isArray(data.marketOffers)) {
         normalized.marketOffers = []
@@ -3354,7 +4261,14 @@ function normalizeGameSave(data) {
         }).slice(0, maxMarketOffers)
         if (normalized.marketOffers.length !== data.marketOffers.length) markRepaired()
     }
-    if (normalized.activeEventId !== null
+    if (normalized.days < firstMajorEventDay) {
+        if (normalized.activeEventId || normalized.eventStartedAtDay || normalized.eventEndsAtDay) {
+            normalized.activeEventId = null
+            normalized.eventStartedAtDay = 0
+            normalized.eventEndsAtDay = 0
+            markRepaired()
+        }
+    } else if (normalized.activeEventId !== null
         && !majorEventData.some(event => event.id === normalized.activeEventId)) {
         normalized.activeEventId = null
         normalized.eventStartedAtDay = 0
@@ -3630,6 +4544,7 @@ function update() {
     const previousDays = gameData.days
     increaseDays()
     advanceMajorEvents()
+    advanceRewardEvents()
     advanceTravel(gameData.days - previousDays)
     updateYearlyChronicle()
     gainCultivationQi()
@@ -3755,10 +4670,27 @@ gameData.requirements = {
     "The Arcane Association": new TaskRequirement(getElementsByClass("The Arcane Association"), [{task: "Concentration", requirement: 200}, {task: "Meditation", requirement: 200}]),
     "Dark magic": new EvilRequirement(getElementsByClass("Dark magic"), [{requirement: 1}]),
     "Shop": new CoinRequirement([document.getElementById("shopTabButton")], [{requirement: 0}]),
-    "Rebirth note 0": new AgeRequirement([document.getElementById("rebirthNote0")], [{requirement: 25}]),
-    "Rebirth note 1": new AgeRequirement([document.getElementById("rebirthNote1")], [{requirement: 45}]),
-    "Rebirth note 2": new AgeRequirement([document.getElementById("rebirthNote2")], [{requirement: 65}]),
-    "Rebirth note 3": new AgeRequirement([document.getElementById("rebirthNote3")], [{requirement: 200}]),
+    "Alchemy Guild": new TaskRequirement(getElementsByClass("Alchemy Guild"), [{task: "Merchant", requirement: 20}, {task: "Meditation", requirement: 50}]),
+    "Sky Vault Commerce": new CultivationRequirement(getElementsByClass("Sky Vault Commerce"), [{realm: 2, stage: 1}]),
+    "Alchemy Arts": new TaskRequirement(getElementsByClass("Alchemy Arts"), [{task: "Meditation", requirement: 40}]),
+    "Array Arts": new TaskRequirement(getElementsByClass("Array Arts"), [{task: "Mana control", requirement: 100}]),
+    "Alchemy Misc": new CoinRequirement(getElementsByClass("Alchemy Misc"), [{requirement: 100000}]),
+    "Array Misc": new CoinRequirement(getElementsByClass("Array Misc"), [{requirement: 1000000}]),
+    "Awakening Jobs": new RebirthRequirement(getElementsByClass("Awakening Jobs"), [{majorRebirth: "awakening"}]),
+    "Breakseal Jobs": new RebirthRequirement(getElementsByClass("Breakseal Jobs"), [{majorRebirth: "breakseal"}]),
+    "Tribulation Jobs": new RebirthRequirement(getElementsByClass("Tribulation Jobs"), [{majorRebirth: "tribulation"}]),
+    "Ascendant Jobs": new RebirthRequirement(getElementsByClass("Ascendant Jobs"), [{majorRebirth: "ascendant"}]),
+    "Nirvana Jobs": new RebirthRequirement(getElementsByClass("Nirvana Jobs"), [{majorRebirth: "nirvana"}]),
+    "Awakening Paths": new RebirthRequirement(getElementsByClass("Awakening Paths"), [{majorRebirth: "awakening"}]),
+    "Breakseal Paths": new RebirthRequirement(getElementsByClass("Breakseal Paths"), [{majorRebirth: "breakseal"}]),
+    "Tribulation Paths": new RebirthRequirement(getElementsByClass("Tribulation Paths"), [{majorRebirth: "tribulation"}]),
+    "Ascendant Paths": new RebirthRequirement(getElementsByClass("Ascendant Paths"), [{majorRebirth: "ascendant"}]),
+    "Nirvana Paths": new RebirthRequirement(getElementsByClass("Nirvana Paths"), [{majorRebirth: "nirvana"}]),
+    "Awakening Misc": new RebirthRequirement(getElementsByClass("Awakening Misc"), [{majorRebirth: "awakening"}]),
+    "Breakseal Misc": new RebirthRequirement(getElementsByClass("Breakseal Misc"), [{majorRebirth: "breakseal"}]),
+    "Tribulation Misc": new RebirthRequirement(getElementsByClass("Tribulation Misc"), [{majorRebirth: "tribulation"}]),
+    "Ascendant Misc": new RebirthRequirement(getElementsByClass("Ascendant Misc"), [{majorRebirth: "ascendant"}]),
+    "Nirvana Misc": new RebirthRequirement(getElementsByClass("Nirvana Misc"), [{majorRebirth: "nirvana"}]),
     "Evil info": new EvilRequirement([document.getElementById("evilInfo")], [{requirement: 1}]),
     "Time warping info": new TaskRequirement([document.getElementById("timeWarping")], [{task: "Mage", requirement: 10}]),
     "Automation": new AgeRequirement([document.getElementById("settingsAutomation")], [{requirement: 20}]),
@@ -3855,6 +4787,132 @@ gameData.requirements = {
     "Sapphire charm": new CoinRequirement([getItemElement("Sapphire charm")], [{requirement: gameData.itemData["Sapphire charm"].getExpense() * 100}]),
     "Study desk": new CoinRequirement([getItemElement("Study desk")], [{requirement: gameData.itemData["Study desk"].getExpense() * 100}]),
     "Library": new CoinRequirement([getItemElement("Library")], [{requirement: gameData.itemData["Library"].getExpense() * 100}]),
+
+    //Alchemy Guild (normal set 1)
+    "Herb Appraiser": new TaskRequirement([getTaskElement("Herb Appraiser")], [{task: "Merchant", requirement: 20}, {task: "Meditation", requirement: 50}]),
+    "Pill Apprentice": new TaskRequirement([getTaskElement("Pill Apprentice")], [{task: "Herb Appraiser", requirement: 10}, {task: "Concentration", requirement: 120}]),
+    "Alchemy Master": new TaskRequirement([getTaskElement("Alchemy Master")], [{task: "Pill Apprentice", requirement: 10}, {task: "Meditation", requirement: 250}]),
+    "Grand Alchemist": new TaskRequirement([getTaskElement("Grand Alchemist")], [{task: "Alchemy Master", requirement: 10}, {task: "Flame Control", requirement: 50}]),
+
+    //Sky Vault Commerce (normal set 2)
+    "Spirit Courier": new CultivationRequirement([getTaskElement("Spirit Courier")], [{realm: 2, stage: 1}]),
+    "Auction Broker": new TaskRequirement([getTaskElement("Auction Broker")], [{task: "Spirit Courier", requirement: 10}, {task: "Bargaining", requirement: 250}]),
+    "Caravan Overseer": new TaskRequirement([getTaskElement("Caravan Overseer")], [{task: "Auction Broker", requirement: 10}, {task: "Merchant", requirement: 100}]),
+    "Vault Archon": new TaskRequirement([getTaskElement("Vault Archon")], [{task: "Caravan Overseer", requirement: 10}, {task: "Formation Lore", requirement: 60}]),
+
+    //Awakening Jobs
+    "Token Initiate": new RebirthRequirement([getTaskElement("Token Initiate")], [{majorRebirth: "awakening"}]),
+    "Spirit Seer": new RebirthRequirement([getTaskElement("Spirit Seer")], [{majorRebirth: "awakening"}, {task: "Token Initiate", requirement: 10}]),
+    "Vein Warden": new RebirthRequirement([getTaskElement("Vein Warden")], [{majorRebirth: "awakening"}, {task: "Spirit Seer", requirement: 10}, {realm: 1, stage: 4}]),
+    "Jade Magistrate": new RebirthRequirement([getTaskElement("Jade Magistrate")], [{majorRebirth: "awakening"}, {task: "Vein Warden", requirement: 10}, {realm: 2, stage: 1}]),
+
+    //Breakseal Jobs
+    "Seal Breaker": new RebirthRequirement([getTaskElement("Seal Breaker")], [{majorRebirth: "breakseal"}]),
+    "Rift Scout": new RebirthRequirement([getTaskElement("Rift Scout")], [{majorRebirth: "breakseal"}, {task: "Seal Breaker", requirement: 10}]),
+    "Gate Keeper": new RebirthRequirement([getTaskElement("Gate Keeper")], [{majorRebirth: "breakseal"}, {task: "Rift Scout", requirement: 10}, {realm: 2, stage: 5}]),
+    "Seal Sovereign": new RebirthRequirement([getTaskElement("Seal Sovereign")], [{majorRebirth: "breakseal"}, {task: "Gate Keeper", requirement: 10}, {realm: 3, stage: 1}]),
+
+    //Tribulation Jobs
+    "Lightning Herald": new RebirthRequirement([getTaskElement("Lightning Herald")], [{majorRebirth: "tribulation"}]),
+    "Sky Warden": new RebirthRequirement([getTaskElement("Sky Warden")], [{majorRebirth: "tribulation"}, {task: "Lightning Herald", requirement: 10}]),
+    "Storm Arbiter": new RebirthRequirement([getTaskElement("Storm Arbiter")], [{majorRebirth: "tribulation"}, {task: "Sky Warden", requirement: 10}, {realm: 3, stage: 5}]),
+    "Tribulation Lord": new RebirthRequirement([getTaskElement("Tribulation Lord")], [{majorRebirth: "tribulation"}, {task: "Storm Arbiter", requirement: 10}, {realm: 4, stage: 1}]),
+
+    //Ascendant Jobs
+    "Cloud Emissary": new RebirthRequirement([getTaskElement("Cloud Emissary")], [{majorRebirth: "ascendant"}]),
+    "Star Steward": new RebirthRequirement([getTaskElement("Star Steward")], [{majorRebirth: "ascendant"}, {task: "Cloud Emissary", requirement: 10}]),
+    "Astral Chancellor": new RebirthRequirement([getTaskElement("Astral Chancellor")], [{majorRebirth: "ascendant"}, {task: "Star Steward", requirement: 10}, {realm: 4, stage: 6}]),
+    "Immortal Regent": new RebirthRequirement([getTaskElement("Immortal Regent")], [{majorRebirth: "ascendant"}, {task: "Astral Chancellor", requirement: 10}, {realm: 5, stage: 1}]),
+
+    //Nirvana Jobs
+    "Void Walker": new RebirthRequirement([getTaskElement("Void Walker")], [{majorRebirth: "nirvana"}]),
+    "Samsara Scribe": new RebirthRequirement([getTaskElement("Samsara Scribe")], [{majorRebirth: "nirvana"}, {task: "Void Walker", requirement: 10}]),
+    "Karma Weaver": new RebirthRequirement([getTaskElement("Karma Weaver")], [{majorRebirth: "nirvana"}, {task: "Samsara Scribe", requirement: 10}, {realm: 5, stage: 6}]),
+    "Nirvana Paragon": new RebirthRequirement([getTaskElement("Nirvana Paragon")], [{majorRebirth: "nirvana"}, {task: "Karma Weaver", requirement: 10}, {realm: 6, stage: 1}]),
+
+    //Alchemy Arts (normal set 1)
+    "Herb Affinity": new TaskRequirement([getTaskElement("Herb Affinity")], [{task: "Meditation", requirement: 40}]),
+    "Flame Control": new TaskRequirement([getTaskElement("Flame Control")], [{task: "Herb Affinity", requirement: 10}]),
+    "Pill Refinement": new TaskRequirement([getTaskElement("Pill Refinement")], [{task: "Flame Control", requirement: 10}, {task: "Concentration", requirement: 80}]),
+    "Golden Elixir Craft": new CultivationRequirement([getTaskElement("Golden Elixir Craft")], [{realm: 1, stage: 5}]),
+
+    //Array Arts (normal set 2)
+    "Rune Etching": new TaskRequirement([getTaskElement("Rune Etching")], [{task: "Mana control", requirement: 100}]),
+    "Spirit Grid": new TaskRequirement([getTaskElement("Spirit Grid")], [{task: "Rune Etching", requirement: 10}]),
+    "Formation Lore": new TaskRequirement([getTaskElement("Formation Lore")], [{task: "Spirit Grid", requirement: 10}, {task: "Mana control", requirement: 250}]),
+    "Heavenly Barrier": new CultivationRequirement([getTaskElement("Heavenly Barrier")], [{realm: 2, stage: 4}]),
+
+    //Awakening Paths
+    "Awakened Sense": new RebirthRequirement([getTaskElement("Awakened Sense")], [{majorRebirth: "awakening"}]),
+    "Jade Pulse": new RebirthRequirement([getTaskElement("Jade Pulse")], [{majorRebirth: "awakening"}, {task: "Awakened Sense", requirement: 10}]),
+    "Spirit Anchor": new RebirthRequirement([getTaskElement("Spirit Anchor")], [{majorRebirth: "awakening"}, {task: "Jade Pulse", requirement: 10}]),
+    "Dawn Circulation": new RebirthRequirement([getTaskElement("Dawn Circulation")], [{majorRebirth: "awakening"}, {task: "Spirit Anchor", requirement: 10}]),
+
+    //Breakseal Paths
+    "Seal Shackle Art": new RebirthRequirement([getTaskElement("Seal Shackle Art")], [{majorRebirth: "breakseal"}]),
+    "Fractured Meridian": new RebirthRequirement([getTaskElement("Fractured Meridian")], [{majorRebirth: "breakseal"}, {task: "Seal Shackle Art", requirement: 10}]),
+    "Rift Breathing": new RebirthRequirement([getTaskElement("Rift Breathing")], [{majorRebirth: "breakseal"}, {task: "Fractured Meridian", requirement: 10}]),
+    "Core Resonance": new RebirthRequirement([getTaskElement("Core Resonance")], [{majorRebirth: "breakseal"}, {task: "Rift Breathing", requirement: 10}]),
+
+    //Tribulation Paths
+    "Thunder Tempering": new RebirthRequirement([getTaskElement("Thunder Tempering")], [{majorRebirth: "tribulation"}]),
+    "Sky Temper Body": new RebirthRequirement([getTaskElement("Sky Temper Body")], [{majorRebirth: "tribulation"}, {task: "Thunder Tempering", requirement: 10}]),
+    "Heavenly Lightning": new RebirthRequirement([getTaskElement("Heavenly Lightning")], [{majorRebirth: "tribulation"}, {task: "Sky Temper Body", requirement: 10}]),
+    "Calm Storm Mind": new RebirthRequirement([getTaskElement("Calm Storm Mind")], [{majorRebirth: "tribulation"}, {task: "Heavenly Lightning", requirement: 10}]),
+
+    //Ascendant Paths
+    "Starlight Marrow": new RebirthRequirement([getTaskElement("Starlight Marrow")], [{majorRebirth: "ascendant"}]),
+    "Astral Step": new RebirthRequirement([getTaskElement("Astral Step")], [{majorRebirth: "ascendant"}, {task: "Starlight Marrow", requirement: 10}]),
+    "Cloud Sovereignty": new RebirthRequirement([getTaskElement("Cloud Sovereignty")], [{majorRebirth: "ascendant"}, {task: "Astral Step", requirement: 10}]),
+    "Immortal Spark": new RebirthRequirement([getTaskElement("Immortal Spark")], [{majorRebirth: "ascendant"}, {task: "Cloud Sovereignty", requirement: 10}]),
+
+    //Nirvana Paths
+    "Empty Vessel": new RebirthRequirement([getTaskElement("Empty Vessel")], [{majorRebirth: "nirvana"}]),
+    "Cycle Shattering": new RebirthRequirement([getTaskElement("Cycle Shattering")], [{majorRebirth: "nirvana"}, {task: "Empty Vessel", requirement: 10}]),
+    "Boundless Mind": new RebirthRequirement([getTaskElement("Boundless Mind")], [{majorRebirth: "nirvana"}, {task: "Cycle Shattering", requirement: 10}]),
+    "True Nirvana": new RebirthRequirement([getTaskElement("True Nirvana")], [{majorRebirth: "nirvana"}, {task: "Boundless Mind", requirement: 10}]),
+
+    //Alchemy Misc (normal set 1)
+    "Mortar & Pestle": new CoinRequirement([getItemElement("Mortar & Pestle")], [{requirement: gameData.itemData["Mortar & Pestle"].getExpense() * 50}]),
+    "Copper Furnace": new CoinRequirement([getItemElement("Copper Furnace")], [{requirement: gameData.itemData["Copper Furnace"].getExpense() * 50}]),
+    "Jade Pill Gourd": new CoinRequirement([getItemElement("Jade Pill Gourd")], [{requirement: gameData.itemData["Jade Pill Gourd"].getExpense() * 50}]),
+    "Nine-Dragon Cauldron": new CoinRequirement([getItemElement("Nine-Dragon Cauldron")], [{requirement: gameData.itemData["Nine-Dragon Cauldron"].getExpense() * 50}]),
+
+    //Array Misc (normal set 2)
+    "Chalk Talisman": new CoinRequirement([getItemElement("Chalk Talisman")], [{requirement: gameData.itemData["Chalk Talisman"].getExpense() * 50}]),
+    "Spirit Compass": new CoinRequirement([getItemElement("Spirit Compass")], [{requirement: gameData.itemData["Spirit Compass"].getExpense() * 50}]),
+    "Formation Banner": new CoinRequirement([getItemElement("Formation Banner")], [{requirement: gameData.itemData["Formation Banner"].getExpense() * 50}]),
+    "Starlight Astrolabe": new CoinRequirement([getItemElement("Starlight Astrolabe")], [{requirement: gameData.itemData["Starlight Astrolabe"].getExpense() * 50}]),
+
+    //Awakening Misc
+    "Awakened Signet": new RebirthRequirement([getItemElement("Awakened Signet")], [{majorRebirth: "awakening"}, {coins: gameData.itemData["Awakened Signet"].getExpense() * 30}]),
+    "Dawn Incense": new RebirthRequirement([getItemElement("Dawn Incense")], [{majorRebirth: "awakening"}, {coins: gameData.itemData["Dawn Incense"].getExpense() * 30}]),
+    "Jade Mirror": new RebirthRequirement([getItemElement("Jade Mirror")], [{majorRebirth: "awakening"}, {coins: gameData.itemData["Jade Mirror"].getExpense() * 30}]),
+    "Spirit Lantern": new RebirthRequirement([getItemElement("Spirit Lantern")], [{majorRebirth: "awakening"}, {coins: gameData.itemData["Spirit Lantern"].getExpense() * 30}]),
+
+    //Breakseal Misc
+    "Seal Chisel": new RebirthRequirement([getItemElement("Seal Chisel")], [{majorRebirth: "breakseal"}, {coins: gameData.itemData["Seal Chisel"].getExpense() * 30}]),
+    "Void Lantern": new RebirthRequirement([getItemElement("Void Lantern")], [{majorRebirth: "breakseal"}, {coins: gameData.itemData["Void Lantern"].getExpense() * 30}]),
+    "Broken Tablet": new RebirthRequirement([getItemElement("Broken Tablet")], [{majorRebirth: "breakseal"}, {coins: gameData.itemData["Broken Tablet"].getExpense() * 30}]),
+    "Sovereign Ring": new RebirthRequirement([getItemElement("Sovereign Ring")], [{majorRebirth: "breakseal"}, {coins: gameData.itemData["Sovereign Ring"].getExpense() * 30}]),
+
+    //Tribulation Misc
+    "Lightning Rod": new RebirthRequirement([getItemElement("Lightning Rod")], [{majorRebirth: "tribulation"}, {coins: gameData.itemData["Lightning Rod"].getExpense() * 30}]),
+    "Cloud Cloak": new RebirthRequirement([getItemElement("Cloud Cloak")], [{majorRebirth: "tribulation"}, {coins: gameData.itemData["Cloud Cloak"].getExpense() * 30}]),
+    "Thunder Drum": new RebirthRequirement([getItemElement("Thunder Drum")], [{majorRebirth: "tribulation"}, {coins: gameData.itemData["Thunder Drum"].getExpense() * 30}]),
+    "Sky Crown": new RebirthRequirement([getItemElement("Sky Crown")], [{majorRebirth: "tribulation"}, {coins: gameData.itemData["Sky Crown"].getExpense() * 30}]),
+
+    //Ascendant Misc
+    "Star Map": new RebirthRequirement([getItemElement("Star Map")], [{majorRebirth: "ascendant"}, {coins: gameData.itemData["Star Map"].getExpense() * 30}]),
+    "Astral Robe": new RebirthRequirement([getItemElement("Astral Robe")], [{majorRebirth: "ascendant"}, {coins: gameData.itemData["Astral Robe"].getExpense() * 30}]),
+    "Immortal Bell": new RebirthRequirement([getItemElement("Immortal Bell")], [{majorRebirth: "ascendant"}, {coins: gameData.itemData["Immortal Bell"].getExpense() * 30}]),
+    "Celestial Throne": new RebirthRequirement([getItemElement("Celestial Throne")], [{majorRebirth: "ascendant"}, {coins: gameData.itemData["Celestial Throne"].getExpense() * 30}]),
+
+    //Nirvana Misc
+    "Lotus Seat": new RebirthRequirement([getItemElement("Lotus Seat")], [{majorRebirth: "nirvana"}, {coins: gameData.itemData["Lotus Seat"].getExpense() * 30}]),
+    "Cycle Bead": new RebirthRequirement([getItemElement("Cycle Bead")], [{majorRebirth: "nirvana"}, {coins: gameData.itemData["Cycle Bead"].getExpense() * 30}]),
+    "Nirvana Scroll": new RebirthRequirement([getItemElement("Nirvana Scroll")], [{majorRebirth: "nirvana"}, {coins: gameData.itemData["Nirvana Scroll"].getExpense() * 30}]),
+    "Eternal Seal": new RebirthRequirement([getItemElement("Eternal Seal")], [{majorRebirth: "nirvana"}, {coins: gameData.itemData["Eternal Seal"].getExpense() * 30}]),
 }
 
 tempData["requirements"] = {}

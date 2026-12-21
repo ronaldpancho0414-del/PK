@@ -194,3 +194,28 @@ class CultivationRequirement extends Requirement {
             || (gameData.realmIndex === requirement.realm && gameData.stage >= requirement.stage)
     }
 }
+
+class RebirthRequirement extends Requirement {
+    constructor(elements, requirements) {
+        super(elements, requirements)
+        this.type = "rebirth"
+    }
+
+    getCondition(requirement) {
+        if ("majorRebirth" in requirement) {
+            return Array.isArray(gameData.majorRebirthsCompleted)
+                && gameData.majorRebirthsCompleted.includes(requirement.majorRebirth)
+        }
+        if ("task" in requirement) {
+            return (gameData.taskData[requirement.task]?.level || 0) >= requirement.requirement
+        }
+        if ("realm" in requirement) {
+            return gameData.realmIndex > requirement.realm
+                || (gameData.realmIndex === requirement.realm && gameData.stage >= (requirement.stage || 1))
+        }
+        if ("coins" in requirement) {
+            return gameData.coins >= requirement.coins
+        }
+        return false
+    }
+}
