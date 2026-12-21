@@ -35,12 +35,40 @@ body {
         linear-gradient(135deg, #17201c, #1d2822 56%, #151d19);
     font: 14px/1.45 "Palatino Linotype", Palatino, Georgia, serif;
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 button,
 input,
 textarea {
     font: inherit;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.mobile-info-button {
+    display: none;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    color: var(--gold);
+    background: var(--panel-deep);
+    font: 700 11px/1 system-ui, sans-serif;
+}
+
+.effect-mobile-label {
+    display: none;
 }
 
 button {
@@ -530,6 +558,35 @@ input[type="checkbox"] {
     margin: 6px 0 14px;
 }
 
+.sidebar-event-readout {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: -8px 0 14px;
+    color: var(--red);
+    font: 700 11px/1.35 system-ui, sans-serif;
+}
+
+.sidebar-event-readout strong {
+    color: var(--ink);
+}
+
+.sidebar-event-readout > span {
+    min-width: 0;
+}
+
+.sidebar-event-readout #majorEventEffect {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.sidebar-event-readout .qi-richness-info-button {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+    font-size: 10px;
+}
+
 .qi-richness-info-button {
     display: inline-grid;
     width: 18px;
@@ -611,6 +668,55 @@ input[type="checkbox"] {
     min-width: 24px;
     min-height: 24px;
     padding: 2px 6px;
+}
+
+.effect-info-dialog {
+    width: min(320px, calc(100vw - 24px));
+}
+
+.major-event-dialog {
+    position: fixed;
+    width: min(520px, calc(100vw - 32px));
+    margin: auto;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 24px;
+    color: var(--ink);
+    background: linear-gradient(145deg, var(--panel-raised), var(--panel));
+    box-shadow: 0 16px 48px rgb(0 0 0 / 48%);
+    cursor: pointer;
+    text-align: center;
+}
+
+.major-event-dialog::backdrop {
+    background: rgb(0 0 0 / 76%);
+}
+
+.major-event-dialog h2 {
+    margin: 0 0 12px;
+    color: var(--gold);
+    font-size: clamp(22px, 4vw, 32px);
+}
+
+.major-event-dialog p {
+    margin: 8px 0;
+    color: var(--muted);
+}
+
+.major-event-dialog .major-event-dialog-effect {
+    color: var(--jade);
+    font: 700 14px system-ui, sans-serif;
+}
+
+.major-event-dialog .major-event-dismiss-hint {
+    margin-top: 20px;
+    color: var(--gold);
+    font: 11px system-ui, sans-serif;
+}
+
+.task-upkeep {
+    color: var(--red);
+    white-space: nowrap;
 }
 
 .hunt-list,
@@ -799,6 +905,12 @@ input[type="checkbox"] {
 
 .log-entry.battle-defeat {
     border-left-color: var(--red);
+}
+
+.log-entry.log-major-event {
+    border-left-color: var(--gold);
+    color: #e8d59f;
+    font-weight: 700;
 }
 
 .reward-dialog {
@@ -1618,6 +1730,28 @@ textarea:focus-visible {
     pointer-events: none;
 }
 
+.world-map-art .map-contour {
+    fill: none;
+    stroke: #8d795a;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 7;
+    opacity: .24;
+}
+
+.world-map-art .map-compass {
+    fill: #76664c;
+    stroke: #f0dfb1;
+    stroke-width: 2;
+    opacity: .62;
+}
+
+.world-map-art .map-inscription {
+    fill: #78674c;
+    font: 700 11px Georgia, serif;
+    letter-spacing: 3px;
+    opacity: .48;
+}
+
 .city-route {
     position: absolute;
     z-index: 2;
@@ -2051,8 +2185,20 @@ textarea:focus-visible {
 }
 
 #settingsAutomation.hidden,
-#huntRecovery.hidden {
+#revivalStatus.hidden {
     display: none !important;
+}
+
+.revival-status {
+    position: absolute;
+    z-index: 8;
+    top: 50%;
+    left: 16px;
+    color: #f0dfb1;
+    font: 700 12px/1.25 system-ui, sans-serif;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 78%);
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .toast {
@@ -2178,6 +2324,11 @@ textarea:focus-visible {
     }
 
     .mobile-status > .sidebar-qi-richness {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .mobile-status > .sidebar-event-readout {
         grid-column: 1 / -1;
         margin: 0;
     }
@@ -3177,7 +3328,7 @@ textarea:focus-visible {
     }
 
     .hunt-overlay-heading,
-    #huntRecovery,
+    #revivalStatus,
     #huntList {
         grid-column: 1 / -1;
     }
@@ -3382,5 +3533,30 @@ textarea:focus-visible {
 
     .legacy-upgrade-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .mobile-info-button {
+        display: inline-flex;
+        vertical-align: middle;
+    }
+
+    .effect-desktop-label {
+        display: none;
+    }
+
+    .effect-mobile-label {
+        display: inline;
+    }
+
+    .income {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .effect-info-dialog {
+        width: min(230px, calc(100vw - 24px));
     }
 }
