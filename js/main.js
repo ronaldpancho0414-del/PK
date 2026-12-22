@@ -5492,6 +5492,7 @@ function configureResponsiveLayout() {
         eventReadoutParent.insertBefore(eventReadout, eventReadoutNextSibling)
     }
     const moveRealmCard = () => {
+        document.body.classList.toggle("is-mobile-layout", isMobileViewport())
         updateResponsiveTableLabels()
         if (window.matchMedia(landscapeMobileQuery).matches) {
             restoreQiRichness()
@@ -5513,6 +5514,7 @@ function configureResponsiveLayout() {
     moveRealmCard()
     window.addEventListener("resize", moveRealmCard)
     window.matchMedia(mobileLayoutQuery).addEventListener("change", () => {
+        document.body.classList.toggle("is-mobile-layout", isMobileViewport())
         loadUiZoom()
         updateFullscreenButtonLabel()
         syncBossDossierContainer()

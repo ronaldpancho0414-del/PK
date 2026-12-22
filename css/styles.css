@@ -1,7 +1,7 @@
 :root {
     color-scheme: dark;
     --ink: #e8dfc7;
-    --muted: #b9b29c;
+    --muted: #ffffff;
     --panel: #1c2724;
     --panel-raised: #24312c;
     --panel-deep: #141d1a;
@@ -106,7 +106,7 @@ button {
 
 @media (max-height: 520px) {
     :root {
-        --cs-roller-w: 20px;
+        --cs-roller-w: clamp(28px, calc(env(safe-area-inset-left) - 10px), 44px);
         --cs-pad-y: 4px;
         --cs-pad-x: 4px;
     }
@@ -1762,7 +1762,7 @@ input[type="checkbox"] {
 
 .w3-text-gray,
 .requiredRow {
-    color: #9ba592;
+    color: #ffffff;
 }
 
 .requiredRow td {
@@ -2734,76 +2734,76 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 @media (min-width: 761px) and (min-height: 501px) {
-    .foundation-hud {
+    body:not(.is-mobile-layout) .foundation-hud {
         padding: 10px 16px;
     }
 
-    .foundation-rarity-badge {
+    body:not(.is-mobile-layout) .foundation-rarity-badge {
         padding: 3px 10px;
         font-size: 13px;
     }
 
-    .foundation-summary-text {
+    body:not(.is-mobile-layout) .foundation-summary-text {
         font-size: 13px;
     }
 
-    .foundation-stage-body {
+    body:not(.is-mobile-layout) .foundation-stage-body {
         container-type: size;
     }
 
-    .foundation-diagram-wrap {
+    body:not(.is-mobile-layout) .foundation-diagram-wrap {
         width: min(94cqw, calc(96cqh * 16 / 9), 940px);
     }
 
-    .foundation-label {
+    body:not(.is-mobile-layout) .foundation-label {
         padding: 3px 11px;
         gap: 2px;
         font-size: 17px;
         border-bottom-width: 2.5px;
     }
 
-    .foundation-label-tier {
+    body:not(.is-mobile-layout) .foundation-label-tier {
         font-size: 12.5px;
     }
 
-    .foundation-part-dialog {
+    body:not(.is-mobile-layout) .foundation-part-dialog {
         width: min(370px, calc(100vw - 24px));
         padding: 14px 16px;
     }
 
-    .foundation-details-dialog {
+    body:not(.is-mobile-layout) .foundation-details-dialog {
         width: min(350px, calc(100vw - 24px));
         padding: 14px 16px;
     }
 
-    .foundation-part-dialog p {
+    body:not(.is-mobile-layout) .foundation-part-dialog p {
         font-size: 13px;
     }
 
-    .foundation-dialog-head h2 {
+    body:not(.is-mobile-layout) .foundation-dialog-head h2 {
         font-size: 18px;
     }
 
-    .foundation-dialog-rarity {
+    body:not(.is-mobile-layout) .foundation-dialog-rarity {
         padding: 2px 7px;
         font-size: 11px;
     }
 
-    .foundation-dialog-tier {
+    body:not(.is-mobile-layout) .foundation-dialog-tier {
         font-size: 13px;
     }
 
-    .foundation-effects-list {
+    body:not(.is-mobile-layout) .foundation-effects-list {
         gap: 6px;
         font-size: 12.5px;
     }
 
-    .foundation-cost-line,
-    .foundation-warning-line {
+    body:not(.is-mobile-layout) .foundation-cost-line,
+    body:not(.is-mobile-layout) .foundation-warning-line {
         font-size: 12px;
     }
 
-    .foundation-upgrade-btn {
+    body:not(.is-mobile-layout) .foundation-upgrade-btn {
         min-height: 36px;
         font-size: 13px;
     }
@@ -4074,7 +4074,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .cultivation-app.dark {
         --ink: #f0ead8;
-        --muted: #bac3ad;
+        --muted: #ffffff;
         --panel: #18251f;
         --panel-raised: #26372e;
         --panel-deep: #101914;
@@ -4082,6 +4082,9 @@ body.foundation-dragging .chakra-pulse-ring {
         --jade: #9ed5a5;
         --jade-deep: #4b8e63;
         --gold: #e4c879;
+        --cs-roller-w: clamp(28px, calc(env(safe-area-inset-left) - 10px), 44px);
+        --cs-pad-y: 4px;
+        --cs-pad-x: 4px;
         --shadow: 0 8px 22px rgb(0 0 0 / 28%);
     }
 
@@ -4095,7 +4098,7 @@ body.foundation-dragging .chakra-pulse-ring {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr);
         gap: 8px;
-        padding: max(var(--cs-pad-y), env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(var(--cs-pad-y), env(safe-area-inset-bottom)) calc(max(var(--cs-pad-x), env(safe-area-inset-left)) + var(--cs-roller-w) + 6px);
+        padding: max(var(--cs-pad-y), env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(var(--cs-pad-y), env(safe-area-inset-bottom)) max(calc(var(--cs-pad-x) + var(--cs-roller-w) + 6px), env(safe-area-inset-left));
         overflow: hidden;
         background: #141e19;
     }
@@ -4104,7 +4107,7 @@ body.foundation-dragging .chakra-pulse-ring {
         position: absolute;
         top: max(var(--cs-pad-y), env(safe-area-inset-top));
         bottom: max(var(--cs-pad-y), env(safe-area-inset-bottom));
-        left: max(var(--cs-pad-x), env(safe-area-inset-left));
+        left: var(--cs-pad-x);
         z-index: 3;
         display: flex;
         width: var(--cs-roller-w);
@@ -4867,6 +4870,15 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .foundation-details-btn {
         display: inline-flex;
+    }
+
+    .foundation-stage-body {
+        container-type: normal;
+    }
+
+    .foundation-diagram-wrap {
+        width: min(100%, 520px);
+        max-height: 100%;
     }
 
     .foundation-label {
@@ -6874,7 +6886,7 @@ body.foundation-dragging .chakra-pulse-ring {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    padding: max(var(--cs-pad-y), env(safe-area-inset-top)) max(var(--cs-pad-x), env(safe-area-inset-right)) max(var(--cs-pad-y), env(safe-area-inset-bottom)) max(var(--cs-pad-x), env(safe-area-inset-left));
+    padding: max(var(--cs-pad-y), env(safe-area-inset-top)) max(var(--cs-pad-x), env(safe-area-inset-right)) max(var(--cs-pad-y), env(safe-area-inset-bottom)) var(--cs-pad-x);
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
@@ -6941,7 +6953,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .cs-cap {
     width: 100%;
-    height: clamp(18px, 3vh, 26px);
+    height: clamp(20px, 4.5vh, 28px);
     background:
         linear-gradient(90deg, #2d1a0d 0%, #6b4322 28%, #a6723b 48%, #5e3819 72%, #241309 100%);
     border: 1px solid #1e1108;
