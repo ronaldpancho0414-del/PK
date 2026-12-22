@@ -7,6 +7,7 @@ var gameData = {
     evil: 0,
     daoEssence: 0,
     rebirthUpgrades: {qi: 0, hunt: 0, study: 0},
+    achievements: [],
     paused: false,
     timeWarpingEnabled: true,
 
@@ -57,6 +58,22 @@ var gameData = {
     bossDefeated: false,
     bossCooldownUntil: 0,
     gameCompleted: false,
+    lifetimeCoinsGained: 0,
+    lifetimeQiGained: 0,
+    lifetimeDays: 0,
+    lifetimePlaySeconds: 0,
+}
+
+function addLifetimeCoins(amount) {
+    if (Number.isFinite(amount) && amount > 0) {
+        gameData.lifetimeCoinsGained = (gameData.lifetimeCoinsGained || 0) + amount
+    }
+}
+
+function addLifetimeQi(amount) {
+    if (Number.isFinite(amount) && amount > 0) {
+        gameData.lifetimeQiGained = (gameData.lifetimeQiGained || 0) + amount
+    }
 }
 
 var tempData = {}
@@ -268,14 +285,34 @@ const foundationDemonicQiTiers = {10: 10, 15: 50}
 const foundationBaseDemonicQiPerDay = 0.01
 
 const foundationRarities = [
-    {minCompleted: 0, name: "Common", multiplier: 1, color: "#e5e7eb"},
-    {minCompleted: 1, name: "Uncommon", multiplier: 2, color: "#8fc89a"},
-    {minCompleted: 2, name: "Rare", multiplier: 3.5, color: "#60a5fa"},
-    {minCompleted: 3, name: "Epic", multiplier: 5.5, color: "#c084fc"},
-    {minCompleted: 4, name: "Legendary", multiplier: 9, color: "#f0c869"},
-    {minCompleted: 5, name: "Immortal", multiplier: 12, color: "#fb923c"},
-    {minCompleted: 6, name: "Mythic", multiplier: 15, color: "#f87171"},
+    {minCompleted: 0, rank: 0, name: "Common", multiplier: 1, color: "#e5e7eb"},
+    {minCompleted: 1, rank: 1, name: "Uncommon", multiplier: 2, color: "#8fc89a"},
+    {minCompleted: 2, rank: 2, name: "Rare", multiplier: 3.5, color: "#60a5fa"},
+    {minCompleted: 3, rank: 3, name: "Epic", multiplier: 5.5, color: "#c084fc"},
+    {minCompleted: 4, rank: 4, name: "Legendary", multiplier: 9, color: "#f0c869"},
+    {minCompleted: 5, rank: 5, name: "Immortal", multiplier: 12, color: "#fb923c"},
+    {minCompleted: 6, rank: 6, name: "Mythic", multiplier: 15, color: "#f87171"},
 ]
+
+// Independent per-part Tier color ramp (0–15). Only that part changes color when its tier rises.
+const foundationTierColors = [
+    {minTier: 0, name: "Mortal", color: "#e5e7eb"},
+    {minTier: 2, name: "Spirit", color: "#8fc89a"},
+    {minTier: 4, name: "Jade", color: "#60a5fa"},
+    {minTier: 7, name: "Arcane", color: "#c084fc"},
+    {minTier: 10, name: "Golden", color: "#f0c869"},
+    {minTier: 13, name: "Immortal", color: "#fb923c"},
+    {minTier: 15, name: "Mythic", color: "#f87171"},
+]
+
+function getFoundationTierStyle(tier = 0) {
+    const safeTier = Math.max(0, Math.min(maxFoundationTier, Math.floor(Number(tier) || 0)))
+    let current = foundationTierColors[0]
+    for (const entry of foundationTierColors) {
+        if (safeTier >= entry.minTier) current = entry
+    }
+    return current
+}
 
 const foundationPartData = [
     {
@@ -481,6 +518,18 @@ const jobBaseData = {
     "Samsara Scribe": {name: "Samsara Scribe", maxXp: 85000000000, income: 18000000},
     "Karma Weaver": {name: "Karma Weaver", maxXp: 750000000000, income: 90000000},
     "Nirvana Paragon": {name: "Nirvana Paragon", maxXp: 5000000000000, income: 450000000},
+
+    // Regional Jobs (high income, high XP per stage, region-locked to work)
+    "Village Bailiff": {name: "Village Bailiff", maxXp: 1200, income: 65},
+    "Ancestor Shrine Keeper": {name: "Ancestor Shrine Keeper", maxXp: 18000, income: 420},
+    "Spirit-Timber Ranger": {name: "Spirit-Timber Ranger", maxXp: 350000, income: 3200},
+    "Ancient Grove Warden": {name: "Ancient Grove Warden", maxXp: 4500000, income: 22000},
+    "Tide-Lock Harbormaster": {name: "Tide-Lock Harbormaster", maxXp: 45000000, income: 160000},
+    "Grand Canal Guildmaster": {name: "Grand Canal Guildmaster", maxXp: 550000000, income: 1100000},
+    "Mist-Peak Pill Gatherer": {name: "Mist-Peak Pill Gatherer", maxXp: 4500000000, income: 7500000},
+    "Cloudsea Envoy": {name: "Cloudsea Envoy", maxXp: 55000000000, income: 48000000},
+    "Imperial Decree Scribe": {name: "Imperial Decree Scribe", maxXp: 420000000000, income: 280000000},
+    "Celestial Court Chancellor": {name: "Celestial Court Chancellor", maxXp: 4500000000000, income: 1600000000},
 }
 
 const skillBaseData = {
@@ -565,6 +614,78 @@ const skillBaseData = {
     "Cycle Shattering": {name: "Cycle Shattering", maxXp: 5500, effect: 0.022, description: "All XP"},
     "Boundless Mind": {name: "Boundless Mind", maxXp: 7200, effect: 0.02, description: "Job income"},
     "True Nirvana": {name: "True Nirvana", maxXp: 9500, effect: 0.01, description: "Qi generation", qiBonus: 0.50},
+
+    // Regional Paths (stronger permanent passives, high stage XP cost, region-locked to train)
+    "Hearthstone Breathing": {
+        name: "Hearthstone Breathing",
+        maxXp: 350,
+        effect: 0.025,
+        description: "All XP",
+        regionalPassiveText: (_lvl, pct) => `All XP +${format(pct)}%`,
+    },
+    "Village Craft Mastery": {
+        name: "Village Craft Mastery",
+        maxXp: 650,
+        effect: 0.03,
+        description: "Job income",
+        regionalPassiveText: (_lvl, pct) => `Job income +${format(pct)}%`,
+    },
+    "Verdant Vitality Sutra": {
+        name: "Verdant Vitality Sutra",
+        maxXp: 1400,
+        effect: 0.025,
+        description: "Vitality & Lifespan",
+        regionalPassiveText: (_lvl, pct) => `Vitality +${format(pct)}% & Max lifespan +${format(pct)}%`,
+    },
+    "Ancient Bark Body": {
+        name: "Ancient Bark Body",
+        maxXp: 2400,
+        effect: 0.028,
+        description: "Strength & Sect-job XP",
+        regionalPassiveText: (_lvl, pct) => `Combat strength +${format(pct)}% & Sect-job XP +${format(pct)}%`,
+    },
+    "River-Tide Commerce": {
+        name: "River-Tide Commerce",
+        maxXp: 3800,
+        effect: 0.035,
+        description: "Job XP & Income",
+        regionalPassiveText: (_lvl, pct) => `Job XP +${format(pct)}% & Job income +${format(pct)}%`,
+    },
+    "Confluence Vein Flow": {
+        name: "Confluence Vein Flow",
+        maxXp: 5800,
+        effect: 0.025,
+        description: "Qi/day",
+        regionalPassiveText: (_lvl, pct) => `Qi/day +${format(pct)}%`,
+    },
+    "Cloudsea Array Resonance": {
+        name: "Cloudsea Array Resonance",
+        maxXp: 8500,
+        effect: 0.03,
+        description: "Time Array & Formation XP",
+        regionalPassiveText: (_lvl, pct) => `Time Array speed +${format(pct)}% & Formation-job XP +${format(pct)}%`,
+    },
+    "Gale-Step Mirage": {
+        name: "Gale-Step Mirage",
+        maxXp: 12000,
+        effect: 0.032,
+        description: "Path XP & Dodge",
+        regionalPassiveText: (lvl, pct) => `Path XP +${format(pct)}% & Dodge +${(Math.min(10, lvl * 0.2)).toFixed(1)}%`,
+    },
+    "Imperial Sovereign Aura": {
+        name: "Imperial Sovereign Aura",
+        maxXp: 18000,
+        effect: 0.035,
+        description: "All XP & Qi/day",
+        regionalPassiveText: (_lvl, pct) => `All XP +${format(pct)}% & Qi/day +${format(pct)}%`,
+    },
+    "Upper-Realm Longevity": {
+        name: "Upper-Realm Longevity",
+        maxXp: 26000,
+        effect: 0.04,
+        description: "Strength & Lifespan",
+        regionalPassiveText: (_lvl, pct) => `Combat strength +${format(pct)}% & Max lifespan +${format(pct)}%`,
+    },
 }
 
 const itemBaseData = {
@@ -635,6 +756,11 @@ const jobCategories = {
     "Tribulation Jobs": ["Lightning Herald", "Sky Warden", "Storm Arbiter", "Tribulation Lord"],
     "Ascendant Jobs": ["Cloud Emissary", "Star Steward", "Astral Chancellor", "Immortal Regent"],
     "Nirvana Jobs": ["Void Walker", "Samsara Scribe", "Karma Weaver", "Nirvana Paragon"],
+    "Mortal Village Regional Job": ["Village Bailiff", "Ancestor Shrine Keeper"],
+    "Jadewood Forest Regional Job": ["Spirit-Timber Ranger", "Ancient Grove Warden"],
+    "Azure River City Regional Job": ["Tide-Lock Harbormaster", "Grand Canal Guildmaster"],
+    "Cloudveil Summit Regional Job": ["Mist-Peak Pill Gatherer", "Cloudsea Envoy"],
+    "Heavenly Capital Regional Job": ["Imperial Decree Scribe", "Celestial Court Chancellor"],
 }
 
 const skillCategories = {
@@ -649,6 +775,48 @@ const skillCategories = {
     "Tribulation Paths": ["Thunder Tempering", "Sky Temper Body", "Heavenly Lightning", "Calm Storm Mind"],
     "Ascendant Paths": ["Starlight Marrow", "Astral Step", "Cloud Sovereignty", "Immortal Spark"],
     "Nirvana Paths": ["Empty Vessel", "Cycle Shattering", "Boundless Mind", "True Nirvana"],
+    "Mortal Village Regional Path": ["Hearthstone Breathing", "Village Craft Mastery"],
+    "Jadewood Forest Regional Path": ["Verdant Vitality Sutra", "Ancient Bark Body"],
+    "Azure River City Regional Path": ["River-Tide Commerce", "Confluence Vein Flow"],
+    "Cloudveil Summit Regional Path": ["Cloudsea Array Resonance", "Gale-Step Mirage"],
+    "Heavenly Capital Regional Path": ["Imperial Sovereign Aura", "Upper-Realm Longevity"],
+}
+
+const regionalTaskCityMap = {
+    "Village Bailiff": "mortal-village",
+    "Ancestor Shrine Keeper": "mortal-village",
+    "Spirit-Timber Ranger": "jadewood-forest",
+    "Ancient Grove Warden": "jadewood-forest",
+    "Tide-Lock Harbormaster": "azure-river-city",
+    "Grand Canal Guildmaster": "azure-river-city",
+    "Mist-Peak Pill Gatherer": "cloudveil-summit",
+    "Cloudsea Envoy": "cloudveil-summit",
+    "Imperial Decree Scribe": "heavenly-capital",
+    "Celestial Court Chancellor": "heavenly-capital",
+
+    "Hearthstone Breathing": "mortal-village",
+    "Village Craft Mastery": "mortal-village",
+    "Verdant Vitality Sutra": "jadewood-forest",
+    "Ancient Bark Body": "jadewood-forest",
+    "River-Tide Commerce": "azure-river-city",
+    "Confluence Vein Flow": "azure-river-city",
+    "Cloudsea Array Resonance": "cloudveil-summit",
+    "Gale-Step Mirage": "cloudveil-summit",
+    "Imperial Sovereign Aura": "heavenly-capital",
+    "Upper-Realm Longevity": "heavenly-capital",
+}
+
+const regionalCategoryCities = {
+    "Mortal Village Regional Job": "mortal-village",
+    "Jadewood Forest Regional Job": "jadewood-forest",
+    "Azure River City Regional Job": "azure-river-city",
+    "Cloudveil Summit Regional Job": "cloudveil-summit",
+    "Heavenly Capital Regional Job": "heavenly-capital",
+    "Mortal Village Regional Path": "mortal-village",
+    "Jadewood Forest Regional Path": "jadewood-forest",
+    "Azure River City Regional Path": "azure-river-city",
+    "Cloudveil Summit Regional Path": "cloudveil-summit",
+    "Heavenly Capital Regional Path": "heavenly-capital",
 }
 
 const itemCategories = {
@@ -741,6 +909,16 @@ const cultivationCategories = {
     "Tribulation Paths": "Tribulation Paths",
     "Ascendant Paths": "Ascendant Paths",
     "Nirvana Paths": "Nirvana Paths",
+    "Mortal Village Regional Job": "Mortal Village",
+    "Jadewood Forest Regional Job": "Jadewood Forest",
+    "Azure River City Regional Job": "Azure River City",
+    "Cloudveil Summit Regional Job": "Cloudveil Summit",
+    "Heavenly Capital Regional Job": "Heavenly Capital",
+    "Mortal Village Regional Path": "Mortal Village",
+    "Jadewood Forest Regional Path": "Jadewood Forest",
+    "Azure River City Regional Path": "Azure River City",
+    "Cloudveil Summit Regional Path": "Cloudveil Summit",
+    "Heavenly Capital Regional Path": "Heavenly Capital",
     "Properties": "Abodes",
     "Misc": "Treasures",
     "Alchemy Misc": "Alchemy Tools",
@@ -774,6 +952,11 @@ const headerRowColors = {
     "Tribulation Jobs": "#556f87",
     "Ascendant Jobs": "#917344",
     "Nirvana Jobs": "#765c7a",
+    "Mortal Village Regional Job": "#6c7a52",
+    "Jadewood Forest Regional Job": "#48735b",
+    "Azure River City Regional Job": "#476e85",
+    "Cloudveil Summit Regional Job": "#6b688a",
+    "Heavenly Capital Regional Job": "#947440",
     "Fundamentals": "#535d6e",
     "Combat": "#9e6248",
     "Magic": "#715a82",
@@ -785,6 +968,11 @@ const headerRowColors = {
     "Tribulation Paths": "#56738c",
     "Ascendant Paths": "#947647",
     "Nirvana Paths": "#7a5b7c",
+    "Mortal Village Regional Path": "#6c7a52",
+    "Jadewood Forest Regional Path": "#48735b",
+    "Azure River City Regional Path": "#476e85",
+    "Cloudveil Summit Regional Path": "#6b688a",
+    "Heavenly Capital Regional Path": "#947440",
     "Properties": "#457482",
     "Misc": "#8c5c69",
     "Alchemy Misc": "#4c7862",
@@ -873,6 +1061,13 @@ function getCultivationCategory(name) {
 }
 
 function getCultivationTooltip(name, categoryType) {
+    if (isRegionalTask(name)) {
+        const cityName = getCityName(getTaskRequiredCityId(name))
+        if (categoryType == skillCategories) {
+            return `Regional Path (${cityName}): Must be in ${cityName} to train. Higher XP needed per stage, but its passive bonus remains active everywhere.`
+        }
+        return `Regional Job (${cityName}): Must be in ${cityName} to work. Higher spirit stone pay and higher stage XP cost.`
+    }
     if (categoryType == itemCategories) {
         return "A sect treasure to support your cultivation and refine the spirit within."
     }
@@ -880,6 +1075,97 @@ function getCultivationTooltip(name, categoryType) {
         return "Train this Dao art to increase its listed cultivation effect."
     }
     return "Work this role to earn SS and job XP."
+}
+
+function isRegionalCategory(name) {
+    return Object.hasOwn(regionalCategoryCities, name)
+}
+
+function isRegionalTask(taskName) {
+    return Object.hasOwn(regionalTaskCityMap, taskName)
+}
+
+function getTaskRequiredCityId(taskName) {
+    return regionalTaskCityMap[taskName] || null
+}
+
+function isTaskInRequiredCity(taskName) {
+    const cityId = getTaskRequiredCityId(taskName)
+    if (!cityId) return true
+    return !gameData.travelDestination && !isInSanctumMap() && gameData.currentCity === cityId
+}
+
+function isTaskTrainable(taskName) {
+    const requirement = gameData.requirements[taskName]
+    return (!requirement || requirement.isCompleted()) && isTaskInRequiredCity(taskName)
+}
+
+function getRequirementParts(taskName, missingOnly = true) {
+    const requirementObject = gameData.requirements[taskName]
+    if (!requirementObject || !Array.isArray(requirementObject.requirements)) return []
+    const parts = []
+    for (const requirement of requirementObject.requirements) {
+        if ("majorRebirth" in requirement) {
+            const met = isMajorRebirthCompleted(requirement.majorRebirth)
+            if (!missingOnly || !met) parts.push(`${getRebirthTier(requirement.majorRebirth).label} rebirth`)
+        } else if ("task" in requirement) {
+            const reqTask = gameData.taskData[requirement.task]
+            const currentLvl = reqTask ? reqTask.level : 0
+            const met = currentLvl >= requirement.requirement
+            if (!missingOnly || !met) {
+                parts.push(`${getCultivationName(requirement.task)} stage ${format(currentLvl)}/${format(requirement.requirement)}`)
+            }
+        } else if ("realm" in requirement) {
+            const targetStage = requirement.stage || 1
+            const met = gameData.realmIndex > requirement.realm
+                || (gameData.realmIndex === requirement.realm && gameData.stage >= targetStage)
+            if (!missingOnly || !met) {
+                parts.push(`${cultivationRealms[requirement.realm].name} stage ${format(targetStage)}`)
+            }
+        } else if ("coins" in requirement) {
+            const met = gameData.coins >= requirement.coins
+            if (!missingOnly || !met) parts.push(`${format(requirement.coins)} spirit stones`)
+        } else if (requirementObject instanceof EvilRequirement) {
+            const met = gameData.evil >= requirement.requirement
+            if (!missingOnly || !met) parts.push(`${format(requirement.requirement)} demonic qi`)
+        }
+    }
+    return parts
+}
+
+function showRegionalTaskDetails(taskName, triggerEl) {
+    const task = gameData.taskData[taskName]
+    if (!task) return
+    const cityName = getCityName(getTaskRequiredCityId(taskName))
+    const inCity = isTaskInRequiredCity(taskName)
+    const actionWord = task instanceof Job ? "work here" : "train here"
+    let locationText
+    if (gameData.travelDestination) {
+        locationText = `Traveling right now. Must be stationed in ${cityName} to ${actionWord}.`
+    } else if (isInSanctumMap()) {
+        locationText = `Currently in Ashen Sanctum. Must return to ${cityName} to ${actionWord}.`
+    } else if (inCity) {
+        locationText = `Stationed in ${cityName}.`
+    } else {
+        locationText = `Must go to ${cityName} to ${actionWord}.`
+    }
+
+    const reqMet = Boolean(gameData.requirements[taskName]?.isCompleted())
+    const missingParts = getRequirementParts(taskName, true)
+    const allParts = getRequirementParts(taskName, false)
+    const reqText = reqMet
+        ? (allParts.length ? `Requirements met (${allParts.join(", ")}).` : "No extra prerequisites.")
+        : `Required: ${missingParts.join(", ")}.`
+
+    const effectText = task instanceof Job
+        ? `Pay: ${format(Number(task.getIncome().toFixed(1)))} SS/day.`
+        : `${task.getEffectDescription()} (Passive remains active everywhere).`
+
+    showEffectInfo(
+        `${getCultivationName(taskName)} · ${cityName}`,
+        `${locationText} ${reqText} ${effectText}`,
+        triggerEl,
+    )
 }
 
 function getCultivationProfile() {
@@ -893,8 +1179,15 @@ function getCultivationProfile() {
     return {qi: gameData.qi, daoInsight, realm, progress, progressPercent, requiredQi}
 }
 
-function getStageQiRequirement() {
-    return Math.round((500 + 3000 * (gameData.stage - 1)) * Math.pow(1.5, gameData.realmIndex))
+const STAGE_QI_BASE = 750
+const STAGE_QI_GROWTH = 1.22
+const REALM_QI_BRIDGE_MULTIPLIER = 1.30
+const REALM_QI_STEP = Math.pow(STAGE_QI_GROWTH, 11) * REALM_QI_BRIDGE_MULTIPLIER
+
+function getStageQiRequirement(realmIndex = gameData.realmIndex, stage = gameData.stage) {
+    const safeRealm = Math.max(0, Math.floor(Number(realmIndex) || 0))
+    const safeStage = Math.max(1, Math.min(12, Math.floor(Number(stage) || 1)))
+    return Math.round(STAGE_QI_BASE * Math.pow(REALM_QI_STEP, safeRealm) * Math.pow(STAGE_QI_GROWTH, safeStage - 1))
 }
 
 function getEquippedItemStat(key) {
@@ -1026,8 +1319,11 @@ function getQiPerDay() {
             : multiplier,
         1,
     )
+    const confluenceQiBonus = gameData.taskData["Confluence Vein Flow"]?.getEffect() || 1
+    const sovereignQiBonus = gameData.taskData["Imperial Sovereign Aura"]?.getEffect() || 1
     return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
+        * confluenceQiBonus * sovereignQiBonus
         * getMajorEventMultiplier("qiMultiplier")
 }
 
@@ -1119,12 +1415,14 @@ function triggerRandomRewardEvent() {
     if (roll < 0.25) {
         const stones = Math.max(25, Math.round((gameData.currentJob?.getIncome() || 5) * 6 * (1 + gameData.realmIndex * 0.25)))
         gameData.coins += stones
+        addLifetimeCoins(stones)
         title = "Hidden Spirit Cache"
         rewardText = `+${format(stones)} spirit stones`
     } else if (roll < 0.5) {
         const qiGain = Math.max(15, Math.round(getStageQiRequirement() * 0.12))
         gameData.qi += qiGain
         gameData.totalQi += qiGain
+        addLifetimeQi(qiGain)
         title = "Sudden Insight"
         rewardText = `+${format(qiGain)} qi`
     } else if (roll < 0.68) {
@@ -1137,6 +1435,7 @@ function triggerRandomRewardEvent() {
         const qiGain = Math.max(10, Math.round(getStageQiRequirement() * 0.06))
         gameData.qi += qiGain
         gameData.totalQi += qiGain
+        addLifetimeQi(qiGain)
         title = "Spirit Spring Found"
         rewardText = `Full health & +${format(qiGain)} qi`
     } else {
@@ -1153,6 +1452,7 @@ function triggerRandomRewardEvent() {
         } else {
             const stones = 50
             gameData.coins += stones
+            addLifetimeCoins(stones)
             title = "Merchant's Gift"
             rewardText = `+${stones} spirit stones`
         }
@@ -1227,13 +1527,19 @@ function gainCultivationQi() {
     const qiGained = getQiPerDay() * applySpeed(1) + flatQiGained
     gameData.qi += qiGained
     gameData.totalQi += qiGained
+    addLifetimeQi(qiGained)
     if (!atFinalRealmCap && gameData.qi >= getStageQiRequirement()) {
         gameData.qi -= getStageQiRequirement()
         gameData.stage += 1
         gameData.lifespanBonus += 2
         gameData.lifespanStagesGranted += 1
         renderHunting()
+        const realmName = cultivationRealms[gameData.realmIndex].name
+        const prevRealmIndex = gameData.realmIndex
         if (gameData.stage >= 12) attemptBreakthrough()
+        if (gameData.realmIndex === prevRealmIndex) {
+            triggerBreakthroughFx("stage", realmName, `Stage ${gameData.stage} Breakthrough`)
+        }
     }
 }
 
@@ -1263,7 +1569,7 @@ function addMultipliers() {
         task.xpMultipliers.push(getEquippedXpMultiplier)
         task.xpMultipliers.push(getBindedTaskEffect("Dark influence"))
         task.xpMultipliers.push(getBindedTaskEffect("Demon training"))
-        for (const extraSkill of ["Flame Control", "Awakened Sense", "Rift Breathing", "Sky Temper Body", "Astral Step", "Cycle Shattering"]) {
+        for (const extraSkill of ["Flame Control", "Awakened Sense", "Rift Breathing", "Sky Temper Body", "Astral Step", "Cycle Shattering", "Hearthstone Breathing", "Imperial Sovereign Aura"]) {
             if (gameData.taskData[extraSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraSkill))
         }
         for (const extraItem of ["Nine-Dragon Cauldron", "Spirit Compass", "Awakened Signet", "Sovereign Ring", "Cloud Cloak", "Astral Robe", "Cycle Bead"]) {
@@ -1275,7 +1581,7 @@ function addMultipliers() {
             task.incomeMultipliers.push(getBindedTaskEffect("Demon's wealth"))
             task.incomeMultipliers.push(() => getMajorEventMultiplier("jobIncomeMultiplier"))
             task.incomeMultipliers.push(() => 1 + (isFoundationUnlocked() ? getFoundationEffects().boneJobBonus : 0))
-            for (const extraIncomeSkill of ["Herb Affinity", "Seal Shackle Art", "Cloud Sovereignty", "Boundless Mind"]) {
+            for (const extraIncomeSkill of ["Herb Affinity", "Seal Shackle Art", "Cloud Sovereignty", "Boundless Mind", "Village Craft Mastery", "River-Tide Commerce"]) {
                 if (gameData.taskData[extraIncomeSkill]) task.incomeMultipliers.push(getBindedTaskEffect(extraIncomeSkill))
             }
             for (const extraIncomeItem of ["Formation Banner", "Spirit Lantern", "Thunder Drum", "Celestial Throne", "Eternal Seal"]) {
@@ -1285,7 +1591,7 @@ function addMultipliers() {
             task.xpMultipliers.push(getBindedItemEffect("Personal squire"))
             task.xpMultipliers.push(() => getMajorEventMultiplier("jobXpMultiplier"))
             task.xpMultipliers.push(() => 1 + (isFoundationUnlocked() ? getFoundationEffects().boneJobBonus : 0))
-            for (const extraJobXpSkill of ["Spirit Anchor"]) {
+            for (const extraJobXpSkill of ["Spirit Anchor", "River-Tide Commerce"]) {
                 if (gameData.taskData[extraJobXpSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraJobXpSkill))
             }
             for (const extraJobXpItem of ["Mortar & Pestle", "Seal Chisel"]) {
@@ -1297,7 +1603,7 @@ function addMultipliers() {
             task.xpMultipliers.push(getBindedItemEffect("Study desk"))
             task.xpMultipliers.push(getBindedItemEffect("Library"))
             task.xpMultipliers.push(() => getMajorEventMultiplier("skillXpMultiplier"))
-            for (const extraSkillXp of ["Rune Etching", "Dawn Circulation", "Empty Vessel"]) {
+            for (const extraSkillXp of ["Rune Etching", "Dawn Circulation", "Empty Vessel", "Gale-Step Mirage"]) {
                 if (gameData.taskData[extraSkillXp]) task.xpMultipliers.push(getBindedTaskEffect(extraSkillXp))
             }
             for (const extraSkillItem of ["Copper Furnace", "Jade Mirror", "Nirvana Scroll"]) {
@@ -1309,6 +1615,7 @@ function addMultipliers() {
             task.incomeMultipliers.push(getBindedTaskEffect("Strength"))
             task.xpMultipliers.push(getBindedTaskEffect("Battle tactics"))
             task.xpMultipliers.push(getBindedTaskEffect("Core Resonance"))
+            if (gameData.taskData["Ancient Bark Body"]) task.xpMultipliers.push(getBindedTaskEffect("Ancient Bark Body"))
             task.xpMultipliers.push(getBindedItemEffect("Steel longsword"))
             task.xpMultipliers.push(getBindedItemEffect("Broken Tablet"))
         } else if (task.name == "Strength") {
@@ -1323,6 +1630,7 @@ function addMultipliers() {
             task.xpMultipliers.push(getBindedTaskEffect("Mana control"))
             task.xpMultipliers.push(getBindedTaskEffect("Formation Lore"))
             task.xpMultipliers.push(getBindedTaskEffect("Calm Storm Mind"))
+            if (gameData.taskData["Cloudsea Array Resonance"]) task.xpMultipliers.push(getBindedTaskEffect("Cloudsea Array Resonance"))
             task.xpMultipliers.push(getBindedItemEffect("Chalk Talisman"))
             task.xpMultipliers.push(getBindedItemEffect("Star Map"))
         } else if (skillCategories["Dark magic"].includes(task.name)) {
@@ -1405,7 +1713,10 @@ function getEvilGain() {
 
 function getGameSpeed() {
     var timeWarping = gameData.taskData["Time warping"]
-    var timeWarpingSpeed = gameData.timeWarpingEnabled ? timeWarping.getEffect() : 1
+    var resonance = gameData.taskData["Cloudsea Array Resonance"]
+    var timeWarpingSpeed = gameData.timeWarpingEnabled
+        ? timeWarping.getEffect() * (resonance ? resonance.getEffect() : 1)
+        : 1
     var gameSpeed = baseGameSpeed * +!gameData.paused * +isAlive() * timeWarpingSpeed
     return gameSpeed
 }
@@ -1455,6 +1766,7 @@ function setTab(element, selectedTab) {
     document.getElementById("inventoryButton").classList.remove("w3-blue-gray")
     if (activeButton) activeButton.classList.add("w3-blue-gray")
 }
+window.setTab = setTab
 
 function addStoryEntry(message, shouldRender = true, type = "story") {
     gameData.storyLog.unshift({year: daysToYears(gameData.days), message, type})
@@ -1495,8 +1807,26 @@ function showMarket(type) {
     const isMisc = type === "misc"
     document.getElementById("marketMisc").classList.toggle("hidden", !isMisc)
     document.getElementById("marketItems").classList.toggle("hidden", isMisc)
-    document.querySelectorAll(".market-switch-button").forEach((button, index) => {
+    document.querySelectorAll(".market-switch-button:not(.job-switch-button):not(.skill-switch-button)").forEach((button, index) => {
         button.classList.toggle("selected", index === (isMisc ? 0 : 1))
+    })
+}
+
+function showJobs(type) {
+    const isNormal = type === "normal"
+    document.getElementById("jobsNormal")?.classList.toggle("hidden", !isNormal)
+    document.getElementById("jobsRegional")?.classList.toggle("hidden", isNormal)
+    document.querySelectorAll(".job-switch-button").forEach((button, index) => {
+        button.classList.toggle("selected", index === (isNormal ? 0 : 1))
+    })
+}
+
+function showSkills(type) {
+    const isNormal = type === "normal"
+    document.getElementById("skillsNormal")?.classList.toggle("hidden", !isNormal)
+    document.getElementById("skillsRegional")?.classList.toggle("hidden", isNormal)
+    document.querySelectorAll(".skill-switch-button").forEach((button, index) => {
+        button.classList.toggle("selected", index === (isNormal ? 0 : 1))
     })
 }
 
@@ -1560,7 +1890,7 @@ function getTierRequirementsStatus(tier) {
     }
     checks.push({
         label: `Age ${tier.age}`,
-        detail: `${age} / ${tier.age}`,
+        detail: `${format(age)} / ${format(tier.age)}`,
         met: age >= tier.age,
     })
     if (tier.realm !== null) {
@@ -1574,15 +1904,15 @@ function getTierRequirementsStatus(tier) {
     }
     if (tier.strength > 0) {
         checks.push({
-            label: `Strength ${tier.strength}`,
-            detail: `${format(Math.floor(attributes.strength))} / ${tier.strength}`,
+            label: `Strength ${format(tier.strength)}`,
+            detail: `${format(Math.floor(attributes.strength))} / ${format(tier.strength)}`,
             met: attributes.strength >= tier.strength,
         })
     }
     if (tier.vitality > 0) {
         checks.push({
-            label: `Vitality ${tier.vitality}`,
-            detail: `${format(Math.floor(attributes.vitality))} / ${tier.vitality}`,
+            label: `Vitality ${format(tier.vitality)}`,
+            detail: `${format(Math.floor(attributes.vitality))} / ${format(tier.vitality)}`,
             met: attributes.vitality >= tier.vitality,
         })
     }
@@ -1640,9 +1970,9 @@ function getRebirthCarrySummary() {
 }
 
 function setAscensionView(view) {
-    if (!["tier", "info", "upgrades"].includes(view)) return
+    if (!["tier", "info", "upgrades", "achievements"].includes(view)) return
     selectedAscensionView = view
-    const dropdown = document.getElementById("rebirthMobileMore")
+    const dropdown = document.getElementById("rebirthMoreDropdown") || document.getElementById("rebirthMobileMore")
     if (dropdown) dropdown.open = false
     updateRebirthPanel()
 }
@@ -1651,7 +1981,7 @@ function setRebirthMode(mode) {
     if (!majorRebirthTiers.some(tier => tier.id === mode)) return
     selectedRebirthMode = mode
     selectedAscensionView = "tier"
-    const dropdown = document.getElementById("rebirthMobileMore")
+    const dropdown = document.getElementById("rebirthMoreDropdown") || document.getElementById("rebirthMobileMore")
     if (dropdown) dropdown.open = false
     updateRebirthPanel()
 }
@@ -1681,17 +2011,24 @@ function updateRebirthPanel() {
         })
     }
 
-    const infoBtn = document.getElementById("rebirthInfoButton")
-    const upgradesBtn = document.getElementById("rebirthUpgradesButton")
-    if (infoBtn) infoBtn.classList.toggle("selected", selectedAscensionView === "info")
-    if (upgradesBtn) upgradesBtn.classList.toggle("selected", selectedAscensionView === "upgrades")
+    const menuInfo = document.getElementById("rebirthMenuInfo")
+    const menuUpgrades = document.getElementById("rebirthMenuUpgrades")
+    const menuAchievements = document.getElementById("rebirthMenuAchievements")
+    if (menuInfo) menuInfo.classList.toggle("selected", selectedAscensionView === "info")
+    if (menuUpgrades) menuUpgrades.classList.toggle("selected", selectedAscensionView === "upgrades")
+    if (menuAchievements) menuAchievements.classList.toggle("selected", selectedAscensionView === "achievements")
 
     const tierView = document.getElementById("rebirthTierView")
     const infoView = document.getElementById("rebirthInfoView")
     const upgradesView = document.getElementById("rebirthUpgradesView")
+    const achievementsView = document.getElementById("rebirthAchievementsView")
     if (tierView) tierView.classList.toggle("hidden", selectedAscensionView !== "tier")
     if (infoView) infoView.classList.toggle("hidden", selectedAscensionView !== "info")
     if (upgradesView) upgradesView.classList.toggle("hidden", selectedAscensionView !== "upgrades")
+    if (achievementsView) achievementsView.classList.toggle("hidden", selectedAscensionView !== "achievements")
+    if (selectedAscensionView === "achievements") {
+        renderAchievements()
+    }
 
     const completionBanner = document.getElementById("gameCompletedBanner")
     if (completionBanner) completionBanner.classList.toggle("hidden", !gameData.gameCompleted)
@@ -1734,7 +2071,7 @@ function updateRebirthPanel() {
 
     const rewardPreview = document.getElementById("daoEssenceRewardPreview")
     if (rewardPreview) {
-        rewardPreview.textContent = `Reward: +${reward} Dao Essence`
+        rewardPreview.textContent = `Reward: +${format(reward)} Dao Essence`
     }
     const benefitEl = document.getElementById("rebirthTierBenefit")
     if (benefitEl) {
@@ -1746,7 +2083,8 @@ function updateRebirthPanel() {
     }
     const evilGainEl = document.getElementById("evilGainDisplay")
     if (evilGainEl) {
-        evilGainEl.textContent = getEvilGain().toFixed(1)
+        const evilGain = getEvilGain()
+        evilGainEl.textContent = evilGain >= 1000 ? format(evilGain) : evilGain.toFixed(1)
     }
     const finaleBox = document.getElementById("rebirthFinaleProgress")
     if (finaleBox) {
@@ -1757,7 +2095,7 @@ function updateRebirthPanel() {
             const realmDone = gameData.realmIndex >= cultivationRealms.length - 1
             const forbiddenDone = isMajorRebirthCompleted("forbidden")
             const bossDone = gameData.bossDefeated === true
-            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${masteryLevelRequirement}+: ${mastered}/${total} · Foundation ${totalTiers}/${maxTotal} · Patriarch ${bossDone ? "✓" : "✗"}`
+            finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${format(masteryLevelRequirement)}+: ${format(mastered)}/${format(total)} · Foundation ${format(totalTiers)}/${format(maxTotal)} · Patriarch ${bossDone ? "✓" : "✗"}`
         }
     }
 
@@ -1860,8 +2198,83 @@ function setTimeWarping() {
     gameData.timeWarpingEnabled = !gameData.timeWarpingEnabled
 }
 
+function getBestNormalJob() {
+    let best = gameData.taskData["Beggar"]
+    for (const [categoryName, names] of Object.entries(jobCategories)) {
+        if (isRegionalCategory(categoryName)) continue
+        for (const name of names) {
+            const job = gameData.taskData[name]
+            const req = gameData.requirements[name]
+            if (job && (!req || req.isCompleted()) && job.getIncome() >= best.getIncome()) {
+                best = job
+            }
+        }
+    }
+    return best
+}
+
+function getBestNormalSkill() {
+    let best = null
+    for (const [categoryName, names] of Object.entries(skillCategories)) {
+        if (isRegionalCategory(categoryName)) continue
+        for (const name of names) {
+            const skill = gameData.taskData[name]
+            const req = gameData.requirements[name]
+            if (!skill || (req && !req.isCompleted())) continue
+            if (document.getElementById("row " + skill.name) && checkSkillSkipped(skill)) continue
+            if (!best || skill.level < best.level) best = skill
+        }
+    }
+    return best || gameData.taskData["Concentration"]
+}
+
+function enforceRegionalTaskConstraints(notify = false) {
+    let changed = false
+    if (isRegionalTask(gameData.currentJob?.name) && !isTaskTrainable(gameData.currentJob.name)) {
+        const previousName = getCultivationName(gameData.currentJob.name)
+        const replacement = getBestNormalJob()
+        gameData.currentJob = replacement
+        changed = true
+        if (notify) {
+            const msg = `Left region: replaced ${previousName} with ${getCultivationName(replacement.name)}.`
+            addStoryEntry(msg)
+            showToast(msg)
+        }
+    }
+    if (isRegionalTask(gameData.currentSkill?.name) && !isTaskTrainable(gameData.currentSkill.name)) {
+        const previousName = getCultivationName(gameData.currentSkill.name)
+        const replacement = getBestNormalSkill()
+        gameData.currentSkill = replacement
+        changed = true
+        if (notify) {
+            const msg = `Left region: replaced ${previousName} with ${getCultivationName(replacement.name)} (regional passive stays active).`
+            addStoryEntry(msg)
+            showToast(msg)
+        }
+    }
+    if (changed) setSkillWithLowestMaxXp()
+    return changed
+}
+
 function setTask(taskName) {
     var task = gameData.taskData[taskName]
+    if (!task) return
+    if (isRegionalTask(taskName)) {
+        const cityName = getCityName(getTaskRequiredCityId(taskName))
+        const actionWord = task instanceof Job ? "work as" : "train"
+        const missingParts = getRequirementParts(taskName, true)
+        if (!isTaskInRequiredCity(taskName)) {
+            const reqSuffix = missingParts.length ? ` (Requires: ${missingParts.join(", ")})` : ""
+            showToast(`Must go to ${cityName} to ${actionWord} ${getCultivationName(taskName)}.${reqSuffix}`, true)
+            return
+        }
+        const requirement = gameData.requirements[taskName]
+        if (requirement && !requirement.isCompleted()) {
+            const reqDetails = missingParts.length ? missingParts.join(", ") : "prerequisites"
+            showToast(`Locked in ${cityName}: requires ${reqDetails}.`, true)
+            return
+        }
+    }
     task instanceof Job ? gameData.currentJob = task : gameData.currentSkill = task
     addStoryEntry(`You began ${task instanceof Job ? "working as" : "practising"} ${getCultivationName(taskName)}.`)
 }
@@ -1891,13 +2304,17 @@ function getAttributes() {
     const itemStat = key => equipped.reduce((total, item) => total + (item.stats?.[key] || 0), 0)
     const legacyHuntBonus = Math.pow(1.08, gameData.rebirthUpgrades?.hunt || 0)
     const f = isFoundationUnlocked() ? getFoundationEffects() : null
+    const barkStrength = gameData.taskData["Ancient Bark Body"]?.getEffect() || 1
+    const upperStrength = gameData.taskData["Upper-Realm Longevity"]?.getEffect() || 1
+    const verdantVitality = gameData.taskData["Verdant Vitality Sutra"]?.getEffect() || 1
+    const mirageDodge = Math.min(0.10, (gameData.taskData["Gale-Step Mirage"]?.level || 0) * 0.002)
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
         + (f ? f.skinStrength + f.boneStrength : 0))
-        * legacyHuntBonus
+        * legacyHuntBonus * barkStrength * upperStrength
     const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
         + (f ? f.boneVitality : 0))
-        * (1 + (f ? f.organsVitalityPct : 0))
-    const dodge = Math.min(0.55, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge"))
+        * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge)
     const maxHealth = Math.round(100 + vitality * 20)
     return {strength, vitality, dodge, maxHealth}
 }
@@ -1944,7 +2361,7 @@ function getCityUnlockRequirements(city) {
     if (city.unlockAge) {
         const currentAge = daysToYears(gameData.days)
         requirements.push({
-            label: `Age ${city.unlockAge} (${currentAge} / ${city.unlockAge})`,
+            label: `Age ${format(city.unlockAge)} (${format(currentAge)} / ${format(city.unlockAge)})`,
             met: currentAge >= city.unlockAge,
         })
     }
@@ -1956,13 +2373,13 @@ function getCityUnlockRequirements(city) {
     const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Unknown"
     const reqRealmName = cultivationRealms[reqRealm]?.name || "Unknown"
     requirements.push({
-        label: `Realm: ${reqRealmName} stage ${reqStage} (current: ${currentRealmName} ${gameData.stage})`,
+        label: `Realm: ${reqRealmName} stage ${format(reqStage)} (current: ${currentRealmName} ${format(gameData.stage)})`,
         met: realmMet,
     })
     if (lowestEnemy) {
         const currentStrength = Math.floor(getAttributes().strength)
         requirements.push({
-            label: `Strength ${lowestEnemy.strengthRequired} (${currentStrength} / ${lowestEnemy.strengthRequired})`,
+            label: `Strength ${format(lowestEnemy.strengthRequired)} (${format(currentStrength)} / ${format(lowestEnemy.strengthRequired)})`,
             met: getAttributes().strength >= lowestEnemy.strengthRequired,
         })
     }
@@ -1970,7 +2387,7 @@ function getCityUnlockRequirements(city) {
         city.unlockDefeats.forEach(entry => {
             const defeated = getEnemyDefeatCount(entry.enemy)
             requirements.push({
-                label: `Defeat ${entry.enemy} (${Math.min(defeated, entry.count)} / ${entry.count})`,
+                label: `Defeat ${entry.enemy} (${format(Math.min(defeated, entry.count))} / ${format(entry.count)})`,
                 met: defeated >= entry.count,
             })
         })
@@ -2000,6 +2417,7 @@ function addInventoryItem(itemDefinition, fromHunt = false) {
         && gameData.inventory.some(item => item.name === itemDefinition.name)) {
         const sellPrice = getSellPrice(itemDefinition)
         gameData.coins += sellPrice
+        addLifetimeCoins(sellPrice)
         return {name: itemDefinition.name, sold: true, sellPrice}
     }
     const item = {
@@ -2062,6 +2480,7 @@ function resolveHuntBattle(enemy) {
             * getMajorEventMultiplier("huntRewardMultiplier"),
         ))
         gameData.coins += stones
+        addLifetimeCoins(stones)
         if (!gameData.enemyDefeats) gameData.enemyDefeats = {}
         gameData.enemyDefeats[enemy.name] = (gameData.enemyDefeats[enemy.name] || 0) + 1
         awardCityProgress()
@@ -2071,7 +2490,7 @@ function resolveHuntBattle(enemy) {
             ? addInventoryItem(droppedItem, true)
             : null
         let rewardText = ""
-        if (reward?.sold) rewardText = ` Duplicate ${reward.name} auto-sold for ${reward.sellPrice} stones.`
+        if (reward?.sold) rewardText = ` Duplicate ${reward.name} auto-sold for ${format(reward.sellPrice)} stones.`
         else if (reward) rewardText = ` Found ${reward.name} (${formatItemStats(reward.stats)}).`
         addBattleEntry({
             result: "victory",
@@ -2139,9 +2558,10 @@ function animateHuntProgress() {
 
 function updateHuntRecovery() {
     const status = document.getElementById("revivalStatus")
+    if (!status) return
     if (gameData.playerHp > 0) {
-        status.classList.add("hidden")
-        status.textContent = ""
+        if (!status.classList.contains("hidden")) status.classList.add("hidden")
+        if (status.textContent !== "") status.textContent = ""
         return
     }
     if (!gameData.recoveryUntil) gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
@@ -2150,22 +2570,26 @@ function updateHuntRecovery() {
         recoverFromHunt()
         return
     }
-    status.textContent = `Reviving... ${Math.ceil(remaining / 1000)}s`
-    status.classList.remove("hidden")
+    const nextText = `Reviving... ${Math.ceil(remaining / 1000)}s`
+    if (status.textContent !== nextText) status.textContent = nextText
+    if (status.classList.contains("hidden")) status.classList.remove("hidden")
 }
 
 function updateHuntProgressLabel(enemy, elapsed) {
     const label = document.getElementById("cityProgressLabel")
+    if (!label) return
     if (!enemy || !activeHuntStartedAt) {
-        label.textContent = "0/100%"
-        label.title = ""
+        if (label.textContent !== "0/100%") label.textContent = "0/100%"
+        if (label.title !== "") label.title = ""
         return
     }
     const effectiveNow = gameData.paused && huntPausedAt !== null ? huntPausedAt : Date.now()
     const fightElapsed = elapsed ?? Math.max(0, (effectiveNow - activeHuntStartedAt) / 1000)
     const progress = Math.min(100, Math.max(1, Math.ceil(fightElapsed / enemy.durationSec * 100)))
-    label.textContent = `${progress}/100%`
-    label.title = gameData.paused ? "Hunt progress is paused with the game." : ""
+    const nextText = `${progress}/100%`
+    const nextTitle = gameData.paused ? "Hunt progress is paused with the game." : ""
+    if (label.textContent !== nextText) label.textContent = nextText
+    if (label.title !== nextTitle) label.title = nextTitle
 }
 
 function recoverFromHunt() {
@@ -2341,20 +2765,20 @@ function formatItemStats(stats) {
     const age = daysToYears(gameData.days)
     return Object.entries(stats).map(([name, value]) => {
         if (!value) return null
-        if (name === "dodge") return `${name}: +${Math.round(value * 100)}%`
-        if (name === "maxAge") return `lifespan: +${value} years`
-        if (name === "practiceMultiplier") return `practice multiplier: +${Math.round(value * 100)}%`
-        if (name === "xpMultiplier") return `XP multiplier: +${Math.round(value * 100)}%`
-        if (name === "epiphany") return `Epiphany: +${Math.round(value * 100)}%`
+        if (name === "dodge") return `${name}: +${format(Math.round(value * 100))}%`
+        if (name === "maxAge") return `lifespan: +${format(value)} years`
+        if (name === "practiceMultiplier") return `practice multiplier: +${format(Math.round(value * 100))}%`
+        if (name === "xpMultiplier") return `XP multiplier: +${format(Math.round(value * 100))}%`
+        if (name === "epiphany") return `Epiphany: +${format(Math.round(value * 100))}%`
         if (name === "flatQiPerSec") {
             return perAge
-                ? `flat Qi/sec: +${format(value + perAge * age)} (${value} + ${perAge}/age)`
+                ? `flat Qi/sec: +${format(value + perAge * age)} (${format(value)} + ${format(perAge)}/age)`
                 : `flat Qi/sec: +${format(value)}`
         }
         if (name === "flatQiPerSecPerAge") {
-            return stats.flatQiPerSec ? null : `flat Qi/sec: +${perAge}/age`
+            return stats.flatQiPerSec ? null : `flat Qi/sec: +${format(perAge)}/age`
         }
-        return `${name}: +${value}`
+        return `${name}: +${format(value)}`
     }).filter(Boolean).join(", ")
 }
 
@@ -2472,6 +2896,7 @@ function travelToCity(cityId) {
     huntPanelOpen = false
     document.getElementById("cityActions").open = false
     selectedWorldCityId = city.id
+    enforceRegionalTaskConstraints(true)
     addStoryEntry(`You set out from ${getCityName(gameData.currentCity)} for ${city.name}. The journey should take ${gameData.travelDaysTotal} days.`)
     renderHunting()
     updateUI()
@@ -2516,6 +2941,7 @@ function resolveTravelEncounter(destination) {
     } else if (roll < 0.45) {
         const stones = Math.max(10, Math.round(gameData.currentJob.getIncome() * 4))
         gameData.coins += stones
+        addLifetimeCoins(stones)
         addStoryEntry(`You found a small cache of spirit stones on the road to ${destination.name} (+${format(stones)} stones).`)
     } else if (roll < 0.6) {
         const loss = Math.min(gameData.coins, Math.ceil(gameData.coins * 0.08))
@@ -2529,6 +2955,7 @@ function resolveTravelEncounter(destination) {
         const qiGain = Math.max(1, Math.round(getStageQiRequirement() * 0.04))
         gameData.qi = Math.min(getStageQiRequirement(), gameData.qi + qiGain)
         gameData.totalQi += qiGain
+        addLifetimeQi(qiGain)
         addStoryEntry(`A benevolent spirit blessed your journey to ${destination.name} (+${format(qiGain)} qi).`)
     }
 }
@@ -2560,7 +2987,7 @@ function updateTravelReadout() {
     const currentCity = getCity(gameData.currentCity)
     const sanctum = isInSanctumMap()
     const richness = sanctum ? 1.5 : (gameData.travelDestination ? 0.85 : getCityQiMultiplier(currentCity))
-    const richnessText = `${Math.round(richness * 100)}%`
+    const richnessText = `${format(Math.round(richness * 100))}%`
     document.getElementById("qiRichnessDisplay").textContent = richnessText
 
     const city = selectedCity || currentCity
@@ -2686,7 +3113,7 @@ function renderCityDetails(cityId) {
         }
         title.append(icon, enemyName, huntButton)
         const details = document.createElement("p")
-        details.textContent = `HP ${enemy.hp} · damage ${enemy.damage} · reward ${format(enemy.reward)} stones · ${enemy.durationSec}s`
+        details.textContent = `HP ${format(enemy.hp)} · damage ${format(enemy.damage)} · reward ${format(enemy.reward)} stones · ${enemy.durationSec}s`
         const drops = document.createElement("p")
         drops.className = "hunt-drop-summary"
         drops.textContent = `Rare drops · ${enemy.drops.join(", ")}`
@@ -2706,7 +3133,7 @@ function renderCityDetails(cityId) {
         if (!unlocked) {
             const requirement = document.createElement("span")
             requirement.className = "muted"
-            requirement.textContent = `Reach ${cultivationRealms[enemy.realm].name}, stage ${enemy.stage}, and strength ${enemy.strengthRequired}.`
+            requirement.textContent = `Reach ${cultivationRealms[enemy.realm].name}, stage ${format(enemy.stage)}, and strength ${format(enemy.strengthRequired)}.`
             actions.append(requirement)
         } else if (!presentHere) {
             const requirement = document.createElement("span")
@@ -2781,7 +3208,7 @@ function renderInventory() {
         equipButton.onclick = () => toggleEquipItem(item.id)
         const sellButton = document.createElement("button")
         sellButton.className = "w3-button sell-button"
-        sellButton.textContent = `Sell: ${getSellPrice(item)}`
+        sellButton.textContent = `Sell: ${format(getSellPrice(item))}`
         sellButton.onclick = () => sellInventoryItem(item.id)
         const detailsButton = document.createElement("button")
         detailsButton.className = "w3-button inventory-details-button"
@@ -2805,6 +3232,7 @@ function sellInventoryItem(itemId) {
     const [item] = gameData.inventory.splice(index, 1)
     const price = getSellPrice(item)
     gameData.coins += price
+    addLifetimeCoins(price)
     renderInventory()
     updateUI()
 }
@@ -2822,6 +3250,7 @@ function sellDuplicateItems() {
     })
     if (earnings) {
         gameData.coins += earnings
+        addLifetimeCoins(earnings)
         showToast(`Duplicate items sold for ${format(earnings)} spirit stones.`)
     } else {
         showToast("No duplicate items to sell.")
@@ -2884,7 +3313,11 @@ function attemptBreakthrough() {
         } else {
             addStoryEntry(`Tribulation overcome. You broke through to ${realmName} and gained 7 years of lifespan.`)
         }
+        triggerBreakthroughFx("realm", realmName, "Realm Breakthrough")
         checkGameCompletion()
+        window.setTimeout(renderHunting, 120)
+        updateUI()
+        return
     } else {
         gameData.stage = Math.max(1, gameData.stage - 3)
         gameData.qi = 0
@@ -2893,6 +3326,106 @@ function attemptBreakthrough() {
     }
     renderHunting()
     updateUI()
+}
+
+// Switch between "stage", "realm", "both", or "off" anytime.
+const BREAKTHROUGH_FX_MODE = "realm"
+const BREAKTHROUGH_FX_ENABLED_KEY = "cultivationRebirthBreakthroughFx"
+let breakthroughFxEnabled = true
+let breakthroughFxTimer = null
+let breakthroughFxRaf = null
+let lastBreakthroughFxAt = 0
+
+function updateBreakthroughFxToggleButton() {
+    const btn = document.getElementById("breakthroughFxToggleButton")
+    if (!btn) return
+    btn.textContent = breakthroughFxEnabled ? "Breakthrough FX: On" : "Breakthrough FX: Off"
+    btn.setAttribute("aria-pressed", String(breakthroughFxEnabled))
+    btn.classList.toggle("fx-off", !breakthroughFxEnabled)
+}
+
+function loadBreakthroughFxSetting() {
+    try {
+        const stored = window.localStorage.getItem(BREAKTHROUGH_FX_ENABLED_KEY)
+        breakthroughFxEnabled = !(stored === "0" || stored === "false")
+    } catch (e) {
+        breakthroughFxEnabled = true
+    }
+    updateBreakthroughFxToggleButton()
+}
+
+function toggleBreakthroughFx() {
+    breakthroughFxEnabled = !breakthroughFxEnabled
+    try {
+        window.localStorage.setItem(BREAKTHROUGH_FX_ENABLED_KEY, breakthroughFxEnabled ? "1" : "0")
+    } catch (e) {
+        // ignore storage restrictions
+    }
+    if (!breakthroughFxEnabled) {
+        stopBreakthroughFx()
+    }
+    updateBreakthroughFxToggleButton()
+    showToast(breakthroughFxEnabled ? "Breakthrough FX enabled." : "Breakthrough FX turned off.")
+}
+
+function stopBreakthroughFx() {
+    if (breakthroughFxRaf) {
+        window.cancelAnimationFrame(breakthroughFxRaf)
+        breakthroughFxRaf = null
+    }
+    if (breakthroughFxTimer) {
+        window.clearTimeout(breakthroughFxTimer)
+        breakthroughFxTimer = null
+    }
+    const overlay = document.getElementById("breakthroughFxOverlay")
+    if (overlay) {
+        overlay.classList.remove("is-active")
+        overlay.classList.add("hidden")
+    }
+}
+
+function triggerBreakthroughFx(kind, titleText, subtitleText, force = false) {
+    if (!force) {
+        if (!breakthroughFxEnabled) return
+        if (BREAKTHROUGH_FX_MODE === "off") return
+        if (BREAKTHROUGH_FX_MODE !== "both" && BREAKTHROUGH_FX_MODE !== kind) return
+    }
+    const now = performance.now()
+    if (!force && now - lastBreakthroughFxAt < 900) return
+    lastBreakthroughFxAt = now
+
+    const overlay = document.getElementById("breakthroughFxOverlay")
+    const titleEl = document.getElementById("breakthroughFxTitle")
+    const subtitleEl = document.getElementById("breakthroughFxSubtitle")
+    if (!overlay) return
+
+    if (titleEl) titleEl.textContent = titleText || "Ascension"
+    if (subtitleEl) subtitleEl.textContent = subtitleText || "Realm Breakthrough"
+
+    if (breakthroughFxRaf) {
+        window.cancelAnimationFrame(breakthroughFxRaf)
+        breakthroughFxRaf = null
+    }
+    if (breakthroughFxTimer) {
+        window.clearTimeout(breakthroughFxTimer)
+        breakthroughFxTimer = null
+    }
+
+    // Restart GPU-only CSS animations cleanly without a forced synchronous layout reflow.
+    overlay.classList.remove("is-active")
+    overlay.classList.remove("hidden")
+    breakthroughFxRaf = window.requestAnimationFrame(() => {
+        breakthroughFxRaf = window.requestAnimationFrame(() => {
+            breakthroughFxRaf = null
+            overlay.classList.add("is-active")
+            const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            breakthroughFxTimer = window.setTimeout(stopBreakthroughFx, reducedMotion ? 1250 : 1720)
+        })
+    })
+}
+
+window.previewBreakthroughFx = (title = "Golden Core", subtitle = "Realm Breakthrough") => {
+    triggerBreakthroughFx("realm", title, subtitle, true)
 }
 
 function createData(data, baseData) {
@@ -2917,9 +3450,37 @@ function createRequiredRow(categoryName) {
     return requiredRow
 }
 
-function createHeaderRow(templates, categoryType, categoryName) {
+function createHeaderRow(templates, categoryType, categoryName, includeRegionalInfo = false) {
     var headerRow = templates.headerRow.content.firstElementChild.cloneNode(true)
-    headerRow.getElementsByClassName("category")[0].textContent = getCultivationCategory(categoryName)
+    const categoryCell = headerRow.getElementsByClassName("category")[0]
+    const categoryLabel = getCultivationCategory(categoryName)
+    if (isRegionalCategory(categoryName) && includeRegionalInfo) {
+        const wrap = document.createElement("span")
+        wrap.className = "regional-category-header"
+        wrap.append(document.createTextNode(categoryLabel))
+        const infoBtn = document.createElement("button")
+        infoBtn.className = "table-info-button"
+        infoBtn.type = "button"
+        infoBtn.textContent = "!"
+        infoBtn.setAttribute("aria-haspopup", "dialog")
+        infoBtn.setAttribute("aria-expanded", "false")
+        const isJob = categoryType == jobCategories
+        infoBtn.setAttribute("aria-label", isJob ? "About Regional Jobs" : "About Regional Paths")
+        infoBtn.onclick = event => {
+            event.stopPropagation()
+            showEffectInfo(
+                isJob ? "Regional Jobs" : "Regional Paths",
+                isJob
+                    ? "Regional jobs pay higher spirit stones with higher stage XP needs, and can only be worked while stationed in that region. Traveling away automatically switches you back to a Normal Job. Double-click any row for exact requirements."
+                    : "Regional paths grant stronger permanent passive bonuses everywhere, even when locked away from their region, at the cost of higher stage XP needs. Traveling away switches training back to a Normal Path. Double-click any row for exact requirements.",
+                infoBtn,
+            )
+        }
+        wrap.appendChild(infoBtn)
+        categoryCell.replaceChildren(wrap)
+    } else {
+        categoryCell.textContent = categoryLabel
+    }
     if (categoryType != itemCategories) {
         const valueType = headerRow.getElementsByClassName("valueType")[0]
         valueType.dataset.desktopLabel = categoryType == jobCategories ? "SS gains" : "Cultivation effect"
@@ -2982,7 +3543,27 @@ function createRow(templates, name, categoryName, categoryType) {
     row.getElementsByClassName("tooltipText")[0].textContent = getCultivationTooltip(name, categoryType)
     row.id = "row " + name
     if (categoryType != itemCategories) {
-        row.getElementsByClassName("progressBar")[0].onclick = function() {setTask(name)}
+        const progressBar = row.getElementsByClassName("progressBar")[0]
+        progressBar.onclick = function() {setTask(name)}
+        if (isRegionalTask(name)) {
+            let lastTapAt = 0
+            const openDetails = event => {
+                event.preventDefault()
+                event.stopPropagation()
+                showRegionalTaskDetails(name, progressBar)
+            }
+            row.addEventListener("dblclick", openDetails)
+            row.addEventListener("touchend", event => {
+                if (event.target.closest?.(".checkbox")) return
+                const now = Date.now()
+                if (now - lastTapAt <= 320) {
+                    lastTapAt = 0
+                    openDetails(event)
+                } else {
+                    lastTapAt = now
+                }
+            })
+        }
     } else {
         row.getElementsByClassName("button")[0].onclick = categoryName == "Properties" ? function() {setProperty(name)} : function() {setMisc(name)}
     }
@@ -2990,17 +3571,20 @@ function createRow(templates, name, categoryName, categoryType) {
     return row
 }
 
-function createAllRows(categoryType, tableId) {
+function createAllRows(categoryType, tableId, categoryFilter = null) {
     var templates = {
         headerRow: document.getElementsByClassName(categoryType == itemCategories ? "headerRowItemTemplate" : "headerRowTaskTemplate")[0],
         row: document.getElementsByClassName(categoryType == itemCategories ? "rowItemTemplate" : "rowTaskTemplate")[0],
     }
 
     var table = document.getElementById(tableId)
+    let isFirstCategory = true
 
     for (categoryName in categoryType) {
-        var headerRow = createHeaderRow(templates, categoryType, categoryName)
-        if (categoryName === Object.keys(categoryType)[0]) {
+        if (categoryFilter && !categoryFilter(categoryName)) continue
+        var headerRow = createHeaderRow(templates, categoryType, categoryName, isFirstCategory)
+        if (isFirstCategory) {
+            isFirstCategory = false
             const infoHeader = categoryType === itemCategories
                 ? headerRow.querySelector(".item-effect-header")
                 : headerRow.querySelector(".valueType")
@@ -3022,13 +3606,26 @@ function createAllRows(categoryType, tableId) {
         table.appendChild(headerRow)
 
         var category = categoryType[categoryName]
+        const regionalCat = isRegionalCategory(categoryName)
         category.forEach(function(name) {
             var row = createRow(templates, name, categoryName, categoryType)
             table.appendChild(row)
+            if (regionalCat) {
+                const reqRow = document.createElement("tr")
+                reqRow.className = "regional-task-req-row"
+                reqRow.id = "reqRow " + name
+                const reqCell = document.createElement("td")
+                reqCell.className = "w3-text-gray regional-task-req-cell"
+                reqCell.colSpan = 8
+                reqRow.appendChild(reqCell)
+                table.appendChild(reqRow)
+            }
         })
 
-        var requiredRow = createRequiredRow(categoryName)
-        table.append(requiredRow)
+        if (!regionalCat) {
+            var requiredRow = createRequiredRow(categoryName)
+            table.append(requiredRow)
+        }
     }
 }
 
@@ -3036,7 +3633,7 @@ function updateQuickTaskDisplay(taskType) {
     var currentTask = taskType == "job" ? gameData.currentJob : gameData.currentSkill
     var quickTaskDisplayElement = document.getElementById("quickTaskDisplay")
     var progressBar = quickTaskDisplayElement.getElementsByClassName(taskType)[0]
-    progressBar.getElementsByClassName("name")[0].textContent = getCultivationName(currentTask.name) + " · " + currentTask.level
+    progressBar.getElementsByClassName("name")[0].textContent = getCultivationName(currentTask.name) + " · " + format(currentTask.level)
     progressBar.getElementsByClassName("progressFill")[0].style.width = currentTask.xp / currentTask.getMaxXp() * 100 + "%"
 }
 
@@ -3147,12 +3744,12 @@ function updateTaskRows() {
     for (key in gameData.taskData) {
         var task = gameData.taskData[key]
         var row = document.getElementById("row " + task.name)
-        row.getElementsByClassName("level")[0].textContent = task.level
+        row.getElementsByClassName("level")[0].textContent = format(task.level)
         row.getElementsByClassName("xpGain")[0].textContent = format(Number(task.getXpGain().toFixed(1))) + " XP"
         row.getElementsByClassName("xpLeft")[0].textContent = format(task.getXpLeft())
 
         var maxLevel = row.getElementsByClassName("maxLevel")[0]
-        maxLevel.textContent = task.maxLevel
+        maxLevel.textContent = format(task.maxLevel)
         showMaxLevel ? maxLevel.classList.remove("hidden") : maxLevel.classList.add("hidden")
 
         var progressFill = row.getElementsByClassName("progressFill")[0]
@@ -3187,6 +3784,20 @@ function updateTaskRows() {
             effectElement.querySelector(".effect-desktop-label").textContent = task.getEffectDescription()
             effectElement.querySelector(".effect-mobile-label").textContent = getMobileTaskEffectLabel(task)
         }
+
+        if (isRegionalTask(task.name)) {
+            const inCity = isTaskInRequiredCity(task.name)
+            const reqMet = Boolean(gameData.requirements[task.name]?.isCompleted())
+            row.classList.toggle("regional-locked", !inCity || !reqMet)
+            const reqRow = document.getElementById("reqRow " + task.name)
+            if (reqRow) {
+                reqRow.classList.toggle("hiddenTask", reqMet)
+                if (!reqMet) {
+                    const missingParts = getRequirementParts(task.name, true)
+                    reqRow.firstElementChild.textContent = `Required: ${missingParts.join(", ")}`
+                }
+            }
+        }
     }
 }
 
@@ -3207,14 +3818,30 @@ function updateItemRows() {
 }
 
 function getMobileTaskEffectLabel(task) {
+    if (task.baseData.regionalPassiveText) {
+        const pct = Math.round((task.getEffect() - 1) * 100)
+        return `Passive: ${task.baseData.regionalPassiveText(task.level, pct)}`
+    }
     const percent = Math.round(Math.abs(task.getEffect() - 1) * 100)
-    if (task.baseData.qiBonus) return `Qi +${Math.round(task.baseData.qiBonus * 100)}%`
-    if (task.name === "Strength") return `Combat +${task.level} · Sect-job income +${(task.level * 1).toFixed(0)}%`
-    if (task.name === "Time warping") return `Array speed ×${task.getEffect().toFixed(2)}`
-    if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${percent}%`
-    if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) return `Lifespan ×${task.getEffect().toFixed(2)}`
-    if (["Evil control", "Blood meditation"].includes(task.name)) return `Demonic Qi ×${task.getEffect().toFixed(2)}`
-    if (task.name === "Demon's wealth") return `Job income +${(task.level * 0.2).toFixed(1)}%`
+    if (task.baseData.qiBonus) return `Qi +${format(Math.round(task.baseData.qiBonus * 100))}%`
+    if (task.name === "Strength") return `Combat +${format(task.level)} · Sect-job income +${format(task.level)}%`
+    if (task.name === "Time warping") {
+        const eff = task.getEffect()
+        return `Array speed ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+    }
+    if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${format(percent)}%`
+    if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) {
+        const eff = task.getEffect()
+        return `Lifespan ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+    }
+    if (["Evil control", "Blood meditation"].includes(task.name)) {
+        const eff = task.getEffect()
+        return `Demonic Qi ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+    }
+    if (task.name === "Demon's wealth") {
+        const pct = task.level * 0.2
+        return `Job income +${pct >= 1000 ? format(pct) : pct.toFixed(1)}%`
+    }
     const labels = {
         "Concentration": "Skill XP",
         "Productivity": "Job XP",
@@ -3226,7 +3853,7 @@ function getMobileTaskEffectLabel(task) {
         "Demon training": "All XP",
         "Demon's wealth": "Job income",
     }
-    return `${labels[task.name] || task.baseData.description} +${percent}%`
+    return `${labels[task.name] || task.baseData.description} +${format(percent)}%`
 }
 
 function getMobileItemEffectLabel(item) {
@@ -3245,7 +3872,7 @@ function getMobileItemEffectLabel(item) {
     const label = itemCategories.Properties.includes(item.name)
         ? "All XP"
         : labels[item.baseData.description] || item.baseData.description
-    return `${label} +${percent}%`
+    return `${label} +${format(percent)}%`
 }
 
 function showEffectInfo(title, description, button) {
@@ -3268,6 +3895,9 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
     }
 
     const positionDialog = () => {
+        if (dialog.id === "foundationPartDialog" && dialog._hasDragOffset) {
+            return
+        }
         const zoom = currentUiZoom || 1
         const triggerRect = button.getBoundingClientRect()
         const triggerLeft = triggerRect.left / zoom
@@ -3310,6 +3940,7 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
     }
     const dismissOutside = event => {
         if (event.target.closest?.(".mobile-info-button, .qi-richness-info-button, .table-info-button, .foundation-label")) return
+        if (dialog.id === "foundationPartDialog" && event.target.closest?.("#foundationDetailsDialog")) return
         if (event.target === button || button.contains?.(event.target)) return
         if (!dialog.contains(event.target)) dialog.close()
     }
@@ -3359,10 +3990,12 @@ function updateHeaderRows(categories) {
 
 function updateText() {
     //Sidebar
-    document.getElementById("ageDisplay").textContent = daysToYears(gameData.days)
-    document.getElementById("dayDisplay").textContent = getDay()
+    const ageYearsText = format(daysToYears(gameData.days))
+    const dayText = format(getDay())
+    document.getElementById("ageDisplay").textContent = ageYearsText
+    document.getElementById("dayDisplay").textContent = dayText
     const lifespan = getLifespan()
-    const lifespanText = Number.isFinite(lifespan) ? daysToYears(lifespan) : "∞"
+    const lifespanText = Number.isFinite(lifespan) ? format(daysToYears(lifespan)) : "∞"
     document.getElementById("lifespanDisplay").textContent = lifespanText
     const pauseLabel = gameData.paused ? "Play" : "Pause"
     document.getElementById("pauseButton").textContent = pauseLabel
@@ -3374,7 +4007,9 @@ function updateText() {
     formatCoins(getIncome(), document.getElementById("incomeDisplay"))
     formatCoins(getExpense(), document.getElementById("expenseDisplay"))
 
-    document.getElementById("focusDisplay").textContent = "x" + getCultivationFocus().toFixed(1)
+    const focus = getCultivationFocus()
+    const focusText = "x" + (focus >= 1000 ? format(focus) : focus.toFixed(1))
+    document.getElementById("focusDisplay").textContent = focusText
 
     const showDemonic = isBreaksealUnlocked() || gameData.evil > 0
     const evilStatGroup = document.getElementById("evilStatGroup")
@@ -3382,20 +4017,25 @@ function updateText() {
     const evilRateStatGroup = document.getElementById("evilRateStatGroup")
     if (evilRateStatGroup) evilRateStatGroup.classList.toggle("hidden", !showDemonic)
     const evilDisplayEl = document.getElementById("evilDisplay")
-    if (evilDisplayEl) evilDisplayEl.textContent = gameData.evil.toFixed(2)
+    if (evilDisplayEl) {
+        evilDisplayEl.textContent = gameData.evil >= 1000 ? format(gameData.evil) : gameData.evil.toFixed(2)
+    }
     const evilRateDisplayEl = document.getElementById("evilRateDisplay")
     if (evilRateDisplayEl) {
         const dRate = getDemonicQiPerDay()
-        evilRateDisplayEl.textContent = `+${dRate.toFixed(3).replace(/\.?0+$/, "")}/d`
+        evilRateDisplayEl.textContent = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}/d`
     }
     const evilGainEl = document.getElementById("evilGainDisplay")
-    if (evilGainEl) evilGainEl.textContent = getEvilGain().toFixed(1)
+    if (evilGainEl) {
+        const evilGain = getEvilGain()
+        evilGainEl.textContent = evilGain >= 1000 ? format(evilGain) : evilGain.toFixed(1)
+    }
     document.getElementById("daoEssenceDisplay").textContent = format(gameData.daoEssence)
     const foundationTabButton = document.getElementById("foundationTabButton")
     if (foundationTabButton) {
         foundationTabButton.classList.toggle("hidden", !isFoundationUnlocked())
     }
-    if (isFoundationUnlocked()) {
+    if (isFoundationUnlocked() && !isFoundationDialogDragging) {
         renderFoundation()
         const partDialog = document.getElementById("foundationPartDialog")
         if (partDialog?.open && activeFoundationPartId) {
@@ -3406,7 +4046,9 @@ function updateText() {
         updateSanctumLiveStatus()
     }
 
-    document.getElementById("timeWarpingDisplay").textContent = "x" + gameData.taskData["Time warping"].getEffect().toFixed(2)
+    const resonanceMult = gameData.taskData["Cloudsea Array Resonance"]?.getEffect() || 1
+    const warpSpeed = gameData.taskData["Time warping"].getEffect() * resonanceMult
+    document.getElementById("timeWarpingDisplay").textContent = "x" + (warpSpeed >= 1000 ? format(warpSpeed) : warpSpeed.toFixed(2))
     document.getElementById("timeWarpingButton").textContent = gameData.timeWarpingEnabled ? "Dispel Array" : "Activate Array"
 
     const cultivationProfile = getCultivationProfile()
@@ -3414,7 +4056,7 @@ function updateText() {
     document.getElementById("realmLandscapeProgress").textContent = `${cultivationProfile.progressPercent}%`
     document.getElementById("qiDisplay").textContent = format(Number(cultivationProfile.qi.toFixed(1)))
     document.getElementById("daoDisplay").textContent = format(cultivationProfile.daoInsight)
-    document.getElementById("stageDisplay").textContent = gameData.stage
+    document.getElementById("stageDisplay").textContent = format(gameData.stage)
     const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
     const flatQiPerSec = stopPreBreakthroughQi ? 0 : getFlatQiPerSec()
     const qiRateText = format(Number((stopPreBreakthroughQi ? 0 : getQiPerDay()).toFixed(2)))
@@ -3424,18 +4066,18 @@ function updateText() {
     const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
     const epiphanyPercent = Math.round(((1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) - 1) * 100)
     const epiphanyDisplay = document.getElementById("epiphanyDisplay")
-    if (epiphanyDisplay) epiphanyDisplay.textContent = `+${epiphanyPercent}%`
+    if (epiphanyDisplay) epiphanyDisplay.textContent = `+${format(epiphanyPercent)}%`
     document.getElementById("realmProgress").style.width = cultivationProfile.progress + "%"
     const attributes = getAttributes()
     document.getElementById("strengthDisplay").textContent = format(attributes.strength)
     document.getElementById("vitalityDisplay").textContent = format(attributes.vitality)
     document.getElementById("dodgeDisplay").textContent = Math.round(attributes.dodge * 100) + "%"
     document.getElementById("healthDisplay").textContent = `${format(gameData.playerHp)} / ${format(attributes.maxHealth)}`
-    document.getElementById("mobileAgeDisplay").textContent = daysToYears(gameData.days)
-    document.getElementById("mobileAgeShortDisplay").textContent = daysToYears(gameData.days)
-    document.getElementById("mobileDayDisplay").textContent = getDay()
+    document.getElementById("mobileAgeDisplay").textContent = ageYearsText
+    document.getElementById("mobileAgeShortDisplay").textContent = ageYearsText
+    document.getElementById("mobileDayDisplay").textContent = dayText
     document.getElementById("mobileLifespanDisplay").textContent = lifespanText
-    document.getElementById("mobileFocusDisplay").textContent = "x" + getCultivationFocus().toFixed(1)
+    document.getElementById("mobileFocusDisplay").textContent = focusText
     document.getElementById("mobileStrengthDisplay").textContent = format(attributes.strength)
     document.getElementById("mobileVitalityDisplay").textContent = format(attributes.vitality)
     document.getElementById("mobileDodgeDisplay").textContent = Math.round(attributes.dodge * 100) + "%"
@@ -3467,9 +4109,10 @@ function hideEntities() {
     for (key in gameData.requirements) {
         var requirement = gameData.requirements[key]
         var completed = requirement.isCompleted()
+        const alwaysShowRegional = isRegionalCategory(key) || isRegionalTask(key)
         for (element of requirement.elements) {
             if (!element) continue
-            if (completed) {
+            if (completed || alwaysShowRegional) {
                 element.classList.remove("hidden")
             } else {
                 element.classList.add("hidden")
@@ -3502,6 +4145,7 @@ function getIncome() {
 function increaseCoins() {
     var coins = applySpeed(getIncome())
     gameData.coins += coins
+    addLifetimeCoins(coins)
 }
 
 function daysToYears(days) {
@@ -3531,13 +4175,13 @@ function autoPromote() {
     if (!autoPromoteElement.checked) return
     var nextEntity = getNextEntity(gameData.taskData, jobCategories, gameData.currentJob.name)
     if (nextEntity == null) return
-    var requirement = gameData.requirements[nextEntity.name]
-    if (requirement.isCompleted()) gameData.currentJob = nextEntity
+    if (isTaskTrainable(nextEntity.name)) gameData.currentJob = nextEntity
 }
 
 function checkSkillSkipped(skill) {
     var row = document.getElementById("row " + skill.name)
-    var isSkillSkipped = row.getElementsByClassName("checkbox")[0].checked
+    var isSkillSkipped = row ? row.getElementsByClassName("checkbox")[0]?.checked : false
+    if (["Bargaining", "Intimidation"].includes(skill.name) && skill.level >= 65) return true
     return isSkillSkipped
 }
 
@@ -3547,12 +4191,12 @@ function setSkillWithLowestMaxXp() {
     for (skillName in gameData.taskData) {
         var skill = gameData.taskData[skillName]
         var requirement = gameData.requirements[skillName]
-        if (skill instanceof Skill && requirement.isCompleted() && !checkSkillSkipped(skill)) {
+        if (skill instanceof Skill && requirement.isCompleted() && isTaskInRequiredCity(skill.name) && !checkSkillSkipped(skill)) {
             xpDict[skill.name] = skill.level //skill.getMaxXp() / skill.getXpGain()
         }
     }
 
-    if (xpDict == {}) {
+    if (Object.keys(xpDict).length === 0) {
         skillWithLowestMaxXp = gameData.taskData["Concentration"]
         return
     }
@@ -3579,7 +4223,7 @@ function getKeyOfLowestValueFromDict(dict) {
 }
 
 function autoLearn() {
-    if (!autoLearnElement.checked || !skillWithLowestMaxXp) return
+    if (!autoLearnElement.checked || !skillWithLowestMaxXp || !isTaskTrainable(skillWithLowestMaxXp.name)) return
     gameData.currentSkill = skillWithLowestMaxXp
 }
 
@@ -3596,6 +4240,9 @@ function getDay() {
 function increaseDays() {
     var increase = applySpeed(1)
     gameData.days += increase
+    if (Number.isFinite(increase) && increase > 0) {
+        gameData.lifetimeDays = (gameData.lifetimeDays || 0) + increase
+    }
 }
 
 function format(number) {
@@ -3779,7 +4426,7 @@ function toggleEpiphanyInfo(button) {
     const flatQiPerSec = getFlatQiPerSec()
     const description = document.getElementById("epiphanyDialogDescription")
     if (description) {
-        description.textContent = `Epiphany increases your Qi per day by a percentage (compounded with Qi Richness). Current bonus: +${epiphanyPercent}%.`
+        description.textContent = `Epiphany increases your Qi per day by a percentage (compounded with Qi Richness). Current bonus: +${format(epiphanyPercent)}%.`
             + (flatQiPerSec > 0 ? ` Equipped flat Qi/sec: +${format(flatQiPerSec)}/s.` : "")
     }
     toggleAnchoredInfo(button, document.getElementById("epiphanyDialog"))
@@ -3956,6 +4603,8 @@ function getLifespan() {
     var superImmortality = gameData.taskData["Super immortality"]
     var goldenElixir = gameData.taskData["Golden Elixir Craft"]
     var starlightMarrow = gameData.taskData["Starlight Marrow"]
+    const verdantVitality = gameData.taskData["Verdant Vitality Sutra"]
+    const upperLongevity = gameData.taskData["Upper-Realm Longevity"]
     const ageBonus = gameData.inventory
         .filter(item => item.equipped)
         .reduce((bonus, item) => bonus + (item.stats?.maxAge || 0), 0)
@@ -3964,6 +4613,8 @@ function getLifespan() {
     var lifespan = baseLifespan * immortality.getEffect() * superImmortality.getEffect()
         * (goldenElixir ? goldenElixir.getEffect() : 1)
         * (starlightMarrow ? starlightMarrow.getEffect() : 1)
+        * (verdantVitality ? verdantVitality.getEffect() : 1)
+        * (upperLongevity ? upperLongevity.getEffect() : 1)
         + yearsToDays(ageBonus + gameData.lifespanBonus + ascendantBonus - gameData.lifespanPenalty)
     return lifespan * (1 + organsBonus)
 }
@@ -4126,10 +4777,11 @@ async function readLegacySavedGameData() {
 }
 
 async function writeSavedGameData(saveData) {
+    const encodedSave = await encodeSaveCode(saveData)
     const database = await openSaveDatabase()
     return new Promise((resolve, reject) => {
         const transaction = database.transaction(saveStoreName, "readwrite")
-        transaction.objectStore(saveStoreName).put(encodeSaveCode(saveData), saveRecordKey)
+        transaction.objectStore(saveStoreName).put(encodedSave, saveRecordKey)
         transaction.oncomplete = resolve
         transaction.onerror = () => reject(transaction.error || new Error("Unable to write the saved game."))
         transaction.onabort = () => reject(transaction.error || new Error("The save transaction was aborted."))
@@ -4176,7 +4828,8 @@ function validateGameSave(data) {
             throw new Error(`The save has an invalid ${field} setting.`)
         }
     }
-    for (const field of ["qi", "totalQi", "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount"]) {
+    for (const field of ["qi", "totalQi", "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount",
+        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeDays", "lifetimePlaySeconds"]) {
         if (field in data && (!Number.isFinite(data[field]) || data[field] < 0)) {
             throw new Error(`The save has an invalid ${field} value.`)
         }
@@ -4426,12 +5079,16 @@ function normalizeGameSave(data) {
     if (!Array.isArray(data.currentMisc) || normalized.currentMisc.length !== data.currentMisc.length) markRepaired()
 
     for (const field of ["coins", "days", "evil", "daoEssence", "rebirthOneCount", "rebirthTwoCount", "qi", "totalQi",
-        "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount", "marketRefreshAt", "playerHp", "recoveryUntil"]) {
+        "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount", "marketRefreshAt", "playerHp", "recoveryUntil",
+        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeDays", "lifetimePlaySeconds"]) {
         if (!Number.isFinite(normalized[field]) || normalized[field] < 0) {
             normalized[field] = defaults[field]
             markRepaired()
         }
     }
+    if (!("lifetimeCoinsGained" in data)) normalized.lifetimeCoinsGained = Math.max(0, normalized.coins || 0)
+    if (!("lifetimeQiGained" in data)) normalized.lifetimeQiGained = Math.max(0, normalized.totalQi || 0)
+    if (!("lifetimeDays" in data)) normalized.lifetimeDays = Math.max(0, (normalized.days || 0) - 365 * 14)
     for (const field of ["paused", "timeWarpingEnabled"]) {
         if (typeof normalized[field] !== "boolean") {
             normalized[field] = defaults[field]
@@ -4685,13 +5342,11 @@ function normalizeGameSave(data) {
     return {data: normalized, repaired}
 }
 
-function encodeSaveCode(saveData) {
-    const envelope = {
-        format: saveFormatName,
-        version: saveFormatVersion,
-        data: saveData,
-    }
-    const bytes = new TextEncoder().encode(JSON.stringify(envelope))
+const SAVE_AES_PREFIX = "CR-AES1:"
+const SAVE_AES_KEY_SEED = "CultivationRebirth::AshenSovereign::SaveKey::v1"
+let saveCryptoKeyPromise = null
+
+function bytesToBase64(bytes) {
     let binary = ""
     for (let offset = 0; offset < bytes.length; offset += 0x8000) {
         binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
@@ -4699,19 +5354,88 @@ function encodeSaveCode(saveData) {
     return btoa(binary)
 }
 
-function decodeSaveCode(saveCode) {
+function base64ToBytes(base64) {
+    const binary = atob(base64)
+    return Uint8Array.from(binary, character => character.charCodeAt(0))
+}
+
+async function getSaveCryptoKey() {
+    if (!globalThis.crypto?.subtle) {
+        throw new Error("AES-256-GCM encryption requires a secure browser context (HTTPS or localhost).")
+    }
+    if (!saveCryptoKeyPromise) {
+        const seedBytes = new TextEncoder().encode(SAVE_AES_KEY_SEED)
+        saveCryptoKeyPromise = globalThis.crypto.subtle.digest("SHA-256", seedBytes)
+            .then(hash => globalThis.crypto.subtle.importKey(
+                "raw",
+                hash,
+                {name: "AES-GCM", length: 256},
+                false,
+                ["encrypt", "decrypt"],
+            ))
+    }
+    return saveCryptoKeyPromise
+}
+
+async function encodeSaveCode(saveData) {
+    const envelope = {
+        format: saveFormatName,
+        version: saveFormatVersion,
+        data: saveData,
+    }
+    const plaintext = new TextEncoder().encode(JSON.stringify(envelope))
+    const key = await getSaveCryptoKey()
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12))
+    const ciphertext = new Uint8Array(await globalThis.crypto.subtle.encrypt(
+        {name: "AES-GCM", iv},
+        key,
+        plaintext,
+    ))
+    const payload = new Uint8Array(iv.length + ciphertext.length)
+    payload.set(iv, 0)
+    payload.set(ciphertext, iv.length)
+    return `${SAVE_AES_PREFIX}${bytesToBase64(payload)}`
+}
+
+async function decodeSaveCode(saveCode) {
     if (typeof saveCode !== "string" || !saveCode.trim()) {
-        throw new Error("Paste a Base64 save code first.")
+        throw new Error("Select or paste a save backup first.")
     }
 
-    const base64 = saveCode.replace(/\s/g, "")
+    const trimmed = saveCode.replace(/^\uFEFF/, "").trim()
     let decoded
-    try {
-        const binary = atob(base64)
-        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0))
-        decoded = JSON.parse(new TextDecoder().decode(bytes))
-    } catch (error) {
-        throw new Error("This is not a valid Base64-encoded JSON save code.")
+    if (trimmed.startsWith(SAVE_AES_PREFIX)) {
+        try {
+            const payload = base64ToBytes(trimmed.slice(SAVE_AES_PREFIX.length).replace(/\s/g, ""))
+            if (payload.length <= 12) {
+                throw new Error("Corrupted AES payload.")
+            }
+            const iv = payload.subarray(0, 12)
+            const ciphertext = payload.subarray(12)
+            const key = await getSaveCryptoKey()
+            const decrypted = await globalThis.crypto.subtle.decrypt(
+                {name: "AES-GCM", iv},
+                key,
+                ciphertext,
+            )
+            decoded = JSON.parse(new TextDecoder().decode(new Uint8Array(decrypted)))
+        } catch (error) {
+            throw new Error("Unable to decrypt this AES-256-GCM save backup.")
+        }
+    } else if (trimmed.startsWith("{")) {
+        try {
+            decoded = JSON.parse(trimmed)
+        } catch (error) {
+            throw new Error("This is not a valid JSON save backup.")
+        }
+    } else {
+        const base64 = trimmed.replace(/\s/g, "")
+        try {
+            const bytes = base64ToBytes(base64)
+            decoded = JSON.parse(new TextDecoder().decode(bytes))
+        } catch (error) {
+            throw new Error("This is not a valid encrypted or legacy Base64 save backup.")
+        }
     }
 
     if (isRecord(decoded) && decoded.format === saveFormatName) {
@@ -4730,6 +5454,7 @@ function decodeSaveCode(saveCode) {
 
 function setSaveStatus(message, isError = false) {
     const status = document.getElementById("saveStatus")
+    if (!status) return
     status.textContent = message
     status.classList.toggle("error", isError)
 }
@@ -4804,12 +5529,16 @@ function configureInventoryControls() {
 function configureResponsiveSwitches() {
     const selectedLog = document.querySelector(".log-tab-button.selected")
     showLog(selectedLog?.textContent.includes("Battle") ? "battle" : "story")
-    const selectedMarket = document.querySelector(".market-switch-button.selected")
+    const selectedMarket = document.querySelector(".market-switch-button:not(.job-switch-button):not(.skill-switch-button).selected")
     showMarket(selectedMarket?.textContent.includes("Items") ? "items" : "misc")
+    const selectedJobs = document.querySelector(".job-switch-button.selected")
+    showJobs(selectedJobs?.textContent.includes("Regional") ? "regional" : "normal")
+    const selectedSkills = document.querySelector(".skill-switch-button.selected")
+    showSkills(selectedSkills?.textContent.includes("Regional") ? "regional" : "normal")
     window.addEventListener("resize", () => {
         const currentLog = document.querySelector(".log-tab-button.selected")
         showLog(currentLog?.textContent.includes("Battle") ? "battle" : "story")
-        const currentMarket = document.querySelector(".market-switch-button.selected")
+        const currentMarket = document.querySelector(".market-switch-button:not(.job-switch-button):not(.skill-switch-button).selected")
         showMarket(currentMarket?.textContent.includes("Items") ? "items" : "misc")
     })
 }
@@ -4845,6 +5574,7 @@ function restoreGameData(savedGameData) {
         item.sellPrice ||= definition.sellPrice
     })
     gameData.playerHp = Math.min(gameData.playerHp, getAttributes().maxHealth)
+    enforceRegionalTaskConstraints(false)
 }
 
 async function saveGameData() {
@@ -4873,7 +5603,7 @@ async function loadGameData() {
         } else if (isRecord(savedGameData)) {
             parsedGameData = savedGameData
         } else {
-            parsedGameData = decodeSaveCode(savedGameData)
+            parsedGameData = await decodeSaveCode(savedGameData)
         }
         const normalized = normalizeGameSave(parsedGameData)
         validateGameSave(normalized.data)
@@ -4881,10 +5611,10 @@ async function loadGameData() {
         if (normalized.repaired) {
             showToast("Recovered an older save and recalculated its unlock requirements.")
         }
-        if (typeof savedGameData === "string" && savedGameData.trimStart().startsWith("{")) {
+        if (typeof savedGameData !== "string" || !savedGameData.trimStart().startsWith(SAVE_AES_PREFIX)) {
             await writeSavedGameData(serializeGameData())
         }
-        setSaveStatus("Save loaded from this browser.")
+        setSaveStatus("Encrypted save loaded from this browser.")
     } catch (error) {
         saveBlocked = true
         if (freshGameData) gameData = JSON.parse(JSON.stringify(freshGameData))
@@ -4922,12 +5652,180 @@ function updateYearlyChronicle() {
     gameData.lastLoggedYear = Math.max(gameData.lastLoggedYear, currentYear)
 }
 
+let introScrollActive = true
+let chronicleScrollOpen = true
+let chronicleScrollMode = "intro"
+let chronicleContentTimer = null
+let chronicleCloseTimer = null
+let chronicleRefreshTimer = null
+let lastPlayTimeTickAt = Date.now()
+
+function formatPlayTimeHours(totalSeconds) {
+    const safeSec = Math.max(0, Number(totalSeconds) || 0)
+    const hours = safeSec / 3600
+    if (hours < 1) {
+        const mins = Math.floor(safeSec / 60)
+        return {value: `${hours.toFixed(2)} hrs`, note: `${mins} min active`}
+    }
+    if (hours < 100) {
+        const mins = Math.floor((safeSec % 3600) / 60)
+        return {value: `${hours.toFixed(1)} hrs`, note: `${Math.floor(hours)}h ${mins}m active`}
+    }
+    return {value: `${format(Number(hours.toFixed(1)))} hrs`, note: `${format(Math.floor(hours))} hours active`}
+}
+
+function renderChronicleScrollStats() {
+    const coinsEl = document.getElementById("csStatCoins")
+    const hoursEl = document.getElementById("csStatHours")
+    const hoursNoteEl = document.getElementById("csStatHoursNote")
+    const daysEl = document.getElementById("csStatDays")
+    const livesEl = document.getElementById("csStatLives")
+    const qiEl = document.getElementById("csStatQi")
+
+    const lifetimeCoins = Math.max(gameData.lifetimeCoinsGained || 0, gameData.coins || 0)
+    const lifetimeQi = Math.max(gameData.lifetimeQiGained || 0, gameData.totalQi || 0)
+    const lifetimeDays = Math.max(gameData.lifetimeDays || 0, Math.max(0, (gameData.days || 0) - 365 * 14))
+    const lives = 1 + (gameData.rebirthOneCount || 0) + (gameData.rebirthTwoCount || 0)
+    const playTime = formatPlayTimeHours(gameData.lifetimePlaySeconds || 0)
+
+    if (coinsEl) coinsEl.textContent = format(Math.floor(lifetimeCoins))
+    if (hoursEl) hoursEl.textContent = playTime.value
+    if (hoursNoteEl) hoursNoteEl.textContent = playTime.note
+    if (daysEl) daysEl.textContent = format(Math.floor(lifetimeDays))
+    if (livesEl) livesEl.textContent = format(lives)
+    if (qiEl) qiEl.textContent = format(Math.floor(lifetimeQi))
+}
+
+function clearChronicleTimers() {
+    if (chronicleContentTimer) {
+        window.clearTimeout(chronicleContentTimer)
+        chronicleContentTimer = null
+    }
+    if (chronicleCloseTimer) {
+        window.clearTimeout(chronicleCloseTimer)
+        chronicleCloseTimer = null
+    }
+    if (chronicleRefreshTimer) {
+        window.clearInterval(chronicleRefreshTimer)
+        chronicleRefreshTimer = null
+    }
+}
+
+function openChronicleScroll() {
+    const overlay = document.getElementById("chronicleScrollOverlay")
+    if (!overlay) return
+    clearChronicleTimers()
+    chronicleScrollMode = "stats"
+    chronicleScrollOpen = true
+    overlay.setAttribute("data-mode", "stats")
+    overlay.classList.remove("is-content-visible")
+    const content = overlay.querySelector(".chronicle-scroll-content")
+    if (content) content.scrollTop = 0
+    renderChronicleScrollStats()
+
+    // Double RAF ensures the closed transform is painted first so the unroll animates smoothly left -> right.
+    window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+            overlay.classList.add("is-open")
+            const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            chronicleContentTimer = window.setTimeout(() => {
+                chronicleContentTimer = null
+                overlay.classList.add("is-content-visible")
+            }, reducedMotion ? 10 : 620)
+            chronicleRefreshTimer = window.setInterval(renderChronicleScrollStats, 1000)
+        })
+    })
+}
+
+function toggleChronicleScroll() {
+    if (introScrollActive) return
+    if (chronicleScrollOpen && chronicleScrollMode === "stats") {
+        closeChronicleScroll()
+    } else {
+        openChronicleScroll()
+    }
+}
+
+function handleChronicleOverlayClick(event) {
+    if (!chronicleScrollOpen || chronicleScrollMode !== "stats") return
+    if (event && event.target && event.target.closest && event.target.closest("button, a")) return
+    closeChronicleScroll()
+}
+
+function hasExistingProgress() {
+    return Boolean(
+        (gameData.lifetimeDays || 0) > 0
+        || (gameData.lifetimePlaySeconds || 0) > 0
+        || (gameData.lifetimeQiGained || 0) > 0
+        || (gameData.lifetimeCoinsGained || 0) > 0
+        || (gameData.rebirthOneCount || 0) > 0
+        || (gameData.rebirthTwoCount || 0) > 0
+        || (gameData.days || 0) > 365 * 14
+        || (gameData.totalQi || 0) > 0
+        || (gameData.coins || 0) > 0
+    )
+}
+
+function configureInitialChronicleScroll() {
+    const overlay = document.getElementById("chronicleScrollOverlay")
+    if (!overlay) return
+    clearChronicleTimers()
+    if (hasExistingProgress()) {
+        introScrollActive = false
+        chronicleScrollMode = "stats"
+        chronicleScrollOpen = true
+        lastPlayTimeTickAt = Date.now()
+        overlay.setAttribute("data-mode", "stats")
+        renderChronicleScrollStats()
+        overlay.classList.add("is-open", "is-content-visible")
+        chronicleRefreshTimer = window.setInterval(renderChronicleScrollStats, 1000)
+    } else {
+        introScrollActive = true
+        chronicleScrollMode = "intro"
+        chronicleScrollOpen = true
+        overlay.setAttribute("data-mode", "intro")
+        overlay.classList.add("is-open", "is-content-visible")
+    }
+}
+
+function closeChronicleScroll() {
+    const overlay = document.getElementById("chronicleScrollOverlay")
+    if (!overlay) return
+    clearChronicleTimers()
+    const closingIntro = chronicleScrollMode === "intro"
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    overlay.classList.remove("is-content-visible")
+    chronicleCloseTimer = window.setTimeout(() => {
+        chronicleCloseTimer = null
+        overlay.classList.remove("is-open")
+        chronicleScrollOpen = false
+        if (closingIntro) {
+            introScrollActive = false
+            lastPlayTimeTickAt = Date.now()
+            updateUI()
+            showToast("Just click the scroll on the left side to access this again.")
+        }
+    }, reducedMotion ? 10 : 180)
+}
+
+function dismissIntroScroll() {
+    chronicleScrollMode = "intro"
+    closeChronicleScroll()
+}
+
 function update() {
+    const now = Date.now()
+    const realDeltaSec = Math.max(0, Math.min(5, (now - lastPlayTimeTickAt) / 1000))
+    lastPlayTimeTickAt = now
+    if (introScrollActive) return
+    gameData.lifetimePlaySeconds = (gameData.lifetimePlaySeconds || 0) + realDeltaSec
+
     const previousDays = gameData.days
     increaseDays()
     advanceMajorEvents()
     advanceRewardEvents()
     advanceTravel(gameData.days - previousDays)
+    enforceRegionalTaskConstraints(true)
     updateYearlyChronicle()
     gainCultivationQi()
     updateMarketCountdown()
@@ -4936,6 +5834,7 @@ function update() {
     doCurrentTask(gameData.currentJob)
     doCurrentTask(gameData.currentSkill)
     applyExpenses()
+    checkAchievements()
     if (performance.now() - lastUiUpdate >= 200) {
         lastUiUpdate = performance.now()
         updateUI()
@@ -4954,25 +5853,94 @@ async function resetGameData() {
     }
 }
 
+let pendingImportSaveData = null
+
 function configureSaveImport() {
     const fileInput = document.getElementById("saveFileInput")
+    if (!fileInput) return
     fileInput.addEventListener("change", async () => {
-        const [file] = fileInput.files
-        fileInput.value = ""
-        if (file) await importGameData(file)
+        const [file] = fileInput.files || []
+        try {
+            if (file) await importGameData(file)
+        } finally {
+            fileInput.value = ""
+        }
     })
+    const dialog = document.getElementById("importConfirmDialog")
+    if (dialog) {
+        dialog.addEventListener("close", () => {
+            pendingImportSaveData = null
+        })
+    }
+}
+
+function openImportConfirmDialog(importedGameData) {
+    pendingImportSaveData = importedGameData
+    const dialog = document.getElementById("importConfirmDialog")
+    const summary = document.getElementById("importConfirmSummary")
+    if (!dialog || !summary) {
+        confirmPendingImport()
+        return
+    }
+    const realmName = cultivationRealms[importedGameData.realmIndex]?.name || "Qi Gathering"
+    const ageYears = Math.max(0, Math.floor((importedGameData.days || 0) / 365))
+    const rows = [
+        ["Realm", realmName],
+        ["Stage", `${importedGameData.stage || 1} / 12`],
+        ["Mortal Age", `${format(ageYears)} yrs`],
+        ["Dao Essence", format(Math.floor(importedGameData.daoEssence || 0))],
+    ]
+    summary.replaceChildren()
+    rows.forEach(([label, value]) => {
+        const cell = document.createElement("div")
+        cell.className = "import-summary-cell"
+        const labelEl = document.createElement("span")
+        labelEl.className = "import-summary-label"
+        labelEl.textContent = label
+        const valueEl = document.createElement("span")
+        valueEl.className = "import-summary-value"
+        valueEl.textContent = value
+        cell.append(labelEl, valueEl)
+        summary.appendChild(cell)
+    })
+    if (typeof dialog.showModal === "function") {
+        dialog.showModal()
+    } else {
+        dialog.setAttribute("open", "")
+    }
+}
+
+function cancelPendingImport() {
+    pendingImportSaveData = null
+    const dialog = document.getElementById("importConfirmDialog")
+    if (dialog?.open) dialog.close()
+}
+
+async function confirmPendingImport() {
+    if (!pendingImportSaveData) return
+    const importedGameData = pendingImportSaveData
+    pendingImportSaveData = null
+    const dialog = document.getElementById("importConfirmDialog")
+    if (dialog?.open) dialog.close()
+    const previousSaveBlocked = saveBlocked
+    try {
+        saveBlocked = true
+        await writeSavedGameData(importedGameData)
+        setSaveStatus("Save imported. Reloading…")
+        showToast("Save imported. Reloading…")
+        location.reload()
+    } catch (error) {
+        saveBlocked = previousSaveBlocked
+        reportSaveError("import this save backup", error)
+    }
 }
 
 async function importGameData(file) {
     const previousSaveBlocked = saveBlocked
     try {
         const saveCode = await file.text()
-        const importedGameData = decodeSaveCode(saveCode)
-        if (!window.confirm("Import this backup and replace the save in this browser?")) return
-        saveBlocked = true
-        await writeSavedGameData(importedGameData)
-        setSaveStatus("Base64 save imported. Reloading…")
-        location.reload()
+        const importedGameData = await decodeSaveCode(saveCode)
+        openImportConfirmDialog(importedGameData)
     } catch (error) {
         saveBlocked = previousSaveBlocked
         reportSaveError("import this save backup", error)
@@ -4983,7 +5951,8 @@ async function exportGameData() {
     try {
         const saveData = serializeGameData()
         await writeSavedGameData(saveData)
-        const saveFile = new Blob([encodeSaveCode(saveData)], {type: "text/plain"})
+        const encryptedSave = await encodeSaveCode(saveData)
+        const saveFile = new Blob([encryptedSave], {type: "text/plain"})
         const fileUrl = URL.createObjectURL(saveFile)
         const download = document.createElement("a")
         download.href = fileUrl
@@ -4992,7 +5961,7 @@ async function exportGameData() {
         download.click()
         download.remove()
         setTimeout(() => URL.revokeObjectURL(fileUrl), 1000)
-        setSaveStatus("Base64 save exported as a .txt backup. It is not encrypted.")
+        setSaveStatus("Save exported successfully as a .txt backup.")
     } catch (error) {
         reportSaveError("export your game", error)
     }
@@ -5011,7 +5980,13 @@ function isMobileViewport() {
 }
 
 function getDefaultUiZoom() {
-    return isMobileViewport() ? UI_ZOOM_DEFAULT_MOBILE : UI_ZOOM_DEFAULT_DESKTOP
+    if (isMobileViewport()) return UI_ZOOM_DEFAULT_MOBILE
+    const w = window.innerWidth
+    const h = window.innerHeight
+    if (w >= 1920 && h >= 1200) return 1.2
+    if (w >= 1920 && h >= 1080) return 1.1
+    if (w < 1920 || h < 1080) return 1.0
+    return 1.1
 }
 
 function getUiZoomStorageKey() {
@@ -5135,8 +6110,10 @@ function handleFullscreenChange() {
 document.addEventListener("fullscreenchange", handleFullscreenChange)
 document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
 
-createAllRows(jobCategories, "jobTable")
-createAllRows(skillCategories, "skillTable")
+createAllRows(jobCategories, "jobTable", name => !isRegionalCategory(name))
+createAllRows(jobCategories, "regionalJobTable", isRegionalCategory)
+createAllRows(skillCategories, "skillTable", name => !isRegionalCategory(name))
+createAllRows(skillCategories, "regionalSkillTable", isRegionalCategory)
 createAllRows(itemCategories, "itemTable")
 
 createData(gameData.taskData, jobBaseData)
@@ -5176,7 +6153,7 @@ gameData.requirements = {
     "Nirvana Misc": new RebirthRequirement(getElementsByClass("Nirvana Misc"), [{majorRebirth: "nirvana"}]),
     "Time warping info": new TaskRequirement([document.getElementById("timeWarping")], [{task: "Mage", requirement: 10}]),
     "Automation": new AgeRequirement([document.getElementById("settingsAutomation")], [{requirement: 20}]),
-    "Quick task display": new AgeRequirement([document.getElementById("quickTaskDisplay")], [{requirement: 20}]),
+    "Quick task display": new AgeRequirement([document.getElementById("quickTaskDisplay")], [{requirement: 0}]),
 
     //Common work
     "Beggar": new TaskRequirement([getTaskElement("Beggar")], []),
@@ -5354,6 +6331,30 @@ gameData.requirements = {
     "Boundless Mind": new RebirthRequirement([getTaskElement("Boundless Mind")], [{majorRebirth: "nirvana"}, {task: "Cycle Shattering", requirement: 10}]),
     "True Nirvana": new RebirthRequirement([getTaskElement("True Nirvana")], [{majorRebirth: "nirvana"}, {task: "Boundless Mind", requirement: 10}]),
 
+    //Regional Jobs
+    "Village Bailiff": new TaskRequirement([getTaskElement("Village Bailiff")], [{task: "Farmer", requirement: 10}, {task: "Strength", requirement: 15}]),
+    "Ancestor Shrine Keeper": new TaskRequirement([getTaskElement("Ancestor Shrine Keeper")], [{task: "Village Bailiff", requirement: 10}, {task: "Bargaining", requirement: 50}]),
+    "Spirit-Timber Ranger": new TaskRequirement([getTaskElement("Spirit-Timber Ranger")], [{task: "Meditation", requirement: 60}, {task: "Strength", requirement: 60}]),
+    "Ancient Grove Warden": new TaskRequirement([getTaskElement("Ancient Grove Warden")], [{task: "Spirit-Timber Ranger", requirement: 10}, {task: "Battle tactics", requirement: 120}]),
+    "Tide-Lock Harbormaster": new RebirthRequirement([getTaskElement("Tide-Lock Harbormaster")], [{realm: 1, stage: 5}, {task: "Bargaining", requirement: 150}]),
+    "Grand Canal Guildmaster": new TaskRequirement([getTaskElement("Grand Canal Guildmaster")], [{task: "Tide-Lock Harbormaster", requirement: 10}, {task: "Merchant", requirement: 60}]),
+    "Mist-Peak Pill Gatherer": new RebirthRequirement([getTaskElement("Mist-Peak Pill Gatherer")], [{realm: 2, stage: 4}, {task: "Mana control", requirement: 250}]),
+    "Cloudsea Envoy": new TaskRequirement([getTaskElement("Cloudsea Envoy")], [{task: "Mist-Peak Pill Gatherer", requirement: 10}, {task: "Mana control", requirement: 600}]),
+    "Imperial Decree Scribe": new RebirthRequirement([getTaskElement("Imperial Decree Scribe")], [{realm: 4, stage: 4}, {task: "Mana control", requirement: 1200}]),
+    "Celestial Court Chancellor": new TaskRequirement([getTaskElement("Celestial Court Chancellor")], [{task: "Imperial Decree Scribe", requirement: 10}, {task: "Concentration", requirement: 1200}]),
+
+    //Regional Paths
+    "Hearthstone Breathing": new TaskRequirement([getTaskElement("Hearthstone Breathing")], [{task: "Concentration", requirement: 25}, {task: "Meditation", requirement: 15}]),
+    "Village Craft Mastery": new TaskRequirement([getTaskElement("Village Craft Mastery")], [{task: "Hearthstone Breathing", requirement: 10}, {task: "Productivity", requirement: 35}]),
+    "Verdant Vitality Sutra": new TaskRequirement([getTaskElement("Verdant Vitality Sutra")], [{task: "Strength", requirement: 45}, {task: "Meditation", requirement: 45}]),
+    "Ancient Bark Body": new TaskRequirement([getTaskElement("Ancient Bark Body")], [{task: "Verdant Vitality Sutra", requirement: 10}, {task: "Muscle memory", requirement: 60}]),
+    "River-Tide Commerce": new TaskRequirement([getTaskElement("River-Tide Commerce")], [{task: "Bargaining", requirement: 120}, {task: "Productivity", requirement: 100}]),
+    "Confluence Vein Flow": new TaskRequirement([getTaskElement("Confluence Vein Flow")], [{task: "River-Tide Commerce", requirement: 10}, {task: "Mana control", requirement: 150}]),
+    "Cloudsea Array Resonance": new TaskRequirement([getTaskElement("Cloudsea Array Resonance")], [{task: "Mana control", requirement: 300}, {task: "Time warping", requirement: 30}]),
+    "Gale-Step Mirage": new TaskRequirement([getTaskElement("Gale-Step Mirage")], [{task: "Cloudsea Array Resonance", requirement: 10}, {task: "Battle tactics", requirement: 200}]),
+    "Imperial Sovereign Aura": new TaskRequirement([getTaskElement("Imperial Sovereign Aura")], [{task: "Meditation", requirement: 450}, {task: "Mana control", requirement: 600}]),
+    "Upper-Realm Longevity": new TaskRequirement([getTaskElement("Upper-Realm Longevity")], [{task: "Imperial Sovereign Aura", requirement: 10}, {task: "Immortality", requirement: 120}]),
+
     //Alchemy Misc (normal set 1)
     "Mortar & Pestle": new CoinRequirement([getItemElement("Mortar & Pestle")], [{requirement: gameData.itemData["Mortar & Pestle"].getExpense() * 50}]),
     "Copper Furnace": new CoinRequirement([getItemElement("Copper Furnace")], [{requirement: gameData.itemData["Copper Furnace"].getExpense() * 50}]),
@@ -5416,78 +6417,524 @@ async function initializeGame() {
     configureResponsiveSwitches()
     configureMajorEventDialog()
     configureSaveImport()
+    loadBreakthroughFxSetting()
+    configureDialogBackdropClicks()
+    configureFoundationDraggableDialogs()
     initializeMarket()
-    setTab(jobTabButton, "jobs")
+    const initialTab = window.__pendingTab && document.getElementById(window.__pendingTab) ? window.__pendingTab : "jobs"
+    window.__pendingTab = null
+    setTab(document.getElementById("jobTabButton"), initialTab)
     renderFoundation()
     renderHunting()
     renderInventory()
     renderMarketItems()
     renderLogs()
-    update()
+    updateUI()
+    configureInitialChronicleScroll()
     window.requestAnimationFrame(animateHuntProgress)
     setInterval(update, 1000 / updateSpeed)
     setInterval(saveGameData, 3000)
     setInterval(setSkillWithLowestMaxXp, 1000)
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && chronicleScrollOpen && chronicleScrollMode === "stats") {
+            closeChronicleScroll()
+        }
+    })
+}
+
+function configureDialogBackdropClicks() {
+    document.querySelectorAll("dialog").forEach(dialog => {
+        dialog.addEventListener("click", event => {
+            const dropdown = dialog.querySelector("#rebirthMoreDropdown")
+            if (dropdown?.open && !dropdown.contains(event.target)) {
+                dropdown.open = false
+            }
+            if (event.detail === 0) return
+            const rect = dialog.getBoundingClientRect()
+            const clickedOutside = event.clientX < rect.left
+                || event.clientX > rect.right
+                || event.clientY < rect.top
+                || event.clientY > rect.bottom
+            if (clickedOutside) {
+                dialog.close()
+            }
+        })
+    })
+}
+
+let selectedAchievementFilter = "all"
+
+const milestoneAchievements = [
+    {
+        id: "realm_qi",
+        category: "realm",
+        icon: "fa-seedling",
+        title: "Qi Initiated",
+        desc: "Reach the Qi Gathering realm.",
+        check: () => gameData.realmIndex >= 0,
+        progress: () => ({current: Math.min(1, gameData.realmIndex + 1), target: 1}),
+    },
+    {
+        id: "realm_foundation",
+        category: "realm",
+        icon: "fa-sun",
+        title: "Foundation Master",
+        desc: "Reach the Foundation realm.",
+        check: () => gameData.realmIndex >= 1,
+        progress: () => ({current: Math.min(1, gameData.realmIndex), target: 1}),
+    },
+    {
+        id: "realm_core",
+        category: "realm",
+        icon: "fa-circle-dot",
+        title: "Golden Core Adept",
+        desc: "Reach the Golden Core realm.",
+        check: () => gameData.realmIndex >= 2,
+        progress: () => ({current: Math.min(2, gameData.realmIndex), target: 2}),
+    },
+    {
+        id: "realm_nascent",
+        category: "realm",
+        icon: "fa-bolt",
+        title: "Nascent Soul Lord",
+        desc: "Reach the Nascent Soul realm.",
+        check: () => gameData.realmIndex >= 3,
+        progress: () => ({current: Math.min(3, gameData.realmIndex), target: 3}),
+    },
+    {
+        id: "realm_severing",
+        category: "realm",
+        icon: "fa-mountain-sun",
+        title: "Spirit Severing",
+        desc: "Reach the Spirit Severing realm.",
+        check: () => gameData.realmIndex >= 4,
+        progress: () => ({current: Math.min(4, gameData.realmIndex), target: 4}),
+    },
+    {
+        id: "realm_dao",
+        category: "realm",
+        icon: "fa-torii-gate",
+        title: "Dao Realizer",
+        desc: "Reach the Dao realm.",
+        check: () => gameData.realmIndex >= 5,
+        progress: () => ({current: Math.min(5, gameData.realmIndex), target: 5}),
+    },
+    {
+        id: "realm_immortal",
+        category: "realm",
+        icon: "fa-sun",
+        title: "True Immortal",
+        desc: "Reach the Immortal realm.",
+        check: () => gameData.realmIndex >= 6,
+        progress: () => ({current: Math.min(6, gameData.realmIndex), target: 6}),
+    },
+
+    {
+        id: "ss_10k",
+        category: "wealth",
+        icon: "fa-gem",
+        title: "Mortal Savings",
+        desc: () => `Hold ${format(10000)} spirit stones.`,
+        check: () => gameData.coins >= 10000,
+        progress: () => ({current: gameData.coins, target: 10000}),
+    },
+    {
+        id: "ss_1m",
+        category: "wealth",
+        icon: "fa-gem",
+        title: "Treasury Owner",
+        desc: () => `Hold ${format(1000000)} spirit stones.`,
+        check: () => gameData.coins >= 1000000,
+        progress: () => ({current: gameData.coins, target: 1000000}),
+    },
+    {
+        id: "ss_1b",
+        category: "wealth",
+        icon: "fa-gem",
+        title: "Sect Tycoon",
+        desc: () => `Hold ${format(1000000000)} spirit stones.`,
+        check: () => gameData.coins >= 1000000000,
+        progress: () => ({current: gameData.coins, target: 1000000000}),
+    },
+    {
+        id: "ss_1t",
+        category: "wealth",
+        icon: "fa-gem",
+        title: "Heavenly Magnate",
+        desc: () => `Hold ${format(1000000000000)} spirit stones.`,
+        check: () => gameData.coins >= 1000000000000,
+        progress: () => ({current: gameData.coins, target: 1000000000000}),
+    },
+    {
+        id: "ss_1q",
+        category: "wealth",
+        icon: "fa-gem",
+        title: "Dao Sovereign Wealth",
+        desc: () => `Hold ${format(1000000000000000)} spirit stones.`,
+        check: () => gameData.coins >= 1000000000000000,
+        progress: () => ({current: gameData.coins, target: 1000000000000000}),
+    },
+
+    {
+        id: "hunt_10",
+        category: "hunt",
+        icon: "fa-paw",
+        title: "Beast Hunter",
+        desc: "Defeat 10 hunt beasts.",
+        check: () => (gameData.huntCount || 0) >= 10,
+        progress: () => ({current: gameData.huntCount || 0, target: 10}),
+    },
+    {
+        id: "boss_jadewood",
+        category: "hunt",
+        icon: "fa-tree",
+        title: "Forest Subduer",
+        desc: "Slay 4 Jade Marsh Serpents.",
+        check: () => getEnemyDefeatCount("Jade Marsh Serpent") >= 4,
+        progress: () => ({current: getEnemyDefeatCount("Jade Marsh Serpent"), target: 4}),
+    },
+    {
+        id: "boss_river",
+        category: "hunt",
+        icon: "fa-water",
+        title: "River Serpent Lord",
+        desc: "Slay 3 Azure Drakes.",
+        check: () => getEnemyDefeatCount("Azure Drake") >= 3,
+        progress: () => ({current: getEnemyDefeatCount("Azure Drake"), target: 3}),
+    },
+    {
+        id: "boss_cloudveil",
+        category: "hunt",
+        icon: "fa-dragon",
+        title: "Summit Sovereign",
+        desc: "Slay 3 Thunder Rocs.",
+        check: () => getEnemyDefeatCount("Thunder Roc") >= 3,
+        progress: () => ({current: getEnemyDefeatCount("Thunder Roc"), target: 3}),
+    },
+    {
+        id: "boss_capital",
+        category: "hunt",
+        icon: "fa-shield-halved",
+        title: "Imperial Champion",
+        desc: "Slay 2 World-Eater Wyrms.",
+        check: () => getEnemyDefeatCount("World-Eater Wyrm") >= 2,
+        progress: () => ({current: getEnemyDefeatCount("World-Eater Wyrm"), target: 2}),
+    },
+    {
+        id: "boss_patriarch",
+        category: "hunt",
+        icon: "fa-user-ninja",
+        title: "Ashen Slayer",
+        desc: "Defeat the Ashen Dao Patriarch.",
+        check: () => gameData.bossDefeated === true,
+        progress: () => ({current: gameData.bossDefeated ? 1 : 0, target: 1}),
+    },
+]
+
+function getAchievementDesc(ach) {
+    return typeof ach.desc === "function" ? ach.desc() : ach.desc
+}
+
+function setAchievementFilter(filter) {
+    if (!["all", "realm", "wealth", "hunt"].includes(filter)) return
+    selectedAchievementFilter = filter
+    renderAchievements()
+}
+
+function checkAchievements() {
+    if (!Array.isArray(gameData.achievements)) gameData.achievements = []
+    let newlyUnlocked = false
+    milestoneAchievements.forEach(ach => {
+        if (!gameData.achievements.includes(ach.id)) {
+            try {
+                if (ach.check()) {
+                    gameData.achievements.push(ach.id)
+                    newlyUnlocked = true
+                    addStoryEntry(`Achievement Unlocked: ${ach.title} — ${getAchievementDesc(ach)}`, true, "event")
+                    showToast(`Achievement Unlocked: ${ach.title}`)
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
+    })
+    if (newlyUnlocked && document.getElementById("ascensionDialog")?.open) {
+        updateRebirthPanel()
+        saveGameData()
+    }
+}
+
+function renderAchievements() {
+    if (!Array.isArray(gameData.achievements)) gameData.achievements = []
+    const grid = document.getElementById("achievementsGrid")
+    const summary = document.getElementById("rebirthAchievementsSummary")
+    const fill = document.getElementById("achievementsProgressFill")
+    if (!grid) return
+
+    const totalCount = milestoneAchievements.length
+    const unlockedCount = milestoneAchievements.filter(ach => gameData.achievements.includes(ach.id)).length
+    if (summary) {
+        summary.textContent = `${format(unlockedCount)} / ${format(totalCount)}`
+        summary.classList.toggle("all-complete", unlockedCount >= totalCount && totalCount > 0)
+    }
+    if (fill) {
+        const pct = totalCount > 0 ? Math.min(100, Math.round((unlockedCount / totalCount) * 100)) : 0
+        fill.style.width = `${pct}%`
+    }
+
+    document.querySelectorAll(".achievements-filter-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.achFilter === selectedAchievementFilter)
+    })
+
+    const filtered = selectedAchievementFilter === "all"
+        ? milestoneAchievements
+        : milestoneAchievements.filter(ach => ach.category === selectedAchievementFilter)
+
+    grid.replaceChildren()
+    filtered.forEach(ach => {
+        const unlocked = gameData.achievements.includes(ach.id)
+        const card = document.createElement("article")
+        card.className = `achievement-card${unlocked ? " unlocked" : " locked"}`
+
+        const emblem = document.createElement("div")
+        emblem.className = `achievement-emblem cat-${ach.category}`
+        emblem.setAttribute("aria-hidden", "true")
+        const icon = document.createElement("i")
+        icon.className = `fa-solid ${unlocked ? ach.icon : "fa-lock"}`
+        emblem.appendChild(icon)
+
+        const body = document.createElement("div")
+        body.className = "achievement-body"
+
+        const top = document.createElement("div")
+        top.className = "achievement-top"
+        const title = document.createElement("h4")
+        title.textContent = ach.title
+        const mark = document.createElement("span")
+        mark.className = `achievement-mark ${unlocked ? "done" : "locked"}`
+        mark.setAttribute("aria-label", unlocked ? "Completed" : "Locked")
+        mark.textContent = unlocked ? "✓" : "·"
+        top.append(title, mark)
+
+        const desc = document.createElement("p")
+        desc.textContent = getAchievementDesc(ach)
+
+        body.append(top, desc)
+
+        if (!unlocked && typeof ach.progress === "function") {
+            const {current, target} = ach.progress()
+            const safeTarget = Math.max(1, target)
+            const clampedCurrent = Math.max(0, Math.min(safeTarget, current))
+            const progressWrap = document.createElement("div")
+            progressWrap.className = "achievement-progress"
+            const track = document.createElement("div")
+            track.className = "achievement-progress-track"
+            const bar = document.createElement("span")
+            bar.className = "achievement-progress-fill"
+            bar.style.width = `${Math.min(100, (clampedCurrent / safeTarget) * 100)}%`
+            track.appendChild(bar)
+            const label = document.createElement("span")
+            label.className = "achievement-progress-label"
+            label.textContent = `${format(Math.floor(clampedCurrent))} / ${format(safeTarget)}`
+            progressWrap.append(track, label)
+            body.appendChild(progressWrap)
+        }
+
+        card.append(emblem, body)
+        grid.appendChild(card)
+    })
 }
 
 let activeFoundationPartId = null
+let foundationCloseListenerBound = false
+let isFoundationDialogDragging = false
+let lastFoundationRenderKey = ""
+let lastFoundationDialogKey = ""
+
+function resetFoundationDialogDrag(dialog) {
+    if (!dialog) return
+    dialog._dragOffset = {dx: 0, dy: 0}
+    dialog._hasDragOffset = false
+    dialog.style.transform = ""
+    dialog.classList.remove("is-dragging")
+}
+
+function makeFoundationDialogDraggable(dialog, handle) {
+    if (!dialog || !handle || handle.dataset.dragBound === "1") return
+    handle.dataset.dragBound = "1"
+    dialog._dragOffset = {dx: 0, dy: 0}
+    dialog._hasDragOffset = false
+    let dragState = null
+    let rafId = null
+    let pendingDx = 0
+    let pendingDy = 0
+
+    const flushTransform = () => {
+        rafId = null
+        dialog.style.transform = `translate3d(${pendingDx}px, ${pendingDy}px, 0)`
+    }
+
+    handle.addEventListener("pointerdown", event => {
+        if (event.button !== 0 && event.pointerType === "mouse") return
+        if (event.target.closest?.("button, a, input, select, textarea")) return
+        // Read layout ONCE at drag start so pointermove stays strictly reflow-free on the GPU compositor.
+        const zoom = currentUiZoom || 1
+        const rect = dialog.getBoundingClientRect()
+        const originOffset = dialog._dragOffset || {dx: 0, dy: 0}
+        const baseLeft = rect.left / zoom - originOffset.dx
+        const baseTop = rect.top / zoom - originOffset.dy
+        const width = rect.width / zoom
+        const height = rect.height / zoom
+        const margin = 12
+        const viewportWidth = window.innerWidth / zoom
+        const viewportHeight = window.innerHeight / zoom
+        dragState = {
+            pointerId: event.pointerId,
+            zoom,
+            startX: event.clientX / zoom,
+            startY: event.clientY / zoom,
+            originDx: originOffset.dx,
+            originDy: originOffset.dy,
+            minDx: margin - baseLeft,
+            maxDx: Math.max(margin - baseLeft, viewportWidth - width - margin - baseLeft),
+            minDy: margin - baseTop,
+            maxDy: Math.max(margin - baseTop, viewportHeight - height - margin - baseTop),
+        }
+        pendingDx = originOffset.dx
+        pendingDy = originOffset.dy
+        dialog.classList.add("is-dragging")
+        isFoundationDialogDragging = true
+        document.body.classList.add("foundation-dragging")
+        handle.setPointerCapture?.(event.pointerId)
+        event.preventDefault()
+    })
+
+    handle.addEventListener("pointermove", event => {
+        if (!dragState || event.pointerId !== dragState.pointerId) return
+        const {zoom, startX, startY, originDx, originDy, minDx, maxDx, minDy, maxDy} = dragState
+        const rawDx = originDx + (event.clientX / zoom - startX)
+        const rawDy = originDy + (event.clientY / zoom - startY)
+        pendingDx = Math.max(minDx, Math.min(rawDx, maxDx))
+        pendingDy = Math.max(minDy, Math.min(rawDy, maxDy))
+        dialog._dragOffset = {dx: pendingDx, dy: pendingDy}
+        dialog._hasDragOffset = pendingDx !== 0 || pendingDy !== 0
+        if (!rafId) {
+            rafId = window.requestAnimationFrame(flushTransform)
+        }
+    })
+
+    const endDrag = event => {
+        if (!dragState || (event.pointerId !== undefined && event.pointerId !== dragState.pointerId)) return
+        if (rafId) {
+            window.cancelAnimationFrame(rafId)
+            rafId = null
+            dialog.style.transform = `translate3d(${pendingDx}px, ${pendingDy}px, 0)`
+        }
+        dragState = null
+        dialog.classList.remove("is-dragging")
+        isFoundationDialogDragging = false
+        document.body.classList.remove("foundation-dragging")
+    }
+    handle.addEventListener("pointerup", endDrag)
+    handle.addEventListener("pointercancel", endDrag)
+}
+
+function configureFoundationDraggableDialogs() {
+    const partDialog = document.getElementById("foundationPartDialog")
+    const partHandle = partDialog?.querySelector(".foundation-dialog-head")
+    makeFoundationDialogDraggable(partDialog, partHandle)
+
+    const detailsDialog = document.getElementById("foundationDetailsDialog")
+    const detailsHandle = document.getElementById("foundationDetailsTitle")
+    makeFoundationDialogDraggable(detailsDialog, detailsHandle)
+}
+
+function setFoundationSelectedPart(partId) {
+    const wrap = document.getElementById("foundationDiagramWrap")
+    if (!wrap) return
+    if (partId) {
+        wrap.setAttribute("data-selected", partId)
+    } else {
+        wrap.removeAttribute("data-selected")
+    }
+}
 
 function getFoundationPartEffectLines(partId) {
     const f = getFoundationEffects()
     if (partId === "skin") {
         return [
             {label: "Strength:", value: `+${format(f.skinStrength)}`},
-            {label: "Practice multiplier:", value: `+${Math.round(f.skinPractice * 100)}% (compounded)`},
+            {label: "Practice multiplier:", value: `+${format(Math.round(f.skinPractice * 100))}% (compounded)`},
         ]
     }
     if (partId === "bone") {
+        const jobPct = f.boneJobBonus * 100
         return [
             {label: "Vitality:", value: `+${format(f.boneVitality)}`},
             {label: "Strength:", value: `+${format(f.boneStrength)}`},
-            {label: "Job XP & Income:", value: `+${(f.boneJobBonus * 100).toFixed(1)}% (compounded)`},
+            {label: "Job XP & Income:", value: `+${jobPct >= 1000 ? format(jobPct) : jobPct.toFixed(1)}% (compounded)`},
         ]
     }
     if (partId === "organs") {
         return [
-            {label: "Vitality:", value: `+${Math.round(f.organsVitalityPct * 100)}% (compounded)`},
-            {label: "Max lifespan:", value: `+${Math.round(f.organsLifespanPct * 100)}%`},
+            {label: "Vitality:", value: `+${format(Math.round(f.organsVitalityPct * 100))}% (compounded)`},
+            {label: "Max lifespan:", value: `+${format(Math.round(f.organsLifespanPct * 100))}%`},
         ]
     }
     return [
-        {label: "Practice multiplier:", value: `+${Math.round(f.dantianPractice * 100)}% (compounded)`},
+        {label: "Practice multiplier:", value: `+${format(Math.round(f.dantianPractice * 100))}% (compounded)`},
         {label: "Base Qi/day:", value: `+${format(Math.round(f.dantianQiPerDay))}`},
-        {label: "Epiphany:", value: `+${Math.round(f.dantianEpiphany * 100)}% (compounded)`},
-        {label: "Demonic Qi/day:", value: `+${f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`},
+        {label: "Epiphany:", value: `+${format(Math.round(f.dantianEpiphany * 100))}% (compounded)`},
+        {label: "Demonic Qi/day:", value: `+${f.dantianDemonicQiPerDay >= 1000 ? format(f.dantianDemonicQiPerDay) : f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`},
     ]
 }
 
 function renderFoundation() {
     const rarity = getFoundationRarity()
+    const rarityRank = Math.max(0, Math.min(6, rarity.rank ?? 0))
+    const f = gameData.foundation || {}
+    const renderKey = `${rarityRank}|${f.skin || 0}|${f.bone || 0}|${f.organs || 0}|${f.dantian || 0}`
+    if (renderKey === lastFoundationRenderKey) return
+    lastFoundationRenderKey = renderKey
+
+    const svg = document.getElementById("foundationSvg")
+    if (svg) svg.setAttribute("data-rarity", String(rarityRank))
+
     const badge = document.getElementById("foundationRarityBadge")
     if (badge) {
         badge.textContent = `${rarity.name} · ${rarity.multiplier}x`
-        badge.style.color = rarity.color
-        badge.style.borderColor = rarity.color
+        badge.style.color = "#f0dfb1"
+        badge.style.borderColor = "rgba(215, 183, 106, 0.52)"
     }
     const {totalTiers, maxTotal} = getFoundationMasteryProgress()
     const summary = document.getElementById("foundationSummaryText")
     if (summary) {
         summary.textContent = `Tier ${totalTiers} / ${maxTotal} total`
     }
-    const f = gameData.foundation || {}
     foundationPartData.forEach(part => {
         const tier = f[part.id] || 0
+        const tierStyle = getFoundationTierStyle(tier)
         const capId = part.id.charAt(0).toUpperCase() + part.id.slice(1)
         const layer = document.getElementById(`foundationLayer${capId}`)
-        if (layer) layer.style.color = rarity.color
+        if (layer) layer.style.color = tierStyle.color
+        if (part.id === "dantian") {
+            const innerStop = document.getElementById("dantianGlowInner")
+            const midStop = document.getElementById("dantianGlowMid")
+            const outerStop = document.getElementById("dantianGlowOuter")
+            const coreOrb = document.getElementById("dantianCoreOrb")
+            if (innerStop) innerStop.setAttribute("stop-color", tierStyle.color)
+            if (midStop) midStop.setAttribute("stop-color", tierStyle.color)
+            if (outerStop) outerStop.setAttribute("stop-color", tierStyle.color)
+            if (coreOrb) coreOrb.setAttribute("fill", tierStyle.color)
+        }
         const line = document.getElementById(`foundationLine${capId}`)
-        if (line) line.setAttribute("stroke", rarity.color)
+        if (line) line.setAttribute("stroke", tierStyle.color)
         const dot = document.getElementById(`foundationDot${capId}`)
-        if (dot) dot.setAttribute("fill", rarity.color)
+        if (dot) dot.setAttribute("fill", tierStyle.color)
         const labelBtn = document.getElementById(`foundationLabel${capId}`)
         if (labelBtn) {
-            labelBtn.style.color = rarity.color
-            labelBtn.style.borderColor = rarity.color
+            labelBtn.style.color = tierStyle.color
+            labelBtn.style.borderColor = tierStyle.color
             const tierSpan = labelBtn.querySelector(".foundation-label-tier")
             if (tierSpan) tierSpan.textContent = `${tier}/${maxFoundationTier}`
         }
@@ -5499,18 +6946,25 @@ function populateFoundationDialog(partId) {
     if (!part) return
     const rarity = getFoundationRarity()
     const currentTier = gameData.foundation?.[partId] || 0
+    const tierStyle = getFoundationTierStyle(currentTier)
     const isMax = currentTier >= maxFoundationTier
     const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier)
     const canAffordQi = gameData.qi >= qiCost
     const canAffordDemonic = gameData.evil >= demonicQiCost
+    const breaksealUnlocked = isBreaksealUnlocked()
+    const dialogKey = `${partId}|${rarity.rank ?? 0}|${currentTier}|${canAffordQi ? 1 : 0}|${canAffordDemonic ? 1 : 0}|${breaksealUnlocked ? 1 : 0}`
+    if (dialogKey === lastFoundationDialogKey) return
+    lastFoundationDialogKey = dialogKey
 
     document.getElementById("foundationPartTitle").textContent = part.name
     const rarityEl = document.getElementById("foundationPartRarity")
     rarityEl.textContent = `${rarity.name} · ${rarity.multiplier}x`
-    rarityEl.style.color = rarity.color
-    rarityEl.style.borderColor = rarity.color
+    rarityEl.style.color = "#f0dfb1"
+    rarityEl.style.borderColor = "rgba(215, 183, 106, 0.52)"
     document.getElementById("foundationPartDesc").textContent = part.description
-    document.getElementById("foundationPartTier").textContent = `Tier ${currentTier} / ${maxFoundationTier}`
+    const tierEl = document.getElementById("foundationPartTier")
+    tierEl.textContent = `Tier ${currentTier} / ${maxFoundationTier} · ${tierStyle.name}`
+    tierEl.style.color = tierStyle.color
 
     const effectLines = getFoundationPartEffectLines(partId)
     const costText = isMax
@@ -5563,19 +7017,34 @@ function populateFoundationDialog(partId) {
 
 function openFoundationPart(partId, button, forceOpen = false) {
     const partDialog = document.getElementById("foundationPartDialog")
-    if (forceOpen && partDialog?.open && activeFoundationPartId === partId) {
+    if (!partDialog) return
+    if (forceOpen && partDialog.open && activeFoundationPartId === partId) {
         return
+    }
+    const detailsDialog = document.getElementById("foundationDetailsDialog")
+    if (detailsDialog?.open) detailsDialog.close()
+    if (!foundationCloseListenerBound) {
+        partDialog.addEventListener("close", () => {
+            if (detailsDialog?.open) detailsDialog.close()
+            resetFoundationDialogDrag(partDialog)
+            resetFoundationDialogDrag(detailsDialog)
+            activeFoundationPartId = null
+            setFoundationSelectedPart(null)
+        })
+        foundationCloseListenerBound = true
     }
     activeFoundationPartId = partId
     populateFoundationDialog(partId)
-    const detailsDialog = document.getElementById("foundationDetailsDialog")
-    if (detailsDialog?.open) detailsDialog.close()
     const part = foundationPartData.find(candidate => candidate.id === partId)
     const preferredSide = part?.side === "left" ? "right" : "left"
-    partDialog.addEventListener("close", () => {
-        if (detailsDialog?.open) detailsDialog.close()
-    }, {once: true})
     toggleAnchoredInfo(button, partDialog, preferredSide)
+    if (partDialog.open) {
+        activeFoundationPartId = partId
+        setFoundationSelectedPart(partId)
+    } else {
+        activeFoundationPartId = null
+        setFoundationSelectedPart(null)
+    }
 }
 
 function toggleFoundationDetails(button, partName) {
@@ -5592,6 +7061,7 @@ function toggleFoundationDetails(button, partName) {
     dialog.style.bottom = "auto"
     dialog.style.left = "12px"
     dialog.style.top = "12px"
+    resetFoundationDialogDrag(dialog)
     dialog.show()
     const triggerRect = button.getBoundingClientRect()
     const dialogRect = dialog.getBoundingClientRect()
@@ -5613,9 +7083,11 @@ function toggleFoundationDetails(button, partName) {
     button.setAttribute("aria-expanded", "true")
     const onOutside = event => {
         if (event.target === button || button.contains?.(event.target)) return
+        if (event.target.closest?.("#foundationPartDialog")) return
         if (!dialog.contains(event.target)) dialog.close()
     }
     dialog.addEventListener("close", () => {
+        resetFoundationDialogDrag(dialog)
         button.setAttribute("aria-expanded", "false")
         document.removeEventListener("pointerdown", onOutside)
     }, {once: true})
@@ -5655,12 +7127,16 @@ function upgradeFoundationPart(partId) {
 
 const MONK_READY_IMG = "assets/images/monk_player_ready.png"
 const MONK_STRIKE_IMG = "assets/images/monk_player_strike.png"
+const MONK_KICK_IMG = "assets/images/monk_player_kick.png"
+const MONK_MUDRA_IMG = "assets/images/monk_player_mudra.png"
 const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.png"
 const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.png"
+const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.png"
+const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.png"
 const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
-const BOSS_BASE_MAX_HP = 240000
-const BOSS_BASE_ATTACK = 18000
-const BOSS_BASE_DEFENSE = 0.12
+const BOSS_BASE_MAX_HP = 1125000
+const BOSS_BASE_ATTACK = 42000
+const BOSS_BASE_DEFENSE = 0.18
 
 const monkBattleArts = [
     {
@@ -5668,17 +7144,33 @@ const monkBattleArts = [
         name: "Quiet Mountain Palm",
         tag: "Foundation Strike",
         description: "Body-hardened palm thrust granting 25% Qi Guard for the next blow.",
-        vfx: "vfx-burst-jade",
+        poseSrc: MONK_STRIKE_IMG,
+        anim: "anim-player-lunge",
+        fx: "fx-shield",
         multiplier: 1.0,
         guardBonus: 0.25,
+    },
+    {
+        id: "jade-flying-kick",
+        name: "Jade-Arc Flying Kick",
+        tag: "Aerial Combo",
+        description: "Leaps diagonally for 2 sweeping kicks (0.62x each) and +10% extra Dao Momentum.",
+        poseSrc: MONK_KICK_IMG,
+        anim: "anim-player-leap",
+        fx: "fx-slam",
+        hits: 2,
+        multiplier: 0.62,
+        bonusMomentum: 10,
     },
     {
         id: "lotus-breath",
         name: "Lotus Breath Recovery",
         tag: "Dao Breathing",
-        description: "Draws inner Dantian Qi to restore 9% Max HP with a 0.45x counter wave.",
-        vfx: "vfx-burst-jade",
-        multiplier: 0.45,
+        description: "Forms a prayer mudra to restore 9% Max HP with a 0.48x spirit shockwave.",
+        poseSrc: MONK_MUDRA_IMG,
+        anim: "anim-guard-pulse",
+        fx: "fx-shield",
+        multiplier: 0.48,
         healPct: 0.09,
     },
     {
@@ -5686,16 +7178,32 @@ const monkBattleArts = [
         name: "Burning Youth Ink-Sweep",
         tag: "Dual-Qi Multi-Hit",
         description: "Unleashes 3 sweeping ink-and-demonic-Qi arcs (0.52x each).",
+        poseSrc: MONK_STRIKE_IMG,
+        anim: "anim-player-lunge",
         vfx: "vfx-burst-crimson",
         hits: 3,
         multiplier: 0.52,
     },
     {
+        id: "sword-mudra-barrage",
+        name: "Spirit-Bead Sword Mudra",
+        tag: "4-Needle Barrage",
+        description: "Sends 4 luminous Qi needles orbiting your rosary (+20% crit, 0.34x each).",
+        poseSrc: MONK_MUDRA_IMG,
+        anim: "anim-guard-pulse",
+        fx: "fx-beads",
+        hits: 4,
+        multiplier: 0.34,
+        bonusCrit: 0.2,
+    },
+    {
         id: "earth-shaker",
         name: "Earth-Shaker Meridian Stomp",
         tag: "Armor Shatter",
-        description: "Pierces Patriarch defense and shatters 15% guard for 2 turns (1.25x).",
-        vfx: "vfx-burst-gold",
+        description: "Vaulting stomp that pierces defense and shatters 15% guard for 2 turns (1.25x).",
+        poseSrc: MONK_KICK_IMG,
+        anim: "anim-player-leap",
+        fx: "fx-slam",
         multiplier: 1.25,
         pierce: true,
         shatterTurns: 2,
@@ -5704,18 +7212,46 @@ const monkBattleArts = [
         id: "void-finger",
         name: "Void Needle Finger",
         tag: "Insight Precision",
-        description: "Focused Qi beam with elevated critical chance scaled from Insight (1.15x).",
-        vfx: "vfx-burst-jade",
+        description: "Two-finger sword seal with elevated critical chance scaled from Insight (1.15x).",
+        poseSrc: MONK_MUDRA_IMG,
+        anim: "anim-player-lunge",
+        fx: "fx-beads",
         multiplier: 1.15,
         bonusCrit: 0.35,
+    },
+    {
+        id: "crimson-counter",
+        name: "Crimson-Ashen Counter Palm",
+        tag: "Meridian Siphon",
+        description: "Channels Dantian heat into a 1.08x palm strike, absorbing 22% damage as HP.",
+        poseSrc: MONK_STRIKE_IMG,
+        anim: "anim-player-lunge",
+        fx: "fx-siphon",
+        multiplier: 1.08,
+        lifesteal: 0.22,
+    },
+    {
+        id: "sky-whirlwind-kick",
+        name: "Sky-Stepping Whirlwind Kick",
+        tag: "Qi Breakthrough",
+        description: "High ink-wind kick piercing Patriarch armor (1.32x) with +15% Qi Guard.",
+        poseSrc: MONK_KICK_IMG,
+        anim: "anim-player-leap",
+        vfx: "vfx-burst-obsidian",
+        multiplier: 1.32,
+        pierce: true,
+        guardBonus: 0.15,
     },
     {
         id: "nine-bead-severance",
         name: "Nine-Bead Dao Severance",
         tag: "100% Momentum Ultimate",
-        description: "Channels full Dao Momentum into a guaranteed-crit gold-ink slash (2.35x).",
+        description: "Channels full Dao Momentum into a guaranteed-crit gold-ink slash (2.40x).",
+        poseSrc: MONK_STRIKE_IMG,
+        anim: "anim-player-leap",
         vfx: "vfx-burst-gold",
-        multiplier: 2.35,
+        fx: "fx-cleave",
+        multiplier: 2.40,
         pierce: true,
         guaranteedCrit: true,
         ultimate: true,
@@ -5728,6 +7264,8 @@ const patriarchBattleArts = [
         name: "Ashen Kasaya Sweep",
         tag: "Monk Sleeve Wave",
         description: "Wide monastic sleeve strike rippling with ash-gray Qi (0.95x).",
+        poseSrc: BOSS_STRIKE_IMG,
+        anim: "anim-enemy-lunge",
         vfx: "vfx-burst-crimson",
         multiplier: 0.95,
     },
@@ -5736,16 +7274,31 @@ const patriarchBattleArts = [
         name: "Shattered Prayer-Bead Barrage",
         tag: "3-Bead Flurry",
         description: "Launches 3 orbiting obsidian prayer beads (0.38x each, dodged per bead).",
-        vfx: "vfx-burst-gold",
+        poseSrc: BOSS_CHAINS_IMG,
+        anim: "anim-enemy-barrage",
+        fx: "fx-beads",
         hits: 3,
         multiplier: 0.38,
+    },
+    {
+        id: "thousand-ash-stamp",
+        name: "Thousand-Ash Stamp",
+        tag: "Sealing Crush",
+        description: "Descends from above with a heavy armor-piercing seal slam (1.24x).",
+        poseSrc: BOSS_ULT_IMG,
+        anim: "anim-enemy-descend",
+        fx: "fx-slam",
+        multiplier: 1.24,
+        pierce: true,
     },
     {
         id: "still-water",
         name: "Still-Water Iron Body",
         tag: "Patriarch Guard",
         description: "Hardens ink aura (+18% defense for 1 turn) with a 0.65x shockwave.",
-        vfx: "vfx-burst-jade",
+        poseSrc: BOSS_CHAINS_IMG,
+        anim: "anim-guard-pulse",
+        fx: "fx-shield",
         multiplier: 0.65,
         bossGuardTurns: 1,
     },
@@ -5754,7 +7307,9 @@ const patriarchBattleArts = [
         name: "Reverse Meridian Palm",
         tag: "Qi Siphon",
         description: "Strikes player meridians (1.05x) and restores 25% of damage as Boss HP.",
-        vfx: "vfx-burst-crimson",
+        poseSrc: BOSS_STRIKE_IMG,
+        anim: "anim-enemy-lunge",
+        fx: "fx-siphon",
         multiplier: 1.05,
         lifesteal: 0.25,
     },
@@ -5763,17 +7318,54 @@ const patriarchBattleArts = [
         name: "Crimson Seal Chains",
         tag: "Binding Pressure",
         description: "Summons crimson seal rings (1.15x piercing) and empowers his next art +30%.",
-        vfx: "vfx-burst-crimson",
+        poseSrc: BOSS_CHAINS_IMG,
+        anim: "anim-enemy-chains",
+        fx: "fx-chains",
         multiplier: 1.15,
         pierce: true,
         empowerNext: true,
+    },
+    {
+        id: "void-palm-echoes",
+        name: "Void Ink Palm Echoes",
+        tag: "Twin Afterimages",
+        description: "Two rapid ink-palm afterimages striking consecutively (0.64x each).",
+        poseSrc: BOSS_STRIKE_IMG,
+        anim: "anim-enemy-echo",
+        vfx: "vfx-burst-obsidian",
+        hits: 2,
+        multiplier: 0.64,
+    },
+    {
+        id: "ninefold-prayer-orbit",
+        name: "Ninefold Prayer Orbit",
+        tag: "4-Bead Tempest",
+        description: "Spins black rosary beads outward in a 4-strike whirlwind (0.31x each).",
+        poseSrc: BOSS_CHAINS_IMG,
+        anim: "anim-enemy-barrage",
+        fx: "fx-beads",
+        hits: 4,
+        multiplier: 0.31,
+    },
+    {
+        id: "soul-rending-gaze",
+        name: "Soul-Rending Gaze",
+        tag: "Momentum Drain",
+        description: "Pressures your Dantian (1.08x) and scatters 20% of your Dao Momentum.",
+        poseSrc: BOSS_ULT_IMG,
+        anim: "anim-enemy-descend",
+        fx: "fx-siphon",
+        multiplier: 1.08,
+        drainMomentum: 20,
     },
     {
         id: "heaven-splitting-brush",
         name: "Heaven-Splitting Silent Brush",
         tag: "Phase II Telegraphed Ult",
         description: "Below 55% HP, pauses 1 turn to gather Heaven & Ash before a 2.10x vertical cleave.",
-        vfx: "vfx-burst-gold",
+        poseSrc: BOSS_ULT_IMG,
+        anim: "anim-enemy-ult",
+        fx: "fx-cleave",
         multiplier: 2.10,
         pierce: true,
         ultimate: true,
@@ -5854,6 +7446,7 @@ function toggleWorldMap(targetMap = null) {
         if (mobileDossier?.open) mobileDossier.close()
     }
     gameData.activeWorldMap = nextMap
+    enforceRegionalTaskConstraints(nextMap === "sanctum")
     const cityActions = document.getElementById("cityActions")
     if (cityActions) cityActions.open = false
     addStoryEntry(nextMap === "sanctum"
@@ -6092,7 +7685,11 @@ function scheduleNextBossTurn(delayMs = null) {
     bossBattleTimer = setTimeout(stepBossBattleTurn, baseDelay)
 }
 
+const battlePoseTimeouts = new Map()
+
 function resetBattleVisuals() {
+    battlePoseTimeouts.forEach(timerId => clearTimeout(timerId))
+    battlePoseTimeouts.clear()
     const playerSprite = document.getElementById("playerBattleSprite")
     const bossSprite = document.getElementById("bossBattleSprite")
     if (playerSprite) {
@@ -6107,26 +7704,60 @@ function resetBattleVisuals() {
     const bVfx = document.getElementById("bossVfxOverlay")
     if (pVfx) pVfx.className = "battle-vfx-img"
     if (bVfx) bVfx.className = "battle-vfx-img"
+    const pFx = document.getElementById("playerVfxFx")
+    const bFx = document.getElementById("bossVfxFx")
+    if (pFx) pFx.className = "battle-fx-layer"
+    if (bFx) bFx.className = "battle-fx-layer"
 }
 
 function triggerBattleAnimation(spriteId, animClass, strikeSrc = null, readySrc = null) {
     const el = document.getElementById(spriteId)
     if (!el) return
+    if (battlePoseTimeouts.has(spriteId)) {
+        clearTimeout(battlePoseTimeouts.get(spriteId))
+        battlePoseTimeouts.delete(spriteId)
+    }
     if (strikeSrc) el.src = strikeSrc
-    el.classList.remove("anim-player-lunge", "anim-enemy-lunge", "anim-hit-shake", "anim-guard-pulse")
+    el.classList.remove(
+        "anim-player-lunge",
+        "anim-player-leap",
+        "anim-enemy-lunge",
+        "anim-enemy-descend",
+        "anim-enemy-barrage",
+        "anim-enemy-chains",
+        "anim-enemy-echo",
+        "anim-enemy-ult",
+        "anim-hit-shake",
+        "anim-guard-pulse",
+    )
     void el.offsetWidth
     el.classList.add(animClass)
-    setTimeout(() => {
-        if (readySrc && el) el.src = readySrc
-    }, bossBattleSpeed === 2 ? 320 : 520)
+    if (readySrc) {
+        const timerId = setTimeout(() => {
+            battlePoseTimeouts.delete(spriteId)
+            if (el) el.src = readySrc
+        }, bossBattleSpeed === 2 ? 480 : 880)
+        battlePoseTimeouts.set(spriteId, timerId)
+    }
 }
 
-function triggerBattleVfx(vfxId, vfxClass) {
-    const el = document.getElementById(vfxId)
-    if (!el || !vfxClass) return
-    el.className = "battle-vfx-img"
-    void el.offsetWidth
-    el.classList.add(vfxClass)
+function triggerBattleVfx(vfxId, fxId, art) {
+    const vfxEl = document.getElementById(vfxId)
+    if (vfxEl) {
+        vfxEl.className = "battle-vfx-img"
+        if (art?.vfx) {
+            void vfxEl.offsetWidth
+            vfxEl.classList.add(art.vfx)
+        }
+    }
+    const fxEl = document.getElementById(fxId)
+    if (fxEl) {
+        fxEl.className = "battle-fx-layer"
+        if (art?.fx) {
+            void fxEl.offsetWidth
+            fxEl.classList.add(art.fx)
+        }
+    }
 }
 
 function showBattlePopup(popupId, text, variant = "") {
@@ -6164,7 +7795,7 @@ function stepBossBattleTurn() {
             s.playerMomentum = 0
         } else {
             s.playerCycleIndex += 1
-            s.playerMomentum = Math.min(100, s.playerMomentum + 25)
+            s.playerMomentum = Math.min(100, s.playerMomentum + 25 + (art.bonusMomentum || 0))
         }
 
         const basePower = s.playerStrength * 6.8
@@ -6192,6 +7823,11 @@ function stepBossBattleTurn() {
             s.playerHp = Math.min(s.playerMaxHp, s.playerHp + heal)
             showBattlePopup("playerDamagePopup", `+${format(heal)} HP`, "dmg-heal")
             extraNote = ` Restored ${format(heal)} HP!`
+        } else if (art.lifesteal && totalDamage > 0) {
+            const heal = Math.round(totalDamage * art.lifesteal)
+            s.playerHp = Math.min(s.playerMaxHp, s.playerHp + heal)
+            showBattlePopup("playerDamagePopup", `+${format(heal)} HP`, "dmg-heal")
+            extraNote = ` Absorbed ${format(heal)} HP!`
         }
         if (art.shatterTurns) {
             s.bossShatterTurns = art.shatterTurns
@@ -6201,12 +7837,12 @@ function stepBossBattleTurn() {
 
         triggerBattleAnimation(
             "playerBattleSprite",
-            art.healPct ? "anim-guard-pulse" : "anim-player-lunge",
-            MONK_STRIKE_IMG,
+            art.anim || (art.healPct ? "anim-guard-pulse" : "anim-player-lunge"),
+            art.poseSrc || MONK_STRIKE_IMG,
             MONK_READY_IMG,
         )
         triggerBattleAnimation("bossBattleSprite", "anim-hit-shake")
-        triggerBattleVfx("bossVfxOverlay", art.vfx)
+        triggerBattleVfx("bossVfxOverlay", "bossVfxFx", art)
         showBattlePopup(
             "bossDamagePopup",
             `-${format(totalDamage)}${critOccurred ? "!" : ""}`,
@@ -6231,7 +7867,8 @@ function stepBossBattleTurn() {
     if (inPhaseTwo && !s.bossChargingUlt && !s.bossUltUsedOnce) {
         s.bossChargingUlt = true
         s.bossUltUsedOnce = true
-        triggerBattleAnimation("bossBattleSprite", "anim-guard-pulse")
+        triggerBattleAnimation("bossBattleSprite", "anim-guard-pulse", BOSS_CHAINS_IMG, BOSS_READY_IMG)
+        triggerBattleVfx("bossVfxOverlay", "bossVfxFx", {fx: "fx-chains"})
         s.lastLog = `Turn ${s.turn} · The Ashen Dao Patriarch stills his breath, gathering Heaven and Ash into one silent brush!`
         s.actor = "player"
         s.turn += 1
@@ -6277,18 +7914,25 @@ function stepBossBattleTurn() {
         showBattlePopup("bossDamagePopup", `+${format(healed)} HP`, "dmg-heal")
         siphonNote = ` Siphoned ${format(healed)} HP.`
     }
+    if (art.drainMomentum && landedHits > 0) {
+        s.playerMomentum = Math.max(0, s.playerMomentum - art.drainMomentum)
+        siphonNote += ` Drained ${art.drainMomentum}% Momentum!`
+    }
 
     s.playerHp = Math.max(0, s.playerHp - totalDamage)
 
     triggerBattleAnimation(
         "bossBattleSprite",
-        art.bossGuardTurns ? "anim-guard-pulse" : "anim-enemy-lunge",
-        BOSS_STRIKE_IMG,
+        art.anim || (art.bossGuardTurns ? "anim-guard-pulse" : "anim-enemy-lunge"),
+        art.poseSrc || BOSS_STRIKE_IMG,
         BOSS_READY_IMG,
     )
+    if (art.bossGuardTurns) {
+        triggerBattleVfx("bossVfxOverlay", "bossVfxFx", {fx: "fx-shield"})
+    }
     if (landedHits > 0) {
         triggerBattleAnimation("playerBattleSprite", "anim-hit-shake")
-        triggerBattleVfx("playerVfxOverlay", art.vfx)
+        triggerBattleVfx("playerVfxOverlay", "playerVfxFx", art)
         showBattlePopup("playerDamagePopup", `-${format(totalDamage)}`, art.ultimate ? "dmg-crit" : "")
     } else {
         showBattlePopup("playerDamagePopup", "Dodged!", "dmg-dodge")
@@ -6428,11 +8072,11 @@ function openGameCompletedModal() {
     const {mastered, total} = getTaskMasteryProgress()
     const {totalTiers, maxTotal} = getFoundationMasteryProgress()
     const summaryCards = [
-        ["Age Lived", `${daysToYears(gameData.days)} yrs (Day ${getDay()})`],
+        ["Age Lived", `${format(daysToYears(gameData.days))} yrs (Day ${format(getDay())})`],
         ["Major Rebirths", `${gameData.majorRebirthsCompleted.length} / 6 Tiers`],
-        ["Total Rebirths", `${gameData.rebirthOneCount + gameData.rebirthTwoCount}`],
-        ["Foundation Vessel", `${totalTiers} / ${maxTotal} · Mythic 15x`],
-        ["Jobs & Paths", `${mastered} / ${total} Mastered`],
+        ["Total Rebirths", `${format(gameData.rebirthOneCount + gameData.rebirthTwoCount)}`],
+        ["Foundation Vessel", `${format(totalTiers)} / ${format(maxTotal)} · Mythic 15x`],
+        ["Jobs & Paths", `${format(mastered)} / ${format(total)} Mastered`],
         ["Sanctum Duel", gameData.bossDefeated ? "Patriarch Conquered" : "Pending"],
     ]
     summaryCards.forEach(([label, value]) => {

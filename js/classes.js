@@ -32,14 +32,25 @@ class Task {
     }
 
     increaseXp() {
+        const maxLvl = ["Bargaining", "Intimidation"].includes(this.name) ? 65 : Infinity
+        if (this.level >= maxLvl) {
+            this.level = maxLvl
+            this.xp = this.getMaxXp()
+            return
+        }
         this.xp += applySpeed(this.getXpGain())
         if (this.xp >= this.getMaxXp()) {
             var excess = this.xp - this.getMaxXp()
             while (excess >= 0) {
                 this.level += 1
+                if (this.level >= maxLvl) {
+                    this.level = maxLvl
+                    excess = 0
+                    break
+                }
                 excess -= this.getMaxXp()
             }
-            this.xp = this.getMaxXp() + excess
+            this.xp = this.level >= maxLvl ? this.getMaxXp() : (this.getMaxXp() + excess)
         }
     }
 }
@@ -74,21 +85,26 @@ class Skill extends Task {
     }
 
     getEffectDescription() {
+        const fmt = val => (typeof format === "function" ? format(val) : val)
         if (this.baseData.qiBonus) {
-            return `Qi generation: +${Math.round(this.baseData.qiBonus * 100)}% while selected; +0.01 base Qi/day per level while selected`
+            return `Qi generation: +${fmt(Math.round(this.baseData.qiBonus * 100))}% while selected; +0.01 base Qi/day per level while selected`
+        }
+        if (this.baseData.regionalPassiveText) {
+            const pct = Math.round((this.getEffect() - 1) * 100)
+            return `Passive: ${this.baseData.regionalPassiveText(this.level, pct)}; +0.01 base Qi/day per level while selected`
         }
         if (this.name === "Meditation") {
-            return `All XP: +${Math.round((this.getEffect() - 1) * 100)}%; +0.05 base Qi/day per level, plus +0.01 per level while selected`
+            return `All XP: +${fmt(Math.round((this.getEffect() - 1) * 100))}%; +0.05 base Qi/day per level, plus +0.01 per level while selected`
         }
         const effect = this.getEffect()
         const percent = Math.round(Math.abs(effect - 1) * 100)
         if (this.baseData.description === "Expenses") {
-            return `Property, treasure, job, and path upkeep: ${percent}% lower; +0.01 base Qi/day per level while selected`
+            return `Property, treasure, job, and path upkeep: ${fmt(percent)}% lower; +0.01 base Qi/day per level while selected`
         }
         if (this.name === "Strength") {
-            return `Combat strength: +${this.level}; sect-job income: +${percent}%; +0.01 base Qi/day per level while selected`
+            return `Combat strength: +${fmt(this.level)}; sect-job income: +${fmt(percent)}%; +0.01 base Qi/day per level while selected`
         }
-        const change = effect < 1 ? `${percent}% lower` : `+${percent}%`
+        const change = effect < 1 ? `${fmt(percent)}% lower` : `+${fmt(percent)}%`
         return `${this.baseData.description}: ${change}; +0.01 base Qi/day per level while selected`
     }
 }
@@ -109,10 +125,11 @@ class Item {
     }
 
     getEffectDescription() {
+        const fmt = val => (typeof format === "function" ? format(val) : val)
         var description = this.baseData.description
         if (itemCategories["Properties"].includes(this.name)) description = "All XP"
         const percent = Math.round((this.baseData.effect - 1) * 100)
-        return `${description}: +${percent}% while equipped`
+        return `${description}: +${fmt(percent)}% while equipped`
     }
 
     getExpense() {
