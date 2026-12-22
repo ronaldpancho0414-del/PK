@@ -6063,9 +6063,9 @@ function resetUiZoom() {
 let wantsLandscapeLock = false
 let explicitFullscreenExit = false
 let fullscreenVisuallyLost = false
+let fullscreenEnteredAt = 0
 let fullscreenBaselineWidth = 0
 let fullscreenBaselineHeight = 0
-let fullscreenBaselineZoom = 1
 let fullscreenBaselineTimer = null
 let fileTransferAt = 0
 let orientationLockPromise = null
@@ -6077,24 +6077,22 @@ function isPortraitBlockedViewport() {
 }
 
 function scheduleStaleFullscreenCheck() {
-    window.setTimeout(clearStaleFullscreenIfNeeded, 180)
-    window.setTimeout(clearStaleFullscreenIfNeeded, 550)
-    window.setTimeout(clearStaleFullscreenIfNeeded, 1200)
+    window.setTimeout(clearStaleFullscreenIfNeeded, 250)
+    window.setTimeout(clearStaleFullscreenIfNeeded, 700)
+    window.setTimeout(clearStaleFullscreenIfNeeded, 1400)
 }
 
 function captureFullscreenBaseline() {
     if (fullscreenBaselineTimer) window.clearTimeout(fullscreenBaselineTimer)
     fullscreenBaselineWidth = 0
     fullscreenBaselineHeight = 0
-    fullscreenBaselineZoom = currentUiZoom || 1
     if (!getFullscreenElement()) return
     fullscreenBaselineTimer = window.setTimeout(() => {
         fullscreenBaselineTimer = null
         if (!getFullscreenElement()) return
         fullscreenBaselineWidth = window.innerWidth
         fullscreenBaselineHeight = window.innerHeight
-        fullscreenBaselineZoom = currentUiZoom || 1
-    }, 300)
+    }, 650)
 }
 
 function isFullscreenVisuallyLost() {
@@ -6103,22 +6101,15 @@ function isFullscreenVisuallyLost() {
         return false
     }
     if (fullscreenVisuallyLost) return true
+    if (Date.now() - fullscreenEnteredAt < 700) return false
     if (isPortraitBlockedViewport()) {
         fullscreenVisuallyLost = true
         return true
     }
     if (fullscreenBaselineHeight > 0) {
-        const expectedHeight = fullscreenBaselineHeight * ((fullscreenBaselineZoom || 1) / (currentUiZoom || 1))
         const baselineLandscape = fullscreenBaselineWidth >= fullscreenBaselineHeight
         const currentLandscape = window.innerWidth >= window.innerHeight
-        if (baselineLandscape && currentLandscape && window.innerHeight < expectedHeight - 24) {
-            fullscreenVisuallyLost = true
-            return true
-        }
-    }
-    if (window.matchMedia("(pointer: coarse)").matches && window.innerWidth > window.innerHeight) {
-        const shortScreen = Math.min(window.screen.width || 0, window.screen.height || 0)
-        if (shortScreen >= 280 && window.innerHeight < shortScreen * 0.86) {
+        if (baselineLandscape && currentLandscape && window.innerHeight < fullscreenBaselineHeight - 24) {
             fullscreenVisuallyLost = true
             return true
         }
@@ -6284,14 +6275,12 @@ async function requestDocumentFullscreen(target = document.documentElement) {
 async function toggleFullscreen() {
     try {
         const currentFs = getFullscreenElement()
-        const shortScreen = Math.min(window.screen.width || window.screen.height || 0, window.screen.height || window.screen.width || 0)
         const recentFileTransfer = Boolean(
             currentFs &&
             fileTransferAt &&
             Date.now() - fileTransferAt < 60000 &&
-            window.matchMedia("(pointer: coarse)").matches &&
-            shortScreen >= 280 &&
-            window.innerHeight < shortScreen * 0.94
+            fullscreenBaselineHeight > 0 &&
+            window.innerHeight < fullscreenBaselineHeight - 24
         )
         const shouldEnter = !currentFs || isFullscreenVisuallyLost() || recentFileTransfer
         if (shouldEnter) {
@@ -6327,6 +6316,7 @@ function handleFullscreenChange() {
     if (getFullscreenElement()) {
         explicitFullscreenExit = false
         fullscreenVisuallyLost = false
+        fullscreenEnteredAt = Date.now()
         captureFullscreenBaseline()
         if (window.matchMedia("(max-width: 1100px)").matches) {
             wantsLandscapeLock = true
@@ -6334,6 +6324,7 @@ function handleFullscreenChange() {
         }
     } else {
         fullscreenVisuallyLost = false
+        fullscreenEnteredAt = 0
         fullscreenBaselineWidth = 0
         fullscreenBaselineHeight = 0
         if (fullscreenBaselineTimer) {
@@ -6353,14 +6344,15 @@ function handleFullscreenChange() {
 document.addEventListener("fullscreenchange", handleFullscreenChange)
 document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
 window.addEventListener("resize", () => {
-    if (
-        getFullscreenElement() &&
-        !fullscreenVisuallyLost &&
-        fullscreenBaselineHeight > 0 &&
-        fullscreenBaselineWidth < fullscreenBaselineHeight &&
-        window.innerWidth >= window.innerHeight
-    ) {
-        captureFullscreenBaseline()
+    if (getFullscreenElement() && !fullscreenVisuallyLost && fullscreenBaselineHeight > 0) {
+        const baselineLandscape = fullscreenBaselineWidth >= fullscreenBaselineHeight
+        const currentLandscape = window.innerWidth >= window.innerHeight
+        if (!baselineLandscape && currentLandscape) {
+            captureFullscreenBaseline()
+        } else if (baselineLandscape && currentLandscape && window.innerHeight > fullscreenBaselineHeight) {
+            fullscreenBaselineHeight = window.innerHeight
+            fullscreenBaselineWidth = window.innerWidth
+        }
     }
     clearStaleFullscreenIfNeeded()
     updateFullscreenButtonLabel()
