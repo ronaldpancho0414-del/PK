@@ -5493,7 +5493,6 @@ function configureResponsiveLayout() {
     }
     const moveRealmCard = () => {
         document.body.classList.toggle("is-mobile-layout", isMobileViewport())
-        syncOrientationGuard()
         updateResponsiveTableLabels()
         if (window.matchMedia(landscapeMobileQuery).matches) {
             restoreQiRichness()
@@ -5518,7 +5517,6 @@ function configureResponsiveLayout() {
     screen.orientation?.addEventListener?.("change", moveRealmCard)
     window.matchMedia(mobileLayoutQuery).addEventListener("change", () => {
         document.body.classList.toggle("is-mobile-layout", isMobileViewport())
-        syncOrientationGuard()
         loadUiZoom()
         updateFullscreenButtonLabel()
         syncBossDossierContainer()
@@ -5958,20 +5956,21 @@ async function importGameData(file) {
     }
 }
 
+function recordFileTransferStart() {
+    if (!getFullscreenElement()) return
+    fileTransferAt = Date.now()
+    fileTransferPreWidth = window.innerWidth
+    fileTransferPreHeight = window.innerHeight
+}
+
 function openSaveFileImport() {
-    if (getFullscreenElement()) {
-        wantsLandscapeLock = true
-        fileTransferAt = Date.now()
-    }
+    recordFileTransferStart()
     document.getElementById("saveFileInput")?.click()
     scheduleStaleFullscreenCheck()
 }
 
 async function exportGameData() {
-    if (getFullscreenElement()) {
-        wantsLandscapeLock = true
-        fileTransferAt = Date.now()
-    }
+    recordFileTransferStart()
     try {
         const saveData = serializeGameData()
         await writeSavedGameData(saveData)
@@ -6060,76 +6059,38 @@ function resetUiZoom() {
     applyUiZoom(getDefaultUiZoom(), true)
 }
 
-let wantsLandscapeLock = false
-let explicitFullscreenExit = false
-let fullscreenVisuallyLost = false
-let fullscreenEnteredAt = 0
-let fullscreenBaselineWidth = 0
-let fullscreenBaselineHeight = 0
-let fullscreenBaselineTimer = null
 let fileTransferAt = 0
-let orientationLockPromise = null
+let fileTransferPreWidth = 0
+let fileTransferPreHeight = 0
 
-function isPortraitBlockedViewport() {
-    return window.innerHeight > window.innerWidth && (
-        window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760
-    )
+function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null
+}
+
+function resetFileTransferTracking() {
+    fileTransferAt = 0
+    fileTransferPreWidth = 0
+    fileTransferPreHeight = 0
+}
+
+function isStaleFullscreenAfterFileTransfer() {
+    if (!getFullscreenElement()) return false
+    if (!fileTransferAt || Date.now() - fileTransferAt >= 300000) return false
+    if (fileTransferPreHeight <= 0) return false
+    const preLandscape = fileTransferPreWidth >= fileTransferPreHeight
+    const currentLandscape = window.innerWidth >= window.innerHeight
+    return preLandscape === currentLandscape && window.innerHeight < fileTransferPreHeight - 24
 }
 
 function scheduleStaleFullscreenCheck() {
-    window.setTimeout(clearStaleFullscreenIfNeeded, 250)
-    window.setTimeout(clearStaleFullscreenIfNeeded, 700)
-    window.setTimeout(clearStaleFullscreenIfNeeded, 1400)
+    if (!fileTransferAt) return
+    window.setTimeout(clearStaleFullscreenIfNeeded, 300)
+    window.setTimeout(clearStaleFullscreenIfNeeded, 850)
+    window.setTimeout(clearStaleFullscreenIfNeeded, 1600)
 }
 
-function captureFullscreenBaseline() {
-    if (fullscreenBaselineTimer) window.clearTimeout(fullscreenBaselineTimer)
-    fullscreenBaselineWidth = 0
-    fullscreenBaselineHeight = 0
+async function exitDocumentFullscreenQuietly() {
     if (!getFullscreenElement()) return
-    fullscreenBaselineTimer = window.setTimeout(() => {
-        fullscreenBaselineTimer = null
-        if (!getFullscreenElement()) return
-        fullscreenBaselineWidth = window.innerWidth
-        fullscreenBaselineHeight = window.innerHeight
-    }, 650)
-}
-
-function isFullscreenVisuallyLost() {
-    if (!getFullscreenElement()) {
-        fullscreenVisuallyLost = false
-        return false
-    }
-    if (fullscreenVisuallyLost) return true
-    if (Date.now() - fullscreenEnteredAt < 700) return false
-    if (isPortraitBlockedViewport()) {
-        fullscreenVisuallyLost = true
-        return true
-    }
-    if (fullscreenBaselineHeight > 0) {
-        const baselineLandscape = fullscreenBaselineWidth >= fullscreenBaselineHeight
-        const currentLandscape = window.innerWidth >= window.innerHeight
-        if (baselineLandscape && currentLandscape && window.innerHeight < fullscreenBaselineHeight - 24) {
-            fullscreenVisuallyLost = true
-            return true
-        }
-    }
-    return false
-}
-
-async function exitDocumentFullscreenSafe() {
-    if (fullscreenBaselineTimer) {
-        window.clearTimeout(fullscreenBaselineTimer)
-        fullscreenBaselineTimer = null
-    }
-    if (!getFullscreenElement()) {
-        fullscreenBaselineWidth = 0
-        fullscreenBaselineHeight = 0
-        fullscreenVisuallyLost = false
-        updateFullscreenButtonLabel()
-        syncOrientationGuard()
-        return
-    }
     try {
         if (document.exitFullscreen) {
             await document.exitFullscreen()
@@ -6139,122 +6100,28 @@ async function exitDocumentFullscreenSafe() {
     } catch {
         // Ignore stale fullscreen exit errors.
     }
-    if (!getFullscreenElement()) {
-        fullscreenBaselineWidth = 0
-        fullscreenBaselineHeight = 0
-        fullscreenVisuallyLost = false
-    }
-    updateFullscreenButtonLabel()
-    syncOrientationGuard()
 }
 
 function clearStaleFullscreenIfNeeded() {
-    if (isFullscreenVisuallyLost()) {
-        explicitFullscreenExit = false
+    if (!isStaleFullscreenAfterFileTransfer()) return
+    resetFileTransferTracking()
+    exitDocumentFullscreenQuietly().finally(() => {
         updateFullscreenButtonLabel()
-        exitDocumentFullscreenSafe()
-    }
-}
-
-function syncOrientationGuard() {
-    const blocked = isPortraitBlockedViewport()
-    document.body.classList.toggle("is-portrait-blocked", blocked)
-    const overlay = document.getElementById("landscapeOnlyOverlay")
-    if (overlay) {
-        overlay.classList.toggle("is-visible", blocked)
-        overlay.setAttribute("aria-hidden", blocked ? "false" : "true")
-    }
-}
-
-function lockLandscapeOrientation() {
-    if (typeof screen.orientation?.lock !== "function") return Promise.resolve(false)
-    if (orientationLockPromise) return orientationLockPromise
-    orientationLockPromise = (async () => {
-        for (const mode of ["landscape", "landscape-primary", "landscape-secondary"]) {
-            try {
-                await screen.orientation.lock(mode)
-                return true
-            } catch {
-                // Try the next landscape orientation mode.
-            }
-        }
-        return false
-    })().finally(() => {
-        orientationLockPromise = null
     })
-    return orientationLockPromise
-}
-
-async function recoverOrRequestFullscreen() {
-    const stuckEl = getFullscreenElement()
-    if (!stuckEl) {
-        fullscreenVisuallyLost = false
-        fileTransferAt = 0
-        await requestDocumentFullscreen(document.documentElement)
-        return
-    }
-    fullscreenVisuallyLost = false
-    fileTransferAt = 0
-    const nextTarget = stuckEl === document.documentElement ? document.body : document.documentElement
-    try {
-        await requestDocumentFullscreen(nextTarget)
-    } catch {
-        await exitDocumentFullscreenSafe()
-        await requestDocumentFullscreen(document.documentElement)
-    }
-}
-
-async function enterLandscapeMode() {
-    wantsLandscapeLock = true
-    explicitFullscreenExit = false
-    let fullscreenBlocked = false
-    let locked = false
-    const needsFullscreen = !getFullscreenElement() || isFullscreenVisuallyLost() || isPortraitBlockedViewport() || Boolean(fileTransferAt && Date.now() - fileTransferAt < 60000)
-    try {
-        if (needsFullscreen) {
-            await recoverOrRequestFullscreen()
-        }
-    } catch (error) {
-        const message = String(error?.message || "")
-        if (error?.name === "SecurityError" || /permission|disallow/i.test(message)) {
-            fullscreenBlocked = true
-        }
-    }
-    locked = await lockLandscapeOrientation()
-    syncOrientationGuard()
-    updateFullscreenButtonLabel()
-    window.setTimeout(async () => {
-        if (getFullscreenElement() && isPortraitBlockedViewport()) {
-            locked = await lockLandscapeOrientation()
-        }
-        syncOrientationGuard()
-        updateFullscreenButtonLabel()
-        if (!locked && isPortraitBlockedViewport()) {
-            if (fullscreenBlocked) {
-                showToast("Embedded view blocked fullscreen rotation. Open in a standalone tab or rotate your phone sideways.", true)
-            } else {
-                showToast("Browser blocked automatic rotation. Turn on auto-rotate and rotate your phone sideways.", true)
-            }
-        }
-    }, 240)
-}
-
-function getFullscreenElement() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null
 }
 
 function updateFullscreenButtonLabel() {
     const fullscreenButton = document.getElementById("fullscreenButton")
     if (!fullscreenButton) return
-    if (getFullscreenElement() && !isFullscreenVisuallyLost()) {
+    if (getFullscreenElement() && !isStaleFullscreenAfterFileTransfer()) {
         fullscreenButton.textContent = "Exit fullscreen"
     } else {
         fullscreenButton.textContent = isMobileViewport() ? "Fullscreen · landscape" : "Fullscreen"
     }
 }
 
-async function requestDocumentFullscreen(target = document.documentElement) {
-    const root = target || document.documentElement
+async function requestDocumentFullscreen() {
+    const root = document.documentElement
     if (root.requestFullscreen) {
         try {
             await root.requestFullscreen({navigationUI: "hide"})
@@ -6275,32 +6142,30 @@ async function requestDocumentFullscreen(target = document.documentElement) {
 async function toggleFullscreen() {
     try {
         const currentFs = getFullscreenElement()
-        const recentFileTransfer = Boolean(
-            currentFs &&
-            fileTransferAt &&
-            Date.now() - fileTransferAt < 60000 &&
-            fullscreenBaselineHeight > 0 &&
-            window.innerHeight < fullscreenBaselineHeight - 24
-        )
-        const shouldEnter = !currentFs || isFullscreenVisuallyLost() || recentFileTransfer
-        if (shouldEnter) {
-            explicitFullscreenExit = false
-            wantsLandscapeLock = true
-            await recoverOrRequestFullscreen()
+        const staleFs = isStaleFullscreenAfterFileTransfer()
+        if (!currentFs || staleFs) {
+            if (staleFs) {
+                resetFileTransferTracking()
+                await exitDocumentFullscreenQuietly()
+            }
+            await requestDocumentFullscreen()
             if (window.matchMedia("(max-width: 1100px)").matches) {
-                const locked = await lockLandscapeOrientation()
-                if (!locked && isPortraitBlockedViewport()) {
-                    showToast("Fullscreen is on. Rotate your phone to landscape if it did not rotate automatically.")
+                if (typeof screen.orientation?.lock === "function") {
+                    try {
+                        await screen.orientation.lock("landscape")
+                    } catch {
+                        showToast("Fullscreen is on. Rotate your phone to landscape if it did not rotate automatically.")
+                    }
+                } else {
+                    showToast("Fullscreen is on. Rotate your phone to landscape to use the wide layout.")
                 }
             }
-        } else {
-            explicitFullscreenExit = true
-            fullscreenVisuallyLost = false
-            wantsLandscapeLock = false
-            await exitDocumentFullscreenSafe()
+        } else if (document.exitFullscreen) {
+            await document.exitFullscreen()
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen()
         }
     } catch (error) {
-        explicitFullscreenExit = false
         const message = String(error?.message || "")
         if (error?.name === "SecurityError" || /permission|disallow/i.test(message)) {
             showToast("Embedded view blocked fullscreen. Press F11 on desktop or open in a standalone tab.", true)
@@ -6313,68 +6178,22 @@ async function toggleFullscreen() {
 //Init
 
 function handleFullscreenChange() {
-    if (getFullscreenElement()) {
-        explicitFullscreenExit = false
-        fullscreenVisuallyLost = false
-        fullscreenEnteredAt = Date.now()
-        captureFullscreenBaseline()
-        if (window.matchMedia("(max-width: 1100px)").matches) {
-            wantsLandscapeLock = true
-            lockLandscapeOrientation()
-        }
-    } else {
-        fullscreenVisuallyLost = false
-        fullscreenEnteredAt = 0
-        fullscreenBaselineWidth = 0
-        fullscreenBaselineHeight = 0
-        if (fullscreenBaselineTimer) {
-            window.clearTimeout(fullscreenBaselineTimer)
-            fullscreenBaselineTimer = null
-        }
-        if (explicitFullscreenExit) {
-            explicitFullscreenExit = false
-            wantsLandscapeLock = false
+    resetFileTransferTracking()
+    updateFullscreenButtonLabel()
+    if (!getFullscreenElement()) {
+        try {
             screen.orientation?.unlock?.()
+        } catch {
+            // Ignore unlock errors.
         }
     }
-    updateFullscreenButtonLabel()
-    syncOrientationGuard()
 }
 
 document.addEventListener("fullscreenchange", handleFullscreenChange)
 document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
-window.addEventListener("resize", () => {
-    if (getFullscreenElement() && !fullscreenVisuallyLost && fullscreenBaselineHeight > 0) {
-        const baselineLandscape = fullscreenBaselineWidth >= fullscreenBaselineHeight
-        const currentLandscape = window.innerWidth >= window.innerHeight
-        if (!baselineLandscape && currentLandscape) {
-            captureFullscreenBaseline()
-        } else if (baselineLandscape && currentLandscape && window.innerHeight > fullscreenBaselineHeight) {
-            fullscreenBaselineHeight = window.innerHeight
-            fullscreenBaselineWidth = window.innerWidth
-        }
-    }
-    clearStaleFullscreenIfNeeded()
-    updateFullscreenButtonLabel()
-    syncOrientationGuard()
-})
-window.addEventListener("focus", () => {
-    clearStaleFullscreenIfNeeded()
-    updateFullscreenButtonLabel()
-    if (getFullscreenElement() && wantsLandscapeLock && !isFullscreenVisuallyLost()) {
-        lockLandscapeOrientation()
-    }
-    syncOrientationGuard()
-})
+window.addEventListener("focus", clearStaleFullscreenIfNeeded)
 document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-        clearStaleFullscreenIfNeeded()
-        updateFullscreenButtonLabel()
-        if (getFullscreenElement() && wantsLandscapeLock && !isFullscreenVisuallyLost()) {
-            lockLandscapeOrientation()
-        }
-        syncOrientationGuard()
-    }
+    if (!document.hidden) clearStaleFullscreenIfNeeded()
 })
 
 createAllRows(jobCategories, "jobTable", name => !isRegionalCategory(name))
