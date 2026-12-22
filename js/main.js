@@ -543,9 +543,9 @@ const skillBaseData = {
     "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.01, description: "Strength XP"},
 
     "Mana control": {name: "Mana control", maxXp: 100, effect: 0.01, description: "Formation-job XP"},
-    "Immortality": {name: "Immortality", maxXp: 100, effect: 0.01, description: "Lifespan"},
-    "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Time Array speed"},
-    "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.01, description: "Lifespan"},
+    "Immortality": {name: "Immortality", maxXp: 100, effect: 0.01, description: "Max Age"},
+    "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Time Array"},
+    "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.01, description: "Max Age"},
 
     "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.01, description: "All XP"},
     "Evil control": {name: "Evil control", maxXp: 100, effect: 0.01, description: "Evil gain"},
@@ -582,7 +582,7 @@ const skillBaseData = {
     "Herb Affinity": {name: "Herb Affinity", maxXp: 180, effect: 0.01, description: "Job income"},
     "Flame Control": {name: "Flame Control", maxXp: 240, effect: 0.01, description: "All XP"},
     "Pill Refinement": {name: "Pill Refinement", maxXp: 320, effect: 0.01, description: "Qi generation", qiBonus: 0.12},
-    "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 420, effect: 0.01, description: "Lifespan"},
+    "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 420, effect: 0.01, description: "Max Age"},
 
     "Rune Etching": {name: "Rune Etching", maxXp: 300, effect: 0.01, description: "Skill XP"},
     "Spirit Grid": {name: "Spirit Grid", maxXp: 420, effect: 0.01, description: "Qi generation", qiBonus: 0.16},
@@ -605,7 +605,7 @@ const skillBaseData = {
     "Heavenly Lightning": {name: "Heavenly Lightning", maxXp: 1800, effect: 0.01, description: "Qi generation", qiBonus: 0.30},
     "Calm Storm Mind": {name: "Calm Storm Mind", maxXp: 2200, effect: 0.016, description: "Formation-job XP"},
 
-    "Starlight Marrow": {name: "Starlight Marrow", maxXp: 2000, effect: 0.015, description: "Lifespan"},
+    "Starlight Marrow": {name: "Starlight Marrow", maxXp: 2000, effect: 0.015, description: "Max Age"},
     "Astral Step": {name: "Astral Step", maxXp: 2800, effect: 0.018, description: "All XP"},
     "Cloud Sovereignty": {name: "Cloud Sovereignty", maxXp: 3600, effect: 0.016, description: "Job income"},
     "Immortal Spark": {name: "Immortal Spark", maxXp: 4600, effect: 0.01, description: "Qi generation", qiBonus: 0.38},
@@ -634,15 +634,15 @@ const skillBaseData = {
         name: "Verdant Vitality Sutra",
         maxXp: 1400,
         effect: 0.025,
-        description: "Vitality & Lifespan",
-        regionalPassiveText: (_lvl, pct) => `Vitality +${format(pct)}% & Max lifespan +${format(pct)}%`,
+        description: "Vitality & Max Age",
+        regionalPassiveText: (_lvl, pct) => `Vitality +${format(pct)}% & Max Age +${format(pct)}%`,
     },
     "Ancient Bark Body": {
         name: "Ancient Bark Body",
         maxXp: 2400,
         effect: 0.028,
         description: "Strength & Sect-job XP",
-        regionalPassiveText: (_lvl, pct) => `Combat strength +${format(pct)}% & Sect-job XP +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct) => `Strength +${format(pct)}% & Sect-job XP +${format(pct)}%`,
     },
     "River-Tide Commerce": {
         name: "River-Tide Commerce",
@@ -663,7 +663,7 @@ const skillBaseData = {
         maxXp: 8500,
         effect: 0.03,
         description: "Time Array & Formation XP",
-        regionalPassiveText: (_lvl, pct) => `Time Array speed +${format(pct)}% & Formation-job XP +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct) => `Time Array +${format(pct)}% & Formation-job XP +${format(pct)}%`,
     },
     "Gale-Step Mirage": {
         name: "Gale-Step Mirage",
@@ -683,8 +683,8 @@ const skillBaseData = {
         name: "Upper-Realm Longevity",
         maxXp: 26000,
         effect: 0.04,
-        description: "Strength & Lifespan",
-        regionalPassiveText: (_lvl, pct) => `Combat strength +${format(pct)}% & Max lifespan +${format(pct)}%`,
+        description: "Strength & Max Age",
+        regionalPassiveText: (_lvl, pct) => `Strength +${format(pct)}% & Max Age +${format(pct)}%`,
     },
 }
 
@@ -2766,7 +2766,7 @@ function formatItemStats(stats) {
     return Object.entries(stats).map(([name, value]) => {
         if (!value) return null
         if (name === "dodge") return `${name}: +${format(Math.round(value * 100))}%`
-        if (name === "maxAge") return `lifespan: +${format(value)} years`
+        if (name === "maxAge") return `Max Age: +${format(value)} years`
         if (name === "practiceMultiplier") return `practice multiplier: +${format(Math.round(value * 100))}%`
         if (name === "xpMultiplier") return `XP multiplier: +${format(Math.round(value * 100))}%`
         if (name === "epiphany") return `Epiphany: +${format(Math.round(value * 100))}%`
@@ -3521,7 +3521,7 @@ function updateTableHeader(header, label) {
         ss: ["SS gains", "SS = SPIRITUAL STONE. This shows daily job income before upkeep."],
         effects: [
             "Cultivation effects",
-            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Other effects change job or path XP, job income, combat strength, dodge, lifespan, game speed, Demonic Qi, or upkeep. XP raises levels; it does not directly increase Qi/day or SS gains unless stated.",
+            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Other effects change job or path XP, job income, strength, dodge, Max Age, Time Array, Demonic Qi, or upkeep. XP raises levels; it does not directly increase Qi/day or SS gains unless stated.",
         ],
         treasures: [
             "Treasure effects",
@@ -3781,8 +3781,9 @@ function updateTaskRows() {
             incomeText.nodeValue = `${format(Number(income.toFixed(1)))} SS`
         } else {
             const effectElement = valueElement.getElementsByClassName("effect")[0]
-            effectElement.querySelector(".effect-desktop-label").textContent = task.getEffectDescription()
-            effectElement.querySelector(".effect-mobile-label").textContent = getMobileTaskEffectLabel(task)
+            const compactLabel = getMobileTaskEffectLabel(task)
+            effectElement.querySelector(".effect-desktop-label").textContent = compactLabel
+            effectElement.querySelector(".effect-mobile-label").textContent = compactLabel
         }
 
         if (isRegionalTask(task.name)) {
@@ -3820,19 +3821,19 @@ function updateItemRows() {
 function getMobileTaskEffectLabel(task) {
     if (task.baseData.regionalPassiveText) {
         const pct = Math.round((task.getEffect() - 1) * 100)
-        return `Passive: ${task.baseData.regionalPassiveText(task.level, pct)}`
+        return task.baseData.regionalPassiveText(task.level, pct)
     }
     const percent = Math.round(Math.abs(task.getEffect() - 1) * 100)
     if (task.baseData.qiBonus) return `Qi +${format(Math.round(task.baseData.qiBonus * 100))}%`
-    if (task.name === "Strength") return `Combat +${format(task.level)} · Sect-job income +${format(task.level)}%`
+    if (task.name === "Strength") return `Strength +${format(task.level)} · Sect-job income +${format(task.level)}%`
     if (task.name === "Time warping") {
         const eff = task.getEffect()
-        return `Array speed ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+        return `Time Array ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
     }
     if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${format(percent)}%`
     if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) {
         const eff = task.getEffect()
-        return `Lifespan ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+        return `Max Age ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
     }
     if (["Evil control", "Blood meditation"].includes(task.name)) {
         const eff = task.getEffect()
@@ -5983,10 +5984,8 @@ function getDefaultUiZoom() {
     if (isMobileViewport()) return UI_ZOOM_DEFAULT_MOBILE
     const w = window.innerWidth
     const h = window.innerHeight
-    if (w >= 1920 && h >= 1200) return 1.2
-    if (w >= 1920 && h >= 1080) return 1.1
-    if (w < 1920 || h < 1080) return 1.0
-    return 1.1
+    if (w >= 1920 && h >= 1200) return 1.1
+    return 1.0
 }
 
 function getUiZoomStorageKey() {
@@ -6878,7 +6877,7 @@ function getFoundationPartEffectLines(partId) {
     if (partId === "organs") {
         return [
             {label: "Vitality:", value: `+${format(Math.round(f.organsVitalityPct * 100))}% (compounded)`},
-            {label: "Max lifespan:", value: `+${format(Math.round(f.organsLifespanPct * 100))}%`},
+            {label: "Max Age:", value: `+${format(Math.round(f.organsLifespanPct * 100))}%`},
         ]
     }
     return [

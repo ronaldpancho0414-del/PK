@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=18">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=20">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&display=swap">
@@ -13,9 +13,9 @@
     <meta property="og:title" content="Cultivation Rebirth">
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
-    <link rel="preload" as="script" href="js/classes.js?v=3">
+    <link rel="preload" as="script" href="js/classes.js?v=4">
     <link rel="preload" as="script" href="js/items.js?v=3">
-    <link rel="preload" as="script" href="js/main.js?v=20">
+    <link rel="preload" as="script" href="js/main.js?v=21">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -75,7 +75,7 @@
                     <div class="death-title">Your mortal lifespan has ended</div>
                     <div class="sidebar-element muted">The cycle awaits. Rebirth before your final breath.</div>
                 </div>
-                <div class="age-card"><span class="eyebrow">MORTAL AGE</span><strong><span id="ageDisplay">14</span><small> years</small></strong><span class="muted">Day <b id="dayDisplay">0</b> · Lifespan <b id="lifespanDisplay">70</b> years</span></div>
+                <div class="age-card"><span class="eyebrow">MORTAL AGE</span><strong><span id="ageDisplay">14</span><small> years</small></strong><span class="muted">Day <b id="dayDisplay">0</b> · Max Age <b id="lifespanDisplay">70</b> years</span></div>
 
                 <div class="sidebar-actions">
                     <button id="pauseButton" class="w3-button button" onClick="setPause()">Pause</button>
@@ -310,7 +310,8 @@
                                 </div>
                                 <span id="foundationSummaryText" class="foundation-summary-text">Tier 0 / 60 total</span>
                             </div>
-                            <div id="foundationDiagramWrap" class="foundation-diagram-wrap">
+                            <div class="foundation-stage-body">
+                                <div id="foundationDiagramWrap" class="foundation-diagram-wrap">
                                 <svg id="foundationSvg" class="foundation-svg" viewBox="0 0 640 360" data-rarity="0" role="img" aria-label="Transparent meditating cultivator showing skin, bone, organs, dantian, and meridian chakra network">
                                     <defs>
                                         <radialGradient id="foundationAura" cx="50%" cy="52%" r="46%">
@@ -487,6 +488,7 @@
                                     <span class="foundation-label-name">Organs</span>
                                     <span class="foundation-label-tier">0/15</span>
                                 </button>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -1143,9 +1145,9 @@
         </div>
     </div>
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
-    <script type="text/javascript" src="js/classes.js?v=3"></script>
+    <script type="text/javascript" src="js/classes.js?v=4"></script>
     <script type="text/javascript" src="js/items.js?v=3"></script>
-    <script type="text/javascript" src="js/main.js?v=20"></script>
+    <script type="text/javascript" src="js/main.js?v=21"></script>
 </body>
 
 </html>

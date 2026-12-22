@@ -87,25 +87,34 @@ class Skill extends Task {
     getEffectDescription() {
         const fmt = val => (typeof format === "function" ? format(val) : val)
         if (this.baseData.qiBonus) {
-            return `Qi generation: +${fmt(Math.round(this.baseData.qiBonus * 100))}% while selected; +0.01 base Qi/day per level while selected`
+            return `Qi +${fmt(Math.round(this.baseData.qiBonus * 100))}%`
         }
         if (this.baseData.regionalPassiveText) {
             const pct = Math.round((this.getEffect() - 1) * 100)
-            return `Passive: ${this.baseData.regionalPassiveText(this.level, pct)}; +0.01 base Qi/day per level while selected`
-        }
-        if (this.name === "Meditation") {
-            return `All XP: +${fmt(Math.round((this.getEffect() - 1) * 100))}%; +0.05 base Qi/day per level, plus +0.01 per level while selected`
+            return this.baseData.regionalPassiveText(this.level, pct)
         }
         const effect = this.getEffect()
         const percent = Math.round(Math.abs(effect - 1) * 100)
-        if (this.baseData.description === "Expenses") {
-            return `Property, treasure, job, and path upkeep: ${fmt(percent)}% lower; +0.01 base Qi/day per level while selected`
-        }
         if (this.name === "Strength") {
-            return `Combat strength: +${fmt(this.level)}; sect-job income: +${fmt(percent)}%; +0.01 base Qi/day per level while selected`
+            return `Strength +${fmt(this.level)} · Sect-job income +${fmt(this.level)}%`
         }
-        const change = effect < 1 ? `${fmt(percent)}% lower` : `+${fmt(percent)}%`
-        return `${this.baseData.description}: ${change}; +0.01 base Qi/day per level while selected`
+        if (this.name === "Time warping") {
+            return `Time Array ×${effect >= 1000 ? fmt(effect) : effect.toFixed(2)}`
+        }
+        if (this.baseData.description === "Expenses" || ["Bargaining", "Intimidation"].includes(this.name)) {
+            return `Upkeep −${fmt(percent)}%`
+        }
+        if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(this.name)) {
+            return `Max Age ×${effect >= 1000 ? fmt(effect) : effect.toFixed(2)}`
+        }
+        if (["Evil control", "Blood meditation"].includes(this.name)) {
+            return `Demonic Qi ×${effect >= 1000 ? fmt(effect) : effect.toFixed(2)}`
+        }
+        if (this.name === "Demon's wealth") {
+            const pct = this.level * 0.2
+            return `Job income +${pct >= 1000 ? fmt(pct) : pct.toFixed(1)}%`
+        }
+        return `${this.baseData.description}: +${fmt(percent)}%`
     }
 }
 

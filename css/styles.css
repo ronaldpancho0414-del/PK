@@ -91,23 +91,24 @@ button {
 }
 
 :root {
-    --cs-roller-w: clamp(22px, 3vw, 34px);
-    --cs-pad-y: clamp(10px, 2.2vh, 22px);
-    --cs-pad-x: clamp(10px, 2vw, 24px);
+    --cs-roller-w: clamp(20px, 2.2vw, 28px);
+    --cs-pad-y: 6px;
+    --cs-pad-x: 4px;
 }
 
 @media (max-width: 640px) {
     :root {
         --cs-roller-w: 18px;
-        --cs-pad-y: 8px;
-        --cs-pad-x: 8px;
+        --cs-pad-y: 4px;
+        --cs-pad-x: 4px;
     }
 }
 
 @media (max-height: 520px) {
     :root {
-        --cs-pad-y: 6px;
-        --cs-pad-x: 10px;
+        --cs-roller-w: 20px;
+        --cs-pad-y: 4px;
+        --cs-pad-x: 4px;
     }
 }
 
@@ -2308,6 +2309,14 @@ tr.regional-locked .progressBar {
     font: 600 11px/1.25 system-ui, sans-serif;
 }
 
+.foundation-stage-body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+}
+
 .foundation-diagram-wrap {
     position: relative;
     width: min(100%, 640px);
@@ -2722,6 +2731,82 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .foundation-details-btn {
     display: none;
+}
+
+@media (min-width: 761px) and (min-height: 501px) {
+    .foundation-hud {
+        padding: 10px 16px;
+    }
+
+    .foundation-rarity-badge {
+        padding: 3px 10px;
+        font-size: 13px;
+    }
+
+    .foundation-summary-text {
+        font-size: 13px;
+    }
+
+    .foundation-stage-body {
+        container-type: size;
+    }
+
+    .foundation-diagram-wrap {
+        width: min(94cqw, calc(96cqh * 16 / 9), 940px);
+    }
+
+    .foundation-label {
+        padding: 3px 11px;
+        gap: 2px;
+        font-size: 17px;
+        border-bottom-width: 2.5px;
+    }
+
+    .foundation-label-tier {
+        font-size: 12.5px;
+    }
+
+    .foundation-part-dialog {
+        width: min(370px, calc(100vw - 24px));
+        padding: 14px 16px;
+    }
+
+    .foundation-details-dialog {
+        width: min(350px, calc(100vw - 24px));
+        padding: 14px 16px;
+    }
+
+    .foundation-part-dialog p {
+        font-size: 13px;
+    }
+
+    .foundation-dialog-head h2 {
+        font-size: 18px;
+    }
+
+    .foundation-dialog-rarity {
+        padding: 2px 7px;
+        font-size: 11px;
+    }
+
+    .foundation-dialog-tier {
+        font-size: 13px;
+    }
+
+    .foundation-effects-list {
+        gap: 6px;
+        font-size: 12.5px;
+    }
+
+    .foundation-cost-line,
+    .foundation-warning-line {
+        font-size: 12px;
+    }
+
+    .foundation-upgrade-btn {
+        min-height: 36px;
+        font-size: 13px;
+    }
 }
 
 .world-map {
@@ -3260,7 +3345,8 @@ body.foundation-dragging .chakra-pulse-ring {
 @media (min-width: 761px) {
     .game-shell {
         position: relative;
-        padding-left: calc(var(--cs-pad-x) + var(--cs-roller-w) + 8px);
+        gap: 8px;
+        padding: var(--cs-pad-y) 8px var(--cs-pad-y) calc(var(--cs-pad-x) + var(--cs-roller-w) + 6px);
     }
 
     .scroll-roller {
@@ -3288,6 +3374,34 @@ body.foundation-dragging .chakra-pulse-ring {
     .cultivation-header,
     .sidebar-panel {
         border-left: 2px solid var(--gold);
+    }
+
+    .sidebar-panel {
+        padding: 10px 12px;
+    }
+
+    .age-card {
+        margin: 0 0 6px;
+        padding: 6px 10px;
+    }
+
+    .sidebar-actions {
+        gap: 5px;
+        margin: 6px 0;
+    }
+
+    #quickTaskDisplay {
+        margin: 6px 0;
+    }
+
+    .sidebar-element {
+        margin-bottom: 6px;
+    }
+
+    .vitality-readout,
+    .demonic-readout,
+    .warp-readout {
+        margin-top: 6px;
     }
 
     .market-layout {
@@ -3861,17 +3975,17 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .cultivation-header {
-        min-height: 104px;
+        min-height: 82px;
     }
 
     .sect-mark {
-        width: 62px;
-        height: 62px;
-        font-size: 34px;
+        width: 56px;
+        height: 56px;
+        font-size: 30px;
     }
 
     .sect-title h1 {
-        font-size: clamp(24px, 1.7vw, 36px);
+        font-size: clamp(24px, 1.7vw, 34px);
     }
 
     .eyebrow {
@@ -3879,7 +3993,7 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .sect-subtitle {
-        font-size: 14px;
+        font-size: 13px;
     }
 
     .realm-card-top {
@@ -3896,7 +4010,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .realm-note,
     .muted {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .w3-button {
@@ -3908,7 +4022,7 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .age-card strong {
-        font-size: 34px;
+        font-size: 28px;
     }
 
     .treasury-balance {
@@ -3981,7 +4095,7 @@ body.foundation-dragging .chakra-pulse-ring {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr);
         gap: 8px;
-        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) calc(max(var(--cs-pad-x), env(safe-area-inset-left)) + var(--cs-roller-w) + 8px);
+        padding: max(var(--cs-pad-y), env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(var(--cs-pad-y), env(safe-area-inset-bottom)) calc(max(var(--cs-pad-x), env(safe-area-inset-left)) + var(--cs-roller-w) + 6px);
         overflow: hidden;
         background: #141e19;
     }
