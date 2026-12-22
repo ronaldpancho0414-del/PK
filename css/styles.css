@@ -30,7 +30,9 @@ body {
 }
 
 html:fullscreen,
-html:-webkit-full-screen {
+html:-webkit-full-screen,
+body:fullscreen,
+body:-webkit-full-screen {
     width: 100%;
     height: 100%;
     margin: 0;
@@ -39,6 +41,7 @@ html:-webkit-full-screen {
 }
 
 html:fullscreen::backdrop,
+body:fullscreen::backdrop,
 :fullscreen::backdrop {
     background: #17201c;
 }
@@ -3306,7 +3309,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .toast {
     position: fixed;
-    z-index: 20;
+    z-index: 4000;
     right: 16px;
     bottom: 16px;
     max-width: min(440px, calc(100vw - 32px));
@@ -4098,7 +4101,7 @@ body.foundation-dragging .chakra-pulse-ring {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr);
         gap: 8px;
-        padding: max(var(--cs-pad-y), env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(var(--cs-pad-y), env(safe-area-inset-bottom)) max(calc(var(--cs-pad-x) + var(--cs-roller-w) + 6px), env(safe-area-inset-left));
+        padding: max(var(--cs-pad-y), env(safe-area-inset-top)) 6px max(var(--cs-pad-y), env(safe-area-inset-bottom)) max(calc(var(--cs-pad-x) + var(--cs-roller-w) + 6px), env(safe-area-inset-left));
         overflow: hidden;
         background: #141e19;
     }
@@ -4281,6 +4284,7 @@ body.foundation-dragging .chakra-pulse-ring {
     .tab-bar {
         min-width: 0;
         min-height: 42px;
+        padding-right: max(6px, env(safe-area-inset-right));
         overflow-x: auto;
         overscroll-behavior-inline: contain;
         scrollbar-width: thin;
@@ -4298,7 +4302,7 @@ body.foundation-dragging .chakra-pulse-ring {
     .content-panel {
         min-width: 0;
         min-height: 0;
-        padding: 8px;
+        padding: 8px max(8px, env(safe-area-inset-right)) 8px 8px;
         overflow: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
@@ -7407,8 +7411,142 @@ body.foundation-dragging .chakra-pulse-ring {
         transition-duration: 0.01ms !important;
         transition-delay: 0ms !important;
     }
+
+    .landscape-phone-outline {
+        animation: none !important;
+        transform: rotate(-90deg);
+    }
 }
 
+/* ============================================================
+   Landscape-Only Guard (Portrait mode disabled on mobile/touch)
+   ============================================================ */
 
+.landscape-only-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background:
+        radial-gradient(circle at 50% 42%, rgba(61, 119, 85, 0.24) 0%, rgba(17, 26, 24, 0.96) 62%, #0c1311 100%);
+}
 
+.landscape-only-overlay.is-visible {
+    display: flex;
+}
 
+.landscape-only-card {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: min(360px, 100%);
+    padding: 26px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+    text-align: center;
+}
+
+.landscape-only-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+    border: 1px solid rgb(215 183 106 / 45%);
+    border-radius: 50%;
+    background: var(--panel-deep);
+}
+
+.landscape-phone-outline {
+    position: relative;
+    display: block;
+    width: 24px;
+    height: 38px;
+    border: 2px solid var(--gold);
+    border-radius: 5px;
+    animation: landscapeRotateHint 2.2s ease-in-out infinite;
+}
+
+.landscape-phone-outline::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gold);
+    transform: translateX(-50%);
+}
+
+@keyframes landscapeRotateHint {
+    0%, 18% {
+        transform: rotate(0deg);
+    }
+    52%, 78% {
+        transform: rotate(-90deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+.landscape-only-eyebrow {
+    margin: 0;
+    color: var(--gold);
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.landscape-only-title {
+    margin: 0;
+    color: #f3df9e;
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.landscape-only-desc {
+    margin: 0;
+    color: #ffffff;
+    font: 14px/1.45 system-ui, sans-serif;
+}
+
+.landscape-only-btn {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #3c6f4f 0%, #2b523b 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+body.is-portrait-blocked .game-shell,
+body.is-portrait-blocked .chronicle-scroll-overlay {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+body.is-portrait-blocked .landscape-only-overlay {
+    display: flex;
+}
+
+@media (orientation: portrait) and (pointer: coarse),
+       (orientation: portrait) and (max-width: 760px) {
+    .game-shell,
+    .chronicle-scroll-overlay {
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    .landscape-only-overlay {
+        display: flex;
+    }
+}

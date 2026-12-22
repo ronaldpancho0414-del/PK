@@ -1,0 +1,10 @@
+{
+  "name": "Cultivation Rebirth",
+  "short_name": "Cultivation Rebirth",
+  "description": "A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.",
+  "start_url": "../index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#111a18",
+  "theme_color": "#111a18"
+}
