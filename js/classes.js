@@ -6,13 +6,19 @@ class Task {
         this.maxLevel = 0
         this.xp = 0
 
-        this.xpMultipliers = [
-        ]
+        this.xpMultipliers = []
+        this.xpSkillBonusFns = []
+        this.xpItemBonusFns = []
     }
 
     getMaxXp() {
-        var maxXp = Math.round(this.baseData.maxXp * (this.level + 1) * Math.pow(1.01, this.level))
-        return maxXp
+        const level = Math.max(0, this.level || 0)
+        const scale = level <= 60
+            ? Math.pow(1.018, level)
+            : Math.pow(1.018, 60) * Math.pow(1.016, Math.min(level - 60, 40000))
+        const maxXp = Math.round(this.baseData.maxXp * (level + 1) * scale)
+        if (!Number.isFinite(maxXp) || maxXp <= 0) return 1e300
+        return Math.min(1e300, maxXp)
     }
 
     getXpLeft() {
@@ -20,7 +26,7 @@ class Task {
     }
 
     getMaxLevelMultiplier() {
-        var maxLevelMultiplier = 1 + (5 * this.maxLevel) / (this.maxLevel + 50)
+        var maxLevelMultiplier = 1 + (3 * this.maxLevel) / (this.maxLevel + 80)
         return maxLevelMultiplier
     }
 
@@ -28,18 +34,33 @@ class Task {
         const eventMultiplier = this instanceof Job
             ? getMajorEventMultiplier("jobXpMultiplier")
             : getMajorEventMultiplier("skillXpMultiplier")
-        return applyMultipliers(10, this.xpMultipliers) * eventMultiplier
+        const skillPool = Array.isArray(this.xpSkillBonusFns) && this.xpSkillBonusFns.length
+            ? Math.max(0.1, 1 + this.xpSkillBonusFns.reduce((sum, fn) => sum + ((fn() || 1) - 1), 0))
+            : 1
+        const itemPool = Array.isArray(this.xpItemBonusFns) && this.xpItemBonusFns.length
+            ? Math.max(0.1, 1 + this.xpItemBonusFns.reduce((sum, fn) => sum + ((fn() || 1) - 1), 0))
+            : 1
+        return applyMultipliers(10, this.xpMultipliers) * skillPool * itemPool * eventMultiplier
     }
 
     increaseXp() {
         this.xp += applySpeed(this.getXpGain())
-        if (this.xp >= this.getMaxXp()) {
-            var excess = this.xp - this.getMaxXp()
-            while (excess >= 0) {
+        let maxXp = this.getMaxXp()
+        if (!Number.isFinite(maxXp) || maxXp <= 0) return
+        if (this.xp >= maxXp) {
+            var excess = this.xp - maxXp
+            let safety = 0
+            while (excess >= 0 && safety < 1000) {
                 this.level += 1
-                excess -= this.getMaxXp()
+                maxXp = this.getMaxXp()
+                if (!Number.isFinite(maxXp) || maxXp <= 0) {
+                    this.xp = 0
+                    return
+                }
+                excess -= maxXp
+                safety += 1
             }
-            this.xp = this.getMaxXp() + excess
+            this.xp = Math.max(0, maxXp + excess)
         }
     }
 }
@@ -70,7 +91,7 @@ class Skill extends Task {
 
     getEffect() {
         var effect = 1 + this.baseData.effect * this.level
-        if (this.baseData.effect < 0 && effect < 0.1) return 0.1
+        if (this.baseData.effect < 0 && effect < 0.55) return 0.55
         return effect
     }
 
@@ -132,7 +153,10 @@ class Item {
     }
 
     getExpense() {
-        return Math.max(0, applyMultipliers(this.baseData.expense, this.expenseMultipliers))
+        const reduction = typeof getCombinedUpkeepMultiplier === "function"
+            ? getCombinedUpkeepMultiplier(false)
+            : 1
+        return Math.max(0, this.baseData.expense * reduction)
     }
 }
 

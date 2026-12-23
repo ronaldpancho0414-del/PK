@@ -472,6 +472,18 @@ input[type="checkbox"] {
     accent-color: var(--jade-deep);
 }
 
+.treasury-title {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    color: var(--gold);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
 .treasury-balance {
     margin-top: 10px;
     padding-top: 8px;
@@ -489,6 +501,16 @@ input[type="checkbox"] {
     list-style: none;
     color: var(--ink);
     font: 10px system-ui, sans-serif;
+    text-align: left;
+}
+
+.economy-list .stone-label,
+.economy-list .treasury-amount {
+    color: var(--gold);
+}
+
+.economy-list .treasury-amount {
+    font-weight: 700;
 }
 
 .economy-list .net-label {
@@ -539,6 +561,33 @@ input[type="checkbox"] {
     color: #fff3d4;
     font: 600 10px system-ui, sans-serif;
     white-space: nowrap;
+}
+
+#quickTaskDisplay .progress-text.name {
+    display: block;
+    line-height: 24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    padding: 0 6px;
+}
+
+.quick-job-label,
+.quick-skill-label {
+    display: none !important;
+}
+
+#quickTaskDisplay .job .progress-text.name::before {
+    content: "Job: ";
+    color: #e8d59f;
+    font-weight: 700;
+}
+
+#quickTaskDisplay .skill .progress-text.name::before {
+    content: "Path: ";
+    color: #e8d59f;
+    font-weight: 700;
 }
 
 .small-margin {
@@ -671,8 +720,8 @@ body.is-mobile-layout .attr-name-full {
     justify-content: space-between;
     gap: 7px;
     color: var(--jade);
-    font: 700 11px/1.35 system-ui, sans-serif;
-    margin: 5px 0;
+    font: 700 14px/1.35 system-ui, sans-serif;
+    margin: 6px 0;
 }
 
 .sidebar-multiplier-row strong {
@@ -685,8 +734,8 @@ body.is-mobile-layout .attr-name-full {
     justify-content: space-between;
     gap: 7px;
     color: var(--jade);
-    font: 700 11px/1.35 system-ui, sans-serif;
-    margin: 5px 0;
+    font: 700 14px/1.35 system-ui, sans-serif;
+    margin: 6px 0;
 }
 
 .sidebar-epiphany {
@@ -695,18 +744,88 @@ body.is-mobile-layout .attr-name-full {
     justify-content: space-between;
     gap: 7px;
     color: #e8d59f;
-    font: 700 11px/1.35 system-ui, sans-serif;
+    font: 700 14px/1.35 system-ui, sans-serif;
+    margin: 6px 0;
+}
+
+.sidebar-dao-essence {
+    color: #f0dfb1;
+}
+
+.sidebar-time-array {
+    color: #bfa7dc;
+}
+
+.time-array-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.time-array-toggle-btn {
+    min-height: 22px;
+    padding: 2px 8px !important;
+    font: 700 11px/1.2 system-ui, sans-serif;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.time-array-toggle-btn.is-active {
+    border-color: var(--gold);
+    color: #f0dfb1;
+}
+
+.array-label-mobile {
+    display: none;
+}
+
+.array-label-desktop {
+    display: inline;
+}
+
+body.is-mobile-layout .sidebar-multiplier-row,
+body.is-mobile-layout .sidebar-qi-richness,
+body.is-mobile-layout .sidebar-epiphany,
+body.is-mobile-layout .sidebar-event-readout {
+    font-size: 11px;
     margin: 5px 0;
+}
+
+body.is-mobile-layout .array-label-mobile {
+    display: inline !important;
+}
+
+body.is-mobile-layout .array-label-desktop {
+    display: none !important;
+}
+
+@media (max-width: 1100px), (orientation: landscape) and (max-height: 600px) {
+    .sidebar-multiplier-row,
+    .sidebar-qi-richness,
+    .sidebar-epiphany,
+    .sidebar-event-readout {
+        font-size: 11px;
+        margin: 5px 0;
+    }
+
+    .array-label-mobile {
+        display: inline !important;
+    }
+
+    .array-label-desktop {
+        display: none !important;
+    }
 }
 
 .sidebar-event-readout {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 7px;
-    margin: 5px 0 10px;
+    margin: 6px 0;
     color: var(--red);
-    font: 700 11px/1.35 system-ui, sans-serif;
+    font: 700 14px/1.35 system-ui, sans-serif;
     position: relative;
     z-index: 1;
 }
@@ -720,15 +839,7 @@ body.is-mobile-layout .attr-name-full {
 }
 
 .sidebar-event-readout #majorEventEffect {
-    color: var(--red);
-    font-weight: 600;
-}
-
-.sidebar-event-readout .qi-richness-info-button {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
-    font-size: 10px;
+    display: none;
 }
 
 .qi-richness-info-button {
@@ -3580,8 +3691,14 @@ body.foundation-dragging .chakra-pulse-ring {
 
 /* Sort Modal Dialog */
 .inventory-sort-dialog {
-    width: 92%;
+    position: fixed;
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    width: min(580px, calc(100vw - 24px));
     max-width: 580px;
+    max-height: calc(100dvh - 24px);
     padding: 16px;
     border: 1px solid var(--scroll-edge);
     border-top: 5px solid var(--scroll-rail);
@@ -3682,6 +3799,195 @@ body.foundation-dragging .chakra-pulse-ring {
         grid-template-columns: 1fr;
         max-height: 65vh;
         overflow-y: auto;
+    }
+}
+
+/* Tips & Cultivation Guide Modal */
+.tips-dialog {
+    position: fixed;
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    width: min(720px, calc(100vw - 24px));
+    max-width: 720px;
+    max-height: min(86dvh, 760px);
+    padding: 16px;
+    border: 1px solid var(--scroll-edge);
+    border-top: 5px solid var(--scroll-rail);
+    border-bottom: 5px solid var(--scroll-rail);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+    overflow: hidden;
+}
+
+.tips-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tips-dialog::backdrop {
+    background: rgba(6, 10, 9, 0.72);
+    backdrop-filter: blur(2px);
+}
+
+.tips-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgb(115 133 116 / 30%);
+    flex-shrink: 0;
+}
+
+.tips-title {
+    margin: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 17px;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.tips-category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tips-cat-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border: 1px solid rgb(115 133 116 / 35%);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font: 600 11.5px system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tips-cat-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--ink);
+}
+
+.tips-cat-btn.active {
+    background: rgba(225, 165, 0, 0.16);
+    border-color: rgba(225, 165, 0, 0.55);
+    color: var(--gold);
+    font-weight: 700;
+}
+
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 4px;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.tip-card {
+    padding: 10px 12px;
+    border: 1px solid rgb(115 133 116 / 28%);
+    border-radius: 6px;
+    background: rgba(12, 20, 17, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tip-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tip-card-title {
+    margin: 0;
+    font: 700 13px system-ui, sans-serif;
+    color: var(--gold);
+}
+
+.tip-badge {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font: 700 10px system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+    flex-shrink: 0;
+}
+
+.tip-badge-stats {
+    color: #7ee2b8;
+    background: rgba(80, 193, 142, 0.12);
+    border-color: rgba(80, 193, 142, 0.35);
+}
+
+.tip-badge-requirements {
+    color: #f3c669;
+    background: rgba(225, 165, 0, 0.14);
+    border-color: rgba(225, 165, 0, 0.4);
+}
+
+.tip-badge-combat {
+    color: #ff9c94;
+    background: rgba(255, 107, 107, 0.13);
+    border-color: rgba(255, 107, 107, 0.38);
+}
+
+.tip-badge-progression {
+    color: #8fd3f4;
+    background: rgba(79, 193, 233, 0.13);
+    border-color: rgba(79, 193, 233, 0.38);
+}
+
+.tip-card-body {
+    margin: 0;
+    font: 400 12px/1.45 system-ui, sans-serif;
+    color: var(--ink);
+}
+
+@media (max-width: 600px) {
+    .tips-dialog {
+        width: calc(100vw - 16px);
+        max-height: 86dvh;
+        padding: 12px;
+    }
+
+    .tips-title {
+        font-size: 15px;
+    }
+
+    .tips-cat-btn {
+        padding: 5px 9px;
+        font-size: 11px;
+    }
+
+    .tip-card {
+        padding: 9px 10px;
+    }
+
+    .tip-card-title {
+        font-size: 12.5px;
+    }
+
+    .tip-card-body {
+        font-size: 11.5px;
     }
 }
 
@@ -3902,6 +4208,14 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .qi-richness-dialog {
         width: min(210px, calc(100vw - 24px));
+    }
+
+    .qi-richness-dialog.inventory-sort-dialog {
+        width: min(580px, calc(100vw - 24px));
+        inset: 0;
+        right: 0;
+        bottom: 0;
+        margin: auto;
     }
 
     .foundation-part-dialog,
@@ -4474,6 +4788,7 @@ body.foundation-dragging .chakra-pulse-ring {
         font-size: 28px;
     }
 
+    .treasury-title,
     .treasury-balance {
         font-size: 21px;
     }
@@ -4719,6 +5034,12 @@ body.foundation-dragging .chakra-pulse-ring {
     .sidebar-panel .age-card,
     .sidebar-panel .sidebar-actions {
         display: none;
+    }
+
+    .treasury-title {
+        margin-top: 0;
+        font-size: 13px;
+        text-align: center;
     }
 
     .treasury-balance {
@@ -6311,6 +6632,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .game-complete-banner-wrap {
     position: relative;
+    width: 100%;
     height: 188px;
     overflow: hidden;
     border-bottom: 1px solid rgb(215 183 106 / 45%);
@@ -6321,6 +6643,7 @@ body.foundation-dragging .chakra-pulse-ring {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
 .game-complete-scrim {

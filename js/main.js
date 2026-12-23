@@ -242,7 +242,7 @@ const worldCityData = [
         mapY: 68,
         realm: 2,
         stage: 4,
-        unlockAge: 38,
+        unlockAge: 32,
         unlockDefeats: [
             {enemy: "Azure Drake", count: 4},
             {enemy: "Spirit-current Turtle", count: 3},
@@ -533,24 +533,24 @@ const jobBaseData = {
 }
 
 const skillBaseData = {
-    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.01, description: "Skill XP"},
-    "Productivity": {name: "Productivity", maxXp: 100, effect: 0.01, description: "Job XP"},
+    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.005, description: "Skill XP"},
+    "Productivity": {name: "Productivity", maxXp: 100, effect: 0.005, description: "Job XP"},
     "Bargaining": {name: "Bargaining", maxXp: 100, effect: -0.01, description: "Expenses"},
-    "Meditation": {name: "Meditation", maxXp: 100, effect: 0.01, description: "All XP"},
+    "Meditation": {name: "Meditation", maxXp: 100, effect: 0.005, description: "All XP"},
 
     "Strength": {name: "Strength", maxXp: 100, effect: 0.01, description: "Sect-job income"},
-    "Battle tactics": {name: "Battle tactics", maxXp: 100, effect: 0.01, description: "Sect-job XP"},
-    "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.01, description: "Strength XP"},
+    "Battle tactics": {name: "Battle tactics", maxXp: 100, effect: 0.005, description: "Sect-job XP"},
+    "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.005, description: "Strength XP"},
 
-    "Mana control": {name: "Mana control", maxXp: 100, effect: 0.01, description: "Formation-job XP"},
+    "Mana control": {name: "Mana control", maxXp: 100, effect: 0.005, description: "Formation-job XP"},
     "Immortality": {name: "Immortality", maxXp: 100, effect: 0.01, description: "Max Age"},
     "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Time Array"},
     "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.01, description: "Max Age"},
 
-    "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.01, description: "All XP"},
+    "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.005, description: "All XP"},
     "Evil control": {name: "Evil control", maxXp: 100, effect: 0.01, description: "Evil gain"},
     "Intimidation": {name: "Intimidation", maxXp: 100, effect: -0.01, description: "Expenses"},
-    "Demon training": {name: "Demon training", maxXp: 100, effect: 0.01, description: "All XP"},
+    "Demon training": {name: "Demon training", maxXp: 100, effect: 0.005, description: "All XP"},
     "Blood meditation": {name: "Blood meditation", maxXp: 100, effect: 0.01, description: "Evil gain"},
     "Demon's wealth": {name: "Demon's wealth", maxXp: 100, effect: 0.002, description: "Job income"},
 
@@ -580,38 +580,38 @@ const skillBaseData = {
 
     // Normal expansion sets
     "Herb Affinity": {name: "Herb Affinity", maxXp: 180, effect: 0.01, description: "Job income"},
-    "Flame Control": {name: "Flame Control", maxXp: 240, effect: 0.01, description: "All XP"},
+    "Flame Control": {name: "Flame Control", maxXp: 240, effect: 0.005, description: "All XP"},
     "Pill Refinement": {name: "Pill Refinement", maxXp: 320, effect: 0.01, description: "Qi generation", qiBonus: 0.12},
     "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 420, effect: 0.01, description: "Max Age"},
 
-    "Rune Etching": {name: "Rune Etching", maxXp: 300, effect: 0.01, description: "Skill XP"},
+    "Rune Etching": {name: "Rune Etching", maxXp: 300, effect: 0.005, description: "Skill XP"},
     "Spirit Grid": {name: "Spirit Grid", maxXp: 420, effect: 0.01, description: "Qi generation", qiBonus: 0.16},
-    "Formation Lore": {name: "Formation Lore", maxXp: 560, effect: 0.01, description: "Formation-job XP"},
+    "Formation Lore": {name: "Formation Lore", maxXp: 560, effect: 0.005, description: "Formation-job XP"},
     "Heavenly Barrier": {name: "Heavenly Barrier", maxXp: 700, effect: -0.008, description: "Expenses"},
 
     // Rebirth-unlocked sets
-    "Awakened Sense": {name: "Awakened Sense", maxXp: 260, effect: 0.012, description: "All XP"},
+    "Awakened Sense": {name: "Awakened Sense", maxXp: 260, effect: 0.006, description: "All XP"},
     "Jade Pulse": {name: "Jade Pulse", maxXp: 340, effect: 0.01, description: "Qi generation", qiBonus: 0.18},
-    "Spirit Anchor": {name: "Spirit Anchor", maxXp: 420, effect: 0.012, description: "Job XP"},
-    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 520, effect: 0.012, description: "Skill XP"},
+    "Spirit Anchor": {name: "Spirit Anchor", maxXp: 420, effect: 0.006, description: "Job XP"},
+    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 520, effect: 0.006, description: "Skill XP"},
 
     "Seal Shackle Art": {name: "Seal Shackle Art", maxXp: 500, effect: 0.012, description: "Job income"},
     "Fractured Meridian": {name: "Fractured Meridian", maxXp: 680, effect: 0.01, description: "Qi generation", qiBonus: 0.24},
-    "Rift Breathing": {name: "Rift Breathing", maxXp: 880, effect: 0.014, description: "All XP"},
-    "Core Resonance": {name: "Core Resonance", maxXp: 1100, effect: 0.014, description: "Sect-job XP"},
+    "Rift Breathing": {name: "Rift Breathing", maxXp: 880, effect: 0.007, description: "All XP"},
+    "Core Resonance": {name: "Core Resonance", maxXp: 1100, effect: 0.007, description: "Sect-job XP"},
 
-    "Thunder Tempering": {name: "Thunder Tempering", maxXp: 1000, effect: 0.015, description: "Strength XP"},
-    "Sky Temper Body": {name: "Sky Temper Body", maxXp: 1350, effect: 0.016, description: "All XP"},
+    "Thunder Tempering": {name: "Thunder Tempering", maxXp: 1000, effect: 0.0075, description: "Strength XP"},
+    "Sky Temper Body": {name: "Sky Temper Body", maxXp: 1350, effect: 0.008, description: "All XP"},
     "Heavenly Lightning": {name: "Heavenly Lightning", maxXp: 1800, effect: 0.01, description: "Qi generation", qiBonus: 0.30},
-    "Calm Storm Mind": {name: "Calm Storm Mind", maxXp: 2200, effect: 0.016, description: "Formation-job XP"},
+    "Calm Storm Mind": {name: "Calm Storm Mind", maxXp: 2200, effect: 0.008, description: "Formation-job XP"},
 
     "Starlight Marrow": {name: "Starlight Marrow", maxXp: 2000, effect: 0.015, description: "Max Age"},
-    "Astral Step": {name: "Astral Step", maxXp: 2800, effect: 0.018, description: "All XP"},
+    "Astral Step": {name: "Astral Step", maxXp: 2800, effect: 0.009, description: "All XP"},
     "Cloud Sovereignty": {name: "Cloud Sovereignty", maxXp: 3600, effect: 0.016, description: "Job income"},
     "Immortal Spark": {name: "Immortal Spark", maxXp: 4600, effect: 0.01, description: "Qi generation", qiBonus: 0.38},
 
-    "Empty Vessel": {name: "Empty Vessel", maxXp: 4000, effect: 0.02, description: "Skill XP"},
-    "Cycle Shattering": {name: "Cycle Shattering", maxXp: 5500, effect: 0.022, description: "All XP"},
+    "Empty Vessel": {name: "Empty Vessel", maxXp: 4000, effect: 0.01, description: "Skill XP"},
+    "Cycle Shattering": {name: "Cycle Shattering", maxXp: 5500, effect: 0.011, description: "All XP"},
     "Boundless Mind": {name: "Boundless Mind", maxXp: 7200, effect: 0.02, description: "Job income"},
     "True Nirvana": {name: "True Nirvana", maxXp: 9500, effect: 0.01, description: "Qi generation", qiBonus: 0.50},
 
@@ -619,7 +619,7 @@ const skillBaseData = {
     "Hearthstone Breathing": {
         name: "Hearthstone Breathing",
         maxXp: 350,
-        effect: 0.025,
+        effect: 0.012,
         description: "All XP",
         regionalPassiveText: (_lvl, pct) => `All XP +${format(pct)}%`,
     },
@@ -640,14 +640,14 @@ const skillBaseData = {
     "Ancient Bark Body": {
         name: "Ancient Bark Body",
         maxXp: 2400,
-        effect: 0.028,
+        effect: 0.014,
         description: "Strength & Sect-job XP",
         regionalPassiveText: (_lvl, pct) => `Strength +${format(pct)}% & Sect-job XP +${format(pct)}%`,
     },
     "River-Tide Commerce": {
         name: "River-Tide Commerce",
         maxXp: 3800,
-        effect: 0.035,
+        effect: 0.02,
         description: "Job XP & Income",
         regionalPassiveText: (_lvl, pct) => `Job XP +${format(pct)}% & Job income +${format(pct)}%`,
     },
@@ -661,21 +661,21 @@ const skillBaseData = {
     "Cloudsea Array Resonance": {
         name: "Cloudsea Array Resonance",
         maxXp: 8500,
-        effect: 0.03,
+        effect: 0.015,
         description: "Time Array & Formation XP",
-        regionalPassiveText: (_lvl, pct) => `Time Array +${format(pct)}% & Formation-job XP +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct) => `Time Array +${format(pct)}% & Formation-job XP +${format(pct)}% (10x array cap)`,
     },
     "Gale-Step Mirage": {
         name: "Gale-Step Mirage",
         maxXp: 12000,
-        effect: 0.032,
+        effect: 0.016,
         description: "Path XP & Dodge",
         regionalPassiveText: (lvl, pct) => `Path XP +${format(pct)}% & Dodge +${(Math.min(10, lvl * 0.2)).toFixed(1)}%`,
     },
     "Imperial Sovereign Aura": {
         name: "Imperial Sovereign Aura",
         maxXp: 18000,
-        effect: 0.035,
+        effect: 0.017,
         description: "All XP & Qi/day",
         regionalPassiveText: (_lvl, pct) => `All XP +${format(pct)}% & Qi/day +${format(pct)}%`,
     },
@@ -690,58 +690,58 @@ const skillBaseData = {
 
 const itemBaseData = {
     "Homeless": {name: "Homeless", expense: 0, effect: 1},
-    "Tent": {name: "Tent", expense: 15, effect: 1.4},
-    "Wooden hut": {name: "Wooden hut", expense: 100, effect: 2},
-    "Cottage": {name: "Cottage", expense: 750, effect: 3.5},
-    "House": {name: "House", expense: 3000, effect: 6},
-    "Large house": {name: "Large house", expense: 25000, effect: 12},
-    "Small palace": {name: "Small palace", expense: 300000, effect: 25},
-    "Grand palace": {name: "Grand palace", expense: 5000000, effect: 60},
+    "Tent": {name: "Tent", expense: 15, effect: 1.2},
+    "Wooden hut": {name: "Wooden hut", expense: 100, effect: 1.5},
+    "Cottage": {name: "Cottage", expense: 750, effect: 2.0},
+    "House": {name: "House", expense: 3000, effect: 3.0},
+    "Large house": {name: "Large house", expense: 25000, effect: 5.0},
+    "Small palace": {name: "Small palace", expense: 300000, effect: 8.0},
+    "Grand palace": {name: "Grand palace", expense: 5000000, effect: 14.0},
 
-    "Book": {name: "Book", expense: 10, effect: 1.5, description: "Skill XP"},
-    "Dumbbells": {name: "Dumbbells", expense: 50, effect: 1.5, description: "Strength XP"},
-    "Personal squire": {name: "Personal squire", expense: 200, effect: 2, description: "Job XP"},
-    "Steel longsword": {name: "Steel longsword", expense: 1000, effect: 2, description: "Sect-job XP"},
-    "Butler": {name: "Butler", expense: 7500, effect: 1.5, description: "All XP"},
-    "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 3, description: "Magic-skill XP"},
-    "Study desk": {name: "Study desk", expense: 1000000, effect: 2, description: "Skill XP"},
-    "Library": {name: "Library", expense: 10000000, effect: 1.5, description: "Skill XP"},
+    "Book": {name: "Book", expense: 10, effect: 1.25, description: "Skill XP"},
+    "Dumbbells": {name: "Dumbbells", expense: 50, effect: 1.25, description: "Strength XP"},
+    "Personal squire": {name: "Personal squire", expense: 200, effect: 1.4, description: "Job XP"},
+    "Steel longsword": {name: "Steel longsword", expense: 1000, effect: 1.4, description: "Sect-job XP"},
+    "Butler": {name: "Butler", expense: 7500, effect: 1.25, description: "All XP"},
+    "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 1.75, description: "Magic-skill XP"},
+    "Study desk": {name: "Study desk", expense: 1000000, effect: 1.4, description: "Skill XP"},
+    "Library": {name: "Library", expense: 10000000, effect: 1.25, description: "Skill XP"},
 
     // Normal expansion misc sets
-    "Mortar & Pestle": {name: "Mortar & Pestle", expense: 250000, effect: 1.6, description: "Job XP"},
-    "Copper Furnace": {name: "Copper Furnace", expense: 2500000, effect: 1.8, description: "Skill XP"},
+    "Mortar & Pestle": {name: "Mortar & Pestle", expense: 250000, effect: 1.3, description: "Job XP"},
+    "Copper Furnace": {name: "Copper Furnace", expense: 2500000, effect: 1.35, description: "Skill XP"},
     "Jade Pill Gourd": {name: "Jade Pill Gourd", expense: 25000000, effect: 1.25, description: "Qi generation"},
-    "Nine-Dragon Cauldron": {name: "Nine-Dragon Cauldron", expense: 200000000, effect: 1.75, description: "All XP"},
+    "Nine-Dragon Cauldron": {name: "Nine-Dragon Cauldron", expense: 200000000, effect: 1.35, description: "All XP"},
 
-    "Chalk Talisman": {name: "Chalk Talisman", expense: 4000000, effect: 1.8, description: "Formation-job XP"},
-    "Spirit Compass": {name: "Spirit Compass", expense: 40000000, effect: 1.9, description: "All XP"},
+    "Chalk Talisman": {name: "Chalk Talisman", expense: 4000000, effect: 1.35, description: "Formation-job XP"},
+    "Spirit Compass": {name: "Spirit Compass", expense: 40000000, effect: 1.4, description: "All XP"},
     "Formation Banner": {name: "Formation Banner", expense: 350000000, effect: 1.6, description: "Job income"},
-    "Starlight Astrolabe": {name: "Starlight Astrolabe", expense: 2500000000, effect: 2.2, description: "Magic-skill XP"},
+    "Starlight Astrolabe": {name: "Starlight Astrolabe", expense: 2500000000, effect: 1.5, description: "Magic-skill XP"},
 
     // Rebirth-unlocked misc sets
-    "Awakened Signet": {name: "Awakened Signet", expense: 500000, effect: 1.65, description: "All XP"},
+    "Awakened Signet": {name: "Awakened Signet", expense: 500000, effect: 1.3, description: "All XP"},
     "Dawn Incense": {name: "Dawn Incense", expense: 3500000, effect: 1.25, description: "Qi generation"},
-    "Jade Mirror": {name: "Jade Mirror", expense: 22000000, effect: 2.0, description: "Skill XP"},
+    "Jade Mirror": {name: "Jade Mirror", expense: 22000000, effect: 1.4, description: "Skill XP"},
     "Spirit Lantern": {name: "Spirit Lantern", expense: 140000000, effect: 1.75, description: "Job income"},
 
-    "Seal Chisel": {name: "Seal Chisel", expense: 4500000, effect: 2.1, description: "Job XP"},
+    "Seal Chisel": {name: "Seal Chisel", expense: 4500000, effect: 1.45, description: "Job XP"},
     "Void Lantern": {name: "Void Lantern", expense: 32000000, effect: 1.35, description: "Qi generation"},
-    "Broken Tablet": {name: "Broken Tablet", expense: 210000000, effect: 2.3, description: "Sect-job XP"},
-    "Sovereign Ring": {name: "Sovereign Ring", expense: 1400000000, effect: 2.0, description: "All XP"},
+    "Broken Tablet": {name: "Broken Tablet", expense: 210000000, effect: 1.5, description: "Sect-job XP"},
+    "Sovereign Ring": {name: "Sovereign Ring", expense: 1400000000, effect: 1.45, description: "All XP"},
 
-    "Lightning Rod": {name: "Lightning Rod", expense: 40000000, effect: 2.5, description: "Strength XP"},
-    "Cloud Cloak": {name: "Cloud Cloak", expense: 280000000, effect: 2.2, description: "All XP"},
+    "Lightning Rod": {name: "Lightning Rod", expense: 40000000, effect: 1.55, description: "Strength XP"},
+    "Cloud Cloak": {name: "Cloud Cloak", expense: 280000000, effect: 1.5, description: "All XP"},
     "Thunder Drum": {name: "Thunder Drum", expense: 1800000000, effect: 2.1, description: "Job income"},
     "Sky Crown": {name: "Sky Crown", expense: 12000000000, effect: 1.45, description: "Qi generation"},
 
-    "Star Map": {name: "Star Map", expense: 350000000, effect: 2.6, description: "Formation-job XP"},
-    "Astral Robe": {name: "Astral Robe", expense: 2400000000, effect: 2.4, description: "All XP"},
+    "Star Map": {name: "Star Map", expense: 350000000, effect: 1.6, description: "Formation-job XP"},
+    "Astral Robe": {name: "Astral Robe", expense: 2400000000, effect: 1.6, description: "All XP"},
     "Immortal Bell": {name: "Immortal Bell", expense: 16000000000, effect: 1.6, description: "Qi generation"},
     "Celestial Throne": {name: "Celestial Throne", expense: 110000000000, effect: 2.5, description: "Job income"},
 
     "Lotus Seat": {name: "Lotus Seat", expense: 3000000000, effect: 1.85, description: "Qi generation"},
-    "Cycle Bead": {name: "Cycle Bead", expense: 22000000000, effect: 2.8, description: "All XP"},
-    "Nirvana Scroll": {name: "Nirvana Scroll", expense: 150000000000, effect: 3.0, description: "Skill XP"},
+    "Cycle Bead": {name: "Cycle Bead", expense: 22000000000, effect: 1.75, description: "All XP"},
+    "Nirvana Scroll": {name: "Nirvana Scroll", expense: 150000000000, effect: 1.8, description: "Skill XP"},
     "Eternal Seal": {name: "Eternal Seal", expense: 950000000000, effect: 3.2, description: "Job income"},
 }
 
@@ -1010,7 +1010,7 @@ const tooltips = {
 
     "Concentration": "Improve your learning speed through practising intense concentration activities.",
     "Productivity": "Learn to procrastinate less at work and gain more job XP each day.",
-    "Bargaining": "Study the tricks of the trade and persuasive skills to lower any type of expense.",
+    "Bargaining": "Study the tricks of the trade and persuasive skills to lower upkeep (up to 45% alone; all upkeep discounts share a 55% cap).",
     "Meditation": "Quiet the mind to increase all XP gains and Qi/day.",
 
     "Strength": "Condition your body through harsh training. Greater strength improves sect combat-job income.",
@@ -1019,12 +1019,12 @@ const tooltips = {
 
     "Mana control": "Strengthen your mana channels throughout your body, aiding you in becoming a more powerful magical user.",
     "Immortality": "Lengthen your lifespan through the means of magic. However, is this truly the immortality you have tried seeking for...?",
-    "Time warping": "Inscribe a forbidden spirit array around your cultivation chamber, compressing days so time flows faster inside.",
+    "Time warping": "Inscribe a forbidden spirit array around your cultivation chamber, compressing days so time flows faster inside (up to 5x alone, 10x total with resonance).",
     "Super immortality": "Through harnessing ancient, forbidden techniques, lengthen your lifespan drastically beyond comprehension.",
 
     "Dark influence": "Encompass yourself with formidable power bestowed upon you by evil, allowing you to pick up and absorb any job or skill with ease.",
     "Evil control": "Tame the raging and growing evil within you, improving evil gain in-between rebirths.",
-    "Intimidation": "Learn to emit a devilish aura which strikes extreme fear into other merchants, forcing them to give you heavy discounts.",
+    "Intimidation": "Emit a devilish aura that lowers upkeep (up to 40% alone; all upkeep discounts share a 55% cap).",
     "Demon training": "A mere human body is too feeble and weak to withstand evil. Train with forbidden methods to slowly manifest into a demon, capable of absorbing knowledge rapidly.",
     "Blood meditation": "Grow and culture the evil within you through the sacrifise of other living beings, drastically increasing evil gain.",
     "Demon's wealth": "Through the means of dark magic, multiply the raw matter of the coins you receive from your job.",
@@ -1048,7 +1048,7 @@ const tooltips = {
     "Library": "Stores a collection of books, each containing vast amounts of information from basic life skills to complex magic spells.",
 }
 
-const units = ["", "k", "M", "B", "T", "q", "Q", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "qd", "Qd"];
+const units = ["", "k", "M", "B", "T", "QD", "QT", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "QtDc", "QnDc"];
 
 const jobTabButton = document.getElementById("jobTabButton")
 
@@ -1235,13 +1235,13 @@ function getFoundationEffects(tierOverrides = null) {
         rarity,
         breaksealUnlocked,
         skinStrength: Math.round((15 + skinTier * 5) * mult),
-        skinPractice: (0.10 + skinTier * 0.07) * mult,
+        skinPractice: (0.05 + skinTier * 0.03) * mult,
         boneVitality: Math.round((10 + boneTier * 10) * mult),
         boneStrength: Math.round((10 + boneTier * 10) * mult),
-        boneJobBonus: (0.025 + boneTier * 0.025) * mult,
+        boneJobBonus: (0.015 + boneTier * 0.015) * mult,
         organsVitalityPct: (0.10 + organsTier * 0.05) * mult,
         organsLifespanPct: (0.05 + organsTier * 0.05) * mult,
-        dantianPractice: (0.10 + dantianTier * 0.05) * mult,
+        dantianPractice: (0.05 + dantianTier * 0.025) * mult,
         dantianQiPerDay: (15 + dantianTier * 25) * mult,
         dantianEpiphany: (0.05 + dantianTier * 0.05) * mult,
         dantianDemonicQiPerDay: (0.125 + dantianTier * 0.125) * mult,
@@ -1294,7 +1294,6 @@ function getItemStatObject(itemDefinition) {
         vitality: itemDefinition.vitality || 0,
         dodge: itemDefinition.dodge || 0,
         maxAge: itemDefinition.lifespan || 0,
-        practiceMultiplier: itemDefinition.practiceMultiplier || 0,
         xpMultiplier: itemDefinition.xpMultiplier || 0,
         epiphany: itemDefinition.epiphany || 0,
         flatQiPerSec: itemDefinition.flatQiPerSec || 0,
@@ -1341,16 +1340,36 @@ function getMajorEventEffectSummary(event = getCurrentMajorEvent()) {
     return event?.summary || "No active event"
 }
 
+const MIN_UPKEEP_MULTIPLIER = 0.45 // max 55% combined upkeep reduction from skills
+const MAX_TIME_ARRAY_SPEED = 10
+
+function getCombinedUpkeepMultiplier(includeEvents = true) {
+    const bargaining = gameData?.taskData?.["Bargaining"]?.getEffect?.() ?? 1
+    const intimidation = gameData?.taskData?.["Intimidation"]?.getEffect?.() ?? 1
+    const barrier = gameData?.taskData?.["Heavenly Barrier"]?.getEffect?.() ?? 1
+    const skillFactor = Math.max(MIN_UPKEEP_MULTIPLIER, bargaining * intimidation * barrier)
+    return includeEvents ? skillFactor * getMajorEventMultiplier("upkeepMultiplier") : skillFactor
+}
+
+function getEffectiveTimeArraySpeed() {
+    const timeWarping = gameData?.taskData?.["Time warping"]
+    const resonance = gameData?.taskData?.["Cloudsea Array Resonance"]
+    const base = timeWarping?.getEffect ? timeWarping.getEffect() : 1
+    const resMult = resonance?.getEffect ? resonance.getEffect() : 1
+    return Math.min(MAX_TIME_ARRAY_SPEED, base * resMult)
+}
+
 function getTaskUpkeep(task) {
-    const baseUpkeep = task instanceof Job
-        ? task.getIncome() * jobUpkeepRate
-        : basePathUpkeep
-    return Math.max(0, applyMultipliers(baseUpkeep, [
-        getBindedTaskEffect("Bargaining"),
-        getBindedTaskEffect("Intimidation"),
-        getBindedTaskEffect("Heavenly Barrier"),
-        () => getMajorEventMultiplier("upkeepMultiplier"),
-    ]))
+    let baseUpkeep = 0
+    if (task instanceof Job) {
+        baseUpkeep = task.getIncome() * jobUpkeepRate
+    } else {
+        const jobIncome = gameData.currentJob ? gameData.currentJob.getIncome() : 0
+        const level = task?.level || 0
+        const pathTierFactor = level > 0 ? Math.min(1, level / (level + 150)) : 0
+        baseUpkeep = Math.max(basePathUpkeep, jobIncome * jobUpkeepRate * 0.5 * pathTierFactor)
+    }
+    return Math.max(0, baseUpkeep * getCombinedUpkeepMultiplier(true))
 }
 
 function startMajorEvent(startDay) {
@@ -1515,7 +1534,8 @@ function showMajorEventInfo(button) {
 function updateMajorEventReadout() {
     const event = getCurrentMajorEvent()
     document.getElementById("majorEventStatus").textContent = event?.name || "Next at age 17"
-    document.getElementById("majorEventEffect").textContent = getMajorEventEffectSummary(event)
+    const effectEl = document.getElementById("majorEventEffect")
+    if (effectEl) effectEl.textContent = ""
 }
 
 function gainCultivationQi() {
@@ -1567,18 +1587,23 @@ function addMultipliers() {
         var task = gameData.taskData[taskName]
 
         task.xpMultipliers = []
+        task.xpSkillBonusFns = []
+        task.xpItemBonusFns = []
         if (task instanceof Job) task.incomeMultipliers = []
 
+        // Core structural multipliers (Peak catch-up + single global XP Multiplier)
         task.xpMultipliers.push(task.getMaxLevelMultiplier.bind(task))
         task.xpMultipliers.push(getCultivationFocus)
-        task.xpMultipliers.push(getEquippedXpMultiplier)
-        task.xpMultipliers.push(getBindedTaskEffect("Dark influence"))
-        task.xpMultipliers.push(getBindedTaskEffect("Demon training"))
+
+        // All passive XP skills add together inside one shared skill pool (prevents exponential runaway)
+        task.xpSkillBonusFns.push(getBindedTaskEffect("Dark influence"))
+        task.xpSkillBonusFns.push(getBindedTaskEffect("Demon training"))
         for (const extraSkill of ["Flame Control", "Awakened Sense", "Rift Breathing", "Sky Temper Body", "Astral Step", "Cycle Shattering", "Hearthstone Breathing", "Imperial Sovereign Aura"]) {
-            if (gameData.taskData[extraSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraSkill))
+            if (gameData.taskData[extraSkill]) task.xpSkillBonusFns.push(getBindedTaskEffect(extraSkill))
         }
+        // All equipped item/treasure XP bonuses add together inside one shared gear pool
         for (const extraItem of ["Nine-Dragon Cauldron", "Spirit Compass", "Awakened Signet", "Sovereign Ring", "Cloud Cloak", "Astral Robe", "Cycle Bead"]) {
-            if (gameData.itemData[extraItem]) task.xpMultipliers.push(getBindedItemEffect(extraItem))
+            if (gameData.itemData[extraItem]) task.xpItemBonusFns.push(getBindedItemEffect(extraItem))
         }
 
         if (task instanceof Job) {
@@ -1592,52 +1617,52 @@ function addMultipliers() {
             for (const extraIncomeItem of ["Formation Banner", "Spirit Lantern", "Thunder Drum", "Celestial Throne", "Eternal Seal"]) {
                 if (gameData.itemData[extraIncomeItem]) task.incomeMultipliers.push(getBindedItemEffect(extraIncomeItem))
             }
-            task.xpMultipliers.push(getBindedTaskEffect("Productivity"))
-            task.xpMultipliers.push(getBindedItemEffect("Personal squire"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Productivity"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Personal squire"))
             task.xpMultipliers.push(() => getMajorEventMultiplier("jobXpMultiplier"))
             task.xpMultipliers.push(() => 1 + (isFoundationUnlocked() ? getFoundationEffects().boneJobBonus : 0))
             for (const extraJobXpSkill of ["Spirit Anchor", "River-Tide Commerce"]) {
-                if (gameData.taskData[extraJobXpSkill]) task.xpMultipliers.push(getBindedTaskEffect(extraJobXpSkill))
+                if (gameData.taskData[extraJobXpSkill]) task.xpSkillBonusFns.push(getBindedTaskEffect(extraJobXpSkill))
             }
             for (const extraJobXpItem of ["Mortar & Pestle", "Seal Chisel"]) {
-                if (gameData.itemData[extraJobXpItem]) task.xpMultipliers.push(getBindedItemEffect(extraJobXpItem))
+                if (gameData.itemData[extraJobXpItem]) task.xpItemBonusFns.push(getBindedItemEffect(extraJobXpItem))
             }
         } else if (task instanceof Skill) {
-            task.xpMultipliers.push(getBindedTaskEffect("Concentration"))
-            task.xpMultipliers.push(getBindedItemEffect("Book"))
-            task.xpMultipliers.push(getBindedItemEffect("Study desk"))
-            task.xpMultipliers.push(getBindedItemEffect("Library"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Concentration"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Book"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Study desk"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Library"))
             task.xpMultipliers.push(() => getMajorEventMultiplier("skillXpMultiplier"))
             for (const extraSkillXp of ["Rune Etching", "Dawn Circulation", "Empty Vessel", "Gale-Step Mirage"]) {
-                if (gameData.taskData[extraSkillXp]) task.xpMultipliers.push(getBindedTaskEffect(extraSkillXp))
+                if (gameData.taskData[extraSkillXp]) task.xpSkillBonusFns.push(getBindedTaskEffect(extraSkillXp))
             }
             for (const extraSkillItem of ["Copper Furnace", "Jade Mirror", "Nirvana Scroll"]) {
-                if (gameData.itemData[extraSkillItem]) task.xpMultipliers.push(getBindedItemEffect(extraSkillItem))
+                if (gameData.itemData[extraSkillItem]) task.xpItemBonusFns.push(getBindedItemEffect(extraSkillItem))
             }
         }
 
         if (jobCategories["Military"].includes(task.name)) {
             task.incomeMultipliers.push(getBindedTaskEffect("Strength"))
-            task.xpMultipliers.push(getBindedTaskEffect("Battle tactics"))
-            task.xpMultipliers.push(getBindedTaskEffect("Core Resonance"))
-            if (gameData.taskData["Ancient Bark Body"]) task.xpMultipliers.push(getBindedTaskEffect("Ancient Bark Body"))
-            task.xpMultipliers.push(getBindedItemEffect("Steel longsword"))
-            task.xpMultipliers.push(getBindedItemEffect("Broken Tablet"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Battle tactics"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Core Resonance"))
+            if (gameData.taskData["Ancient Bark Body"]) task.xpSkillBonusFns.push(getBindedTaskEffect("Ancient Bark Body"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Steel longsword"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Broken Tablet"))
         } else if (task.name == "Strength") {
-            task.xpMultipliers.push(getBindedTaskEffect("Muscle memory"))
-            task.xpMultipliers.push(getBindedTaskEffect("Thunder Tempering"))
-            task.xpMultipliers.push(getBindedItemEffect("Dumbbells"))
-            task.xpMultipliers.push(getBindedItemEffect("Lightning Rod"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Muscle memory"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Thunder Tempering"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Dumbbells"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Lightning Rod"))
         } else if (skillCategories["Magic"].includes(task.name)) {
-            task.xpMultipliers.push(getBindedItemEffect("Sapphire charm"))
-            task.xpMultipliers.push(getBindedItemEffect("Starlight Astrolabe"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Sapphire charm"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Starlight Astrolabe"))
         } else if (jobCategories["The Arcane Association"].includes(task.name)) {
-            task.xpMultipliers.push(getBindedTaskEffect("Mana control"))
-            task.xpMultipliers.push(getBindedTaskEffect("Formation Lore"))
-            task.xpMultipliers.push(getBindedTaskEffect("Calm Storm Mind"))
-            if (gameData.taskData["Cloudsea Array Resonance"]) task.xpMultipliers.push(getBindedTaskEffect("Cloudsea Array Resonance"))
-            task.xpMultipliers.push(getBindedItemEffect("Chalk Talisman"))
-            task.xpMultipliers.push(getBindedItemEffect("Star Map"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Mana control"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Formation Lore"))
+            task.xpSkillBonusFns.push(getBindedTaskEffect("Calm Storm Mind"))
+            if (gameData.taskData["Cloudsea Array Resonance"]) task.xpSkillBonusFns.push(getBindedTaskEffect("Cloudsea Array Resonance"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Chalk Talisman"))
+            task.xpItemBonusFns.push(getBindedItemEffect("Star Map"))
         } else if (skillCategories["Dark magic"].includes(task.name)) {
             task.xpMultipliers.push(getEvil)
         }
@@ -1655,30 +1680,37 @@ function addMultipliers() {
 function setCustomEffects() {
     var bargaining = gameData.taskData["Bargaining"]
     bargaining.getEffect = function() {
-        var multiplier = 1 - getBaseLog(7, bargaining.level + 1) / 10
-        if (multiplier < 0.1) {multiplier = 0.1}
+        var multiplier = 1 - getBaseLog(10, bargaining.level + 1) / 10
+        if (multiplier < 0.55) {multiplier = 0.55}
         return multiplier
     }
 
     var intimidation = gameData.taskData["Intimidation"]
     intimidation.getEffect = function() {
-        var multiplier = 1 - getBaseLog(7, intimidation.level + 1) / 10
-        if (multiplier < 0.1) {multiplier = 0.1}
+        var multiplier = 1 - getBaseLog(10, intimidation.level + 1) / 12
+        if (multiplier < 0.60) {multiplier = 0.60}
         return multiplier
     }
 
     var heavenlyBarrier = gameData.taskData["Heavenly Barrier"]
     if (heavenlyBarrier) {
         heavenlyBarrier.getEffect = function() {
-            const multiplier = 0.15 + 0.85 / (1 + 0.01 * heavenlyBarrier.level)
-            return Math.max(0.15, multiplier)
+            const multiplier = 0.60 + 0.40 / (1 + 0.008 * heavenlyBarrier.level)
+            return Math.max(0.60, multiplier)
         }
     }
 
     var timeWarping = gameData.taskData["Time warping"]
     timeWarping.getEffect = function() {
-        var multiplier = 1 + getBaseLog(13, timeWarping.level + 1)
-        return multiplier
+        var multiplier = 1 + getBaseLog(9, timeWarping.level + 1) * 1.15
+        return Math.min(5.0, multiplier)
+    }
+
+    var cloudseaResonance = gameData.taskData["Cloudsea Array Resonance"]
+    if (cloudseaResonance) {
+        cloudseaResonance.getEffect = function() {
+            return Math.min(2.2, 1 + getBaseLog(15, cloudseaResonance.level + 1) * 0.45)
+        }
     }
 
     var immortality = gameData.taskData["Immortality"]
@@ -1691,13 +1723,13 @@ function setCustomEffects() {
 function getCultivationFocus() {
     var meditationEffect = getBindedTaskEffect("Meditation")
     var butlerEffect = getBindedItemEffect("Butler")
-    const legacyStudyBonus = Math.pow(1.08, gameData.rebirthUpgrades?.study || 0)
-    const practiceBonus = 1 + getEquippedItemStat("practiceMultiplier")
+    const legacyStudyBonus = Math.pow(1.04, gameData.rebirthUpgrades?.study || 0)
     const foundationPractice = isFoundationUnlocked() ? getFoundationEffects() : null
-    const skinPracticeMult = foundationPractice ? (1 + foundationPractice.skinPractice) : 1
-    const dantianPracticeMult = foundationPractice ? (1 + foundationPractice.dantianPractice) : 1
+    const skinXpBonus = foundationPractice ? foundationPractice.skinPractice : 0
+    const dantianXpBonus = foundationPractice ? foundationPractice.dantianPractice : 0
+    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus
     return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
-        * legacyStudyBonus * practiceBonus * skinPracticeMult * dantianPracticeMult
+        * legacyStudyBonus * combinedXpPool
 }
 
 function getEvil() {
@@ -1725,10 +1757,8 @@ function getEvilGain() {
 }
 
 function getGameSpeed() {
-    var timeWarping = gameData.taskData["Time warping"]
-    var resonance = gameData.taskData["Cloudsea Array Resonance"]
     var timeWarpingSpeed = gameData.timeWarpingEnabled
-        ? timeWarping.getEffect() * (resonance ? resonance.getEffect() : 1)
+        ? getEffectiveTimeArraySpeed()
         : 1
     var gameSpeed = baseGameSpeed * +!gameData.paused * +isAlive() * timeWarpingSpeed
     return gameSpeed
@@ -1886,7 +1916,10 @@ function getDaoEssenceReward(mode = selectedRebirthMode) {
     const age = daysToYears(gameData.days)
     const base = 1 + gameData.realmIndex * 2 + Math.floor((gameData.stage - 1) / 3)
         + Math.floor(Math.max(0, age - 14) / 25)
-    return Math.max(1, Math.round((base + tier.essenceBonus) * tier.essenceMultiplier))
+    const normalDecay = tier.id === "normal"
+        ? Math.max(0.4, 1 / (1 + Math.max(0, (gameData.rebirthOneCount || 0) - 4) * 0.12))
+        : 1
+    return Math.max(1, Math.round((base + tier.essenceBonus) * tier.essenceMultiplier * normalDecay))
 }
 
 function getTierRequirementsStatus(tier) {
@@ -2780,7 +2813,6 @@ function formatItemStats(stats) {
         if (!value) return null
         if (name === "dodge") return `${name}: +${format(Math.round(value * 100))}%`
         if (name === "maxAge") return `Max Age: +${format(value)} years`
-        if (name === "practiceMultiplier") return `practice multiplier: +${format(Math.round(value * 100))}%`
         if (name === "xpMultiplier") return `XP multiplier: +${format(Math.round(value * 100))}%`
         if (name === "epiphany") return `Epiphany: +${format(Math.round(value * 100))}%`
         if (name === "flatQiPerSec") {
@@ -3209,7 +3241,6 @@ const sortLabels = {
     vitality: "Vitality",
     dodge: "Dodge",
     hp: "Health (HP)",
-    practice: "Practice",
     xp: "XP Multi",
     qi: "Qi/sec",
     lifespan: "Lifespan",
@@ -3304,8 +3335,6 @@ function getItemStatVal(item, sortKey) {
             return stats.dodge || 0
         case "hp":
             return (stats.vitality || 0) * 20
-        case "practice":
-            return stats.practiceMultiplier || 0
         case "xp":
             return stats.xpMultiplier || 0
         case "qi":
@@ -3328,7 +3357,6 @@ function getItemEffectsList(stats) {
     }
     if (stats.dodge) effects.push({ label: `+${format(Math.round(stats.dodge * 100))}% DDG`, type: "ddg", full: `+${format(Math.round(stats.dodge * 100))}% Dodge` })
     if (stats.epiphany) effects.push({ label: `+${format(Math.round(stats.epiphany * 100))}% Epiphany`, type: "epiphany", full: `+${format(Math.round(stats.epiphany * 100))}% Epiphany` })
-    if (stats.practiceMultiplier) effects.push({ label: `+${format(Math.round(stats.practiceMultiplier * 100))}% Practice`, type: "practice", full: `+${format(Math.round(stats.practiceMultiplier * 100))}% Practice Speed` })
     if (stats.xpMultiplier) effects.push({ label: `+${format(Math.round(stats.xpMultiplier * 100))}% XP`, type: "xp", full: `+${format(Math.round(stats.xpMultiplier * 100))}% XP Multiplier` })
     if (stats.flatQiPerSec) {
         const perAge = stats.flatQiPerSecPerAge || 0
@@ -3382,7 +3410,7 @@ function renderInventory() {
             const priceA = getSellPrice(a)
             const priceB = getSellPrice(b)
             if (priceA !== priceB) return priceB - priceA
-        } else if (["epiphany", "strength", "vitality", "dodge", "hp", "practice", "xp", "qi", "lifespan"].includes(inventorySortOrder)) {
+        } else if (["epiphany", "strength", "vitality", "dodge", "hp", "xp", "qi", "lifespan"].includes(inventorySortOrder)) {
             const valA = getItemStatVal(a, inventorySortOrder)
             const valB = getItemStatVal(b, inventorySortOrder)
             if (valA !== valB) return valB - valA
@@ -3670,6 +3698,419 @@ function toggleEventNotifications() {
     showToast(eventNotificationsEnabled ? "Event notifications enabled." : "Event notifications turned off.")
 }
 
+const SIDEBAR_AUTO_SCROLL_KEY = "cultivationRebirthSidebarAutoScroll"
+const SIDEBAR_AUTO_SCROLL_IDLE_MS = 30000
+let sidebarAutoScrollEnabled = true
+let sidebarLastInteractionAt = Date.now()
+let sidebarAutoScrollRaf = null
+let sidebarAutoScrollPauseTimer = null
+let sidebarAutoScrollActive = false
+let sidebarAutoScrollEl = null
+let sidebarAutoScrollBaseTop = 0
+let sidebarAutoScrollCurrentPos = 0
+let sidebarAutoScrollChildren = []
+let sidebarAutoScrollIgnoreScrollUntil = 0
+
+function updateSidebarAutoScrollToggleButton() {
+    const btn = document.getElementById("sidebarAutoScrollToggleButton")
+    if (!btn) return
+    btn.textContent = sidebarAutoScrollEnabled ? "Sidebar Auto-Scroll: On" : "Sidebar Auto-Scroll: Off"
+    btn.setAttribute("aria-pressed", sidebarAutoScrollEnabled ? "true" : "false")
+    btn.classList.toggle("fx-off", !sidebarAutoScrollEnabled)
+}
+
+function loadSidebarAutoScrollSetting() {
+    try {
+        const stored = window.localStorage.getItem(SIDEBAR_AUTO_SCROLL_KEY)
+        sidebarAutoScrollEnabled = !(stored === "0" || stored === "false")
+    } catch (e) {
+        sidebarAutoScrollEnabled = true
+    }
+    updateSidebarAutoScrollToggleButton()
+}
+
+function clearSidebarAutoScrollTransforms(commitScrollTop) {
+    const sidebar = sidebarAutoScrollEl
+    if (sidebarAutoScrollChildren.length) {
+        for (let i = 0; i < sidebarAutoScrollChildren.length; i++) {
+            const child = sidebarAutoScrollChildren[i]
+            child.style.transform = ""
+            child.style.willChange = ""
+        }
+        sidebarAutoScrollChildren = []
+    }
+    if (sidebar && commitScrollTop !== null && commitScrollTop !== undefined) {
+        sidebarAutoScrollIgnoreScrollUntil = performance.now() + 120
+        sidebar.scrollTop = Math.max(0, Math.round(commitScrollTop))
+    }
+    sidebarAutoScrollActive = false
+}
+
+function stopSidebarAutoScroll(commitCurrentPos = true) {
+    if (sidebarAutoScrollRaf) {
+        cancelAnimationFrame(sidebarAutoScrollRaf)
+        sidebarAutoScrollRaf = null
+    }
+    if (sidebarAutoScrollPauseTimer) {
+        clearTimeout(sidebarAutoScrollPauseTimer)
+        sidebarAutoScrollPauseTimer = null
+    }
+    if (sidebarAutoScrollActive || sidebarAutoScrollChildren.length) {
+        clearSidebarAutoScrollTransforms(commitCurrentPos ? sidebarAutoScrollCurrentPos : null)
+    }
+}
+
+function toggleSidebarAutoScroll() {
+    sidebarAutoScrollEnabled = !sidebarAutoScrollEnabled
+    try {
+        window.localStorage.setItem(SIDEBAR_AUTO_SCROLL_KEY, sidebarAutoScrollEnabled ? "1" : "0")
+    } catch (e) {
+        // ignore storage restrictions
+    }
+    if (!sidebarAutoScrollEnabled) {
+        stopSidebarAutoScroll(true)
+    } else {
+        sidebarLastInteractionAt = Date.now()
+    }
+    updateSidebarAutoScrollToggleButton()
+    showToast(sidebarAutoScrollEnabled ? "Sidebar auto-scroll enabled." : "Sidebar auto-scroll turned off.")
+}
+
+function runSidebarAutoScrollCycle(sidebar) {
+    if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
+    const maxScroll = Math.max(0, sidebar.scrollHeight - sidebar.clientHeight)
+    if (maxScroll <= 8) return
+    stopSidebarAutoScroll(false)
+
+    sidebarAutoScrollEl = sidebar
+    const startFromBottom = sidebar.scrollTop >= maxScroll - 4
+
+    const animateLeg = (fromPos, toPos, speedPxPerSec, onDone) => {
+        const distance = Math.abs(toPos - fromPos)
+        if (distance <= 2) {
+            sidebarAutoScrollCurrentPos = toPos
+            onDone()
+            return
+        }
+        sidebarAutoScrollBaseTop = fromPos
+        sidebarAutoScrollCurrentPos = fromPos
+        sidebarAutoScrollIgnoreScrollUntil = performance.now() + 120
+        sidebar.scrollTop = Math.max(0, Math.round(fromPos))
+        sidebarAutoScrollChildren = Array.from(sidebar.children)
+        for (let i = 0; i < sidebarAutoScrollChildren.length; i++) {
+            const child = sidebarAutoScrollChildren[i]
+            child.style.willChange = "transform"
+            child.style.transform = "translate3d(0, 0px, 0)"
+        }
+        sidebarAutoScrollActive = true
+
+        const durationMs = Math.min(9000, Math.max(1400, (distance / speedPxPerSec) * 1000))
+        let startTime = null
+
+        const tick = (now) => {
+            if (!sidebarAutoScrollEnabled || !isMobileViewport() || !sidebarAutoScrollActive) {
+                stopSidebarAutoScroll(true)
+                return
+            }
+            if (startTime === null) startTime = now
+            const elapsed = now - startTime
+            const t = Math.min(1, elapsed / durationMs)
+            // Smooth ease-in-out sine curve for fluid 60/120fps motion
+            const eased = 0.5 - Math.cos(Math.PI * t) * 0.5
+            const pos = fromPos + (toPos - fromPos) * eased
+            const shiftY = sidebarAutoScrollBaseTop - pos
+            sidebarAutoScrollCurrentPos = pos
+
+            const transformStr = `translate3d(0, ${shiftY.toFixed(2)}px, 0)`
+            for (let i = 0; i < sidebarAutoScrollChildren.length; i++) {
+                sidebarAutoScrollChildren[i].style.transform = transformStr
+            }
+
+            if (t >= 1) {
+                sidebarAutoScrollRaf = null
+                clearSidebarAutoScrollTransforms(toPos)
+                sidebarAutoScrollCurrentPos = toPos
+                onDone()
+                return
+            }
+            sidebarAutoScrollRaf = requestAnimationFrame(tick)
+        }
+        sidebarAutoScrollRaf = requestAnimationFrame(tick)
+    }
+
+    const startTop = Math.min(maxScroll, Math.max(0, sidebar.scrollTop))
+    if (startFromBottom) {
+        animateLeg(startTop, 0, 46, () => {
+            sidebarLastInteractionAt = Date.now()
+        })
+    } else {
+        animateLeg(startTop, maxScroll, 42, () => {
+            sidebarAutoScrollPauseTimer = setTimeout(() => {
+                sidebarAutoScrollPauseTimer = null
+                if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
+                if (Date.now() - sidebarLastInteractionAt < SIDEBAR_AUTO_SCROLL_IDLE_MS) return
+                animateLeg(maxScroll, 0, 46, () => {
+                    sidebarLastInteractionAt = Date.now()
+                })
+            }, 1400)
+        })
+    }
+}
+
+function initSidebarAutoScroll() {
+    const sidebar = document.querySelector(".sidebar-panel")
+    if (!sidebar) return
+    sidebarAutoScrollEl = sidebar
+    sidebarLastInteractionAt = Date.now()
+
+    const markUserActive = () => {
+        sidebarLastInteractionAt = Date.now()
+        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) {
+            stopSidebarAutoScroll(true)
+        }
+    }
+
+    // Any click, tap, wheel, or key press anywhere resets the 30s idle countdown
+    ["pointerdown", "touchstart", "mousedown", "click", "wheel", "keydown"].forEach(evt => {
+        document.addEventListener(evt, markUserActive, { capture: true, passive: true })
+    })
+
+    // Any real manual scroll in the sidebar or main panel resets the 30s idle countdown
+    sidebar.addEventListener("scroll", () => {
+        if (performance.now() < sidebarAutoScrollIgnoreScrollUntil) return
+        markUserActive()
+    }, { passive: true })
+
+    const contentPanel = document.querySelector(".content-panel")
+    if (contentPanel) {
+        contentPanel.addEventListener("scroll", markUserActive, { passive: true })
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            stopSidebarAutoScroll(true)
+        } else {
+            sidebarLastInteractionAt = Date.now()
+        }
+    })
+
+    window.addEventListener("resize", () => {
+        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) {
+            stopSidebarAutoScroll(true)
+        }
+        sidebarLastInteractionAt = Date.now()
+    }, { passive: true })
+
+    setInterval(() => {
+        if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
+        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) return
+        if (document.hidden) return
+        if (document.querySelector("dialog[open]")) {
+            sidebarLastInteractionAt = Date.now()
+            return
+        }
+        if (sidebar.scrollHeight <= sidebar.clientHeight + 8) return
+        if (Date.now() - sidebarLastInteractionAt >= SIDEBAR_AUTO_SCROLL_IDLE_MS) {
+            runSidebarAutoScrollCycle(sidebar)
+        }
+    }, 500)
+}
+
+const gameTipsData = [
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Attributes (STR, VIT, DDG, HP)",
+        text: "Strength (STR, red) increases physical attack power in hunts and the Patriarch duel. Vitality (VIT, green) increases durability and Max Health. Dodge (DDG, blue) gives a chance to fully evade enemy attacks, capped at 65%. Health (HP, yellow) is your combat life pool (100 + VIT x 20)."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "XP Multiplier & Bonus Pools",
+        text: "The sidebar XP multiplier combines your equipped gear XP multiplier, Foundation XP bonuses, Dao Meditation, Butler, Residence, and Legacy Study. Passive XP skills add together inside one shared skill pool, and equipped tool/treasure XP effects add together inside one shared gear pool so growth stays balanced."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Qi Richness",
+        text: "Multiplies your daily Qi generation based on your current location on the World map. Traveling between cities lowers Qi Richness temporarily until you arrive at a richer realm city."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Epiphany",
+        text: "A percentage multiplier for Qi/day from equipped gear and your Dantian Foundation upgrade. Higher Epiphany helps you break through cultivation stages faster."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Insight",
+        text: "The combined sum of your Focused Mind (Concentration) and Dao Meditation stages. It tracks mental cultivation depth and boosts critical strike chance in the Patriarch duel, rather than adding a separate global XP multiplier."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Major Events",
+        text: "World events begin after age 17 and rotate periodically with temporary buffs or challenges. The sidebar shows the active event name, and tapping its ! button reveals full effects and remaining duration."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Dao Essence",
+        text: "Persistent rebirth currency earned when you ascend or reincarnate. It carries over across lives and is spent in the Rebirth & Legacy Upgrades menu. Repeated Normal Rebirths past your first 4 runs slowly reduce bonus Dao Essence (down to 40% minimum), while Major Rebirths always pay full rewards."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Time Array",
+        text: "Accelerates the passage of in-game days, speeding up XP gain, income, and Qi generation. Time Array scales smoothly early (up to 5x alone) and stacks with Cloudsea Array Resonance (logarithmic, up to 2.2x) with a combined hard cap of 10x total speed."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Peak Stage & Effects",
+        text: "Peak shows the highest stage you ever reached in a previous life for that job or path. Regaining progress toward your Peak grants a diminishing catch-up XP boost up to x4.0. Effect shows the passive bonus each path grants."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Upkeep & Spirit Stone Flow",
+        text: "Flow / Daily is Gathered / Daily minus Upkeep / Daily. Job upkeep scales with job income, and path upkeep scales with path stage and current job bracket. Spirit Trade (up to 45%), Dreadful Presence (up to 40%), and Heavenly Barrier (up to 40%) share a combined 55% maximum upkeep reduction cap. World events apply separately."
+    },
+    {
+        category: "stats",
+        badge: "Stats & Info",
+        title: "Number Suffixes",
+        text: "Large numbers use clear uppercase suffixes for quadrillion and quintillion: k (thousand), M (million), B (billion), T (trillion), QD (quadrillion), QT (quintillion), Sx (sextillion), Sp (septillion), Oc (octillion), No (nonillion), and Dc (decillion)."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "How to Unlock Time Array",
+        text: "Reach Formation Adept (Mage) stage 10. To unlock the Formation track first, reach Focused Mind stage 200 and Dao Meditation stage 200 to open Scripture Student, then advance Qi Circulation to 400 and Scripture Student to 10 for Formation Apprentice, then Qi Circulation to 700 and Formation Apprentice to 10 for Formation Adept."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "Automation Settings",
+        text: "Reach Age 20 to unlock Automation in the Settings tab, letting you auto-promote jobs and auto-train your lowest level path."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "Foundation Tab",
+        text: "Complete your first Major Rebirth (Awakening Rebirth or higher) in the Asc menu to unlock the Foundation tab with Skin, Bone, Organs, and Dantian upgrades."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "Demonic Qi & Ashen Sanctum",
+        text: "Complete Breakseal Rebirth (requires Age 85+) to unlock Demonic Qi (+0.01/d base plus Dantian bonuses), Dark magic, and the Ashen Sovereign Sanctum map in World Actions."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "Major Rebirth Tiers",
+        text: "Awakening Rebirth unlocks at Age 70+, Breakseal at Age 85+, Tribulation at Age 105+, Ascendant at Age 150+, and Nirvana at Age 175+. Each completed tier unlocks new sets of jobs, paths, and Market misc items."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "Job Guilds & Expansion Sets",
+        text: "Alchemy Guild unlocks at Spirit Market Trader 20 and Dao Meditation 50. Sky Vault Commerce unlocks at Realm 2 Stage 1. Alchemy Arts unlocks at Dao Meditation 40. Array Arts unlocks at Qi Circulation 100."
+    },
+    {
+        category: "requirements",
+        badge: "Requirements",
+        title: "Regional Jobs & Paths",
+        text: "Each city on the World map has regional jobs and paths with stronger passives. Cloudveil Summit unlocks at Age 32 (Realm 2 Stage 4, 4 Azure Drakes defeated). You must travel to a region to train or work its tasks, and many require earlier regional tiers at stage 10."
+    },
+    {
+        category: "combat",
+        badge: "Combat & Gear",
+        title: "Equipping & Sorting Inventory",
+        text: "You can equip up to 10 items from Hunting or the Market. Use the Sort button to open the dual-panel sorter (status/name on one side, highest stat/effect on the other) and toggle Auto-Sell Duplicates right beside it."
+    },
+    {
+        category: "combat",
+        badge: "Combat & Gear",
+        title: "Mythical Flat Qi / Sec",
+        text: "Mythical items grant flat Qi per second that also scales with your current age (+3 flat Qi/sec per year of age), making them powerful throughout long lifespans."
+    },
+    {
+        category: "combat",
+        badge: "Combat & Gear",
+        title: "Hunting & Boss Readiness",
+        text: "Beating stronger beasts drops higher-tier gear and Spirit Stones. Stacking Vitality, Dodge (up to 65%), and Strength is key for surviving late beasts and the Ashen Sanctum Patriarch duel."
+    },
+    {
+        category: "progression",
+        badge: "Progression",
+        title: "Balancing Jobs, Paths & Upkeep",
+        text: "Train high-level paths while holding a strong job so Flow / Daily stays positive. If your treasury drops below zero with no way to pay upkeep, bankruptcy resets your residence and misc items."
+    },
+    {
+        category: "progression",
+        badge: "Progression",
+        title: "Using Mobile & Desktop Tips",
+        text: "On mobile, the left sidebar gently auto-scrolls after 30 seconds of inactivity to hint at more stats below. You can toggle Sidebar Auto-Scroll on or off anytime inside Settings."
+    }
+]
+
+let activeTipsCategory = "all"
+
+function renderTipsList() {
+    const list = document.getElementById("tipsList")
+    if (!list) return
+    const items = activeTipsCategory === "all"
+        ? gameTipsData
+        : gameTipsData.filter(tip => tip.category === activeTipsCategory)
+    list.innerHTML = ""
+    items.forEach(tip => {
+        const card = document.createElement("article")
+        card.className = "tip-card"
+        const top = document.createElement("div")
+        top.className = "tip-card-top"
+        const title = document.createElement("h3")
+        title.className = "tip-card-title"
+        title.textContent = tip.title
+        const badge = document.createElement("span")
+        badge.className = `tip-badge tip-badge-${tip.category}`
+        badge.textContent = tip.badge
+        top.append(title, badge)
+        const body = document.createElement("p")
+        body.className = "tip-card-body"
+        body.textContent = tip.text
+        card.append(top, body)
+        list.append(card)
+    })
+}
+
+function filterTipsCategory(category) {
+    activeTipsCategory = category || "all"
+    const dialog = document.getElementById("tipsDialog")
+    if (dialog) {
+        dialog.querySelectorAll(".tips-cat-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.getAttribute("data-tip-cat") === activeTipsCategory)
+        })
+    }
+    renderTipsList()
+}
+
+function openTipsDialog() {
+    const dropdown = document.getElementById("rebirthMoreDropdown")
+    if (dropdown) dropdown.open = false
+    const dialog = document.getElementById("tipsDialog")
+    if (!dialog) return
+    filterTipsCategory(activeTipsCategory)
+    if (!dialog.open) dialog.showModal()
+}
+
+function closeTipsDialog() {
+    const dialog = document.getElementById("tipsDialog")
+    if (dialog?.open) dialog.close()
+}
+
 function toggleBreakthroughFx() {
     breakthroughFxEnabled = !breakthroughFxEnabled
     try {
@@ -3837,15 +4278,15 @@ function updateTableHeader(header, label) {
         ss: ["SS gains", "SS = SPIRITUAL STONE. This shows daily job income before upkeep."],
         effects: [
             "Cultivation effects",
-            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Other effects change job or path XP, job income, strength, dodge, Max Age, Time Array, Demonic Qi, or upkeep. XP raises levels; it does not directly increase Qi/day or SS gains unless stated.",
+            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Passive XP skills add together inside one shared bonus pool. Upkeep discounts from Spirit Trade, Dreadful Presence, and Heavenly Barrier share a 55% total reduction cap. Time Array and Cloudsea Array Resonance combine up to a 10x total speed cap.",
         ],
         treasures: [
             "Treasure effects",
-            "Equipped treasures can increase job XP, sect-job XP, skill XP, Magic-skill XP, all XP, or Strength XP. These bonuses apply while equipped and do not directly increase Qi/day or SS gains.",
+            "Equipped treasures add their XP bonuses together in one shared gear pool while equipped. They apply to the stated job, path, or attribute category and do not directly increase Qi/day or SS gains.",
         ],
         peak: [
             "Peak stage",
-            "Peak records the highest stage you reached for this job or path in a previous life. It grants a diminishing XP bonus in later lives so you progress faster.",
+            "Peak records the highest stage you reached for this job or path in a previous life. It grants a diminishing catch-up XP bonus (up to x4.0) so later lives rebuild steadily.",
         ],
     }[header.dataset.infoTopic]
     infoButton.setAttribute("aria-label", `About ${help[0]}`)
@@ -4079,7 +4520,7 @@ function updateTaskRows() {
         upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(2)))} ${upkeepUnit}`
         upkeepElement.title = task instanceof Job
             ? "Daily food and supply upkeep scales with job income."
-            : "Every selected path has the same daily cultivation upkeep."
+            : "Daily cultivation upkeep scales with path stage and your current job bracket."
 
         var skipSkillElement = row.getElementsByClassName("skipSkill")[0]
         skipSkillElement.style.display = task instanceof Skill ? "table-cell" : "none"
@@ -4318,7 +4759,7 @@ function updateText() {
     document.getElementById("pauseButton").textContent = pauseLabel
     document.getElementById("mobilePauseButton").textContent = pauseLabel
 
-    formatCoins(gameData.coins, document.getElementById("coinDisplay"))
+    document.getElementById("coinDisplay").textContent = format(Number(gameData.coins.toFixed(1)))
     setSignDisplay()
     formatCoins(getNet(), document.getElementById("netDisplay"))
     formatCoins(getIncome(), document.getElementById("incomeDisplay"))
@@ -4327,12 +4768,6 @@ function updateText() {
     const focus = getCultivationFocus()
     const focusText = "x" + (focus >= 1000 ? format(focus) : focus.toFixed(1))
     document.getElementById("focusDisplay").textContent = focusText
-    const practiceBonusVal = 1 + getEquippedItemStat("practiceMultiplier")
-    const practiceText = "x" + (practiceBonusVal >= 1000 ? format(practiceBonusVal) : practiceBonusVal.toFixed(2))
-    const practiceDisplay = document.getElementById("practiceMultiplierDisplay")
-    if (practiceDisplay) practiceDisplay.textContent = practiceText
-    const mobilePracticeDisplay = document.getElementById("mobilePracticeDisplay")
-    if (mobilePracticeDisplay) mobilePracticeDisplay.textContent = practiceText
 
     const showDemonic = isBreaksealUnlocked() || gameData.evil > 0
     const evilStatGroup = document.getElementById("evilStatGroup")
@@ -4369,10 +4804,21 @@ function updateText() {
         updateSanctumLiveStatus()
     }
 
-    const resonanceMult = gameData.taskData["Cloudsea Array Resonance"]?.getEffect() || 1
-    const warpSpeed = gameData.taskData["Time warping"].getEffect() * resonanceMult
+    const warpSpeed = getEffectiveTimeArraySpeed()
     document.getElementById("timeWarpingDisplay").textContent = "x" + (warpSpeed >= 1000 ? format(warpSpeed) : warpSpeed.toFixed(2))
-    document.getElementById("timeWarpingButton").textContent = gameData.timeWarpingEnabled ? "Dispel Array" : "Activate Array"
+    const timeWarpingButton = document.getElementById("timeWarpingButton")
+    if (timeWarpingButton) {
+        const enabled = Boolean(gameData.timeWarpingEnabled)
+        timeWarpingButton.classList.toggle("is-active", enabled)
+        const desktopLabel = timeWarpingButton.querySelector(".array-label-desktop")
+        const mobileLabel = timeWarpingButton.querySelector(".array-label-mobile")
+        if (desktopLabel && mobileLabel) {
+            desktopLabel.textContent = enabled ? "Deactivate" : "Activate Array"
+            mobileLabel.textContent = enabled ? "Off" : "On"
+        } else {
+            timeWarpingButton.textContent = enabled ? "Deactivate" : "Activate Array"
+        }
+    }
 
     const cultivationProfile = getCultivationProfile()
     document.getElementById("realmName").textContent = cultivationProfile.realm.name
@@ -5568,8 +6014,7 @@ function normalizeGameSave(data) {
                     vitality: Number.isFinite(stats.vitality) ? stats.vitality : 0,
                     dodge: Number.isFinite(stats.dodge) ? stats.dodge : 0,
                     maxAge: Number.isFinite(stats.maxAge) ? stats.maxAge : 0,
-                    practiceMultiplier: Number.isFinite(stats.practiceMultiplier) ? stats.practiceMultiplier : 0,
-                    xpMultiplier: Number.isFinite(stats.xpMultiplier) ? stats.xpMultiplier : 0,
+                    xpMultiplier: definition.xpMultiplier || 0,
                     epiphany: Number.isFinite(stats.epiphany) ? stats.epiphany : 0,
                     flatQiPerSec: Number.isFinite(stats.flatQiPerSec) ? stats.flatQiPerSec : 0,
                     flatQiPerSecPerAge: Number.isFinite(stats.flatQiPerSecPerAge) ? stats.flatQiPerSecPerAge : 0,
@@ -6835,6 +7280,8 @@ async function initializeGame() {
     configureSaveImport()
     loadBreakthroughFxSetting()
     loadEventNotificationsSetting()
+    loadSidebarAutoScrollSetting()
+    initSidebarAutoScroll()
     configureDialogBackdropClicks()
     configureFoundationDraggableDialogs()
     initializeMarket()
@@ -7281,7 +7728,7 @@ function getFoundationPartEffectLines(partId) {
     if (partId === "skin") {
         return [
             {label: "Strength:", value: `+${format(f.skinStrength)}`},
-            {label: "Practice multiplier:", value: `+${format(Math.round(f.skinPractice * 100))}% (compounded)`},
+            {label: "XP multiplier:", value: `+${format(Math.round(f.skinPractice * 100))}%`},
         ]
     }
     if (partId === "bone") {
@@ -7289,7 +7736,7 @@ function getFoundationPartEffectLines(partId) {
         return [
             {label: "Vitality:", value: `+${format(f.boneVitality)}`},
             {label: "Strength:", value: `+${format(f.boneStrength)}`},
-            {label: "Job XP & Income:", value: `+${jobPct >= 1000 ? format(jobPct) : jobPct.toFixed(1)}% (compounded)`},
+            {label: "Job XP & Income:", value: `+${jobPct >= 1000 ? format(jobPct) : jobPct.toFixed(1)}%`},
         ]
     }
     if (partId === "organs") {
@@ -7299,7 +7746,7 @@ function getFoundationPartEffectLines(partId) {
         ]
     }
     return [
-        {label: "Practice multiplier:", value: `+${format(Math.round(f.dantianPractice * 100))}% (compounded)`},
+        {label: "XP multiplier:", value: `+${format(Math.round(f.dantianPractice * 100))}%`},
         {label: "Base Qi/day:", value: `+${format(Math.round(f.dantianQiPerDay))}`},
         {label: "Epiphany:", value: `+${format(Math.round(f.dantianEpiphany * 100))}% (compounded)`},
         {label: "Demonic Qi/day:", value: `+${f.dantianDemonicQiPerDay >= 1000 ? format(f.dantianDemonicQiPerDay) : f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`},

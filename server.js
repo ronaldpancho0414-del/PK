@@ -42,6 +42,8 @@ function sendFile(res, filePath, method) {
       'Content-Type': contentType,
       'Content-Length': stats.size,
       'Cache-Control': cacheableAsset ? 'public, max-age=3600' : 'no-store',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     });
     if (method === 'HEAD') {
       res.end();
@@ -60,6 +62,15 @@ function sendFile(res, filePath, method) {
 
 const server = http.createServer((req, res) => {
   const method = req.method || 'GET';
+  if (method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+      'Access-Control-Allow-Headers': '*',
+    });
+    res.end();
+    return;
+  }
   if (method !== 'GET' && method !== 'HEAD') {
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Method not allowed');
