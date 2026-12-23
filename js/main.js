@@ -62,6 +62,14 @@ var gameData = {
     lifetimeQiGained: 0,
     lifetimeDays: 0,
     lifetimePlaySeconds: 0,
+    extremeEventWindow: -1,
+    extremeEventQueue: [],
+    extremeGapDaysRemaining: 0,
+    extremeEventCooldowns: {},
+    tricksterXpBonus: 0,
+    tricksterStrengthBonus: 0,
+    tricksterVitalityBonus: 0,
+    tricksterDodgeBonus: 0,
 }
 
 function addLifetimeCoins(amount) {
@@ -1460,7 +1468,7 @@ function triggerRandomRewardEvent() {
         rewardText = `Full health & +${format(qiGain)} qi`
     } else {
         const allowedTiers = ["Common", "Uncommon", "Rare"]
-        const pool = huntItemData.filter(item => allowedTiers.includes(item.tier))
+        const pool = huntItemData.filter(item => allowedTiers.includes(item.tier) && !item.eventExclusive)
         const picked = pool[Math.floor(Math.random() * pool.length)]
         if (picked) {
             const added = addInventoryItem(picked, true)
@@ -1727,7 +1735,8 @@ function getCultivationFocus() {
     const foundationPractice = isFoundationUnlocked() ? getFoundationEffects() : null
     const skinXpBonus = foundationPractice ? foundationPractice.skinPractice : 0
     const dantianXpBonus = foundationPractice ? foundationPractice.dantianPractice : 0
-    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus
+    const tricksterXpBonus = Number.isFinite(gameData.tricksterXpBonus) ? gameData.tricksterXpBonus : 0
+    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus
     return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
         * legacyStudyBonus * combinedXpPool
 }
@@ -2354,13 +2363,16 @@ function getAttributes() {
     const upperStrength = gameData.taskData["Upper-Realm Longevity"]?.getEffect() || 1
     const verdantVitality = gameData.taskData["Verdant Vitality Sutra"]?.getEffect() || 1
     const mirageDodge = Math.min(0.10, (gameData.taskData["Gale-Step Mirage"]?.level || 0) * 0.002)
+    const tStr = Number.isFinite(gameData.tricksterStrengthBonus) ? gameData.tricksterStrengthBonus : 0
+    const tVit = Number.isFinite(gameData.tricksterVitalityBonus) ? gameData.tricksterVitalityBonus : 0
+    const tDodge = Number.isFinite(gameData.tricksterDodgeBonus) ? gameData.tricksterDodgeBonus : 0
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
-        + (f ? f.skinStrength + f.boneStrength : 0))
+        + (f ? f.skinStrength + f.boneStrength : 0) + tStr)
         * legacyHuntBonus * barkStrength * upperStrength
     const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
-        + (f ? f.boneVitality : 0))
+        + (f ? f.boneVitality : 0) + tVit)
         * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality
-    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge)
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge)
     const maxHealth = Math.round(100 + vitality * 20)
     return {strength, vitality, dodge, maxHealth}
 }
@@ -2673,10 +2685,11 @@ function initializeMarket() {
         : []
     if (currentOffers.length === maxMarketOffers) return
     const previousItems = new Set(gameData.marketOffers.map(offer => offer.itemName))
-    const availableItems = huntItemData.filter(item => !previousItems.has(item.name))
+    const marketEligibleItems = huntItemData.filter(item => !item.eventExclusive)
+    const availableItems = marketEligibleItems.filter(item => !previousItems.has(item.name))
     const pool = availableItems.length >= maxMarketOffers - currentOffers.length
         ? availableItems
-        : huntItemData.filter(item => !currentOffers.some(offer => offer.itemName === item.name))
+        : marketEligibleItems.filter(item => !currentOffers.some(offer => offer.itemName === item.name))
     const additionalOffers = [...pool]
         .sort(() => Math.random() - 0.5)
         .slice(0, maxMarketOffers - currentOffers.length)
@@ -3204,10 +3217,14 @@ function toggleInventoryItemDetails(button, item) {
     const iconEl = document.getElementById("inventoryItemDetailsIcon")
     if (iconEl) {
         iconEl.className = `market-item-icon inventory-details-icon${tierClass}`
-        const glyph = document.createElement("i")
-        glyph.className = `fa-solid fa-${iconName}`
-        glyph.setAttribute("aria-hidden", "true")
-        iconEl.replaceChildren(glyph)
+        if ((definition?.eventExclusive || definition?.eventSource || item.eventSource) && typeof window.getEncounterRelicIconSvg === "function") {
+            iconEl.innerHTML = window.getEncounterRelicIconSvg(item.name)
+        } else {
+            const glyph = document.createElement("i")
+            glyph.className = `fa-solid fa-${iconName}`
+            glyph.setAttribute("aria-hidden", "true")
+            iconEl.replaceChildren(glyph)
+        }
     }
     document.getElementById("inventoryItemDetailsTitle").textContent = item.name
     const tierEl = document.getElementById("inventoryItemDetailsTier")
@@ -3463,10 +3480,14 @@ function renderInventory() {
         iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}`
         const definition = huntItemData.find(candidate => candidate.name === item.name)
         const iconName = item.icon || definition?.icon || "gem"
-        const glyph = document.createElement("i")
-        glyph.className = `fa-solid fa-${iconName}`
-        glyph.setAttribute("aria-hidden", "true")
-        iconBox.appendChild(glyph)
+        if ((definition?.eventExclusive || definition?.eventSource || item.eventSource) && typeof window.getEncounterRelicIconSvg === "function") {
+            iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name)
+        } else {
+            const glyph = document.createElement("i")
+            glyph.className = `fa-solid fa-${iconName}`
+            glyph.setAttribute("aria-hidden", "true")
+            iconBox.appendChild(glyph)
+        }
         iconCol.appendChild(iconBox)
 
         // Right Info: Description & Direct Effects
@@ -5340,6 +5361,14 @@ function rebirthReset() {
     gameData.eventStartedAtDay = 0
     gameData.eventEndsAtDay = 0
     gameData.nextRewardEventDay = rollNextRewardEventDay(365 * 14)
+    gameData.extremeEventWindow = -1
+    gameData.extremeEventQueue = []
+    gameData.extremeGapDaysRemaining = 0
+    gameData.extremeEventCooldowns = {}
+    gameData.tricksterXpBonus = 0
+    gameData.tricksterStrengthBonus = 0
+    gameData.tricksterVitalityBonus = 0
+    gameData.tricksterDodgeBonus = 0
     gameData.selectedEnemy = null
     gameData.currentCity = worldCityData[0].id
     gameData.activeWorldMap = "mortal"
@@ -5974,6 +6003,30 @@ function normalizeGameSave(data) {
         normalized.gameCompleted = false
         if ("gameCompleted" in data) markRepaired()
     }
+    if (!Number.isInteger(data.extremeEventWindow) || data.extremeEventWindow < -1) {
+        normalized.extremeEventWindow = -1
+    }
+    if (!Array.isArray(data.extremeEventQueue)) {
+        normalized.extremeEventQueue = []
+    } else {
+        normalized.extremeEventQueue = data.extremeEventQueue
+            .filter(entry => isRecord(entry) && Number.isFinite(entry.day) && typeof entry.fired === "boolean")
+            .slice(0, 4)
+    }
+    if (!Number.isFinite(data.extremeGapDaysRemaining) || data.extremeGapDaysRemaining < 0) {
+        normalized.extremeGapDaysRemaining = 0
+    }
+    if (!isRecord(data.extremeEventCooldowns)) {
+        normalized.extremeEventCooldowns = {}
+    } else {
+        normalized.extremeEventCooldowns = {}
+        for (const [key, val] of Object.entries(data.extremeEventCooldowns)) {
+            if (Number.isFinite(val) && val >= 0) normalized.extremeEventCooldowns[key] = val
+        }
+    }
+    for (const key of ["tricksterXpBonus", "tricksterStrengthBonus", "tricksterVitalityBonus", "tricksterDodgeBonus"]) {
+        if (!Number.isFinite(data[key]) || data[key] < 0) normalized[key] = 0
+    }
     if (!isRecord(data.rebirthUpgrades)) {
         normalized.rebirthUpgrades = {...defaults.rebirthUpgrades}
         markRepaired()
@@ -6591,6 +6644,7 @@ function closeChronicleScroll() {
 }
 
 function dismissIntroScroll() {
+    if (typeof window.unlockAmbientMusic === "function") window.unlockAmbientMusic()
     chronicleScrollMode = "intro"
     closeChronicleScroll()
 }
@@ -6606,6 +6660,7 @@ function update() {
     increaseDays()
     advanceMajorEvents()
     advanceRewardEvents()
+    if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(gameData.days - previousDays)
     advanceTravel(gameData.days - previousDays)
     enforceRegionalTaskConstraints(true)
     updateYearlyChronicle()
@@ -8002,7 +8057,7 @@ const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.png"
 const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.png"
 const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
 const BOSS_BASE_MAX_HP = 1125000
-const BOSS_BASE_ATTACK = 42000
+const BOSS_BASE_ATTACK = 84000
 const BOSS_BASE_DEFENSE = 0.18
 
 const monkBattleArts = [
@@ -8031,14 +8086,15 @@ const monkBattleArts = [
     },
     {
         id: "lotus-breath",
-        name: "Lotus Breath Recovery",
+        name: "Lotus Breath Focus",
         tag: "Dao Breathing",
-        description: "Forms a prayer mudra to restore 9% Max HP with a 0.48x spirit shockwave.",
+        description: "Forms a prayer mudra to build +30% Dao Momentum and +30% Qi Guard with a 0.65x palm pulse.",
         poseSrc: MONK_MUDRA_IMG,
         anim: "anim-guard-pulse",
         fx: "fx-shield",
-        multiplier: 0.48,
-        healPct: 0.09,
+        multiplier: 0.65,
+        bonusMomentum: 30,
+        guardBonus: 0.30,
     },
     {
         id: "burning-youth",
@@ -8089,13 +8145,13 @@ const monkBattleArts = [
     {
         id: "crimson-counter",
         name: "Crimson-Ashen Counter Palm",
-        tag: "Meridian Siphon",
-        description: "Channels Dantian heat into a 1.08x palm strike, absorbing 22% damage as HP.",
+        tag: "Meridian Breaker",
+        description: "Channels Dantian heat into a heavy 1.28x palm strike (+18% crit chance).",
         poseSrc: MONK_STRIKE_IMG,
         anim: "anim-player-lunge",
-        fx: "fx-siphon",
-        multiplier: 1.08,
-        lifesteal: 0.22,
+        fx: "fx-cleave",
+        multiplier: 1.28,
+        bonusCrit: 0.18,
     },
     {
         id: "sky-whirlwind-kick",
@@ -8242,6 +8298,7 @@ const patriarchBattleArts = [
 let bossDossierOpen = false
 let bossBattleState = null
 let bossBattleTimer = null
+const BOSS_BATTLE_SPEEDS = [1, 2, 4, 8]
 let bossBattleSpeed = 1
 let activeBossSubpanel = null
 
@@ -8403,9 +8460,11 @@ function populateBossDossier() {
     const statsEl = document.getElementById("bossDossierStats")
     if (statsEl) {
         statsEl.replaceChildren()
+        const effectivePlayerHp = Math.max(1000, getAttributes().maxHealth)
+        const displayBossAttack = Math.max(BOSS_BASE_ATTACK, Math.round(effectivePlayerHp * 0.14))
         const rows = [
             ["Health", format(BOSS_BASE_MAX_HP)],
-            ["Strike Power", format(BOSS_BASE_ATTACK)],
+            ["Strike Power", format(displayBossAttack)],
             ["Guard / Defense", `${Math.round(BOSS_BASE_DEFENSE * 100)}%`],
             ["Status", gameData.bossDefeated ? "Conquered" : "Undefeated"],
         ]
@@ -8503,6 +8562,7 @@ function startBossBattle() {
     const attrs = getAttributes()
     const playerMaxHp = Math.max(1000, attrs.maxHealth)
     const realmName = cultivationRealms[gameData.realmIndex]?.name || "Cultivator"
+    const bossAttack = Math.max(BOSS_BASE_ATTACK, Math.round(playerMaxHp * 0.14))
     bossBattleState = {
         turn: 1,
         actor: "player",
@@ -8510,12 +8570,13 @@ function startBossBattle() {
         playerHp: playerMaxHp,
         playerMaxHp,
         playerStrength: attrs.strength,
-        playerDodge: attrs.dodge,
+        playerDodge: Math.min(0.38, attrs.dodge * 0.6),
         playerGuard: 0,
         playerMomentum: 0,
         playerCycleIndex: 0,
         bossHp: BOSS_BASE_MAX_HP,
         bossMaxHp: BOSS_BASE_MAX_HP,
+        bossAttack,
         bossDefense: BOSS_BASE_DEFENSE,
         bossGuardBonus: 0,
         bossShatterTurns: 0,
@@ -8529,6 +8590,8 @@ function startBossBattle() {
     }
     activeBossSubpanel = null
     document.getElementById("bossBattleSubPanel")?.classList.add("hidden")
+    const speedBtn = document.getElementById("bossBattleSpeedBtn")
+    if (speedBtn) speedBtn.textContent = `Speed: ${bossBattleSpeed}x`
     resetBattleVisuals()
     renderBossBattleHud()
     const dialog = document.getElementById("bossBattleDialog")
@@ -8550,7 +8613,8 @@ function cleanupBossBattleLoop() {
 function scheduleNextBossTurn(delayMs = null) {
     if (bossBattleTimer) clearTimeout(bossBattleTimer)
     if (!bossBattleState || bossBattleState.finished) return
-    const baseDelay = delayMs ?? (bossBattleSpeed === 2 ? 700 : 1350)
+    const speedDelay = bossBattleSpeed === 8 ? 175 : (bossBattleSpeed === 4 ? 340 : (bossBattleSpeed === 2 ? 680 : 1350))
+    const baseDelay = delayMs ?? speedDelay
     bossBattleTimer = setTimeout(stepBossBattleTurn, baseDelay)
 }
 
@@ -8602,10 +8666,11 @@ function triggerBattleAnimation(spriteId, animClass, strikeSrc = null, readySrc 
     void el.offsetWidth
     el.classList.add(animClass)
     if (readySrc) {
+        const poseMs = Math.max(110, Math.round(880 / bossBattleSpeed))
         const timerId = setTimeout(() => {
             battlePoseTimeouts.delete(spriteId)
             if (el) el.src = readySrc
-        }, bossBattleSpeed === 2 ? 480 : 880)
+        }, poseMs)
         battlePoseTimeouts.set(spriteId, timerId)
     }
 }
@@ -8722,7 +8787,7 @@ function stepBossBattleTurn() {
         if (s.bossHp <= 0) {
             s.finished = true
             renderBossBattleHud()
-            setTimeout(handleBossVictory, bossBattleSpeed === 2 ? 450 : 800)
+            setTimeout(handleBossVictory, Math.max(180, Math.round(800 / bossBattleSpeed)))
             return
         }
         s.actor = "boss"
@@ -8769,7 +8834,8 @@ function stepBossBattleTurn() {
         } else {
             landedHits += 1
             const variance = 0.9 + Math.random() * 0.2
-            totalDamage += Math.round(BOSS_BASE_ATTACK * art.multiplier * empowerMult * guardMult * variance)
+            const attackPower = s.bossAttack || BOSS_BASE_ATTACK
+            totalDamage += Math.round(attackPower * art.multiplier * empowerMult * guardMult * variance)
         }
     }
 
@@ -8817,7 +8883,7 @@ function stepBossBattleTurn() {
     if (s.playerHp <= 0) {
         s.finished = true
         renderBossBattleHud()
-        setTimeout(handleBossDefeat, bossBattleSpeed === 2 ? 450 : 850)
+        setTimeout(handleBossDefeat, Math.max(180, Math.round(850 / bossBattleSpeed)))
         return
     }
 
@@ -8855,7 +8921,8 @@ function renderBossBattleHud() {
 }
 
 function toggleBossBattleSpeed() {
-    bossBattleSpeed = bossBattleSpeed === 1 ? 2 : 1
+    const idx = BOSS_BATTLE_SPEEDS.indexOf(bossBattleSpeed)
+    bossBattleSpeed = BOSS_BATTLE_SPEEDS[(idx + 1) % BOSS_BATTLE_SPEEDS.length]
     const btn = document.getElementById("bossBattleSpeedBtn")
     if (btn) btn.textContent = `Speed: ${bossBattleSpeed}x`
 }

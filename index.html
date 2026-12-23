@@ -4,20 +4,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=40">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=46">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Ma+Shan+Zheng&display=swap">
     <meta name="theme-color" content="#111a18">
     <meta name="description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <meta property="og:title" content="Cultivation Rebirth">
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=7">
-    <link rel="preload" as="script" href="js/items.js?v=4">
-    <link rel="preload" as="script" href="js/audio.js?v=5">
-    <link rel="preload" as="script" href="js/main.js?v=47">
+    <link rel="preload" as="script" href="js/items.js?v=6">
+    <link rel="preload" as="script" href="js/audio.js?v=6">
+    <link rel="preload" as="script" href="js/encounters.js?v=7">
+    <link rel="preload" as="script" href="js/main.js?v=52">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -903,6 +904,16 @@
                                 <p id="musicNowPlaying" class="settings-now-playing">Auto (By Rebirth Status)</p>
                             </div>
                         </li>
+                        <li>
+                            <h2>Encounter Testing</h2>
+                            <p>Manually trigger any of the three extreme major encounters anytime. During normal play, 2 trigger randomly in every 20-year window starting at age 15.</p>
+                            <div class="settings-encounter-tests">
+                                <button class="w3-button button" type="button" onClick="triggerExtremeEvent('dark-merchant')">Summon Dark Merchant</button>
+                                <button class="w3-button button" type="button" onClick="triggerExtremeEvent('trickster-cultivator')">Summon Trickster</button>
+                                <button class="w3-button button" type="button" onClick="triggerExtremeEvent('senior-cultivator')">Summon Senior Duel</button>
+                            </div>
+                            <p id="extremeEventNextReadout" class="settings-now-playing">Starts randomly between age 15 and 35 (2 per 20 years).</p>
+                        </li>
                         <li class="hidden">
                             <h2>Testing</h2>
                             <p>Directly set your current age or maximum age (lifespan) to test progression and rebirth thresholds.</p>
@@ -1325,11 +1336,177 @@
             </div>
         </div>
     </div>
+    <!-- Extreme Major Event 1: Dark Merchant (Shadow Sumi-e + Right-Side Calligraphy + Openable Pouches) -->
+    <dialog id="darkMerchantDialog" class="enc-dialog enc-frameless enc-dialog-dark" aria-labelledby="darkMerchantTitle">
+        <div id="darkMerchantStage" class="enc-scene dm-scene">
+            <div class="dm-ambient-mist" aria-hidden="true"></div>
+
+            <!-- Right-side Vertical Chinese Calligraphy Title Stamp -->
+            <aside class="enc-calligraphy-side enc-calligraphy-right dm-calligraphy" aria-label="Dark Merchant">
+                <span class="enc-cal-hanzi">暗影行商</span>
+                <span id="darkMerchantTitle" class="enc-cal-sub">The Dark Merchant</span>
+            </aside>
+
+            <div class="enc-top-whisper-wrap">
+                <p id="darkMerchantIntroText" class="enc-scene-whisper">Cold ink smoke gathers across your path...</p>
+            </div>
+
+            <div class="enc-hero-stage dm-hero-stage">
+                <div class="dm-smoke-layer dm-smoke-back" aria-hidden="true">
+                    <span class="dm-smoke-puff p1"></span>
+                    <span class="dm-smoke-puff p2"></span>
+                    <span class="dm-smoke-puff p3"></span>
+                </div>
+
+                <!-- Dynamic expression shadow merchant cutout (idle / open / pleased / scoff) -->
+                <div class="dm-figure" id="darkMerchantFigure">
+                    <img id="darkMerchantImg" src="assets/images/dm_idle_v3.png?v=3" alt="Shadowy Dark Merchant" class="enc-cutout dm-cutout" draggable="false">
+                </div>
+
+                <!-- Floating openable pouches in front of merchant -->
+                <div id="darkMerchantBag" class="dm-pouch-arc" aria-label="Merchant relic pouches">
+                    <div id="darkMerchantGrid" class="dm-pouch-row"></div>
+                </div>
+
+                <!-- Foundation-style compact inspection popover with peeking Merchant actor -->
+                <div id="darkMerchantPopover" class="enc-item-popover dm-peek-popover hidden" role="dialog" aria-live="polite"></div>
+            </div>
+
+            <div id="darkMerchantShop" class="dm-hud-bar hidden">
+                <span class="dm-balance-readout">Spirit Stones: <strong id="darkMerchantBalance">0</strong></span>
+                <button type="button" class="enc-btn enc-btn-shadow enc-btn-compact" onClick="closeDarkMerchant()">Dismiss</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Extreme Major Event 2: Trickster Cultivator (Hand-drawn Sumi-e + Right-Side Calligraphy + Live Reactions) -->
+    <dialog id="tricksterDialog" class="enc-dialog enc-frameless enc-dialog-trickster" aria-labelledby="tricksterTitle">
+        <div id="tricksterStage" class="enc-scene tr-scene">
+            <div class="tr-ambient-aura" aria-hidden="true"></div>
+
+            <!-- Right-side Vertical Chinese Calligraphy Title Stamp -->
+            <aside class="enc-calligraphy-side enc-calligraphy-right tr-calligraphy" aria-label="Trickster Cultivator">
+                <span class="enc-cal-hanzi">詭道散修</span>
+                <span id="tricksterTitle" class="enc-cal-sub">Trickster Cultivator</span>
+                <span id="tricksterEntranceTag" class="enc-cal-kicker">Emerald Smoke</span>
+            </aside>
+
+            <div class="enc-hero-stage tr-hero-stage">
+                <div class="tr-vfx-layer" aria-hidden="true">
+                    <div class="tr-vfx-ring"></div>
+                    <span class="tr-talisman t1"></span>
+                    <span class="tr-talisman t2"></span>
+                    <span class="tr-talisman t3"></span>
+                    <span class="tr-talisman t4"></span>
+                    <div class="tr-mist-ghost"></div>
+                </div>
+
+                <!-- Dynamic expression figure (smirk / laugh / impressed / bow) -->
+                <div class="tr-figure" id="tricksterFigure">
+                    <img id="tricksterImg" src="assets/images/tr_smirk_v2.png?v=2" alt="Trickster Cultivator" class="enc-cutout tr-cutout" draggable="false">
+                </div>
+
+                <div id="tricksterBody" class="tr-floating-ui"></div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Extreme Major Event 3: Senior Cultivator Challenge (Full-Screen Stretched Intro -> Auto Boss-Style Duel) -->
+    <dialog id="seniorDialog" class="enc-dialog enc-frameless enc-dialog-senior" aria-labelledby="seniorTitle">
+        <!-- View A & C: Full-screen stretched Challenge Intro / Win / Loss Outcome -->
+        <div id="seniorStage" class="enc-scene sr-scene">
+            <div class="sr-ambient-aura" aria-hidden="true"></div>
+
+            <!-- Stretched full-height half-body figure behind calligraphy & challenge controls -->
+            <div id="seniorPortraitWrap" class="sr-full-figure">
+                <img id="seniorChallengeImg" src="assets/images/sr_challenge_v2.png?v=2" alt="Senior Cultivator Challenger" class="sr-stretch-cutout" draggable="false">
+            </div>
+
+            <!-- Centered bottom overlay: Chinese calligraphy name -> "Will you fight me?" -> Left Decline / Right Accept -->
+            <div id="seniorBody" class="sr-challenge-footer"></div>
+        </div>
+
+        <!-- View B (only after Accept): Automatic Boss-Style Duel Arena -->
+        <div id="seniorBattleShell" class="boss-battle-dialog sr-battle-wrap hidden">
+            <div class="boss-battle-shell">
+                <div class="boss-battle-topbar">
+                    <span class="boss-battle-stage-title">Mountain Duel · Senior Grandmaster Challenge</span>
+                    <span id="srBattleTurnBadge" class="boss-battle-turn-badge">Turn 1</span>
+                </div>
+                <div id="srBattleArena" class="boss-battle-arena">
+                    <div class="battle-hud-plate battle-hud-enemy">
+                        <div class="battle-hud-row">
+                            <strong class="battle-hud-name">Senior Cultivator</strong>
+                            <span id="srPhaseTag" class="battle-hud-phase">Sword Master</span>
+                        </div>
+                        <div class="battle-hp-track">
+                            <span id="srEnemyHpFill" class="battle-hp-fill battle-hp-boss"></span>
+                        </div>
+                        <div class="battle-hud-subrow">
+                            <span id="srEnemyHpText" class="battle-hp-text">HP 0 / 0</span>
+                            <span id="srEnemyStatusTag" class="battle-status-tag">Ready</span>
+                        </div>
+                    </div>
+
+                    <div id="srEnemyStage" class="battle-sprite-stage battle-stage-enemy">
+                        <div class="battle-platform"></div>
+                        <img id="srEnemySprite" class="battle-sprite-img sr-duel-sprite" src="assets/images/sr_challenge_v2.png?v=2" alt="Senior Cultivator combatant" draggable="false">
+                        <img id="srEnemyVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png" alt="" aria-hidden="true">
+                        <div id="srEnemyVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
+                        <div id="srEnemyDamagePopup" class="battle-damage-popup" aria-live="off"></div>
+                    </div>
+
+                    <div id="srPlayerStage" class="battle-sprite-stage battle-stage-player">
+                        <div class="battle-platform"></div>
+                        <img id="srPlayerSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png" alt="Player cultivation monk" draggable="false">
+                        <img id="srPlayerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png" alt="" aria-hidden="true">
+                        <div id="srPlayerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
+                        <div id="srPlayerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
+                    </div>
+
+                    <div class="battle-hud-plate battle-hud-player">
+                        <div class="battle-hud-row">
+                            <strong class="battle-hud-name">Disciple Monk</strong>
+                            <span id="srPlayerRealmTag" class="battle-hud-phase">Cultivator</span>
+                        </div>
+                        <div class="battle-hp-track">
+                            <span id="srPlayerHpFill" class="battle-hp-fill battle-hp-player"></span>
+                        </div>
+                        <div class="battle-hud-subrow">
+                            <span id="srPlayerHpText" class="battle-hp-text">HP 0 / 0</span>
+                            <span id="srPlayerStatusTag" class="battle-status-tag">Ready</span>
+                        </div>
+                        <div class="battle-momentum-row">
+                            <span class="battle-momentum-label">Dao Momentum</span>
+                            <div class="battle-momentum-track"><span id="srPlayerMomentumFill" class="battle-momentum-fill"></span></div>
+                            <span id="srPlayerMomentumText" class="battle-momentum-pct">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="boss-battle-console">
+                    <div class="boss-battle-dialogue">
+                        <p id="srBattleLogText" class="boss-battle-log-main">The Senior Cultivator draws his sword. Hold fast!</p>
+                        <p id="srBattleNextText" class="boss-battle-log-next">Next Art: Quiet Mountain Palm</p>
+                        <div id="srBattleSubPanel" class="boss-battle-subpanel hidden"></div>
+                    </div>
+                    <div class="boss-battle-menu sr-battle-menu" role="group" aria-label="Duel controls">
+                        <button id="srBattleSpeedBtn" class="w3-button battle-menu-btn battle-btn-speed" type="button">Speed: 1x</button>
+                        <button id="srBattleArtsBtn" class="w3-button battle-menu-btn battle-btn-arts" type="button">Arts</button>
+                        <button id="srBattleStatsBtn" class="w3-button battle-menu-btn battle-btn-stats" type="button">Stats</button>
+                        <button class="w3-button battle-menu-btn battle-btn-locked" type="button" disabled title="Mandatory duel">No Flee</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=7"></script>
-    <script type="text/javascript" src="js/items.js?v=4"></script>
-    <script type="text/javascript" src="js/audio.js?v=5"></script>
-    <script type="text/javascript" src="js/main.js?v=47"></script>
+    <script type="text/javascript" src="js/items.js?v=6"></script>
+    <script type="text/javascript" src="js/audio.js?v=6"></script>
+    <script type="text/javascript" src="js/encounters.js?v=7"></script>
+    <script type="text/javascript" src="js/main.js?v=52"></script>
 </body>
 
 </html>

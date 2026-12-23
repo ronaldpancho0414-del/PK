@@ -1,11 +1,9 @@
-// Adaptive procedural cultivation soundtrack (Web Audio API, zero external assets)
-// - Loud, clear 100% default mix with warm soft limiter
-// - 16 distinct synthesized instruments & atmospheric layers (koto, bamboo flute, bowed erhu,
-//   choir pad, warm pad, bass, crystal bells, singing bowl, bronze gong, woodblock, shaker,
-//   taiko, clapper, war horn, thunder rumble, rain/breeze ambience)
-// - 7 rebirth tiers x 3 uniquely composed multi-bar songs (21 tracks) with distinct BPM,
-//   time signatures (3/4 & 4/4), chord progressions, melodies, basslines, grooves, and reverb mix
-// - 8-bar multi-section Patriarch Duel boss battle theme
+// Adaptive chill cultivation soundtrack (Web Audio API, zero external assets)
+// - Inspired by calm nostalgic piano/ambient game soundtracks blended with gentle Eastern timbres
+// - Seamless crossfaded noise buffer, soft limiter + clean headroom (zero crackles/clipping)
+// - Hardware AudioContext clock lookahead scheduling (zero mobile setTimeout jitter)
+// - Bulletproof autoplay unlock on Play Game & any gesture until AudioContext is running
+// - 7 rebirth tiers x 3 uniquely composed chill ambient pieces (21 tracks) + Patriarch Duel battle theme
 (function() {
     "use strict"
 
@@ -24,154 +22,101 @@
         C6: 1046.50, Cs6: 1108.73, D6: 1174.66, Ds6: 1244.51, E6: 1318.51, Fs6: 1479.98, G6: 1567.98, A6: 1760.00,
     }
 
-    // Helper shorthands for readable composed scores:
-    // n(beat, noteKey, durBeats, extraGain)
-    const n = (b, f, d = 1, g = 1) => [b, f, d, g]
+    // Score helper: [beat, freq, durationBeats, velocity]
+    const n = (b, f, d = 1.5, g = 1) => [b, f, d, g]
 
-    // 7 distinct rebirth tiers x 3 fully composed multi-bar pieces (21 total)
+    // All 21 ambient tracks are calm, spacious, nostalgic & non-combat (46-82 BPM)
     const REBIRTH_THEMES = {
         normal: {
             label: "Mortal Bamboo",
             variations: [
                 {
                     name: "Mist Over Bamboo",
-                    bpm: 72,
-                    beats: 4,
-                    filterHz: 5400,
-                    dry: 0.94,
-                    wet: 0.34,
-                    ambience: { type: "bamboo", gain: 0.065 },
-                    padLevel: 0.14,
-                    padCutoff: 680,
+                    bpm: 64, beats: 4, filterHz: 3900, dry: 0.68, wet: 0.34,
+                    ambience: { type: "bamboo", gain: 0.032 },
+                    padLevel: 0.075, padCutoff: 580,
                     chords: [
                         [NOTE.D3, NOTE.A3, NOTE.Fs4],
+                        [NOTE.G3, NOTE.B3, NOTE.D4],
                         [NOTE.B2, NOTE.Fs3, NOTE.D4],
-                        [NOTE.G2, NOTE.D3, NOTE.B3],
                         [NOTE.A2, NOTE.E3, NOTE.Cs4],
                     ],
-                    bass: [
-                        [n(0, NOTE.D2, 2.8, 0.9), n(3, NOTE.A2, 0.9, 0.55)],
-                        [n(0, NOTE.B2, 2.8, 0.9), n(3, NOTE.Fs2, 0.9, 0.55)],
-                        [n(0, NOTE.G2, 2.8, 0.9), n(3, NOTE.D2, 0.9, 0.55)],
-                        [n(0, NOTE.A2, 2.8, 0.9), n(3, NOTE.E2, 0.9, 0.55)],
-                    ],
-                    bassStyle: "plucked",
-                    // Gentle rolling guzheng accompaniment
-                    koto: [
-                        [n(0, NOTE.D4, 1.5, 0.8), n(0.5, NOTE.Fs4, 1.4, 0.65), n(1, NOTE.A4, 1.6, 0.75), n(2, NOTE.Fs4, 1.4, 0.65), n(2.5, NOTE.E4, 1.2, 0.6), n(3, NOTE.D4, 1.5, 0.7)],
-                        [n(0, NOTE.B3, 1.5, 0.8), n(0.5, NOTE.D4, 1.4, 0.65), n(1, NOTE.Fs4, 1.6, 0.75), n(2, NOTE.B4, 1.4, 0.65), n(2.5, NOTE.A4, 1.2, 0.6), n(3, NOTE.Fs4, 1.5, 0.7)],
-                        [n(0, NOTE.G3, 1.5, 0.8), n(0.5, NOTE.B3, 1.4, 0.65), n(1, NOTE.D4, 1.6, 0.75), n(2, NOTE.G4, 1.4, 0.65), n(2.5, NOTE.Fs4, 1.2, 0.6), n(3, NOTE.D4, 1.5, 0.7)],
-                        [n(0, NOTE.A3, 1.5, 0.8), n(0.5, NOTE.Cs4, 1.4, 0.65), n(1, NOTE.E4, 1.6, 0.75), n(2, NOTE.A4, 1.4, 0.65), n(2.5, NOTE.E4, 1.2, 0.6), n(3, NOTE.Cs4, 1.5, 0.7)],
-                    ],
-                    // Signature airy bamboo flute melody
-                    flute: [
-                        [n(0.5, NOTE.A4, 1.4, 1.0), n(2, NOTE.B4, 0.9, 0.85), n(3, NOTE.A4, 1.1, 0.9)],
-                        [n(0, NOTE.Fs4, 1.8, 0.95), n(2, NOTE.D4, 1.0, 0.8), n(3, NOTE.E4, 1.0, 0.85)],
-                        [n(0, NOTE.G4, 1.5, 1.0), n(1.5, NOTE.A4, 0.7, 0.8), n(2.25, NOTE.B4, 1.4, 1.0)],
-                        [n(0, NOTE.A4, 1.5, 0.9), n(1.75, NOTE.Fs4, 1.0, 0.8), n(2.75, NOTE.E4, 1.3, 0.85)],
-                    ],
-                    woodblock: [
-                        [n(0, 620, 0.2, 0.45), n(2, 760, 0.2, 0.35)],
-                        [n(0, 620, 0.2, 0.45), n(2, 760, 0.2, 0.35)],
-                        [n(0, 620, 0.2, 0.45), n(2, 760, 0.2, 0.35)],
-                        [n(0, 620, 0.2, 0.45), n(2.5, 720, 0.2, 0.3), n(3.5, 840, 0.2, 0.35)],
-                    ],
-                    chimeBars: { 0: NOTE.D6, 2: NOTE.A5 },
-                },
-                {
-                    name: "Village Hearth",
-                    bpm: 102,
-                    beats: 3, // Distinct 3/4 cozy waltz!
-                    filterHz: 5800,
-                    dry: 0.98,
-                    wet: 0.26,
-                    ambience: { type: "warm", gain: 0.045 },
-                    padLevel: 0.11,
-                    padCutoff: 760,
-                    chords: [
-                        [NOTE.G3, NOTE.B3, NOTE.D4],
-                        [NOTE.C3, NOTE.E3, NOTE.G3],
-                        [NOTE.D3, NOTE.Fs3, NOTE.A3],
-                        [NOTE.G3, NOTE.B3, NOTE.D4],
-                    ],
-                    bass: [
-                        [n(0, NOTE.G2, 1.2, 1.0), n(1, NOTE.D3, 0.5, 0.55), n(2, NOTE.B2, 0.5, 0.55)],
-                        [n(0, NOTE.C3, 1.2, 1.0), n(1, NOTE.G3, 0.5, 0.55), n(2, NOTE.E3, 0.5, 0.55)],
-                        [n(0, NOTE.D3, 1.2, 1.0), n(1, NOTE.A3, 0.5, 0.55), n(2, NOTE.Fs3, 0.5, 0.55)],
-                        [n(0, NOTE.G2, 1.2, 1.0), n(1, NOTE.D3, 0.5, 0.55), n(2, NOTE.D2, 0.6, 0.65)],
-                    ],
-                    bassStyle: "plucked",
-                    // Cheerful dancing koto waltz melody
-                    koto: [
-                        [n(0, NOTE.B4, 0.9, 1.0), n(1, NOTE.A4, 0.6, 0.8), n(1.5, NOTE.G4, 0.6, 0.75), n(2, NOTE.D5, 1.1, 1.0)],
-                        [n(0, NOTE.E5, 0.9, 1.0), n(1, NOTE.C5, 0.6, 0.85), n(2, NOTE.G4, 0.9, 0.8)],
-                        [n(0, NOTE.A4, 0.9, 0.95), n(1, NOTE.B4, 0.6, 0.85), n(1.5, NOTE.Cs5, 0.6, 0.8), n(2, NOTE.D5, 1.0, 0.95)],
-                        [n(0, NOTE.B4, 1.2, 1.0), n(1.5, NOTE.A4, 0.6, 0.75), n(2, NOTE.G4, 1.2, 0.95)],
+                    // Felt piano nostalgic motif (Sweden-style breathing chords + sparse melody)
+                    piano: [
+                        [n(0, NOTE.Fs4, 2.8, 0.85), n(1.5, NOTE.A4, 2.4, 0.72), n(3, NOTE.E4, 1.8, 0.6)],
+                        [n(0, NOTE.D4, 2.6, 0.82), n(2, NOTE.G4, 2.4, 0.75)],
+                        [n(0.5, NOTE.Fs4, 2.8, 0.8), n(2.5, NOTE.D4, 2.0, 0.68)],
+                        [n(0, NOTE.E4, 3.0, 0.78), n(2.5, NOTE.Cs4, 1.8, 0.62)],
                     ],
                     flute: [
                         [],
-                        [n(0, NOTE.G5, 1.2, 0.75), n(1.5, NOTE.E5, 1.2, 0.7)],
-                        [n(0, NOTE.Fs5, 1.4, 0.75), n(2, NOTE.A4, 0.9, 0.65)],
-                        [n(0, NOTE.G5, 2.1, 0.8)],
+                        [n(0.5, NOTE.B4, 2.8, 0.62)],
+                        [],
+                        [n(0.25, NOTE.A4, 3.2, 0.58)],
                     ],
-                    shaker: [
-                        [n(1, 0.08), n(2, 0.07)],
-                        [n(1, 0.08), n(2, 0.07)],
-                        [n(1, 0.09), n(2, 0.08)],
-                        [n(1, 0.08), n(2, 0.09)],
+                    bass: [
+                        [n(0, NOTE.D2, 3.8, 0.7)],
+                        [n(0, NOTE.G2, 3.8, 0.68)],
+                        [n(0, NOTE.B2, 3.8, 0.68)],
+                        [n(0, NOTE.A2, 3.8, 0.68)],
                     ],
-                    woodblock: [
-                        [n(1, 900, 0.1, 0.35), n(2, 900, 0.1, 0.3)],
-                        [n(1, 900, 0.1, 0.35), n(2, 900, 0.1, 0.3)],
-                        [n(1, 940, 0.1, 0.4), n(2, 940, 0.1, 0.35)],
-                        [n(1, 900, 0.1, 0.35), n(2, 1020, 0.1, 0.4)],
+                },
+                {
+                    name: "Village Hearth",
+                    bpm: 76, beats: 3, filterHz: 4200, dry: 0.70, wet: 0.28,
+                    ambience: { type: "warm", gain: 0.022 },
+                    padLevel: 0.065, padCutoff: 640,
+                    chords: [
+                        [NOTE.G3, NOTE.B3, NOTE.D4],
+                        [NOTE.E3, NOTE.G3, NOTE.B3],
+                        [NOTE.C3, NOTE.E3, NOTE.G3],
+                        [NOTE.D3, NOTE.Fs3, NOTE.A3],
                     ],
-                    chimeBars: { 0: NOTE.G5, 2: NOTE.D6 },
+                    // Cozy gentle 3/4 music-box waltz
+                    koto: [
+                        [n(0, NOTE.B4, 1.8, 0.78), n(1, NOTE.D5, 1.4, 0.62), n(2, NOTE.G4, 1.5, 0.6)],
+                        [n(0, NOTE.G4, 1.8, 0.75), n(1, NOTE.B4, 1.4, 0.6), n(2, NOTE.E4, 1.5, 0.58)],
+                        [n(0, NOTE.E4, 1.8, 0.76), n(1, NOTE.G4, 1.4, 0.62), n(2, NOTE.C5, 1.5, 0.65)],
+                        [n(0, NOTE.A4, 2.0, 0.76), n(2, NOTE.Fs4, 1.5, 0.6)],
+                    ],
+                    piano: [
+                        [n(0, NOTE.G3, 2.6, 0.55)],
+                        [n(0, NOTE.E3, 2.6, 0.52)],
+                        [n(0, NOTE.C3, 2.6, 0.55)],
+                        [n(0, NOTE.D3, 2.6, 0.55)],
+                    ],
+                    bass: [
+                        [n(0, NOTE.G2, 2.8, 0.66)],
+                        [n(0, NOTE.E2, 2.8, 0.62)],
+                        [n(0, NOTE.C2, 2.8, 0.66)],
+                        [n(0, NOTE.D2, 2.8, 0.66)],
+                    ],
                 },
                 {
                     name: "Quiet Courtyard",
-                    bpm: 58,
-                    beats: 4,
-                    filterHz: 4600,
-                    dry: 0.85,
-                    wet: 0.50,
-                    ambience: { type: "rain", gain: 0.08 },
-                    padLevel: 0.10,
-                    padCutoff: 520,
+                    bpm: 54, beats: 4, filterHz: 3500, dry: 0.64, wet: 0.44,
+                    ambience: { type: "rain", gain: 0.042 },
+                    padLevel: 0.06, padCutoff: 470,
                     chords: [
                         [NOTE.A2, NOTE.E3, NOTE.C4],
                         [NOTE.F2, NOTE.C3, NOTE.A3],
+                        [NOTE.C3, NOTE.G3, NOTE.E4],
                         [NOTE.G2, NOTE.D3, NOTE.B3],
-                        [NOTE.E2, NOTE.B2, NOTE.G3],
                     ],
-                    bass: [
-                        [n(0, NOTE.A2, 3.6, 0.7)],
-                        [n(0, NOTE.F2, 3.6, 0.7)],
-                        [n(0, NOTE.G2, 3.6, 0.7)],
-                        [n(0, NOTE.E2, 3.6, 0.7)],
-                    ],
-                    bassStyle: "sub",
-                    // Sparse contemplative raindrop koto plucks
-                    koto: [
-                        [n(0.5, NOTE.E4, 2.2, 0.65), n(2.5, NOTE.C4, 2.0, 0.55)],
-                        [n(0, NOTE.F4, 2.2, 0.6), n(2, NOTE.A4, 2.4, 0.65)],
-                        [n(1, NOTE.G4, 2.4, 0.6), n(3, NOTE.D4, 2.2, 0.55)],
-                        [n(0, NOTE.B3, 2.4, 0.6), n(2, NOTE.E4, 2.6, 0.6)],
-                    ],
-                    // Low meditative xiao flute
-                    flute: [
-                        [n(0, NOTE.E4, 2.5, 0.9), n(2.75, NOTE.D4, 1.3, 0.75)],
-                        [n(0.25, NOTE.C4, 3.2, 0.95)],
-                        [n(0, NOTE.B3, 1.8, 0.85), n(2, NOTE.D4, 1.9, 0.9)],
-                        [n(0, NOTE.E4, 3.4, 0.8)],
-                    ],
-                    woodblock: [
-                        [n(0, 480, 0.15, 0.5), n(3, 520, 0.15, 0.35)],
-                        [n(1, 480, 0.15, 0.45)],
-                        [n(0, 480, 0.15, 0.5), n(2.5, 440, 0.15, 0.35)],
-                        [n(0, 480, 0.15, 0.45), n(2, 540, 0.15, 0.35)],
+                    // Rainy solo felt piano + occasional soft bowl
+                    piano: [
+                        [n(0.25, NOTE.E4, 3.2, 0.8), n(2.5, NOTE.C4, 2.2, 0.62)],
+                        [n(0.5, NOTE.A4, 3.0, 0.76), n(2.75, NOTE.F4, 2.0, 0.58)],
+                        [n(0, NOTE.G4, 2.8, 0.78), n(2, NOTE.E4, 2.4, 0.6)],
+                        [n(0.5, NOTE.D4, 3.4, 0.74)],
                     ],
                     bowlBars: { 0: NOTE.A3, 2: NOTE.G3 },
+                    bass: [
+                        [n(0, NOTE.A2, 3.8, 0.62)],
+                        [n(0, NOTE.F2, 3.8, 0.62)],
+                        [n(0, NOTE.C3, 3.8, 0.58)],
+                        [n(0, NOTE.G2, 3.8, 0.62)],
+                    ],
                 },
             ],
         },
@@ -181,136 +126,91 @@
             variations: [
                 {
                     name: "First Spirit Light",
-                    bpm: 88,
-                    beats: 4,
-                    filterHz: 6200,
-                    dry: 0.92,
-                    wet: 0.42,
-                    ambience: { type: "bamboo", gain: 0.045 },
-                    padLevel: 0.16,
-                    padCutoff: 900,
+                    bpm: 70, beats: 4, filterHz: 4600, dry: 0.68, wet: 0.36,
+                    ambience: { type: "bamboo", gain: 0.025 },
+                    padLevel: 0.08, padCutoff: 690,
                     chords: [
                         [NOTE.G3, NOTE.B3, NOTE.D4, NOTE.Fs4],
-                        [NOTE.E3, NOTE.G3, NOTE.B3, NOTE.D4],
                         [NOTE.C3, NOTE.E3, NOTE.G3, NOTE.B3],
-                        [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.D4],
+                        [NOTE.E3, NOTE.G3, NOTE.B3, NOTE.D4],
+                        [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.C4],
+                    ],
+                    musicBox: [
+                        [n(0, NOTE.B4, 2.0, 0.78), n(1, NOTE.D5, 2.0, 0.68), n(2, NOTE.Fs5, 2.2, 0.72)],
+                        [n(0, NOTE.E5, 2.0, 0.76), n(1, NOTE.G5, 2.0, 0.68), n(2.5, NOTE.B4, 2.0, 0.6)],
+                        [n(0, NOTE.G5, 2.0, 0.72), n(1.5, NOTE.E5, 2.0, 0.65), n(2.5, NOTE.D5, 2.0, 0.62)],
+                        [n(0, NOTE.Fs5, 2.4, 0.76), n(2, NOTE.A4, 2.2, 0.6)],
+                    ],
+                    piano: [
+                        [n(0.5, NOTE.G4, 2.8, 0.6)],
+                        [n(0.5, NOTE.C4, 2.8, 0.6)],
+                        [n(0.5, NOTE.E4, 2.8, 0.6)],
+                        [n(0.5, NOTE.D4, 2.8, 0.6)],
                     ],
                     bass: [
-                        [n(0, NOTE.G2, 1.9, 0.85), n(2, NOTE.G2, 1.8, 0.7)],
-                        [n(0, NOTE.E2, 1.9, 0.85), n(2, NOTE.B2, 1.8, 0.7)],
-                        [n(0, NOTE.C2, 1.9, 0.85), n(2, NOTE.G2, 1.8, 0.7)],
-                        [n(0, NOTE.D2, 1.9, 0.85), n(2, NOTE.A2, 1.8, 0.75)],
-                    ],
-                    bassStyle: "plucked",
-                    // Sparkling rising sunrise arpeggio
-                    crystal: [
-                        [n(0, NOTE.G4, 1.8, 0.65), n(0.5, NOTE.B4, 1.6, 0.6), n(1, NOTE.D5, 1.6, 0.65), n(1.5, NOTE.Fs5, 1.8, 0.7), n(2.5, NOTE.D5, 1.4, 0.55), n(3, NOTE.B4, 1.4, 0.55)],
-                        [n(0, NOTE.E4, 1.8, 0.65), n(0.5, NOTE.G4, 1.6, 0.6), n(1, NOTE.B4, 1.6, 0.65), n(1.5, NOTE.D5, 1.8, 0.7), n(2.5, NOTE.B4, 1.4, 0.55), n(3, NOTE.G4, 1.4, 0.55)],
-                        [n(0, NOTE.C4, 1.8, 0.65), n(0.5, NOTE.E4, 1.6, 0.6), n(1, NOTE.G4, 1.6, 0.65), n(1.5, NOTE.B4, 1.8, 0.7), n(2.5, NOTE.E5, 1.4, 0.65), n(3, NOTE.G5, 1.6, 0.6)],
-                        [n(0, NOTE.D4, 1.8, 0.65), n(0.5, NOTE.Fs4, 1.6, 0.6), n(1, NOTE.A4, 1.6, 0.65), n(1.5, NOTE.D5, 2.0, 0.75), n(3, NOTE.A4, 1.4, 0.6)],
-                    ],
-                    // Joyful ascending flute lead
-                    flute: [
-                        [n(0, NOTE.B4, 1.1, 0.95), n(1.25, NOTE.D5, 1.2, 1.0), n(2.5, NOTE.G5, 1.5, 1.0)],
-                        [n(0, NOTE.Fs5, 1.1, 0.9), n(1.25, NOTE.E5, 1.2, 0.95), n(2.5, NOTE.B4, 1.5, 0.9)],
-                        [n(0, NOTE.C5, 0.9, 0.95), n(1, NOTE.D5, 0.9, 0.95), n(2, NOTE.E5, 1.8, 1.0)],
-                        [n(0, NOTE.Fs5, 1.4, 1.0), n(1.5, NOTE.D5, 1.0, 0.9), n(2.5, NOTE.A4, 1.5, 0.95)],
-                    ],
-                    shaker: [
-                        [n(0.5, 0.06), n(1.5, 0.07), n(2.5, 0.06), n(3.5, 0.08)],
-                        [n(0.5, 0.06), n(1.5, 0.07), n(2.5, 0.06), n(3.5, 0.08)],
-                        [n(0.5, 0.06), n(1.5, 0.07), n(2.5, 0.06), n(3.5, 0.08)],
-                        [n(0.5, 0.07), n(1.5, 0.08), n(2.5, 0.07), n(3, 0.06), n(3.5, 0.09)],
+                        [n(0, NOTE.G2, 3.8, 0.65)],
+                        [n(0, NOTE.C2, 3.8, 0.65)],
+                        [n(0, NOTE.E2, 3.8, 0.65)],
+                        [n(0, NOTE.D2, 3.8, 0.65)],
                     ],
                 },
                 {
                     name: "Jade Morning",
-                    bpm: 114,
-                    beats: 4, // Upbeat energetic training montage groove!
-                    filterHz: 6500,
-                    dry: 1.0,
-                    wet: 0.28,
-                    padLevel: 0.12,
-                    padCutoff: 880,
+                    bpm: 82, beats: 4, filterHz: 4800, dry: 0.72, wet: 0.30,
+                    padLevel: 0.07, padCutoff: 700,
                     chords: [
                         [NOTE.D3, NOTE.Fs3, NOTE.A3],
                         [NOTE.A2, NOTE.E3, NOTE.Cs4],
-                        [NOTE.B2, NOTE.D3, NOTE.Fs3],
                         [NOTE.G2, NOTE.B2, NOTE.D3],
+                        [NOTE.D3, NOTE.Fs3, NOTE.A3],
                     ],
-                    bass: [
-                        [n(0, NOTE.D2, 0.6, 1.0), n(0.75, NOTE.D2, 0.4, 0.7), n(1.5, NOTE.A2, 0.6, 0.85), n(2.5, NOTE.D2, 0.6, 0.9), n(3.5, NOTE.Fs2, 0.4, 0.7)],
-                        [n(0, NOTE.A2, 0.6, 1.0), n(0.75, NOTE.A2, 0.4, 0.7), n(1.5, NOTE.E2, 0.6, 0.85), n(2.5, NOTE.A2, 0.6, 0.9), n(3.5, NOTE.Cs3, 0.4, 0.7)],
-                        [n(0, NOTE.B2, 0.6, 1.0), n(0.75, NOTE.B2, 0.4, 0.7), n(1.5, NOTE.Fs2, 0.6, 0.85), n(2.5, NOTE.B2, 0.6, 0.9), n(3.5, NOTE.D3, 0.4, 0.7)],
-                        [n(0, NOTE.G2, 0.6, 1.0), n(0.75, NOTE.G2, 0.4, 0.7), n(1.5, NOTE.D2, 0.6, 0.85), n(2.5, NOTE.G2, 0.6, 0.9), n(3.5, NOTE.A2, 0.4, 0.8)],
-                    ],
-                    bassStyle: "plucked",
-                    // Catchy brisk koto riff
-                    koto: [
-                        [n(0, NOTE.D5, 0.6, 1.0), n(0.5, NOTE.E5, 0.5, 0.8), n(1, NOTE.Fs5, 0.7, 1.0), n(2, NOTE.A5, 0.8, 1.05), n(2.75, NOTE.Fs5, 0.5, 0.85), n(3.25, NOTE.E5, 0.6, 0.8)],
-                        [n(0, NOTE.E5, 0.6, 0.95), n(0.5, NOTE.Cs5, 0.5, 0.8), n(1, NOTE.A4, 0.8, 0.9), n(2, NOTE.E5, 0.7, 0.95), n(3, NOTE.Fs5, 0.8, 0.9)],
-                        [n(0, NOTE.D5, 0.6, 0.95), n(0.5, NOTE.Fs5, 0.5, 0.85), n(1, NOTE.B4, 0.9, 0.9), n(2, NOTE.D5, 0.7, 0.95), n(2.75, NOTE.E5, 0.5, 0.85), n(3.25, NOTE.Fs5, 0.6, 0.9)],
-                        [n(0, NOTE.G5, 0.7, 1.05), n(1, NOTE.Fs5, 0.5, 0.9), n(1.5, NOTE.E5, 0.6, 0.85), n(2.25, NOTE.D5, 0.8, 0.95), n(3.25, NOTE.E5, 0.7, 0.9)],
-                    ],
-                    woodblock: [
-                        [n(0, 740, 0.1, 0.55), n(1, 980, 0.1, 0.4), n(2, 740, 0.1, 0.55), n(3, 1080, 0.1, 0.45), n(3.5, 900, 0.1, 0.35)],
-                        [n(0, 740, 0.1, 0.55), n(1, 980, 0.1, 0.4), n(2, 740, 0.1, 0.55), n(3, 1080, 0.1, 0.45)],
-                        [n(0, 740, 0.1, 0.55), n(1, 980, 0.1, 0.4), n(2, 740, 0.1, 0.55), n(3, 1080, 0.1, 0.45), n(3.5, 900, 0.1, 0.35)],
-                        [n(0, 740, 0.1, 0.55), n(1, 980, 0.1, 0.45), n(2, 860, 0.1, 0.5), n(2.5, 980, 0.1, 0.45), n(3, 1180, 0.1, 0.5)],
-                    ],
-                    shaker: [
-                        [n(0, 0.05), n(0.5, 0.08), n(1, 0.05), n(1.5, 0.08), n(2, 0.05), n(2.5, 0.08), n(3, 0.05), n(3.5, 0.09)],
-                        [n(0, 0.05), n(0.5, 0.08), n(1, 0.05), n(1.5, 0.08), n(2, 0.05), n(2.5, 0.08), n(3, 0.05), n(3.5, 0.09)],
-                        [n(0, 0.05), n(0.5, 0.08), n(1, 0.05), n(1.5, 0.08), n(2, 0.05), n(2.5, 0.08), n(3, 0.05), n(3.5, 0.09)],
-                        [n(0, 0.06), n(0.5, 0.09), n(1, 0.06), n(1.5, 0.09), n(2, 0.06), n(2.5, 0.09), n(3, 0.06), n(3.5, 0.1)],
+                    // Light sunlit Wet-Hands-style alternating piano arpeggio
+                    piano: [
+                        [n(0, NOTE.D4, 1.5, 0.74), n(0.5, NOTE.Fs4, 1.5, 0.64), n(1, NOTE.A4, 1.6, 0.72), n(2, NOTE.Fs4, 1.5, 0.62), n(2.5, NOTE.A4, 1.5, 0.68), n(3, NOTE.D5, 1.8, 0.74)],
+                        [n(0, NOTE.A3, 1.5, 0.72), n(0.5, NOTE.Cs4, 1.5, 0.62), n(1, NOTE.E4, 1.6, 0.7), n(2, NOTE.Cs4, 1.5, 0.6), n(2.5, NOTE.E4, 1.5, 0.66), n(3, NOTE.A4, 1.8, 0.72)],
+                        [n(0, NOTE.G3, 1.5, 0.74), n(0.5, NOTE.B3, 1.5, 0.64), n(1, NOTE.D4, 1.6, 0.72), n(2, NOTE.B3, 1.5, 0.62), n(2.5, NOTE.D4, 1.5, 0.68), n(3, NOTE.G4, 1.8, 0.74)],
+                        [n(0, NOTE.D4, 1.8, 0.76), n(1, NOTE.A4, 1.8, 0.66), n(2, NOTE.Fs4, 2.2, 0.7)],
                     ],
                     flute: [
                         [],
-                        [n(2, NOTE.A5, 0.9, 0.7), n(3, NOTE.B5, 0.9, 0.75)],
+                        [n(1, NOTE.E5, 2.4, 0.56)],
                         [],
-                        [n(0, NOTE.G5, 1.5, 0.8), n(2, NOTE.D5, 1.6, 0.75)],
+                        [n(0, NOTE.Fs5, 2.8, 0.6)],
+                    ],
+                    bass: [
+                        [n(0, NOTE.D2, 3.6, 0.65)],
+                        [n(0, NOTE.A2, 3.6, 0.62)],
+                        [n(0, NOTE.G2, 3.6, 0.65)],
+                        [n(0, NOTE.D2, 3.6, 0.65)],
                     ],
                 },
                 {
                     name: "Open Meridians",
-                    bpm: 78,
-                    beats: 4,
-                    filterHz: 5600,
-                    dry: 0.90,
-                    wet: 0.45,
-                    padLevel: 0.18,
-                    padCutoff: 840,
+                    bpm: 60, beats: 4, filterHz: 4300, dry: 0.66, wet: 0.42,
+                    padLevel: 0.085, padCutoff: 620,
                     chords: [
                         [NOTE.E3, NOTE.G3, NOTE.B3],
                         [NOTE.C3, NOTE.E3, NOTE.G3],
-                        [NOTE.G3, NOTE.B3, NOTE.D4],
                         [NOTE.D3, NOTE.Fs3, NOTE.A3],
+                        [NOTE.E3, NOTE.G3, NOTE.B3],
                     ],
-                    bass: [
-                        [n(0, NOTE.E2, 1.8, 0.9), n(2, NOTE.E2, 1.8, 0.75)],
-                        [n(0, NOTE.C2, 1.8, 0.9), n(2, NOTE.C2, 1.8, 0.75)],
-                        [n(0, NOTE.G2, 1.8, 0.9), n(2, NOTE.G2, 1.8, 0.75)],
-                        [n(0, NOTE.D2, 1.8, 0.9), n(2, NOTE.A2, 1.8, 0.8)],
-                    ],
-                    bassStyle: "sub",
-                    // Emotional singing erhu lead
-                    erhu: [
-                        [n(0, NOTE.B4, 1.6, 0.95, NOTE.A4), n(1.75, NOTE.E5, 1.1, 1.0, NOTE.D5), n(3, NOTE.D5, 1.1, 0.85)],
-                        [n(0, NOTE.C5, 1.5, 0.95, NOTE.B4), n(1.6, NOTE.G5, 2.2, 1.05, NOTE.E5)],
-                        [n(0, NOTE.D5, 1.5, 0.95), n(1.6, NOTE.B4, 1.1, 0.9, NOTE.A4), n(2.8, NOTE.G4, 1.3, 0.85)],
-                        [n(0, NOTE.A4, 1.7, 0.95, NOTE.G4), n(1.8, NOTE.B4, 1.0, 0.9), n(2.9, NOTE.Fs4, 1.3, 0.85)],
+                    softString: [
+                        [n(0, NOTE.B4, 3.4, 0.72)],
+                        [n(0, NOTE.C5, 2.2, 0.72), n(2.2, NOTE.G4, 1.8, 0.62)],
+                        [n(0, NOTE.A4, 3.2, 0.7)],
+                        [n(0, NOTE.B4, 3.6, 0.68)],
                     ],
                     crystal: [
-                        [n(0, NOTE.E5, 1.4, 0.45), n(2, NOTE.B5, 1.5, 0.4)],
-                        [n(0, NOTE.G5, 1.4, 0.45), n(2, NOTE.E5, 1.5, 0.4)],
-                        [n(0, NOTE.B5, 1.4, 0.45), n(2, NOTE.G5, 1.5, 0.4)],
-                        [n(0, NOTE.A5, 1.4, 0.45), n(2, NOTE.D5, 1.5, 0.4)],
+                        [n(1.5, NOTE.E5, 2.6, 0.48)],
+                        [n(2, NOTE.G5, 2.6, 0.45)],
+                        [n(1.5, NOTE.Fs5, 2.6, 0.48)],
+                        [n(2.5, NOTE.B5, 2.8, 0.42)],
                     ],
-                    taiko: [
-                        [n(0, 110, 50, 0.35, 0.38)],
-                        [n(0, 110, 50, 0.35, 0.38)],
-                        [n(0, 116, 52, 0.38, 0.38)],
-                        [n(0, 110, 48, 0.36, 0.38), n(3, 140, 68, 0.25, 0.24)],
+                    bass: [
+                        [n(0, NOTE.E2, 3.8, 0.68)],
+                        [n(0, NOTE.C2, 3.8, 0.68)],
+                        [n(0, NOTE.D2, 3.8, 0.68)],
+                        [n(0, NOTE.E2, 3.8, 0.68)],
                     ],
                 },
             ],
@@ -321,128 +221,89 @@
             variations: [
                 {
                     name: "Cracked Tablet",
-                    bpm: 74,
-                    beats: 4,
-                    filterHz: 3900,
-                    dry: 0.86,
-                    wet: 0.56,
-                    padLevel: 0.16,
-                    padCutoff: 490,
+                    bpm: 56, beats: 4, filterHz: 3400, dry: 0.64, wet: 0.48,
+                    ambience: { type: "bamboo", gain: 0.025 },
+                    padLevel: 0.085, padCutoff: 440,
                     chords: [
                         [NOTE.E2, NOTE.B2, NOTE.G3],
-                        [NOTE.F2, NOTE.C3, NOTE.A3],
-                        [NOTE.E2, NOTE.B2, NOTE.G3],
-                        [NOTE.D2, NOTE.A2, NOTE.F3],
+                        [NOTE.C3, NOTE.G3, NOTE.E3],
+                        [NOTE.D3, NOTE.A3, NOTE.Fs3],
+                        [NOTE.B2, NOTE.Fs3, NOTE.D3],
                     ],
+                    // Deep mysterious cavern piano notes
+                    piano: [
+                        [n(0, NOTE.E3, 3.2, 0.78), n(1.5, NOTE.B3, 2.8, 0.66), n(3, NOTE.G3, 2.2, 0.6)],
+                        [n(0, NOTE.C4, 3.0, 0.74), n(2, NOTE.G3, 2.6, 0.62)],
+                        [n(0.5, NOTE.A3, 2.8, 0.72), n(2.5, NOTE.Fs3, 2.2, 0.6)],
+                        [n(0, NOTE.B3, 3.4, 0.72)],
+                    ],
+                    bowlBars: { 0: NOTE.E3, 3: NOTE.B2 },
                     bass: [
-                        [n(0, NOTE.E2, 2.2, 1.0), n(2.5, NOTE.F2, 1.2, 0.8)],
-                        [n(0, NOTE.F2, 2.2, 1.0), n(2.5, NOTE.E2, 1.2, 0.85)],
-                        [n(0, NOTE.E2, 2.2, 1.0), n(2.5, NOTE.G2, 1.2, 0.8)],
-                        [n(0, NOTE.D2, 2.2, 1.0), n(2.5, NOTE.E2, 1.2, 0.85)],
-                    ],
-                    bassStyle: "growl",
-                    koto: [
-                        [n(0, NOTE.E4, 1.4, 0.9), n(1, NOTE.F4, 1.1, 0.85), n(2, NOTE.B3, 1.4, 0.9), n(3, NOTE.E4, 1.2, 0.75)],
-                        [n(0, NOTE.F4, 1.4, 0.9), n(1, NOTE.A4, 1.1, 0.85), n(2, NOTE.F4, 1.2, 0.85), n(3, NOTE.E4, 1.2, 0.85)],
-                        [n(0, NOTE.G4, 1.4, 0.9), n(1, NOTE.F4, 1.1, 0.85), n(2, NOTE.E4, 1.4, 0.9), n(3, NOTE.B3, 1.2, 0.8)],
-                        [n(0, NOTE.D4, 1.4, 0.9), n(1, NOTE.F4, 1.1, 0.85), n(2, NOTE.E4, 1.4, 0.9), n(3, NOTE.C4, 1.3, 0.8)],
-                    ],
-                    taiko: [
-                        [n(0, 98, 38, 0.56, 0.55), n(2.5, 118, 48, 0.36, 0.35)],
-                        [n(0, 96, 38, 0.52, 0.52), n(3, 128, 56, 0.32, 0.28)],
-                        [n(0, 98, 38, 0.56, 0.55), n(2.5, 118, 48, 0.36, 0.35)],
-                        [n(0, 92, 36, 0.60, 0.60), n(2, 110, 44, 0.42, 0.36), n(3.5, 134, 60, 0.32, 0.25)],
-                    ],
-                    gongBars: { 0: NOTE.E2 },
-                    flute: [
-                        [n(1, NOTE.B4, 2.4, 0.78)],
-                        [n(0.5, NOTE.C5, 1.5, 0.78), n(2.2, NOTE.A4, 1.5, 0.75)],
-                        [n(0.5, NOTE.G4, 2.0, 0.8), n(2.6, NOTE.F4, 1.3, 0.75)],
-                        [n(0, NOTE.E4, 3.2, 0.78)],
+                        [n(0, NOTE.E2, 3.8, 0.72)],
+                        [n(0, NOTE.C2, 3.8, 0.7)],
+                        [n(0, NOTE.D2, 3.8, 0.7)],
+                        [n(0, NOTE.B2, 3.8, 0.7)],
                     ],
                 },
                 {
                     name: "Ashen Pulse",
-                    bpm: 106,
-                    beats: 4, // Driving underground tension pulse!
-                    filterHz: 4200,
-                    dry: 0.96,
-                    wet: 0.38,
-                    padLevel: 0.13,
-                    padCutoff: 560,
+                    bpm: 66, beats: 4, filterHz: 3700, dry: 0.66, wet: 0.44,
+                    padLevel: 0.08, padCutoff: 500,
                     chords: [
-                        [NOTE.D2, NOTE.A2, NOTE.F3],
+                        [NOTE.D3, NOTE.F3, NOTE.A3],
                         [NOTE.As2, NOTE.F3, NOTE.D3],
-                        [NOTE.C2, NOTE.G2, NOTE.E3],
-                        [NOTE.A2, NOTE.E3, NOTE.Cs3],
+                        [NOTE.C3, NOTE.E3, NOTE.G3],
+                        [NOTE.A2, NOTE.E3, NOTE.C3],
+                    ],
+                    // Slow gentle rhythmic guzheng meditation in D minor
+                    koto: [
+                        [n(0, NOTE.D4, 2.2, 0.76), n(1, NOTE.A3, 1.8, 0.6), n(2, NOTE.F4, 2.2, 0.72), n(3, NOTE.E4, 1.8, 0.6)],
+                        [n(0, NOTE.D4, 2.2, 0.74), n(1, NOTE.F4, 1.8, 0.62), n(2, NOTE.As3, 2.2, 0.68), n(3, NOTE.D4, 1.8, 0.6)],
+                        [n(0, NOTE.C4, 2.2, 0.74), n(1, NOTE.G3, 1.8, 0.6), n(2, NOTE.E4, 2.2, 0.72), n(3, NOTE.D4, 1.8, 0.6)],
+                        [n(0, NOTE.C4, 2.2, 0.72), n(1.5, NOTE.A3, 2.4, 0.62)],
+                    ],
+                    softString: [
+                        [n(0, NOTE.A4, 3.2, 0.56)],
+                        [],
+                        [n(0, NOTE.G4, 3.2, 0.56)],
+                        [n(0, NOTE.E4, 3.4, 0.54)],
                     ],
                     bass: [
-                        [n(0, NOTE.D2, 0.45, 0.9), n(0.5, NOTE.D2, 0.4, 0.55), n(1, NOTE.D2, 0.45, 0.8), n(1.5, NOTE.D2, 0.4, 0.55), n(2, NOTE.D2, 0.45, 0.9), n(2.5, NOTE.F2, 0.4, 0.65), n(3, NOTE.E2, 0.45, 0.8), n(3.5, NOTE.D2, 0.4, 0.6)],
-                        [n(0, NOTE.As2, 0.45, 0.9), n(0.5, NOTE.As2, 0.4, 0.55), n(1, NOTE.As2, 0.45, 0.8), n(1.5, NOTE.As2, 0.4, 0.55), n(2, NOTE.As2, 0.45, 0.9), n(2.5, NOTE.C3, 0.4, 0.65), n(3, NOTE.A2, 0.45, 0.8), n(3.5, NOTE.F2, 0.4, 0.6)],
-                        [n(0, NOTE.C2, 0.45, 0.9), n(0.5, NOTE.C2, 0.4, 0.55), n(1, NOTE.C2, 0.45, 0.8), n(1.5, NOTE.C2, 0.4, 0.55), n(2, NOTE.C2, 0.45, 0.9), n(2.5, NOTE.D2, 0.4, 0.65), n(3, NOTE.E2, 0.45, 0.8), n(3.5, NOTE.C2, 0.4, 0.6)],
-                        [n(0, NOTE.A2, 0.45, 0.9), n(0.5, NOTE.A2, 0.4, 0.55), n(1, NOTE.A2, 0.45, 0.8), n(1.5, NOTE.Cs2, 0.4, 0.65), n(2, NOTE.E2, 0.45, 0.9), n(2.5, NOTE.A2, 0.4, 0.7), n(3, NOTE.G2, 0.45, 0.8), n(3.5, NOTE.E2, 0.4, 0.6)],
-                    ],
-                    bassStyle: "growl",
-                    erhu: [
-                        [n(0, NOTE.A4, 1.4, 0.92, NOTE.G4), n(1.5, NOTE.As4, 0.8, 0.88), n(2.5, NOTE.A4, 1.4, 0.92)],
-                        [n(0, NOTE.F4, 1.5, 0.92, NOTE.E4), n(1.6, NOTE.D4, 2.2, 0.95)],
-                        [n(0, NOTE.G4, 1.4, 0.92), n(1.5, NOTE.A4, 0.9, 0.9), n(2.5, NOTE.C5, 1.4, 0.95, NOTE.As4)],
-                        [n(0, NOTE.Cs5, 1.5, 0.95, NOTE.D5), n(1.75, NOTE.A4, 2.0, 0.9)],
-                    ],
-                    woodblock: [
-                        [n(0, 560, 0.1, 0.45), n(1, 700, 0.1, 0.35), n(2, 560, 0.1, 0.45), n(3, 740, 0.1, 0.4)],
-                        [n(0, 560, 0.1, 0.45), n(1, 700, 0.1, 0.35), n(2, 560, 0.1, 0.45), n(3, 740, 0.1, 0.4)],
-                        [n(0, 560, 0.1, 0.45), n(1, 700, 0.1, 0.35), n(2, 560, 0.1, 0.45), n(3, 740, 0.1, 0.4)],
-                        [n(0, 560, 0.1, 0.45), n(1, 700, 0.1, 0.4), n(2, 740, 0.1, 0.45), n(2.5, 820, 0.1, 0.4), n(3, 900, 0.1, 0.5)],
-                    ],
-                    shaker: [
-                        [n(0.5, 0.08), n(1.5, 0.08), n(2.5, 0.08), n(3.5, 0.08)],
-                        [n(0.5, 0.08), n(1.5, 0.08), n(2.5, 0.08), n(3.5, 0.08)],
-                        [n(0.5, 0.08), n(1.5, 0.08), n(2.5, 0.08), n(3.5, 0.08)],
-                        [n(0.5, 0.09), n(1.5, 0.09), n(2.5, 0.09), n(3.5, 0.1)],
+                        [n(0, NOTE.D2, 3.8, 0.7)],
+                        [n(0, NOTE.As2, 3.8, 0.68)],
+                        [n(0, NOTE.C2, 3.8, 0.68)],
+                        [n(0, NOTE.A2, 3.8, 0.68)],
                     ],
                 },
                 {
                     name: "Unbound Gate",
-                    bpm: 64,
-                    beats: 4, // Slow heavy ritual gate procession
-                    filterHz: 3700,
-                    dry: 0.85,
-                    wet: 0.62,
-                    padLevel: 0.20,
-                    padCutoff: 460,
+                    bpm: 52, beats: 4, filterHz: 3300, dry: 0.62, wet: 0.52,
+                    ambience: { type: "warm", gain: 0.024 },
+                    padLevel: 0.09, padCutoff: 420,
                     chords: [
-                        [NOTE.C2, NOTE.G2, NOTE.Ds3],
+                        [NOTE.C3, NOTE.Ds3, NOTE.G3],
                         [NOTE.Gs2, NOTE.Ds3, NOTE.C3],
                         [NOTE.As2, NOTE.F3, NOTE.D3],
                         [NOTE.G2, NOTE.D3, NOTE.B2],
                     ],
-                    bass: [
-                        [n(0, NOTE.C2, 3.6, 1.0)],
-                        [n(0, NOTE.Gs2, 3.6, 1.0)],
-                        [n(0, NOTE.As2, 3.6, 1.0)],
-                        [n(0, NOTE.G2, 3.6, 1.0)],
-                    ],
-                    bassStyle: "growl",
-                    hornBars: [
-                        [n(0, NOTE.C3, 3.2, 0.65)],
-                        [n(0, NOTE.Gs2, 3.2, 0.6)],
-                        [n(0, NOTE.As2, 3.2, 0.68)],
-                        [n(0, NOTE.G2, 3.4, 0.72)],
-                    ],
-                    taiko: [
-                        [n(0, 88, 34, 0.68, 0.7), n(2, 92, 36, 0.48, 0.55)],
-                        [n(0, 88, 34, 0.64, 0.65), n(2.5, 100, 40, 0.44, 0.5)],
-                        [n(0, 88, 34, 0.68, 0.7), n(2, 92, 36, 0.48, 0.55)],
-                        [n(0, 82, 32, 0.72, 0.75), n(1.5, 96, 38, 0.42, 0.45), n(3, 104, 42, 0.5, 0.5)],
-                    ],
                     flute: [
-                        [n(0.5, NOTE.G4, 2.2, 0.85), n(2.8, NOTE.Ds4, 1.3, 0.78)],
-                        [n(0, NOTE.C4, 3.2, 0.85)],
-                        [n(0.5, NOTE.F4, 2.0, 0.88), n(2.6, NOTE.D4, 1.4, 0.82)],
-                        [n(0, NOTE.B3, 2.2, 0.85), n(2.3, NOTE.G4, 1.6, 0.82)],
+                        [n(0.5, NOTE.G4, 3.0, 0.68)],
+                        [n(0, NOTE.Ds4, 3.4, 0.66)],
+                        [n(0.5, NOTE.F4, 2.8, 0.66)],
+                        [n(0, NOTE.D4, 3.4, 0.64)],
                     ],
-                    gongBars: { 0: NOTE.C2, 2: NOTE.G2 },
+                    crystal: [
+                        [n(0, NOTE.C5, 3.0, 0.42)],
+                        [n(2, NOTE.Gs4, 3.0, 0.4)],
+                        [n(1.5, NOTE.As4, 3.0, 0.42)],
+                        [n(2.5, NOTE.G4, 3.2, 0.4)],
+                    ],
+                    bass: [
+                        [n(0, NOTE.C2, 3.9, 0.7)],
+                        [n(0, NOTE.Gs2, 3.9, 0.68)],
+                        [n(0, NOTE.As2, 3.9, 0.68)],
+                        [n(0, NOTE.G2, 3.9, 0.68)],
+                    ],
                 },
             ],
         },
@@ -452,137 +313,97 @@
             variations: [
                 {
                     name: "Gathering Storm",
-                    bpm: 94,
-                    beats: 4,
-                    filterHz: 5200,
-                    dry: 0.90,
-                    wet: 0.48,
-                    ambience: { type: "rain", gain: 0.085 },
-                    padLevel: 0.17,
-                    padCutoff: 640,
+                    bpm: 62, beats: 4, filterHz: 3800, dry: 0.64, wet: 0.46,
+                    ambience: { type: "rain", gain: 0.052 },
+                    padLevel: 0.085, padCutoff: 500,
                     chords: [
                         [NOTE.A2, NOTE.E3, NOTE.C4],
                         [NOTE.F2, NOTE.C3, NOTE.A3],
-                        [NOTE.G2, NOTE.D3, NOTE.B3],
-                        [NOTE.E2, NOTE.B2, NOTE.Gs3],
+                        [NOTE.D2, NOTE.A2, NOTE.F3],
+                        [NOTE.E2, NOTE.B2, NOTE.G3],
                     ],
+                    // Moody rainy cloud-peak piano (chill overcast mood, not fighting!)
+                    piano: [
+                        [n(0, NOTE.E4, 2.8, 0.8), n(1.5, NOTE.C4, 2.2, 0.64), n(3, NOTE.A3, 1.8, 0.62)],
+                        [n(0, NOTE.F4, 2.6, 0.78), n(2, NOTE.A4, 2.4, 0.7)],
+                        [n(0, NOTE.D4, 2.8, 0.78), n(2, NOTE.F4, 2.2, 0.66)],
+                        [n(0, NOTE.E4, 3.2, 0.74)],
+                    ],
+                    softString: [
+                        [n(0.5, NOTE.A4, 3.2, 0.56)],
+                        [n(0.5, NOTE.C5, 3.2, 0.56)],
+                        [n(0.5, NOTE.A4, 3.2, 0.52)],
+                        [n(0.5, NOTE.G4, 3.2, 0.54)],
+                    ],
+                    thunderBars: [0],
                     bass: [
-                        [n(0, NOTE.A2, 1.2, 0.95), n(1.5, NOTE.A2, 0.9, 0.75), n(2.5, NOTE.G2, 1.2, 0.85)],
-                        [n(0, NOTE.F2, 1.2, 0.95), n(1.5, NOTE.F2, 0.9, 0.75), n(2.5, NOTE.E2, 1.2, 0.85)],
-                        [n(0, NOTE.G2, 1.2, 0.95), n(1.5, NOTE.G2, 0.9, 0.75), n(2.5, NOTE.F2, 1.2, 0.85)],
-                        [n(0, NOTE.E2, 1.2, 0.95), n(1.5, NOTE.Gs2, 0.9, 0.85), n(2.5, NOTE.B2, 1.2, 0.9)],
+                        [n(0, NOTE.A2, 3.8, 0.68)],
+                        [n(0, NOTE.F2, 3.8, 0.68)],
+                        [n(0, NOTE.D2, 3.8, 0.68)],
+                        [n(0, NOTE.E2, 3.8, 0.68)],
                     ],
-                    bassStyle: "growl",
-                    erhu: [
-                        [n(0, NOTE.E5, 1.6, 1.0, NOTE.D5), n(1.75, NOTE.C5, 1.0, 0.92), n(2.85, NOTE.A4, 1.3, 0.88)],
-                        [n(0, NOTE.C5, 1.5, 0.95, NOTE.B4), n(1.6, NOTE.A4, 2.2, 0.95)],
-                        [n(0, NOTE.D5, 1.4, 0.98), n(1.5, NOTE.B4, 1.1, 0.92), n(2.7, NOTE.G4, 1.4, 0.9)],
-                        [n(0, NOTE.B4, 1.8, 1.0, NOTE.A4), n(2, NOTE.Gs4, 1.8, 0.95)],
-                    ],
-                    taiko: [
-                        [n(0, 108, 42, 0.56, 0.45), n(0.75, 130, 56, 0.34, 0.25), n(2, 108, 42, 0.5, 0.4)],
-                        [n(0, 108, 42, 0.56, 0.45), n(2, 108, 42, 0.48, 0.4), n(3, 138, 60, 0.36, 0.26)],
-                        [n(0, 114, 44, 0.58, 0.45), n(0.75, 132, 58, 0.36, 0.25), n(2, 112, 44, 0.52, 0.4)],
-                        [n(0, 100, 38, 0.62, 0.5), n(2, 116, 46, 0.5, 0.38), n(2.75, 132, 56, 0.38, 0.28), n(3.5, 148, 64, 0.42, 0.26)],
-                    ],
-                    thunderBars: [0, 2],
                 },
                 {
                     name: "Thunder Veil",
-                    bpm: 126,
-                    beats: 4, // Fast crackling lightning storm!
-                    filterHz: 6100,
-                    dry: 0.98,
-                    wet: 0.36,
-                    ambience: { type: "rain", gain: 0.065 },
-                    padLevel: 0.14,
-                    padCutoff: 780,
+                    bpm: 74, beats: 4, filterHz: 4200, dry: 0.66, wet: 0.42,
+                    ambience: { type: "rain", gain: 0.044 },
+                    padLevel: 0.075, padCutoff: 560,
                     chords: [
                         [NOTE.F2, NOTE.C3, NOTE.Gs3],
                         [NOTE.Ds2, NOTE.As2, NOTE.G3],
                         [NOTE.Cs2, NOTE.Gs2, NOTE.F3],
                         [NOTE.C2, NOTE.G2, NOTE.E3],
                     ],
-                    bass: [
-                        [n(0, NOTE.F2, 0.4, 0.95), n(0.5, NOTE.F2, 0.4, 0.65), n(1, NOTE.F2, 0.4, 0.85), n(1.5, NOTE.C3, 0.4, 0.7), n(2, NOTE.F2, 0.4, 0.95), n(2.5, NOTE.F2, 0.4, 0.65), n(3, NOTE.Gs2, 0.4, 0.85), n(3.5, NOTE.G2, 0.4, 0.7)],
-                        [n(0, NOTE.Ds2, 0.4, 0.95), n(0.5, NOTE.Ds2, 0.4, 0.65), n(1, NOTE.Ds2, 0.4, 0.85), n(1.5, NOTE.As2, 0.4, 0.7), n(2, NOTE.Ds2, 0.4, 0.95), n(2.5, NOTE.Ds2, 0.4, 0.65), n(3, NOTE.G2, 0.4, 0.85), n(3.5, NOTE.F2, 0.4, 0.7)],
-                        [n(0, NOTE.Cs2, 0.4, 0.95), n(0.5, NOTE.Cs2, 0.4, 0.65), n(1, NOTE.Cs2, 0.4, 0.85), n(1.5, NOTE.Gs2, 0.4, 0.7), n(2, NOTE.Cs2, 0.4, 0.95), n(2.5, NOTE.Cs2, 0.4, 0.65), n(3, NOTE.F2, 0.4, 0.85), n(3.5, NOTE.Ds2, 0.4, 0.7)],
-                        [n(0, NOTE.C2, 0.4, 0.95), n(0.5, NOTE.C2, 0.4, 0.65), n(1, NOTE.C2, 0.4, 0.85), n(1.5, NOTE.G2, 0.4, 0.7), n(2, NOTE.C2, 0.4, 0.95), n(2.5, NOTE.E2, 0.4, 0.75), n(3, NOTE.G2, 0.4, 0.9), n(3.5, NOTE.As2, 0.4, 0.8)],
-                    ],
-                    bassStyle: "growl",
-                    koto: [
-                        [n(0, NOTE.F4, 0.5, 0.85), n(0.5, NOTE.Gs4, 0.4, 0.7), n(1, NOTE.C5, 0.5, 0.9), n(1.5, NOTE.Gs4, 0.4, 0.7), n(2, NOTE.F4, 0.5, 0.85), n(2.5, NOTE.C5, 0.4, 0.75), n(3, NOTE.Ds5, 0.5, 0.9), n(3.5, NOTE.C5, 0.4, 0.75)],
-                        [n(0, NOTE.Ds4, 0.5, 0.85), n(0.5, NOTE.G4, 0.4, 0.7), n(1, NOTE.As4, 0.5, 0.9), n(1.5, NOTE.G4, 0.4, 0.7), n(2, NOTE.Ds4, 0.5, 0.85), n(2.5, NOTE.As4, 0.4, 0.75), n(3, NOTE.C5, 0.5, 0.9), n(3.5, NOTE.As4, 0.4, 0.75)],
-                        [n(0, NOTE.Cs4, 0.5, 0.85), n(0.5, NOTE.F4, 0.4, 0.7), n(1, NOTE.Gs4, 0.5, 0.9), n(1.5, NOTE.F4, 0.4, 0.7), n(2, NOTE.Cs4, 0.5, 0.85), n(2.5, NOTE.Gs4, 0.4, 0.75), n(3, NOTE.As4, 0.5, 0.9), n(3.5, NOTE.Gs4, 0.4, 0.75)],
-                        [n(0, NOTE.C4, 0.5, 0.9), n(0.5, NOTE.E4, 0.4, 0.75), n(1, NOTE.G4, 0.5, 0.9), n(1.5, NOTE.As4, 0.4, 0.8), n(2, NOTE.C5, 0.5, 0.95), n(2.5, NOTE.As4, 0.4, 0.8), n(3, NOTE.G4, 0.5, 0.9), n(3.5, NOTE.E4, 0.4, 0.8)],
-                    ],
-                    taiko: [
-                        [n(0, 122, 46, 0.60, 0.4), n(1.5, 160, 72, 0.36, 0.22), n(2, 122, 46, 0.54, 0.38), n(3.5, 152, 68, 0.4, 0.22)],
-                        [n(0, 122, 46, 0.60, 0.4), n(1.5, 160, 72, 0.36, 0.22), n(2, 122, 46, 0.54, 0.38), n(3, 154, 68, 0.42, 0.22)],
-                        [n(0, 126, 48, 0.62, 0.4), n(1.5, 164, 74, 0.38, 0.22), n(2, 122, 46, 0.56, 0.38), n(3.5, 160, 72, 0.42, 0.22)],
-                        [n(0, 118, 44, 0.64, 0.4), n(1, 148, 66, 0.42, 0.24), n(2, 124, 46, 0.58, 0.38), n(2.5, 164, 74, 0.38, 0.22), n(3, 130, 50, 0.52, 0.3), n(3.5, 168, 76, 0.46, 0.24)],
-                    ],
-                    clap: [
-                        [n(1, 0.16), n(3, 0.17)],
-                        [n(1, 0.16), n(3, 0.17)],
-                        [n(1, 0.17), n(3, 0.18)],
-                        [n(1, 0.17), n(3, 0.2)],
+                    // Misty rooftop raindrop music box + low flute
+                    musicBox: [
+                        [n(0, NOTE.C5, 1.8, 0.68), n(1, NOTE.Gs4, 1.8, 0.58), n(2, NOTE.F4, 2.0, 0.62)],
+                        [n(0, NOTE.As4, 1.8, 0.66), n(1, NOTE.G4, 1.8, 0.58), n(2, NOTE.Ds4, 2.0, 0.6)],
+                        [n(0, NOTE.Gs4, 1.8, 0.66), n(1, NOTE.F4, 1.8, 0.58), n(2, NOTE.Cs4, 2.0, 0.6)],
+                        [n(0, NOTE.G4, 2.2, 0.66), n(2, NOTE.E4, 2.0, 0.58)],
                     ],
                     flute: [
-                        [n(0, NOTE.F5, 1.3, 0.9), n(1.5, NOTE.Gs5, 1.2, 0.95), n(3, NOTE.F5, 1.0, 0.85)],
-                        [n(0, NOTE.G5, 1.5, 0.95), n(2, NOTE.Ds5, 1.6, 0.9)],
-                        [n(0, NOTE.F5, 1.4, 0.95), n(1.5, NOTE.Gs5, 1.2, 1.0), n(3, NOTE.Cs5, 1.0, 0.88)],
-                        [n(0, NOTE.E5, 1.6, 0.95), n(2, NOTE.G5, 1.8, 1.0)],
+                        [n(0.5, NOTE.F5, 2.6, 0.52)],
+                        [],
+                        [n(0.5, NOTE.Gs4, 2.8, 0.52)],
+                        [],
                     ],
-                    thunderBars: [0],
+                    bass: [
+                        [n(0, NOTE.F2, 3.8, 0.66)],
+                        [n(0, NOTE.Ds2, 3.8, 0.64)],
+                        [n(0, NOTE.Cs2, 3.8, 0.64)],
+                        [n(0, NOTE.C2, 3.8, 0.64)],
+                    ],
                 },
                 {
                     name: "Lightning Tempering",
-                    bpm: 138,
-                    beats: 4, // Heroic blazing breakthrough gallop!
-                    filterHz: 6600,
-                    dry: 1.0,
-                    wet: 0.34,
-                    padLevel: 0.15,
-                    padCutoff: 900,
+                    bpm: 68, beats: 4, filterHz: 4400, dry: 0.68, wet: 0.40,
+                    ambience: { type: "bamboo", gain: 0.03 },
+                    padLevel: 0.08, padCutoff: 600,
                     chords: [
                         [NOTE.E3, NOTE.G3, NOTE.B3],
                         [NOTE.C3, NOTE.E3, NOTE.G3],
+                        [NOTE.G3, NOTE.B3, NOTE.D4],
                         [NOTE.D3, NOTE.Fs3, NOTE.A3],
-                        [NOTE.E3, NOTE.G3, NOTE.B3],
+                    ],
+                    // Clear crisp mountain-peak arpeggio after the storm
+                    koto: [
+                        [n(0, NOTE.B4, 1.6, 0.72), n(0.75, NOTE.E5, 1.6, 0.62), n(1.5, NOTE.G4, 1.6, 0.6), n(2.5, NOTE.B4, 1.8, 0.66)],
+                        [n(0, NOTE.G4, 1.6, 0.72), n(0.75, NOTE.C5, 1.6, 0.62), n(1.5, NOTE.E4, 1.6, 0.6), n(2.5, NOTE.G4, 1.8, 0.66)],
+                        [n(0, NOTE.B4, 1.6, 0.72), n(0.75, NOTE.D5, 1.6, 0.62), n(1.5, NOTE.G4, 1.6, 0.6), n(2.5, NOTE.B4, 1.8, 0.66)],
+                        [n(0, NOTE.A4, 1.6, 0.72), n(0.75, NOTE.D5, 1.6, 0.62), n(1.5, NOTE.Fs4, 1.6, 0.6), n(2.5, NOTE.A4, 1.8, 0.66)],
+                    ],
+                    piano: [
+                        [n(0, NOTE.E4, 3.0, 0.6)],
+                        [n(0, NOTE.C4, 3.0, 0.6)],
+                        [n(0, NOTE.G3, 3.0, 0.6)],
+                        [n(0, NOTE.D4, 3.0, 0.6)],
                     ],
                     bass: [
-                        [n(0, NOTE.E2, 0.5, 1.0), n(1, NOTE.E2, 0.4, 0.75), n(1.5, NOTE.E2, 0.4, 0.75), n(2, NOTE.B2, 0.5, 0.95), n(3, NOTE.E2, 0.4, 0.75), n(3.5, NOTE.G2, 0.4, 0.8)],
-                        [n(0, NOTE.C2, 0.5, 1.0), n(1, NOTE.C2, 0.4, 0.75), n(1.5, NOTE.C2, 0.4, 0.75), n(2, NOTE.G2, 0.5, 0.95), n(3, NOTE.C2, 0.4, 0.75), n(3.5, NOTE.E2, 0.4, 0.8)],
-                        [n(0, NOTE.D2, 0.5, 1.0), n(1, NOTE.D2, 0.4, 0.75), n(1.5, NOTE.D2, 0.4, 0.75), n(2, NOTE.A2, 0.5, 0.95), n(3, NOTE.D2, 0.4, 0.75), n(3.5, NOTE.Fs2, 0.4, 0.8)],
-                        [n(0, NOTE.E2, 0.5, 1.0), n(1, NOTE.E2, 0.4, 0.8), n(2, NOTE.B2, 0.5, 0.95), n(2.5, NOTE.A2, 0.4, 0.8), n(3, NOTE.G2, 0.4, 0.85), n(3.5, NOTE.Fs2, 0.4, 0.85)],
+                        [n(0, NOTE.E2, 3.8, 0.66)],
+                        [n(0, NOTE.C2, 3.8, 0.66)],
+                        [n(0, NOTE.G2, 3.8, 0.66)],
+                        [n(0, NOTE.D2, 3.8, 0.66)],
                     ],
-                    bassStyle: "growl",
-                    hornBars: [
-                        [n(0, NOTE.E3, 1.5, 0.55), n(2, NOTE.B2, 1.5, 0.5)],
-                        [n(0, NOTE.C3, 1.5, 0.55), n(2, NOTE.G2, 1.5, 0.5)],
-                        [n(0, NOTE.D3, 1.5, 0.6), n(2, NOTE.A2, 1.5, 0.55)],
-                        [n(0, NOTE.E3, 3.2, 0.65)],
-                    ],
-                    taiko: [
-                        [n(0, 126, 48, 0.62, 0.36), n(1, 158, 72, 0.38, 0.2), n(1.5, 148, 66, 0.38, 0.2), n(2, 126, 48, 0.56, 0.34), n(3, 162, 74, 0.42, 0.2)],
-                        [n(0, 126, 48, 0.62, 0.36), n(1, 158, 72, 0.38, 0.2), n(1.5, 148, 66, 0.38, 0.2), n(2, 126, 48, 0.56, 0.34), n(3, 162, 74, 0.42, 0.2)],
-                        [n(0, 130, 50, 0.64, 0.36), n(1, 162, 74, 0.4, 0.2), n(1.5, 152, 68, 0.4, 0.2), n(2, 130, 50, 0.58, 0.34), n(3, 166, 76, 0.44, 0.2)],
-                        [n(0, 126, 48, 0.68, 0.4), n(1, 158, 72, 0.45, 0.22), n(2, 126, 48, 0.62, 0.34), n(2.5, 150, 68, 0.45, 0.22), n(3, 168, 76, 0.5, 0.22), n(3.5, 178, 80, 0.54, 0.2)],
-                    ],
-                    flute: [
-                        [n(0, NOTE.E5, 1.0, 0.95), n(1, NOTE.G5, 0.8, 0.9), n(2, NOTE.B5, 1.8, 1.05)],
-                        [n(0, NOTE.C6, 1.2, 1.0), n(1.5, NOTE.B5, 0.8, 0.9), n(2.5, NOTE.G5, 1.4, 0.95)],
-                        [n(0, NOTE.A5, 1.0, 0.95), n(1, NOTE.Fs5, 0.9, 0.9), n(2, NOTE.D5, 1.0, 0.9), n(3, NOTE.Fs5, 0.9, 0.95)],
-                        [n(0, NOTE.G5, 1.2, 1.0), n(1.5, NOTE.Fs5, 0.8, 0.9), n(2.5, NOTE.E5, 1.5, 1.0)],
-                    ],
-                    clap: [
-                        [n(1, 0.16), n(3, 0.18)],
-                        [n(1, 0.16), n(3, 0.18)],
-                        [n(1, 0.18), n(3, 0.2)],
-                        [n(1, 0.2), n(3, 0.22)],
-                    ],
-                    thunderBars: [3],
                 },
             ],
         },
@@ -592,125 +413,93 @@
             variations: [
                 {
                     name: "Sea of Stars",
-                    bpm: 68,
-                    beats: 4,
-                    filterHz: 7200,
-                    dry: 0.82,
-                    wet: 0.68,
-                    choirLevel: 0.16,
-                    padLevel: 0.16,
-                    padCutoff: 1100,
+                    bpm: 56, beats: 4, filterHz: 5200, dry: 0.62, wet: 0.50,
+                    padLevel: 0.085, padCutoff: 880,
                     chords: [
                         [NOTE.Fs3, NOTE.A3, NOTE.Cs4, NOTE.E4],
                         [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.Cs4],
-                        [NOTE.A3, NOTE.Cs4, NOTE.E4, NOTE.Fs4],
-                        [NOTE.E3, NOTE.Gs3, NOTE.B3, NOTE.E4],
+                        [NOTE.A3, NOTE.Cs4, NOTE.E4],
+                        [NOTE.E3, NOTE.Gs3, NOTE.B3],
+                    ],
+                    // Dreamy weightless stargazing crystal chimes + soft piano
+                    crystal: [
+                        [n(0, NOTE.Cs5, 2.8, 0.56), n(1.5, NOTE.E5, 2.8, 0.5), n(3, NOTE.A5, 2.6, 0.52)],
+                        [n(0, NOTE.Fs5, 2.8, 0.56), n(2, NOTE.Cs5, 2.8, 0.48)],
+                        [n(0.5, NOTE.E5, 2.8, 0.54), n(2.5, NOTE.A4, 2.6, 0.48)],
+                        [n(0, NOTE.Gs4, 3.2, 0.52), n(2.2, NOTE.B4, 2.6, 0.48)],
+                    ],
+                    piano: [
+                        [n(0, NOTE.A3, 3.6, 0.58)],
+                        [n(0, NOTE.Fs3, 3.6, 0.58)],
+                        [n(0, NOTE.E3, 3.6, 0.58)],
+                        [n(0, NOTE.B3, 3.6, 0.56)],
                     ],
                     bass: [
-                        [n(0, NOTE.Fs2, 3.6, 0.72)],
-                        [n(0, NOTE.D2, 3.6, 0.72)],
-                        [n(0, NOTE.A2, 3.6, 0.72)],
-                        [n(0, NOTE.E2, 3.6, 0.72)],
-                    ],
-                    bassStyle: "sub",
-                    // Cascading high celesta crystal arpeggio
-                    crystal: [
-                        [n(0, NOTE.Fs5, 1.8, 0.7), n(0.5, NOTE.A5, 1.8, 0.62), n(1, NOTE.Cs6, 2.0, 0.75), n(1.5, NOTE.E6, 2.2, 0.7), n(2.5, NOTE.Cs6, 1.8, 0.6), n(3, NOTE.A5, 1.8, 0.55)],
-                        [n(0, NOTE.D5, 1.8, 0.7), n(0.5, NOTE.Fs5, 1.8, 0.62), n(1, NOTE.A5, 2.0, 0.75), n(1.5, NOTE.Cs6, 2.2, 0.7), n(2.5, NOTE.A5, 1.8, 0.6), n(3, NOTE.Fs5, 1.8, 0.55)],
-                        [n(0, NOTE.E5, 1.8, 0.7), n(0.5, NOTE.A5, 1.8, 0.62), n(1, NOTE.Cs6, 2.0, 0.75), n(1.5, NOTE.Fs6, 2.2, 0.68), n(2.5, NOTE.E6, 1.8, 0.6), n(3, NOTE.Cs6, 1.8, 0.55)],
-                        [n(0, NOTE.E5, 1.8, 0.7), n(0.5, NOTE.Gs5, 1.8, 0.62), n(1, NOTE.B5, 2.0, 0.75), n(1.5, NOTE.E6, 2.2, 0.7), n(2.5, NOTE.B5, 1.8, 0.6), n(3, NOTE.Gs5, 1.8, 0.55)],
-                    ],
-                    flute: [
-                        [n(0.5, NOTE.Cs5, 2.0, 0.9), n(2.6, NOTE.E5, 1.6, 0.85)],
-                        [n(0, NOTE.Fs5, 2.4, 0.95), n(2.6, NOTE.A5, 1.5, 0.85)],
-                        [n(0, NOTE.E5, 2.0, 0.9), n(2.2, NOTE.Cs5, 1.8, 0.85)],
-                        [n(0, NOTE.B4, 2.2, 0.9), n(2.4, NOTE.Gs5, 1.6, 0.8)],
+                        [n(0, NOTE.Fs2, 3.9, 0.6)],
+                        [n(0, NOTE.D2, 3.9, 0.6)],
+                        [n(0, NOTE.A2, 3.9, 0.6)],
+                        [n(0, NOTE.E2, 3.9, 0.6)],
                     ],
                 },
                 {
                     name: "Starlight Corridor",
-                    bpm: 100,
-                    beats: 4, // Shimmering floating upbeat celestial dance
-                    filterHz: 7500,
-                    dry: 0.88,
-                    wet: 0.54,
-                    padLevel: 0.14,
-                    padCutoff: 1180,
+                    bpm: 72, beats: 4, filterHz: 5400, dry: 0.66, wet: 0.46,
+                    padLevel: 0.08, padCutoff: 920,
                     chords: [
                         [NOTE.A3, NOTE.Cs4, NOTE.E4],
                         [NOTE.E3, NOTE.Gs3, NOTE.B3],
                         [NOTE.Fs3, NOTE.A3, NOTE.Cs4],
                         [NOTE.D3, NOTE.Fs3, NOTE.A3],
                     ],
+                    // Floating twinkling music-box lullaby
+                    musicBox: [
+                        [n(0, NOTE.A4, 1.8, 0.68), n(1, NOTE.Cs5, 1.8, 0.6), n(2, NOTE.E5, 2.0, 0.65), n(3, NOTE.Cs5, 1.8, 0.55)],
+                        [n(0, NOTE.B4, 1.8, 0.66), n(1, NOTE.Gs4, 1.8, 0.58), n(2, NOTE.E5, 2.0, 0.62), n(3, NOTE.B4, 1.8, 0.55)],
+                        [n(0, NOTE.Cs5, 1.8, 0.66), n(1, NOTE.A4, 1.8, 0.58), n(2, NOTE.Fs5, 2.0, 0.62), n(3, NOTE.Cs5, 1.8, 0.55)],
+                        [n(0, NOTE.D5, 1.8, 0.68), n(1, NOTE.A4, 1.8, 0.58), n(2, NOTE.Fs4, 2.4, 0.6)],
+                    ],
+                    softString: [
+                        [],
+                        [n(0.5, NOTE.Gs4, 3.0, 0.46)],
+                        [],
+                        [n(0.5, NOTE.A4, 3.0, 0.48)],
+                    ],
                     bass: [
-                        [n(0, NOTE.A2, 1.2, 0.78), n(2, NOTE.E2, 1.2, 0.7)],
-                        [n(0, NOTE.E2, 1.2, 0.78), n(2, NOTE.B2, 1.2, 0.7)],
-                        [n(0, NOTE.Fs2, 1.2, 0.78), n(2, NOTE.Cs3, 1.2, 0.7)],
-                        [n(0, NOTE.D2, 1.2, 0.78), n(2, NOTE.A2, 1.2, 0.72)],
+                        [n(0, NOTE.A2, 3.8, 0.58)],
+                        [n(0, NOTE.E2, 3.8, 0.58)],
+                        [n(0, NOTE.Fs2, 3.8, 0.58)],
+                        [n(0, NOTE.D2, 3.8, 0.58)],
                     ],
-                    bassStyle: "plucked",
-                    crystal: [
-                        [n(0, NOTE.A5, 0.8, 0.72), n(0.5, NOTE.E6, 0.8, 0.65), n(1, NOTE.Cs6, 0.8, 0.7), n(1.5, NOTE.E6, 0.8, 0.62), n(2, NOTE.A5, 0.8, 0.72), n(2.5, NOTE.B5, 0.8, 0.65), n(3, NOTE.Cs6, 0.9, 0.75)],
-                        [n(0, NOTE.Gs5, 0.8, 0.72), n(0.5, NOTE.E6, 0.8, 0.65), n(1, NOTE.B5, 0.8, 0.7), n(1.5, NOTE.E6, 0.8, 0.62), n(2, NOTE.Gs5, 0.8, 0.72), n(2.5, NOTE.A5, 0.8, 0.65), n(3, NOTE.B5, 0.9, 0.75)],
-                        [n(0, NOTE.Fs5, 0.8, 0.72), n(0.5, NOTE.Cs6, 0.8, 0.65), n(1, NOTE.A5, 0.8, 0.7), n(1.5, NOTE.Cs6, 0.8, 0.62), n(2, NOTE.Fs5, 0.8, 0.72), n(2.5, NOTE.Gs5, 0.8, 0.65), n(3, NOTE.A5, 0.9, 0.75)],
-                        [n(0, NOTE.D5, 0.8, 0.72), n(0.5, NOTE.A5, 0.8, 0.65), n(1, NOTE.Fs5, 0.8, 0.7), n(1.5, NOTE.A5, 0.8, 0.62), n(2, NOTE.D6, 0.9, 0.78), n(3, NOTE.Cs6, 0.9, 0.72)],
-                    ],
-                    koto: [
-                        [n(0, NOTE.E5, 1.0, 0.65), n(2, NOTE.A5, 1.0, 0.7)],
-                        [n(0, NOTE.B4, 1.0, 0.65), n(2, NOTE.Gs5, 1.0, 0.7)],
-                        [n(0, NOTE.Cs5, 1.0, 0.65), n(2, NOTE.Fs5, 1.0, 0.7)],
-                        [n(0, NOTE.A4, 1.0, 0.65), n(2, NOTE.E5, 1.0, 0.7)],
-                    ],
-                    shaker: [
-                        [n(0.5, 0.055), n(1.5, 0.065), n(2.5, 0.055), n(3.5, 0.065)],
-                        [n(0.5, 0.055), n(1.5, 0.065), n(2.5, 0.055), n(3.5, 0.065)],
-                        [n(0.5, 0.055), n(1.5, 0.065), n(2.5, 0.055), n(3.5, 0.065)],
-                        [n(0.5, 0.06), n(1.5, 0.07), n(2.5, 0.06), n(3.5, 0.075)],
-                    ],
-                    chimeBars: { 0: NOTE.A6, 2: NOTE.Fs6 },
                 },
                 {
                     name: "Cloud Sovereign",
-                    bpm: 82,
-                    beats: 4, // Grand regal heavenly court anthem
-                    filterHz: 6800,
-                    dry: 0.86,
-                    wet: 0.58,
-                    choirLevel: 0.18,
-                    padLevel: 0.18,
-                    padCutoff: 980,
+                    bpm: 60, beats: 4, filterHz: 4900, dry: 0.66, wet: 0.48,
+                    padLevel: 0.09, padCutoff: 780,
                     chords: [
-                        [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.D4],
-                        [NOTE.C3, NOTE.E3, NOTE.G3, NOTE.C4], // Mixolydian noble lift!
-                        [NOTE.G2, NOTE.B2, NOTE.D3, NOTE.G3],
-                        [NOTE.A2, NOTE.E3, NOTE.A3, NOTE.Cs4],
+                        [NOTE.D3, NOTE.Fs3, NOTE.A3],
+                        [NOTE.C3, NOTE.E3, NOTE.G3],
+                        [NOTE.G3, NOTE.B3, NOTE.D4],
+                        [NOTE.A3, NOTE.Cs4, NOTE.E4],
+                    ],
+                    // Noble peaceful high-cloud felt piano + soft flute
+                    piano: [
+                        [n(0, NOTE.D4, 2.4, 0.72), n(1.5, NOTE.A4, 2.2, 0.64), n(3, NOTE.Fs4, 2.0, 0.58)],
+                        [n(0, NOTE.C4, 2.4, 0.72), n(1.5, NOTE.G4, 2.2, 0.64), n(3, NOTE.E4, 2.0, 0.58)],
+                        [n(0, NOTE.B3, 2.4, 0.7), n(1.5, NOTE.D4, 2.2, 0.62), n(3, NOTE.G4, 2.0, 0.62)],
+                        [n(0, NOTE.A3, 2.4, 0.7), n(2, NOTE.E4, 2.4, 0.6)],
+                    ],
+                    flute: [
+                        [n(0.5, NOTE.Fs5, 2.8, 0.5)],
+                        [n(0.5, NOTE.E5, 2.8, 0.5)],
+                        [n(0.5, NOTE.D5, 2.8, 0.5)],
+                        [n(0.5, NOTE.E5, 3.0, 0.48)],
                     ],
                     bass: [
-                        [n(0, NOTE.D2, 3.2, 0.9)],
-                        [n(0, NOTE.C2, 3.2, 0.9)],
-                        [n(0, NOTE.G2, 3.2, 0.9)],
-                        [n(0, NOTE.A2, 3.2, 0.9)],
+                        [n(0, NOTE.D2, 3.8, 0.62)],
+                        [n(0, NOTE.C2, 3.8, 0.62)],
+                        [n(0, NOTE.G2, 3.8, 0.62)],
+                        [n(0, NOTE.A2, 3.8, 0.62)],
                     ],
-                    bassStyle: "sub",
-                    hornBars: [
-                        [n(0, NOTE.D3, 2.8, 0.42)],
-                        [n(0, NOTE.C3, 2.8, 0.42)],
-                        [n(0, NOTE.G2, 2.8, 0.42)],
-                        [n(0, NOTE.A2, 3.0, 0.48)],
-                    ],
-                    erhu: [
-                        [n(0, NOTE.A4, 1.8, 0.98, NOTE.G4), n(2, NOTE.D5, 1.9, 1.05, NOTE.Cs5)],
-                        [n(0, NOTE.E5, 1.6, 1.0), n(1.75, NOTE.C5, 1.2, 0.92), n(3, NOTE.D5, 1.1, 0.9)],
-                        [n(0, NOTE.B4, 1.8, 0.95, NOTE.A4), n(2, NOTE.G5, 1.9, 1.05, NOTE.Fs5)],
-                        [n(0, NOTE.Fs5, 1.6, 0.98), n(1.75, NOTE.E5, 2.1, 0.95)],
-                    ],
-                    taiko: [
-                        [n(0, 104, 42, 0.48, 0.48), n(2, 118, 48, 0.32, 0.3)],
-                        [n(0, 104, 42, 0.46, 0.48), n(2, 118, 48, 0.32, 0.3)],
-                        [n(0, 104, 42, 0.48, 0.48), n(2, 118, 48, 0.34, 0.3)],
-                        [n(0, 104, 42, 0.52, 0.5), n(2, 112, 46, 0.38, 0.34), n(3, 134, 58, 0.34, 0.25)],
-                    ],
-                    chimeBars: { 0: NOTE.D6, 3: NOTE.A5 },
                 },
             ],
         },
@@ -720,95 +509,82 @@
             variations: [
                 {
                     name: "Empty Mirror",
-                    bpm: 48,
-                    beats: 4, // Ultra-slow meditative temple bowls, zero drums
-                    filterHz: 4800,
-                    dry: 0.72,
-                    wet: 0.78,
-                    padLevel: 0.14,
-                    padCutoff: 520,
+                    bpm: 46, beats: 4, filterHz: 3900, dry: 0.58, wet: 0.52,
+                    padLevel: 0.08, padCutoff: 480,
                     chords: [
                         [NOTE.Cs3, NOTE.Gs3, NOTE.E4],
                         [NOTE.A2, NOTE.E3, NOTE.Cs4],
                         [NOTE.B2, NOTE.Fs3, NOTE.Ds4],
                         [NOTE.Gs2, NOTE.Ds3, NOTE.B3],
                     ],
-                    bass: [
-                        [n(0, NOTE.Cs2, 3.9, 0.65)],
-                        [n(0, NOTE.A2, 3.9, 0.65)],
-                        [n(0, NOTE.B2, 3.9, 0.65)],
-                        [n(0, NOTE.Gs2, 3.9, 0.65)],
-                    ],
-                    bassStyle: "sub",
+                    // Ultra-calm Tibetan singing bowls + sparse solitary flute
                     bowlBars: { 0: NOTE.Cs4, 1: NOTE.A3, 2: NOTE.B3, 3: NOTE.Gs3 },
                     flute: [
-                        [n(1.2, NOTE.Gs4, 2.7, 0.85)],
-                        [n(0.5, NOTE.E4, 3.2, 0.85)],
-                        [n(1.2, NOTE.Fs4, 2.7, 0.85)],
-                        [n(0.6, NOTE.Ds4, 3.2, 0.8)],
+                        [n(1.2, NOTE.Gs4, 2.6, 0.55)],
+                        [],
+                        [n(1.2, NOTE.Fs4, 2.6, 0.55)],
+                        [],
+                    ],
+                    bass: [
+                        [n(0, NOTE.Cs2, 3.9, 0.58)],
+                        [n(0, NOTE.A2, 3.9, 0.58)],
+                        [n(0, NOTE.B2, 3.9, 0.58)],
+                        [n(0, NOTE.Gs2, 3.9, 0.58)],
                     ],
                 },
                 {
                     name: "Still Samsara",
-                    bpm: 64,
-                    beats: 3, // Hypnotic cyclical 3/4 crystal pendulum
-                    filterHz: 5600,
-                    dry: 0.76,
-                    wet: 0.74,
-                    choirLevel: 0.12,
-                    padLevel: 0.13,
-                    padCutoff: 740,
+                    bpm: 56, beats: 3, filterHz: 4500, dry: 0.60, wet: 0.50,
+                    padLevel: 0.075, padCutoff: 620,
                     chords: [
                         [NOTE.B2, NOTE.Fs3, NOTE.Ds4],
                         [NOTE.Gs2, NOTE.Ds3, NOTE.B3],
                         [NOTE.E2, NOTE.B2, NOTE.Gs3],
                         [NOTE.Fs2, NOTE.Cs3, NOTE.As3],
                     ],
-                    bass: [
-                        [n(0, NOTE.B2, 2.8, 0.68)],
-                        [n(0, NOTE.Gs2, 2.8, 0.68)],
-                        [n(0, NOTE.E2, 2.8, 0.68)],
-                        [n(0, NOTE.Fs2, 2.8, 0.68)],
-                    ],
-                    bassStyle: "sub",
                     crystal: [
-                        [n(0, NOTE.B5, 2.2, 0.68), n(1, NOTE.Ds5, 2.0, 0.52), n(2, NOTE.Fs5, 2.0, 0.58)],
-                        [n(0, NOTE.Gs5, 2.2, 0.68), n(1, NOTE.B4, 2.0, 0.52), n(2, NOTE.Ds5, 2.0, 0.58)],
-                        [n(0, NOTE.E5, 2.2, 0.68), n(1, NOTE.Gs4, 2.0, 0.52), n(2, NOTE.B4, 2.0, 0.58)],
-                        [n(0, NOTE.Fs5, 2.2, 0.68), n(1, NOTE.As4, 2.0, 0.52), n(2, NOTE.Cs5, 2.0, 0.58)],
+                        [n(0, NOTE.B4, 2.4, 0.52), n(1.5, NOTE.Fs5, 2.4, 0.44)],
+                        [n(0, NOTE.Gs4, 2.4, 0.5), n(1.5, NOTE.Ds5, 2.4, 0.44)],
+                        [n(0, NOTE.E4, 2.4, 0.5), n(1.5, NOTE.B4, 2.4, 0.44)],
+                        [n(0, NOTE.Fs4, 2.4, 0.5), n(1.5, NOTE.Cs5, 2.4, 0.44)],
                     ],
                     bowlBars: { 0: NOTE.B3, 2: NOTE.E3 },
+                    bass: [
+                        [n(0, NOTE.B2, 2.9, 0.58)],
+                        [n(0, NOTE.Gs2, 2.9, 0.58)],
+                        [n(0, NOTE.E2, 2.9, 0.58)],
+                        [n(0, NOTE.Fs2, 2.9, 0.58)],
+                    ],
                 },
                 {
                     name: "Boundless Breath",
-                    bpm: 54,
-                    beats: 4, // Ethereal E Lydian cosmic wonder
-                    filterHz: 6000,
-                    dry: 0.78,
-                    wet: 0.76,
-                    choirLevel: 0.22,
-                    padLevel: 0.16,
-                    padCutoff: 880,
+                    bpm: 48, beats: 4, filterHz: 4700, dry: 0.60, wet: 0.52,
+                    padLevel: 0.09, padCutoff: 740,
                     chords: [
                         [NOTE.E3, NOTE.Gs3, NOTE.B3, NOTE.Ds4],
-                        [NOTE.Fs3, NOTE.As3, NOTE.Cs4, NOTE.E4], // Lydian II major glow!
+                        [NOTE.Fs3, NOTE.As3, NOTE.Cs4, NOTE.E4],
                         [NOTE.Cs3, NOTE.E3, NOTE.Gs3, NOTE.B3],
                         [NOTE.A2, NOTE.Cs3, NOTE.E3, NOTE.Gs3],
                     ],
+                    // Dreamy E Lydian floating soft strings + sparse felt piano
+                    softString: [
+                        [n(0.4, NOTE.B4, 3.2, 0.58)],
+                        [n(0.4, NOTE.As4, 3.2, 0.56)],
+                        [n(0.4, NOTE.Gs4, 3.2, 0.56)],
+                        [n(0.4, NOTE.E4, 3.2, 0.54)],
+                    ],
+                    piano: [
+                        [n(2, NOTE.Ds4, 2.6, 0.52)],
+                        [n(2, NOTE.Cs4, 2.6, 0.5)],
+                        [n(2, NOTE.B3, 2.6, 0.5)],
+                        [n(2, NOTE.Gs3, 2.6, 0.5)],
+                    ],
                     bass: [
-                        [n(0, NOTE.E2, 3.8, 0.7)],
-                        [n(0, NOTE.Fs2, 3.8, 0.7)],
-                        [n(0, NOTE.Cs2, 3.8, 0.7)],
-                        [n(0, NOTE.A2, 3.8, 0.7)],
+                        [n(0, NOTE.E2, 3.9, 0.56)],
+                        [n(0, NOTE.Fs2, 3.9, 0.56)],
+                        [n(0, NOTE.Cs2, 3.9, 0.56)],
+                        [n(0, NOTE.A2, 3.9, 0.56)],
                     ],
-                    bassStyle: "sub",
-                    erhu: [
-                        [n(0.5, NOTE.B4, 3.2, 0.85, NOTE.Gs4)],
-                        [n(0.4, NOTE.As4, 2.2, 0.88, NOTE.Gs4), n(2.7, NOTE.Cs5, 1.4, 0.82)],
-                        [n(0.5, NOTE.Gs4, 3.2, 0.86)],
-                        [n(0.4, NOTE.E5, 2.0, 0.85, NOTE.Ds5), n(2.5, NOTE.Cs5, 1.6, 0.82)],
-                    ],
-                    chimeBars: { 0: NOTE.E6, 1: NOTE.As4 * 2, 3: NOTE.Gs5 },
                 },
             ],
         },
@@ -818,148 +594,95 @@
             variations: [
                 {
                     name: "Obsidian Throne",
-                    bpm: 68,
-                    beats: 4, // Heavy dark imperial villain march
-                    filterHz: 4200,
-                    dry: 0.88,
-                    wet: 0.60,
-                    choirLevel: 0.18,
-                    padLevel: 0.18,
-                    padCutoff: 480,
+                    bpm: 56, beats: 4, filterHz: 3300, dry: 0.64, wet: 0.48,
+                    ambience: { type: "warm", gain: 0.028 },
+                    padLevel: 0.095, padCutoff: 410,
                     chords: [
                         [NOTE.D2, NOTE.A2, NOTE.F3],
                         [NOTE.As2, NOTE.F3, NOTE.D3],
                         [NOTE.G2, NOTE.D3, NOTE.As3],
                         [NOTE.A2, NOTE.E3, NOTE.Cs3],
                     ],
+                    // Dark melancholic gothic piano nocturne (haunting, NOT loud combat)
+                    piano: [
+                        [n(0, NOTE.D4, 2.8, 0.78), n(1.5, NOTE.F4, 2.4, 0.66), n(3, NOTE.A3, 2.0, 0.6)],
+                        [n(0, NOTE.As3, 2.8, 0.76), n(2, NOTE.D4, 2.4, 0.64)],
+                        [n(0, NOTE.G3, 2.6, 0.74), n(2, NOTE.As3, 2.4, 0.64)],
+                        [n(0, NOTE.A3, 2.8, 0.76), n(2.2, NOTE.Cs4, 2.2, 0.62)],
+                    ],
+                    softString: [
+                        [n(0, NOTE.F4, 3.4, 0.54)],
+                        [n(0, NOTE.D4, 3.4, 0.52)],
+                        [n(0, NOTE.As3, 3.4, 0.52)],
+                        [n(0, NOTE.Cs4, 3.4, 0.54)],
+                    ],
                     bass: [
-                        [n(0, NOTE.D2, 3.6, 1.05)],
-                        [n(0, NOTE.As2, 3.6, 1.05)],
-                        [n(0, NOTE.G2, 3.6, 1.05)],
-                        [n(0, NOTE.A2, 3.6, 1.05)],
+                        [n(0, NOTE.D2, 3.9, 0.72)],
+                        [n(0, NOTE.As2, 3.9, 0.7)],
+                        [n(0, NOTE.G2, 3.9, 0.7)],
+                        [n(0, NOTE.A2, 3.9, 0.72)],
                     ],
-                    bassStyle: "growl",
-                    hornBars: [
-                        [n(0, NOTE.D3, 2.8, 0.68)],
-                        [n(0, NOTE.As2, 2.8, 0.65)],
-                        [n(0, NOTE.G2, 2.8, 0.68)],
-                        [n(0, NOTE.A2, 3.2, 0.74)],
-                    ],
-                    taiko: [
-                        [n(0, 90, 34, 0.70, 0.72), n(2.5, 108, 42, 0.44, 0.4)],
-                        [n(0, 90, 34, 0.68, 0.70), n(2, 98, 38, 0.50, 0.45)],
-                        [n(0, 90, 34, 0.70, 0.72), n(2.5, 108, 42, 0.44, 0.4)],
-                        [n(0, 82, 32, 0.74, 0.76), n(1.5, 98, 38, 0.48, 0.4), n(3, 112, 44, 0.56, 0.48)],
-                    ],
-                    erhu: [
-                        [n(0.5, NOTE.F4, 2.0, 0.92, NOTE.E4), n(2.6, NOTE.D4, 1.5, 0.9)],
-                        [n(0, NOTE.As4, 1.9, 0.95), n(2, NOTE.A4, 1.9, 0.92)],
-                        [n(0, NOTE.G4, 2.0, 0.92), n(2.2, NOTE.F4, 1.7, 0.9)],
-                        [n(0, NOTE.Cs5, 1.8, 1.0, NOTE.D5), n(2, NOTE.A4, 2.0, 0.95)],
-                    ],
-                    gongBars: { 0: NOTE.D2 },
                 },
                 {
                     name: "Blood Eclipse",
-                    bpm: 108,
-                    beats: 4, // Sinister hypnotic C Phrygian Dominant groove!
-                    filterHz: 4600,
-                    dry: 0.96,
-                    wet: 0.42,
-                    padLevel: 0.14,
-                    padCutoff: 540,
+                    bpm: 64, beats: 4, filterHz: 3600, dry: 0.66, wet: 0.44,
+                    padLevel: 0.085, padCutoff: 450,
                     chords: [
                         [NOTE.C2, NOTE.G2, NOTE.E3],
                         [NOTE.Cs2, NOTE.Gs2, NOTE.F3],
                         [NOTE.C2, NOTE.G2, NOTE.E3],
                         [NOTE.As2, NOTE.F3, NOTE.Cs3],
                     ],
-                    bass: [
-                        [n(0, NOTE.C2, 0.6, 1.0), n(0.75, NOTE.C2, 0.4, 0.75), n(1.5, NOTE.G2, 0.6, 0.9), n(2.5, NOTE.C2, 0.6, 0.95), n(3.5, NOTE.Cs2, 0.4, 0.85)],
-                        [n(0, NOTE.Cs2, 0.6, 1.0), n(0.75, NOTE.Cs2, 0.4, 0.75), n(1.5, NOTE.Gs2, 0.6, 0.9), n(2.5, NOTE.Cs2, 0.6, 0.95), n(3.5, NOTE.C2, 0.4, 0.85)],
-                        [n(0, NOTE.C2, 0.6, 1.0), n(0.75, NOTE.C2, 0.4, 0.75), n(1.5, NOTE.G2, 0.6, 0.9), n(2.5, NOTE.C2, 0.6, 0.95), n(3.5, NOTE.As2, 0.4, 0.85)],
-                        [n(0, NOTE.As2, 0.6, 1.0), n(0.75, NOTE.As2, 0.4, 0.75), n(1.5, NOTE.F2, 0.6, 0.9), n(2.5, NOTE.Gs2, 0.6, 0.95), n(3.5, NOTE.G2, 0.4, 0.9)],
-                    ],
-                    bassStyle: "growl",
+                    // Mysterious moonlight koto Phrygian Dominant lullaby
                     koto: [
-                        [n(0, NOTE.C4, 0.5, 0.95), n(0.5, NOTE.Cs4, 0.5, 0.85), n(1, NOTE.E4, 0.5, 0.95), n(1.5, NOTE.F4, 0.5, 0.85), n(2, NOTE.G4, 0.6, 1.0), n(2.75, NOTE.F4, 0.5, 0.85), n(3.25, NOTE.E4, 0.6, 0.9)],
-                        [n(0, NOTE.Cs4, 0.5, 0.95), n(0.5, NOTE.F4, 0.5, 0.85), n(1, NOTE.Gs4, 0.6, 1.0), n(2, NOTE.G4, 0.6, 0.95), n(2.75, NOTE.F4, 0.5, 0.85), n(3.25, NOTE.E4, 0.6, 0.9)],
-                        [n(0, NOTE.C4, 0.5, 0.95), n(0.5, NOTE.E4, 0.5, 0.85), n(1, NOTE.G4, 0.6, 1.0), n(2, NOTE.Gs4, 0.6, 1.0), n(2.75, NOTE.G4, 0.5, 0.9), n(3.25, NOTE.E4, 0.6, 0.9)],
-                        [n(0, NOTE.As3, 0.5, 0.95), n(0.5, NOTE.Cs4, 0.5, 0.85), n(1, NOTE.F4, 0.6, 0.95), n(2, NOTE.E4, 0.6, 1.0), n(2.75, NOTE.Cs4, 0.5, 0.88), n(3.25, NOTE.C4, 0.6, 0.92)],
+                        [n(0, NOTE.C4, 1.8, 0.72), n(1, NOTE.E4, 1.6, 0.64), n(2, NOTE.G4, 2.0, 0.7), n(3, NOTE.F4, 1.6, 0.6)],
+                        [n(0, NOTE.Cs4, 1.8, 0.72), n(1, NOTE.F4, 1.6, 0.64), n(2, NOTE.Gs4, 2.0, 0.68), n(3, NOTE.G4, 1.6, 0.6)],
+                        [n(0, NOTE.E4, 1.8, 0.72), n(1.5, NOTE.Cs4, 1.8, 0.62), n(2.75, NOTE.C4, 2.0, 0.66)],
+                        [n(0, NOTE.As3, 1.8, 0.72), n(1.5, NOTE.Cs4, 2.0, 0.64), n(2.75, NOTE.C4, 2.2, 0.64)],
                     ],
-                    erhu: [
-                        [n(0, NOTE.E5, 1.4, 0.95, NOTE.F5), n(1.5, NOTE.Cs5, 1.0, 0.92), n(2.6, NOTE.C5, 1.4, 0.95)],
-                        [n(0, NOTE.F5, 1.8, 1.0, NOTE.E5), n(2, NOTE.Gs5, 1.8, 1.0)],
-                        [n(0, NOTE.G5, 1.3, 1.0), n(1.5, NOTE.Gs5, 0.9, 0.95), n(2.5, NOTE.E5, 1.5, 0.95)],
-                        [n(0, NOTE.Cs5, 1.6, 0.98, NOTE.C5), n(1.8, NOTE.G4, 2.0, 0.95)],
-                    ],
-                    taiko: [
-                        [n(0, 110, 42, 0.58, 0.42), n(1.5, 148, 66, 0.36, 0.24), n(2.5, 114, 44, 0.48, 0.36)],
-                        [n(0, 110, 42, 0.58, 0.42), n(1.5, 148, 66, 0.36, 0.24), n(2.5, 114, 44, 0.48, 0.36), n(3.5, 160, 72, 0.38, 0.22)],
-                        [n(0, 110, 42, 0.58, 0.42), n(1.5, 148, 66, 0.36, 0.24), n(2.5, 114, 44, 0.48, 0.36)],
-                        [n(0, 102, 40, 0.62, 0.46), n(1, 142, 62, 0.4, 0.24), n(2, 110, 42, 0.56, 0.4), n(3, 162, 72, 0.46, 0.26)],
-                    ],
-                    clap: [
-                        [n(1, 0.16), n(3, 0.18)],
-                        [n(1, 0.16), n(3, 0.18)],
-                        [n(1, 0.18), n(3, 0.2)],
-                        [n(1, 0.18), n(3, 0.22)],
+                    bowlBars: { 0: NOTE.C3, 2: NOTE.C3 },
+                    bass: [
+                        [n(0, NOTE.C2, 3.8, 0.7)],
+                        [n(0, NOTE.Cs2, 3.8, 0.7)],
+                        [n(0, NOTE.C2, 3.8, 0.7)],
+                        [n(0, NOTE.As2, 3.8, 0.68)],
                     ],
                 },
                 {
                     name: "Immortal Dominion",
-                    bpm: 92,
-                    beats: 4, // Colossal dark sovereign overture
-                    filterHz: 4800,
-                    dry: 0.90,
-                    wet: 0.54,
-                    choirLevel: 0.22,
-                    padLevel: 0.18,
-                    padCutoff: 560,
+                    bpm: 58, beats: 4, filterHz: 3900, dry: 0.64, wet: 0.48,
+                    padLevel: 0.095, padCutoff: 500,
                     chords: [
                         [NOTE.A2, NOTE.E3, NOTE.C4],
                         [NOTE.F2, NOTE.C3, NOTE.A3],
                         [NOTE.D2, NOTE.A2, NOTE.F3],
                         [NOTE.E2, NOTE.B2, NOTE.Gs3],
                     ],
+                    // Slow regal eerie night music box + deep cello line
+                    musicBox: [
+                        [n(0, NOTE.A4, 2.2, 0.66), n(1.5, NOTE.E5, 2.2, 0.56), n(3, NOTE.C5, 2.0, 0.56)],
+                        [n(0, NOTE.F4, 2.2, 0.66), n(1.5, NOTE.C5, 2.2, 0.56), n(3, NOTE.A4, 2.0, 0.56)],
+                        [n(0, NOTE.D4, 2.2, 0.66), n(1.5, NOTE.A4, 2.2, 0.56), n(3, NOTE.F4, 2.0, 0.56)],
+                        [n(0, NOTE.E4, 2.4, 0.66), n(2, NOTE.Gs4, 2.4, 0.58)],
+                    ],
+                    softString: [
+                        [n(0, NOTE.C4, 3.6, 0.5)],
+                        [n(0, NOTE.A3, 3.6, 0.5)],
+                        [n(0, NOTE.F3, 3.6, 0.5)],
+                        [n(0, NOTE.Gs3, 3.6, 0.52)],
+                    ],
                     bass: [
-                        [n(0, NOTE.A2, 1.8, 1.05), n(2, NOTE.A2, 1.8, 0.9)],
-                        [n(0, NOTE.F2, 1.8, 1.05), n(2, NOTE.F2, 1.8, 0.9)],
-                        [n(0, NOTE.D2, 1.8, 1.05), n(2, NOTE.D2, 1.8, 0.9)],
-                        [n(0, NOTE.E2, 1.8, 1.05), n(2, NOTE.Gs2, 1.8, 0.98)],
+                        [n(0, NOTE.A2, 3.8, 0.7)],
+                        [n(0, NOTE.F2, 3.8, 0.68)],
+                        [n(0, NOTE.D2, 3.8, 0.68)],
+                        [n(0, NOTE.E2, 3.8, 0.7)],
                     ],
-                    bassStyle: "growl",
-                    koto: [
-                        [n(0, NOTE.A4, 0.5, 0.85), n(0.5, NOTE.E5, 0.4, 0.75), n(1, NOTE.C5, 0.5, 0.85), n(1.5, NOTE.A4, 0.4, 0.7), n(2, NOTE.E5, 0.5, 0.88), n(2.5, NOTE.C5, 0.4, 0.75), n(3, NOTE.A4, 0.5, 0.85), n(3.5, NOTE.E5, 0.4, 0.75)],
-                        [n(0, NOTE.F4, 0.5, 0.85), n(0.5, NOTE.C5, 0.4, 0.75), n(1, NOTE.A4, 0.5, 0.85), n(1.5, NOTE.F4, 0.4, 0.7), n(2, NOTE.C5, 0.5, 0.88), n(2.5, NOTE.A4, 0.4, 0.75), n(3, NOTE.F4, 0.5, 0.85), n(3.5, NOTE.C5, 0.4, 0.75)],
-                        [n(0, NOTE.D4, 0.5, 0.85), n(0.5, NOTE.A4, 0.4, 0.75), n(1, NOTE.F4, 0.5, 0.85), n(1.5, NOTE.D4, 0.4, 0.7), n(2, NOTE.A4, 0.5, 0.88), n(2.5, NOTE.F4, 0.4, 0.75), n(3, NOTE.D4, 0.5, 0.85), n(3.5, NOTE.A4, 0.4, 0.75)],
-                        [n(0, NOTE.E4, 0.5, 0.9), n(0.5, NOTE.B4, 0.4, 0.8), n(1, NOTE.Gs4, 0.5, 0.9), n(1.5, NOTE.E4, 0.4, 0.75), n(2, NOTE.Gs4, 0.5, 0.95), n(2.5, NOTE.B4, 0.4, 0.85), n(3, NOTE.E5, 0.6, 1.0)],
-                    ],
-                    hornBars: [
-                        [n(0, NOTE.A2, 2.0, 0.6)],
-                        [n(0, NOTE.F2, 2.0, 0.6)],
-                        [n(0, NOTE.D2, 2.0, 0.62)],
-                        [n(0, NOTE.E2, 3.0, 0.72)],
-                    ],
-                    taiko: [
-                        [n(0, 96, 36, 0.68, 0.55), n(0.5, 134, 58, 0.34, 0.25), n(2, 98, 38, 0.58, 0.48), n(3.5, 140, 62, 0.38, 0.26)],
-                        [n(0, 96, 36, 0.68, 0.55), n(0.5, 134, 58, 0.34, 0.25), n(2, 98, 38, 0.58, 0.48), n(3.5, 140, 62, 0.38, 0.26)],
-                        [n(0, 96, 36, 0.7, 0.55), n(0.5, 134, 58, 0.36, 0.25), n(2, 98, 38, 0.6, 0.48), n(3.5, 140, 62, 0.4, 0.26)],
-                        [n(0, 90, 34, 0.72, 0.6), n(1, 128, 54, 0.46, 0.32), n(2, 96, 36, 0.64, 0.5), n(2.5, 134, 58, 0.46, 0.3), n(3, 148, 66, 0.52, 0.3), n(3.5, 160, 72, 0.56, 0.28)],
-                    ],
-                    flute: [
-                        [n(0, NOTE.A5, 1.5, 0.9), n(2, NOTE.E5, 1.7, 0.88)],
-                        [n(0, NOTE.F5, 1.5, 0.9), n(2, NOTE.C5, 1.7, 0.88)],
-                        [n(0, NOTE.D5, 1.5, 0.92), n(2, NOTE.A5, 1.7, 0.95)],
-                        [n(0, NOTE.Gs5, 1.8, 1.0), n(2, NOTE.E5, 1.9, 0.95)],
-                    ],
-                    gongBars: { 0: NOTE.A2 },
                 },
             ],
         },
     }
 
-    // Audio engine state
+    // Audio state
     let audioCtx = null
     let masterGain = null
     let dryGain = null
@@ -980,9 +703,12 @@
     let activeVariationIdx = 0
     let barIndex = 0
     let battleBarIndex = 0
-    let loopTimer = null
-    let noteTimers = []
-    let unlocked = false
+    let nextBarTime = 0
+    let schedulerTimer = null
+    let unlockBound = false
+
+    const LOOKAHEAD_MS = 160
+    const SCHEDULE_AHEAD_SEC = 0.45
 
     function clamp01(v) {
         return Math.min(1, Math.max(0, Number.isFinite(v) ? v : DEFAULT_VOLUME))
@@ -996,9 +722,7 @@
             for (const tier of REBIRTH_ORDER) {
                 if (tier !== "normal" && completed.includes(tier)) return tier
             }
-        } catch (e) {
-            // ignore before gameData ready
-        }
+        } catch (e) {}
         return "normal"
     }
 
@@ -1056,9 +780,7 @@
             window.localStorage.setItem(MUSIC_ENABLED_KEY, musicEnabled ? "1" : "0")
             window.localStorage.setItem(MUSIC_VOLUME_KEY, String(musicVolume.toFixed(2)))
             window.localStorage.setItem(MUSIC_SELECTION_KEY, selectedTrack)
-        } catch (e) {
-            // ignore storage errors
-        }
+        } catch (e) {}
     }
 
     function updateMusicUI() {
@@ -1083,8 +805,38 @@
         if (nowEl) nowEl.textContent = musicEnabled ? nowPlayingText : "Music Off"
     }
 
-    // ---- Audio graph setup ----
-    function createReverbImpulse(ctx, durationSec = 3.0, decay = 2.5) {
+    // ---- Seamless crossfaded noise buffer (zero 3-second loop click!) ----
+    function createNoiseBuffer(ctx) {
+        const sampleRate = ctx.sampleRate
+        const duration = 4
+        const length = sampleRate * duration
+        const fadeLen = Math.floor(sampleRate * 0.45)
+        const raw = new Float32Array(length + fadeLen)
+        let b0 = 0, b1 = 0, b2 = 0
+        for (let i = 0; i < raw.length; i++) {
+            const white = Math.random() * 2 - 1
+            b0 = 0.997 * b0 + white * 0.029
+            b1 = 0.985 * b1 + white * 0.032
+            b2 = 0.950 * b2 + white * 0.048
+            raw[i] = (b0 + b1 + b2 + white * 0.025) * 0.45
+        }
+        const buffer = ctx.createBuffer(1, length, sampleRate)
+        const data = buffer.getChannelData(0)
+        for (let i = 0; i < length; i++) {
+            data[i] = raw[i]
+        }
+        // Equal-power crossfade tail into head so looping is completely click-free
+        for (let i = 0; i < fadeLen; i++) {
+            const t = i / fadeLen
+            const gainIn = Math.sin(t * Math.PI * 0.5)
+            const gainOut = Math.cos(t * Math.PI * 0.5)
+            data[i] = raw[length + i] * gainOut + raw[i] * gainIn
+        }
+        return buffer
+    }
+
+    // Lightweight warm hall reverb impulse (2.2s, soft gentle tail, easy on mobile CPU)
+    function createReverbImpulse(ctx, durationSec = 2.2, decay = 2.8) {
         const sampleRate = ctx.sampleRate
         const length = Math.floor(sampleRate * durationSec)
         const impulse = ctx.createBuffer(2, length, sampleRate)
@@ -1094,27 +846,11 @@
             for (let i = 0; i < length; i++) {
                 const env = Math.pow(1 - i / length, decay)
                 const white = Math.random() * 2 - 1
-                lastOut = (lastOut + 0.34 * white) / 1.34
-                data[i] = lastOut * env * 1.45
+                lastOut = (lastOut + 0.36 * white) / 1.36
+                data[i] = lastOut * env * 0.92
             }
         }
         return impulse
-    }
-
-    function createNoiseBuffer(ctx) {
-        const sampleRate = ctx.sampleRate
-        const length = sampleRate * 3
-        const buffer = ctx.createBuffer(1, length, sampleRate)
-        const data = buffer.getChannelData(0)
-        let b0 = 0, b1 = 0, b2 = 0
-        for (let i = 0; i < length; i++) {
-            const white = Math.random() * 2 - 1
-            b0 = 0.997 * b0 + white * 0.029
-            b1 = 0.985 * b1 + white * 0.032
-            b2 = 0.950 * b2 + white * 0.048
-            data[i] = (b0 + b1 + b2 + white * 0.03) * 0.65
-        }
-        return buffer
     }
 
     function ensureAudioGraph() {
@@ -1124,35 +860,39 @@
         audioCtx = new AudioCtx()
 
         const limiter = audioCtx.createDynamicsCompressor()
-        limiter.threshold.value = -7
-        limiter.knee.value = 10
-        limiter.ratio.value = 6
-        limiter.attack.value = 0.008
-        limiter.release.value = 0.16
+        limiter.threshold.value = -10
+        limiter.knee.value = 12
+        limiter.ratio.value = 10
+        limiter.attack.value = 0.002
+        limiter.release.value = 0.14
+
+        const safetyCeiling = audioCtx.createGain()
+        safetyCeiling.gain.value = 0.82
 
         masterFilter = audioCtx.createBiquadFilter()
         masterFilter.type = "lowpass"
-        masterFilter.frequency.value = 5400
-        masterFilter.Q.value = 0.55
+        masterFilter.frequency.value = 4200
+        masterFilter.Q.value = 0.5
 
         masterGain = audioCtx.createGain()
         masterGain.gain.value = 0
 
         dryGain = audioCtx.createGain()
-        dryGain.gain.value = 0.92
+        dryGain.gain.value = 0.68
 
         wetGain = audioCtx.createGain()
-        wetGain.gain.value = 0.42
+        wetGain.gain.value = 0.36
 
         reverbNode = audioCtx.createConvolver()
-        reverbNode.buffer = createReverbImpulse(audioCtx, 3.0, 2.5)
+        reverbNode.buffer = createReverbImpulse(audioCtx, 2.2, 2.8)
         noiseBuffer = createNoiseBuffer(audioCtx)
 
         dryGain.connect(masterFilter)
         wetGain.connect(reverbNode)
         reverbNode.connect(masterFilter)
         masterFilter.connect(limiter)
-        limiter.connect(masterGain)
+        limiter.connect(safetyCeiling)
+        safetyCeiling.connect(masterGain)
         masterGain.connect(audioCtx.destination)
         return true
     }
@@ -1162,7 +902,7 @@
         let target = node
         if (typeof audioCtx.createStereoPanner === "function") {
             const panner = audioCtx.createStereoPanner()
-            panner.pan.value = Math.max(-0.85, Math.min(0.85, panValue))
+            panner.pan.value = Math.max(-0.8, Math.min(0.8, panValue))
             node.connect(panner)
             target = panner
         }
@@ -1174,25 +914,19 @@
                 const send = audioCtx.createGain()
                 send.gain.value = wetScale
                 target.connect(send)
-                send.connect(wetNodeOrFallback())
+                send.connect(wetGain)
             }
         }
     }
 
-    function wetNodeOrFallback() { return wetGain }
-
-    function applyMixProfile(filterHz, dry, wet) {
+    function applyMixProfile(filterHz, dry, wet, atTime) {
         if (!audioCtx) return
-        const now = audioCtx.currentTime
-        if (masterFilter) {
-            masterFilter.frequency.cancelScheduledValues(now)
-            masterFilter.frequency.setTargetAtTime(filterHz, now, 0.35)
-        }
-        if (dryGain) dryGain.gain.setTargetAtTime(dry, now, 0.25)
-        if (wetGain) wetGain.gain.setTargetAtTime(wet, now, 0.25)
+        const t = Math.max(audioCtx.currentTime, atTime || audioCtx.currentTime)
+        if (masterFilter) masterFilter.frequency.setTargetAtTime(filterHz, t, 0.45)
+        if (dryGain) dryGain.gain.setTargetAtTime(dry, t, 0.35)
+        if (wetGain) wetGain.gain.setTargetAtTime(wet, t, 0.35)
     }
 
-    // ---- Ambient wind/rain texture bed ----
     function setAmbience(spec) {
         if (!audioCtx || !noiseBuffer) return
         const nextType = spec ? spec.type : null
@@ -1201,27 +935,24 @@
 
         if (!nextType) {
             if (ambienceNode) {
-                ambienceNode.gain.gain.setTargetAtTime(0, now, 0.45)
                 const old = ambienceNode
                 ambienceNode = null
                 currentAmbienceType = null
+                old.gain.gain.setTargetAtTime(0, now, 0.35)
                 setTimeout(() => { try { old.src.stop(); old.lfo?.stop() } catch (e) {} }, 1200)
             }
             return
         }
-
         if (ambienceNode && currentAmbienceType === nextType) {
             ambienceNode.gain.gain.setTargetAtTime(targetGain, now, 0.6)
             return
         }
-
         if (ambienceNode) {
             const old = ambienceNode
-            old.gain.gain.setTargetAtTime(0, now, 0.3)
-            setTimeout(() => { try { old.src.stop(); old.lfo?.stop() } catch (e) {} }, 900)
+            old.gain.gain.setTargetAtTime(0, now, 0.28)
+            setTimeout(() => { try { old.src.stop(); old.lfo?.stop() } catch (e) {} }, 1000)
             ambienceNode = null
         }
-
         const src = audioCtx.createBufferSource()
         src.buffer = noiseBuffer
         src.loop = true
@@ -1229,515 +960,303 @@
         const filter = audioCtx.createBiquadFilter()
         const gain = audioCtx.createGain()
         gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(targetGain, now + 0.8)
+        gain.gain.linearRampToValueAtTime(targetGain, now + 0.9)
 
         let lfo = null
         if (nextType === "rain") {
-            filter.type = "bandpass"
-            filter.frequency.value = 1850
-            filter.Q.value = 0.65
+            filter.type = "bandpass"; filter.frequency.value = 1650; filter.Q.value = 0.6
         } else if (nextType === "warm") {
-            filter.type = "lowpass"
-            filter.frequency.value = 420
-            filter.Q.value = 0.7
+            filter.type = "lowpass"; filter.frequency.value = 380; filter.Q.value = 0.6
         } else {
-            // Bamboo breeze: gently sweeping airy noise
-            filter.type = "bandpass"
-            filter.frequency.value = 680
-            filter.Q.value = 1.4
+            filter.type = "bandpass"; filter.frequency.value = 620; filter.Q.value = 1.2
             lfo = audioCtx.createOscillator()
             const lfoGain = audioCtx.createGain()
-            lfo.type = "sine"
-            lfo.frequency.value = 0.14
-            lfoGain.gain.value = 280
-            lfo.connect(lfoGain)
-            lfoGain.connect(filter.frequency)
+            lfo.type = "sine"; lfo.frequency.value = 0.12; lfoGain.gain.value = 240
+            lfo.connect(lfoGain); lfoGain.connect(filter.frequency)
             lfo.start(now)
         }
-
-        src.connect(filter)
-        filter.connect(gain)
-        connectVoice(gain, 0, nextType === "rain" ? 0.35 : 0.6)
+        src.connect(filter); filter.connect(gain)
+        connectVoice(gain, 0, nextType === "rain" ? 0.25 : 0.45)
         src.start(now)
         ambienceNode = { src, filter, gain, lfo }
         currentAmbienceType = nextType
     }
 
-    // ---- 16 Tailored Instruments ----
+    // ---- Hardware-timed soft instruments (all attacks >= 14ms, zero clicks!) ----
+    function playPiano(time, freq, durSec = 2.4, peakGain = 0.16, pan = 0) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.022)
+        g.gain.exponentialRampToValueAtTime(peakGain * 0.45, time + 0.35)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec)
 
-    // 1. Warm evolving chord pad
-    function playWarmPad(freqs, durSec, peakGain = 0.14, cutoffHz = 760) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const filter = audioCtx.createBiquadFilter()
-        filter.type = "lowpass"
-        filter.frequency.setValueAtTime(cutoffHz * 0.65, now)
-        filter.frequency.linearRampToValueAtTime(cutoffHz * 1.15, now + durSec * 0.45)
-        filter.frequency.linearRampToValueAtTime(cutoffHz * 0.75, now + durSec)
-        filter.Q.value = 0.7
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"
+        lp.frequency.setValueAtTime(Math.min(3400, freq * 4.8), time)
+        lp.frequency.exponentialRampToValueAtTime(Math.max(260, freq * 1.4), time + durSec * 0.7)
 
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.9, durSec * 0.25))
-        gain.gain.setValueAtTime(peakGain * 0.88, now + durSec * 0.72)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.55)
+        const fundamental = audioCtx.createOscillator()
+        fundamental.type = "triangle"
+        fundamental.frequency.value = freq
 
-        filter.connect(gain)
-        connectVoice(gain, 0, 0.9)
+        const overtone = audioCtx.createOscillator()
+        overtone.type = "sine"
+        overtone.frequency.value = freq * 2.0
+        const og = audioCtx.createGain()
+        og.gain.value = 0.24
 
-        freqs.forEach((f, idx) => {
+        fundamental.connect(lp)
+        overtone.connect(og); og.connect(lp)
+        lp.connect(g)
+        connectVoice(g, pan, 0.85)
+        fundamental.start(time); overtone.start(time)
+        fundamental.stop(time + durSec + 0.12); overtone.stop(time + durSec + 0.12)
+    }
+
+    function playMusicBox(time, freq, durSec = 2.2, peakGain = 0.11, pan = 0) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.016)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec)
+
+        const o1 = audioCtx.createOscillator()
+        o1.type = "sine"; o1.frequency.value = freq
+        const o2 = audioCtx.createOscillator()
+        o2.type = "sine"; o2.frequency.value = freq * 3.0
+        const g2 = audioCtx.createGain()
+        g2.gain.setValueAtTime(peakGain * 0.22, time)
+        g2.gain.exponentialRampToValueAtTime(0.0001, time + durSec * 0.35)
+
+        o1.connect(g); o2.connect(g2); g2.connect(g)
+        connectVoice(g, pan, 0.9)
+        o1.start(time); o2.start(time)
+        o1.stop(time + durSec + 0.12); o2.stop(time + durSec + 0.12)
+    }
+
+    function playWarmPad(time, freqs, durSec, peakGain = 0.075, cutoffHz = 600) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"
+        lp.frequency.setValueAtTime(cutoffHz * 0.72, time)
+        lp.frequency.linearRampToValueAtTime(cutoffHz * 1.1, time + durSec * 0.45)
+        lp.frequency.linearRampToValueAtTime(cutoffHz * 0.72, time + durSec)
+        lp.Q.value = 0.55
+
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + Math.min(1.1, durSec * 0.3))
+        g.gain.setValueAtTime(peakGain * 0.85, time + durSec * 0.7)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.5)
+
+        lp.connect(g)
+        connectVoice(g, 0, 0.85)
+        freqs.forEach((f, i) => {
             const osc = audioCtx.createOscillator()
-            osc.type = idx % 2 === 0 ? "triangle" : "sine"
+            osc.type = i % 2 === 0 ? "triangle" : "sine"
             osc.frequency.value = f
-            osc.detune.value = (idx - (freqs.length - 1) / 2) * 5
+            osc.detune.value = (i - (freqs.length - 1) / 2) * 4.5
             const vg = audioCtx.createGain()
             vg.gain.value = 1 / Math.max(2, freqs.length)
-            osc.connect(vg)
-            vg.connect(filter)
-            osc.start(now)
-            osc.stop(now + durSec + 0.65)
+            osc.connect(vg); vg.connect(lp)
+            osc.start(time); osc.stop(time + durSec + 0.6)
         })
     }
 
-    // 2. Ethereal formant vocal choir ("Ahhh/Oohh")
-    function playChorusChoir(freqs, durSec, peakGain = 0.16) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + Math.min(1.1, durSec * 0.3))
-        gain.gain.setValueAtTime(peakGain * 0.85, now + durSec * 0.72)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.7)
+    function playSoftString(time, freq, durSec = 2.6, peakGain = 0.095, pan = -0.1) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"; lp.frequency.value = Math.min(1400, freq * 3.1); lp.Q.value = 0.7
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + Math.min(0.45, durSec * 0.28))
+        g.gain.setValueAtTime(peakGain * 0.85, time + durSec * 0.68)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.35)
 
-        const f1 = audioCtx.createBiquadFilter()
-        f1.type = "bandpass"
-        f1.frequency.value = 620
-        f1.Q.value = 2.6
-
-        const f2 = audioCtx.createBiquadFilter()
-        f2.type = "bandpass"
-        f2.frequency.value = 1220
-        f2.Q.value = 3.2
-
-        const g1 = audioCtx.createGain(); g1.gain.value = 0.75
-        const g2 = audioCtx.createGain(); g2.gain.value = 0.45
-        f1.connect(g1); g1.connect(gain)
-        f2.connect(g2); g2.connect(gain)
-        connectVoice(gain, 0, 1.0)
-
-        freqs.slice(0, 3).forEach((f, idx) => {
+        ;[-3.5, 3.5].forEach(det => {
             const osc = audioCtx.createOscillator()
-            osc.type = "sawtooth"
-            osc.frequency.value = f
-            osc.detune.value = (idx - 1) * 7
-            const vg = audioCtx.createGain()
-            vg.gain.value = 0.42
-            osc.connect(vg)
-            vg.connect(f1)
-            vg.connect(f2)
-            osc.start(now)
-            osc.stop(now + durSec + 0.8)
-        })
-    }
-
-    // 3. Multi-style Bass ("sub" | "plucked" | "growl")
-    function playBass(freq, durSec = 0.8, peakGain = 0.28, style = "plucked") {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const osc = audioCtx.createOscillator()
-        const gain = audioCtx.createGain()
-        const filter = audioCtx.createBiquadFilter()
-        filter.type = "lowpass"
-
-        if (style === "growl") {
-            osc.type = "sawtooth"
-            osc.frequency.value = freq
-            filter.frequency.setValueAtTime(Math.min(580, freq * 4.5), now)
-            filter.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 1.6), now + Math.min(0.6, durSec))
-            filter.Q.value = 1.6
-            gain.gain.setValueAtTime(0.0001, now)
-            gain.gain.linearRampToValueAtTime(peakGain * 0.9, now + 0.025)
-            gain.gain.exponentialRampToValueAtTime(peakGain * 0.55, now + Math.min(0.18, durSec * 0.4))
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.12)
-        } else if (style === "sub") {
-            osc.type = "sine"
-            osc.frequency.value = freq
-            filter.frequency.value = 260
-            gain.gain.setValueAtTime(0.0001, now)
-            gain.gain.linearRampToValueAtTime(peakGain * 1.05, now + 0.18)
-            gain.gain.setValueAtTime(peakGain * 0.8, now + durSec * 0.7)
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.25)
-        } else {
             osc.type = "triangle"
-            osc.frequency.setValueAtTime(freq * 1.006, now)
-            osc.frequency.exponentialRampToValueAtTime(freq, now + 0.04)
-            filter.frequency.setValueAtTime(520, now)
-            filter.frequency.exponentialRampToValueAtTime(180, now + durSec * 0.8)
-            gain.gain.setValueAtTime(0.0001, now)
-            gain.gain.linearRampToValueAtTime(peakGain, now + 0.015)
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.08)
-        }
-
-        osc.connect(filter)
-        filter.connect(gain)
-        connectVoice(gain, 0, style === "growl" ? 0.28 : 0.22)
-        osc.start(now)
-        osc.stop(now + durSec + 0.3)
+            osc.frequency.value = freq
+            osc.detune.value = det
+            const vg = audioCtx.createGain(); vg.gain.value = 0.5
+            osc.connect(vg); vg.connect(lp)
+            osc.start(time); osc.stop(time + durSec + 0.45)
+        })
+        lp.connect(g)
+        connectVoice(g, pan, 0.95)
     }
 
-    // 4. Crisp Guzheng / Koto pluck
-    function playKoto(freq, peakGain = 0.28, decaySec = 1.8, pan = 0, brightness = 7.2) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + 0.008)
-        gain.gain.exponentialRampToValueAtTime(peakGain * 0.32, now + 0.16)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + decaySec)
-
-        const filter = audioCtx.createBiquadFilter()
-        filter.type = "lowpass"
-        filter.frequency.setValueAtTime(Math.min(5800, freq * brightness), now)
-        filter.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 1.4), now + Math.min(0.9, decaySec * 0.5))
-        filter.Q.value = 1.25
-
-        const body = audioCtx.createOscillator()
-        body.type = "triangle"
-        body.frequency.setValueAtTime(freq * 1.008, now)
-        body.frequency.exponentialRampToValueAtTime(freq, now + 0.045)
-
-        const harm = audioCtx.createOscillator()
-        harm.type = "sawtooth"
-        harm.frequency.value = freq * 2
-        const hg = audioCtx.createGain()
-        hg.gain.setValueAtTime(0.18, now)
-        hg.gain.exponentialRampToValueAtTime(0.001, now + decaySec * 0.25)
-
-        body.connect(filter)
-        harm.connect(hg)
-        hg.connect(filter)
-        filter.connect(gain)
-        connectVoice(gain, pan, 0.72)
-
-        body.start(now); harm.start(now)
-        body.stop(now + decaySec + 0.06); harm.stop(now + decaySec + 0.06)
+    function playSubBass(time, freq, durSec = 3.6, peakGain = 0.14) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const osc = audioCtx.createOscillator()
+        osc.type = "sine"; osc.frequency.value = freq
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.25)
+        g.gain.setValueAtTime(peakGain * 0.78, time + durSec * 0.65)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.3)
+        osc.connect(g)
+        connectVoice(g, 0, 0.18)
+        osc.start(time); osc.stop(time + durSec + 0.4)
     }
 
-    // 5. Expressive Bamboo Flute (dizi / xiao)
-    function playFlute(freq, durationSec = 1.5, peakGain = 0.15, pan = 0.1, sharp = false) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.18, durationSec * 0.22))
-        gain.gain.setValueAtTime(peakGain * 0.88, now + durationSec * 0.72)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 0.12)
+    function playKoto(time, freq, durSec = 1.9, peakGain = 0.14, pan = 0, brightness = 4.6) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.015)
+        g.gain.exponentialRampToValueAtTime(peakGain * 0.34, time + 0.22)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec)
+
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"
+        lp.frequency.setValueAtTime(Math.min(4000, freq * brightness), time)
+        lp.frequency.exponentialRampToValueAtTime(Math.max(280, freq * 1.4), time + Math.min(1.0, durSec * 0.5))
+
+        const o1 = audioCtx.createOscillator()
+        o1.type = "triangle"; o1.frequency.value = freq
+        const o2 = audioCtx.createOscillator()
+        o2.type = "sine"; o2.frequency.value = freq * 2.0
+        const g2 = audioCtx.createGain()
+        g2.gain.setValueAtTime(0.22, time)
+        g2.gain.exponentialRampToValueAtTime(0.001, time + durSec * 0.35)
+
+        o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g)
+        connectVoice(g, pan, 0.72)
+        o1.start(time); o2.start(time)
+        o1.stop(time + durSec + 0.12); o2.stop(time + durSec + 0.12)
+    }
+
+    function playFlute(time, freq, durSec = 2.4, peakGain = 0.095, pan = 0.12, sharp = false) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + Math.min(0.26, durSec * 0.25))
+        g.gain.setValueAtTime(peakGain * 0.85, time + durSec * 0.7)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.2)
 
         const osc = audioCtx.createOscillator()
         osc.type = sharp ? "triangle" : "sine"
-        osc.frequency.setValueAtTime(freq * (sharp ? 0.985 : 0.992), now)
-        osc.frequency.linearRampToValueAtTime(freq, now + Math.min(0.14, durationSec * 0.2))
-
-        const vib = audioCtx.createOscillator()
-        const vibGain = audioCtx.createGain()
-        vib.frequency.value = sharp ? 5.8 : 4.6
-        vibGain.gain.setValueAtTime(0, now)
-        vibGain.gain.linearRampToValueAtTime(freq * (sharp ? 0.009 : 0.006), now + Math.min(0.45, durationSec * 0.4))
-        vib.connect(vibGain); vibGain.connect(osc.frequency)
-
-        const filter = audioCtx.createBiquadFilter()
-        filter.type = "lowpass"
-        filter.frequency.value = freq * (sharp ? 3.8 : 2.8)
-        osc.connect(filter); filter.connect(gain)
-
-        if (noiseBuffer) {
-            const breath = audioCtx.createBufferSource()
-            breath.buffer = noiseBuffer; breath.loop = true
-            const bp = audioCtx.createBiquadFilter()
-            bp.type = "bandpass"; bp.frequency.value = freq * 1.2; bp.Q.value = 4.4
-            const bg = audioCtx.createGain(); bg.gain.value = sharp ? 0.12 : 0.14
-            breath.connect(bp); bp.connect(bg); bg.connect(gain)
-            breath.start(now); breath.stop(now + durationSec + 0.16)
-        }
-
-        connectVoice(gain, pan, 0.85)
-        osc.start(now); vib.start(now)
-        osc.stop(now + durationSec + 0.16); vib.stop(now + durationSec + 0.16)
-    }
-
-    // 6. Bowed Singing Erhu (with emotional slide & nasal wooden resonance)
-    function playErhu(freq, durationSec = 1.6, peakGain = 0.17, pan = -0.14, slideFrom = null) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.22, durationSec * 0.25))
-        gain.gain.setValueAtTime(peakGain * 0.9, now + durationSec * 0.72)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 0.15)
-
-        const bp1 = audioCtx.createBiquadFilter()
-        bp1.type = "bandpass"; bp1.frequency.value = 720; bp1.Q.value = 2.0
-        const bp2 = audioCtx.createBiquadFilter()
-        bp2.type = "bandpass"; bp2.frequency.value = 1850; bp2.Q.value = 2.4
-        const mix1 = audioCtx.createGain(); mix1.gain.value = 0.8
-        const mix2 = audioCtx.createGain(); mix2.gain.value = 0.55
-        bp1.connect(mix1); mix1.connect(gain)
-        bp2.connect(mix2); mix2.connect(gain)
+        osc.frequency.setValueAtTime(freq * 0.994, time)
+        osc.frequency.linearRampToValueAtTime(freq, time + Math.min(0.16, durSec * 0.2))
 
         const vib = audioCtx.createOscillator()
         const vibG = audioCtx.createGain()
-        vib.frequency.value = 5.4
-        vibG.gain.setValueAtTime(0, now)
-        vibG.gain.linearRampToValueAtTime(freq * 0.011, now + Math.min(0.5, durationSec * 0.42))
-        vib.connect(vibG)
+        vib.frequency.value = 4.4
+        vibG.gain.setValueAtTime(0, time)
+        vibG.gain.linearRampToValueAtTime(freq * 0.005, time + Math.min(0.5, durSec * 0.4))
+        vib.connect(vibG); vibG.connect(osc.frequency)
 
-        ;[-4, 4].forEach(det => {
-            const osc = audioCtx.createOscillator()
-            osc.type = "sawtooth"
-            if (slideFrom) {
-                osc.frequency.setValueAtTime(slideFrom, now)
-                osc.frequency.exponentialRampToValueAtTime(freq, now + Math.min(0.18, durationSec * 0.2))
-            } else {
-                osc.frequency.value = freq
-            }
-            osc.detune.value = det
-            vibG.connect(osc.frequency)
-            const vg = audioCtx.createGain(); vg.gain.value = 0.52
-            osc.connect(vg)
-            vg.connect(bp1)
-            vg.connect(bp2)
-            osc.start(now)
-            osc.stop(now + durationSec + 0.2)
-        })
-        vib.start(now); vib.stop(now + durationSec + 0.2)
-        connectVoice(gain, pan, 0.9)
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"; lp.frequency.value = freq * (sharp ? 3.2 : 2.3)
+        osc.connect(lp); lp.connect(g)
+        connectVoice(g, pan, 0.88)
+        osc.start(time); vib.start(time)
+        osc.stop(time + durSec + 0.3); vib.stop(time + durSec + 0.3)
     }
 
-    // 7. Sparkling FM Crystal Celesta / Glass Bell
-    function playCrystal(freq, peakGain = 0.14, decaySec = 2.1, pan = 0) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
+    function playCrystal(time, freq, durSec = 2.6, peakGain = 0.085, pan = 0) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
         const carrier = audioCtx.createOscillator()
         carrier.type = "sine"; carrier.frequency.value = freq
-
         const mod = audioCtx.createOscillator()
-        mod.type = "sine"; mod.frequency.value = freq * 3.0
-        const modGain = audioCtx.createGain()
-        modGain.gain.setValueAtTime(freq * 1.4, now)
-        modGain.gain.exponentialRampToValueAtTime(1, now + decaySec * 0.45)
+        mod.type = "sine"; mod.frequency.value = freq * 2.0
+        const mg = audioCtx.createGain()
+        mg.gain.setValueAtTime(freq * 0.55, time)
+        mg.gain.exponentialRampToValueAtTime(1, time + durSec * 0.4)
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.018)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec)
 
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + 0.006)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + decaySec)
-
-        mod.connect(modGain); modGain.connect(carrier.frequency)
-        carrier.connect(gain)
-        connectVoice(gain, pan, 1.0)
-        carrier.start(now); mod.start(now)
-        carrier.stop(now + decaySec + 0.08); mod.stop(now + decaySec + 0.08)
+        mod.connect(mg); mg.connect(carrier.frequency); carrier.connect(g)
+        connectVoice(g, pan, 0.95)
+        carrier.start(time); mod.start(time)
+        carrier.stop(time + durSec + 0.12); mod.stop(time + durSec + 0.12)
     }
 
-    // 8. Shimmering Temple Chime
-    function playChime(freq, peakGain = 0.11, decaySec = 4.2) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        ;[{ m: 1, a: 1, d: decaySec }, { m: 2, a: 0.4, d: decaySec * 0.7 }, { m: 2.98, a: 0.22, d: decaySec * 0.45 }].forEach((p, idx) => {
+    function playSingingBowl(time, freq, durSec = 5.4, peakGain = 0.095) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        ;[{ m: 1.0, a: 1.0 }, { m: 1.005, a: 0.7 }, { m: 2.71, a: 0.28 }].forEach((p, idx) => {
             const osc = audioCtx.createOscillator()
             osc.type = "sine"; osc.frequency.value = freq * p.m
             const g = audioCtx.createGain()
-            g.gain.setValueAtTime(0.0001, now)
-            g.gain.linearRampToValueAtTime(peakGain * p.a, now + 0.014)
-            g.gain.exponentialRampToValueAtTime(0.0001, now + p.d)
+            g.gain.setValueAtTime(0.0001, time)
+            g.gain.linearRampToValueAtTime(peakGain * p.a, time + 0.22)
+            g.gain.exponentialRampToValueAtTime(0.0001, time + durSec)
             osc.connect(g)
-            connectVoice(g, (idx - 1) * 0.25, 1.0)
-            osc.start(now); osc.stop(now + p.d + 0.08)
+            connectVoice(g, idx % 2 === 0 ? -0.2 : 0.2, 1.0)
+            osc.start(time); osc.stop(time + durSec + 0.2)
         })
     }
 
-    // 9. Tibetan Singing Bowl (beating hypnotic overtones)
-    function playSingingBowl(freq, peakGain = 0.16, decaySec = 6.5) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        ;[{ m: 1.0, a: 1.0 }, { m: 1.006, a: 0.75 }, { m: 2.71, a: 0.35 }, { m: 4.82, a: 0.18 }].forEach((p, idx) => {
-            const osc = audioCtx.createOscillator()
-            osc.type = "sine"; osc.frequency.value = freq * p.m
-            const g = audioCtx.createGain()
-            g.gain.setValueAtTime(0.0001, now)
-            g.gain.linearRampToValueAtTime(peakGain * p.a, now + 0.18)
-            g.gain.exponentialRampToValueAtTime(0.0001, now + decaySec)
-            osc.connect(g)
-            connectVoice(g, (idx % 2 === 0 ? -0.22 : 0.22), 1.0)
-            osc.start(now); osc.stop(now + decaySec + 0.15)
-        })
-    }
-
-    // 10. Deep Bronze Gong
-    function playGong(freq = NOTE.D2, peakGain = 0.24, decaySec = 5.4) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        ;[1.0, 1.49, 2.08, 2.91, 3.63].forEach((mult, idx) => {
-            const osc = audioCtx.createOscillator()
-            osc.type = idx === 0 ? "triangle" : "sine"
-            osc.frequency.value = freq * mult
-            const g = audioCtx.createGain()
-            const amp = peakGain * Math.pow(0.68, idx)
-            g.gain.setValueAtTime(0.0001, now)
-            g.gain.linearRampToValueAtTime(amp, now + 0.02 + idx * 0.015)
-            g.gain.exponentialRampToValueAtTime(0.0001, now + decaySec * (1 - idx * 0.12))
-            osc.connect(g)
-            connectVoice(g, (idx - 2) * 0.18, 1.0)
-            osc.start(now); osc.stop(now + decaySec + 0.2)
-        })
-    }
-
-    // 11. Wooden Temple Block (muyu)
-    function playWoodblock(freq = 720, peakGain = 0.18, pan = 0.22) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const osc = audioCtx.createOscillator()
-        osc.type = "sine"
-        osc.frequency.setValueAtTime(freq * 1.15, now)
-        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.025)
-        const g = audioCtx.createGain()
-        g.gain.setValueAtTime(0.0001, now)
-        g.gain.linearRampToValueAtTime(peakGain, now + 0.003)
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095)
-        osc.connect(g)
-        connectVoice(g, pan, 0.35)
-        osc.start(now); osc.stop(now + 0.11)
-    }
-
-    // 12. Bamboo Shaker / Brush
-    function playShaker(peakGain = 0.08, pan = 0.3) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden || !noiseBuffer) return
-        const now = audioCtx.currentTime
-        const src = audioCtx.createBufferSource()
-        src.buffer = noiseBuffer
-        const hp = audioCtx.createBiquadFilter()
-        hp.type = "highpass"; hp.frequency.value = 3800
-        const g = audioCtx.createGain()
-        g.gain.setValueAtTime(0.0001, now)
-        g.gain.linearRampToValueAtTime(peakGain, now + 0.008)
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065)
-        src.connect(hp); hp.connect(g)
-        connectVoice(g, pan, 0.2)
-        src.start(now); src.stop(now + 0.08)
-    }
-
-    // 13. Taiko War Drum
-    function playTaiko(freqStart = 122, freqEnd = 44, peakGain = 0.56, dur = 0.42, pan = 0) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const osc = audioCtx.createOscillator()
-        osc.type = "sine"
-        osc.frequency.setValueAtTime(freqStart, now)
-        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + 0.14)
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + 0.007)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur)
-        osc.connect(gain)
-        connectVoice(gain, pan, 0.32)
-        osc.start(now); osc.stop(now + dur + 0.06)
-
-        if (noiseBuffer) {
-            const hit = audioCtx.createBufferSource()
-            hit.buffer = noiseBuffer
-            const bp = audioCtx.createBiquadFilter()
-            bp.type = "bandpass"; bp.frequency.value = 340; bp.Q.value = 1.6
-            const ng = audioCtx.createGain()
-            ng.gain.setValueAtTime(peakGain * 0.42, now)
-            ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.085)
-            hit.connect(bp); bp.connect(ng)
-            connectVoice(ng, pan, 0.2)
-            hit.start(now); hit.stop(now + 0.11)
-        }
-    }
-
-    // 14. Wooden Frame Clapper
-    function playClap(peakGain = 0.18, pan = 0.28) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden || !noiseBuffer) return
-        const now = audioCtx.currentTime
-        const src = audioCtx.createBufferSource()
-        src.buffer = noiseBuffer
-        const bp = audioCtx.createBiquadFilter()
-        bp.type = "bandpass"; bp.frequency.value = 1720; bp.Q.value = 3.0
-        const g = audioCtx.createGain()
-        g.gain.setValueAtTime(peakGain, now)
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07)
-        src.connect(bp); bp.connect(g)
-        connectVoice(g, pan, 0.25)
-        src.start(now); src.stop(now + 0.09)
-    }
-
-    // 15. Dark Brass War Horn
-    function playWarHorn(freq, dur = 2.0, peakGain = 0.20, pan = 0) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden) return
-        const now = audioCtx.currentTime
-        const osc = audioCtx.createOscillator()
-        osc.type = "sawtooth"
-        osc.frequency.setValueAtTime(freq * 0.985, now)
-        osc.frequency.linearRampToValueAtTime(freq, now + 0.22)
-        const filter = audioCtx.createBiquadFilter()
-        filter.type = "lowpass"
-        filter.frequency.setValueAtTime(240, now)
-        filter.frequency.linearRampToValueAtTime(860, now + dur * 0.42)
-        filter.frequency.linearRampToValueAtTime(310, now + dur)
-        const gain = audioCtx.createGain()
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(peakGain, now + 0.26)
-        gain.gain.setValueAtTime(peakGain * 0.85, now + dur * 0.72)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.12)
-        osc.connect(filter); filter.connect(gain)
-        connectVoice(gain, pan, 0.65)
-        osc.start(now); osc.stop(now + dur + 0.18)
-    }
-
-    // 16. Rolling Distant Thunder Rumble
-    function playThunder(peakGain = 0.28, dur = 2.8) {
-        if (!audioCtx || audioCtx.state !== "running" || !musicEnabled || document.hidden || !noiseBuffer) return
-        const now = audioCtx.currentTime
+    function playThunder(time, durSec = 3.2, peakGain = 0.12) {
+        if (!audioCtx || !musicEnabled || document.hidden || !noiseBuffer) return
         const src = audioCtx.createBufferSource()
         src.buffer = noiseBuffer; src.loop = true
         const lp = audioCtx.createBiquadFilter()
-        lp.type = "lowpass"; lp.frequency.setValueAtTime(240, now)
-        lp.frequency.exponentialRampToValueAtTime(85, now + dur)
+        lp.type = "lowpass"
+        lp.frequency.setValueAtTime(200, time)
+        lp.frequency.exponentialRampToValueAtTime(75, time + durSec)
         const g = audioCtx.createGain()
-        g.gain.setValueAtTime(0.0001, now)
-        g.gain.linearRampToValueAtTime(peakGain, now + 0.08)
-        g.gain.exponentialRampToValueAtTime(peakGain * 0.35, now + dur * 0.45)
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur)
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.22)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec)
         src.connect(lp); lp.connect(g)
-        connectVoice(g, -0.15, 0.85)
-        src.start(now); src.stop(now + dur + 0.1)
+        connectVoice(g, -0.1, 0.7)
+        src.start(time); src.stop(time + durSec + 0.15)
     }
 
-    // ---- Scheduler helpers ----
-    function clearScheduledNotes() {
-        noteTimers.forEach(id => clearTimeout(id))
-        noteTimers = []
-        if (loopTimer) {
-            clearTimeout(loopTimer)
-            loopTimer = null
-        }
+    // Battle-only instruments (Patriarch Duel & Senior Cultivator Duel)
+    function playTaiko(time, f1 = 122, f2 = 46, peakGain = 0.34, dur = 0.34, pan = 0) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const osc = audioCtx.createOscillator()
+        osc.type = "sine"
+        osc.frequency.setValueAtTime(f1, time)
+        osc.frequency.exponentialRampToValueAtTime(f2, time + 0.13)
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.014)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
+        osc.connect(g)
+        connectVoice(g, pan, 0.22)
+        osc.start(time); osc.stop(time + dur + 0.08)
     }
 
-    function scheduleLater(ms, fn) {
-        if (ms <= 0) {
-            fn()
-            return
-        }
-        const id = setTimeout(() => {
-            noteTimers = noteTimers.filter(t => t !== id)
-            fn()
-        }, ms)
-        noteTimers.push(id)
+    function playBattleBass(time, freq, dur = 0.2, peakGain = 0.16) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const osc = audioCtx.createOscillator()
+        osc.type = "sawtooth"; osc.frequency.value = freq
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"; lp.frequency.value = Math.min(480, freq * 4.2)
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.016)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
+        osc.connect(lp); lp.connect(g)
+        connectVoice(g, 0, 0.2)
+        osc.start(time); osc.stop(time + dur + 0.08)
     }
 
-    // ---- Multi-bar composed ambient bar player ----
-    function playAmbientBar() {
-        if (!musicEnabled || !isStarted || document.hidden || !audioCtx || currentMode !== "ambient") return
+    function playGong(time, freq = NOTE.D2, peakGain = 0.14, dur = 4.6) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        ;[1.0, 1.49, 2.08, 2.91].forEach((m, idx) => {
+            const osc = audioCtx.createOscillator()
+            osc.type = idx === 0 ? "triangle" : "sine"
+            osc.frequency.value = freq * m
+            const g = audioCtx.createGain()
+            g.gain.setValueAtTime(0.0001, time)
+            g.gain.linearRampToValueAtTime(peakGain * Math.pow(0.65, idx), time + 0.028)
+            g.gain.exponentialRampToValueAtTime(0.0001, time + dur * (1 - idx * 0.12))
+            osc.connect(g)
+            connectVoice(g, (idx - 1.5) * 0.18, 0.9)
+            osc.start(time); osc.stop(time + dur + 0.2)
+        })
+    }
+
+    // ---- Hardware-clock bar scheduler (zero setTimeout note jitter!) ----
+    function scheduleAmbientBar(startTime) {
         const parsed = parseTrackSelection(selectedTrack)
         const targetTheme = parsed.themeKey || detectRebirthThemeKey()
         if (targetTheme !== activeThemeKey) {
@@ -1750,248 +1269,200 @@
         const varIdx = isLockedVariation ? parsed.variationIndex : activeVariationIdx
         const song = theme.variations[varIdx % theme.variations.length]
 
-        const beatMs = 60000 / song.bpm
-        const barSec = (song.beats * beatMs) / 1000
-        const barMs = song.beats * beatMs
+        const beatSec = 60 / song.bpm
+        const barSec = song.beats * beatSec
         const bIdx = barIndex % song.chords.length
 
-        // Update label & mix profile on start of phrase
         if (barIndex === 0) {
             nowPlayingText = formatNowPlaying(parsed, activeThemeKey, varIdx)
             updateMusicUI()
-            applyMixProfile(song.filterHz, song.dry, song.wet)
+            applyMixProfile(song.filterHz, song.dry, song.wet, startTime)
             setAmbience(song.ambience || null)
         }
 
-        // Chord pad & choir bed
         if (song.chords[bIdx]) {
-            playWarmPad(song.chords[bIdx], barSec * 1.05, song.padLevel || 0.14, song.padCutoff || 720)
-            if (song.choirLevel) {
-                playChorusChoir(song.chords[bIdx], barSec * 1.06, song.choirLevel)
-            }
-        }
-
-        // Special bar accents
-        if (song.gongBars && song.gongBars[bIdx]) {
-            playGong(song.gongBars[bIdx], 0.22, 5.2)
+            playWarmPad(startTime, song.chords[bIdx], barSec * 1.06, song.padLevel || 0.075, song.padCutoff || 600)
         }
         if (song.bowlBars && song.bowlBars[bIdx]) {
-            playSingingBowl(song.bowlBars[bIdx], 0.17, barSec * 1.55)
-        }
-        if (song.chimeBars && song.chimeBars[bIdx]) {
-            playChime(song.chimeBars[bIdx], 0.11, 4.2)
+            playSingingBowl(startTime, song.bowlBars[bIdx], barSec * 1.4, 0.095)
         }
         if (song.thunderBars && song.thunderBars.includes(bIdx)) {
-            playThunder(0.30, 3.0)
+            playThunder(startTime, 3.2, 0.12)
         }
-
-        // Bassline
         if (song.bass && song.bass[bIdx]) {
-            song.bass[bIdx].forEach(([b, f, d, g]) => {
-                scheduleLater(b * beatMs, () => playBass(f, d * (beatMs / 1000), 0.26 * g, song.bassStyle || "plucked"))
+            song.bass[bIdx].forEach(([b, f, d, g]) => playSubBass(startTime + b * beatSec, f, d * beatSec, 0.14 * g))
+        }
+        if (song.piano && song.piano[bIdx]) {
+            song.piano[bIdx].forEach(([b, f, d, g], i) => {
+                playPiano(startTime + b * beatSec, f, Math.max(1.2, d * beatSec * 1.15), 0.16 * g, i % 2 === 0 ? -0.18 : 0.18)
             })
         }
-
-        // Horn swells
-        if (song.hornBars && song.hornBars[bIdx]) {
-            song.hornBars[bIdx].forEach(([b, f, d, g]) => {
-                scheduleLater(b * beatMs, () => playWarHorn(f, d * (beatMs / 1000), 0.22 * g, bIdx % 2 === 0 ? -0.15 : 0.15))
+        if (song.musicBox && song.musicBox[bIdx]) {
+            song.musicBox[bIdx].forEach(([b, f, d, g], i) => {
+                playMusicBox(startTime + b * beatSec, f, Math.max(1.2, d * beatSec * 1.2), 0.11 * g, -0.3 + (i % 3) * 0.3)
             })
         }
-
-        // Koto / guzheng part
         if (song.koto && song.koto[bIdx]) {
             song.koto[bIdx].forEach(([b, f, d, g], i) => {
-                const pan = (i % 2 === 0 ? -0.34 : 0.34)
-                scheduleLater(b * beatMs, () => playKoto(f, 0.26 * g, Math.max(0.55, d * (beatMs / 1000) * 1.15), pan))
+                playKoto(startTime + b * beatSec, f, Math.max(1.0, d * beatSec * 1.15), 0.14 * g, i % 2 === 0 ? -0.26 : 0.26)
             })
         }
-
-        // Crystal bell arpeggios
         if (song.crystal && song.crystal[bIdx]) {
             song.crystal[bIdx].forEach(([b, f, d, g], i) => {
-                const pan = -0.45 + ((i % 4) * 0.3)
-                scheduleLater(b * beatMs, () => playCrystal(f, 0.15 * g, Math.max(0.9, d * (beatMs / 1000) * 1.25), pan))
+                playCrystal(startTime + b * beatSec, f, Math.max(1.4, d * beatSec * 1.2), 0.085 * g, i % 2 === 0 ? -0.32 : 0.32)
             })
         }
-
-        // Flute lead
         if (song.flute && song.flute[bIdx]) {
             song.flute[bIdx].forEach(([b, f, d, g]) => {
-                scheduleLater(b * beatMs, () => playFlute(f, d * (beatMs / 1000) * 1.05, 0.16 * g, 0.18, song.bpm >= 115))
+                playFlute(startTime + b * beatSec, f, Math.max(1.2, d * beatSec * 1.08), 0.095 * g, 0.14, false)
+            })
+        }
+        if (song.softString && song.softString[bIdx]) {
+            song.softString[bIdx].forEach(([b, f, d, g]) => {
+                playSoftString(startTime + b * beatSec, f, Math.max(1.4, d * beatSec * 1.06), 0.09 * g, -0.14)
             })
         }
 
-        // Bowed erhu lead
-        if (song.erhu && song.erhu[bIdx]) {
-            song.erhu[bIdx].forEach(([b, f, d, g, slide]) => {
-                scheduleLater(b * beatMs, () => playErhu(f, d * (beatMs / 1000) * 1.05, 0.18 * g, -0.16, slide || null))
-            })
-        }
-
-        // Woodblock groove
-        if (song.woodblock && song.woodblock[bIdx]) {
-            song.woodblock[bIdx].forEach(([b, freq, _d, g], i) => {
-                scheduleLater(b * beatMs, () => playWoodblock(freq, 0.18 * g, i % 2 === 0 ? 0.28 : -0.22))
-            })
-        }
-
-        // Shaker pulse
-        if (song.shaker && song.shaker[bIdx]) {
-            song.shaker[bIdx].forEach(([b, g], i) => {
-                scheduleLater(b * beatMs, () => playShaker(g * 1.4, i % 2 === 0 ? 0.32 : -0.28))
-            })
-        }
-
-        // Taiko war drums
-        if (song.taiko && song.taiko[bIdx]) {
-            song.taiko[bIdx].forEach(([b, f1, f2, g, d], i) => {
-                scheduleLater(b * beatMs, () => playTaiko(f1, f2, g, d, i % 2 === 0 ? -0.12 : 0.14))
-            })
-        }
-
-        // Clapper hits
-        if (song.clap && song.clap[bIdx]) {
-            song.clap[bIdx].forEach(([b, g], i) => {
-                scheduleLater(b * beatMs, () => playClap(g, i % 2 === 0 ? -0.32 : 0.32))
-            })
-        }
-
-        // Advance bar; if rotating theme or Auto, switch to next variation every 2 full cycles (8 bars)
         barIndex += 1
-        const cyclesPerSong = 2
-        if (!isLockedVariation && barIndex >= song.chords.length * cyclesPerSong) {
+        if (!isLockedVariation && barIndex >= song.chords.length * 2) {
             barIndex = 0
             activeVariationIdx = (activeVariationIdx + 1) % theme.variations.length
         } else if (isLockedVariation && barIndex >= song.chords.length) {
             barIndex = 0
         }
-
-        loopTimer = setTimeout(playAmbientBar, barMs)
+        return barSec
     }
 
-    // ---- 8-Bar Multi-Section Patriarch Duel Boss Battle Theme (128 BPM) ----
-    function playBattleBar() {
-        if (!musicEnabled || !isStarted || document.hidden || !audioCtx || currentMode !== "battle") return
-        const beatMs = 468 // ~128 BPM
-        const barSec = (beatMs * 4) / 1000
-        const barMs = beatMs * 4
+    function scheduleBattleBar(startTime) {
+        const beatSec = 60 / 122
+        const barSec = beatSec * 4
         const section = battleBarIndex % 8
         const isSurge = section >= 4
         battleBarIndex += 1
 
         if (section === 0) {
-            applyMixProfile(6400, 1.0, 0.36)
+            applyMixProfile(5200, 0.72, 0.30, startTime)
             setAmbience(null)
-            playGong(NOTE.D2, 0.28, 4.8)
+            playGong(startTime, NOTE.D2, 0.14, 4.4)
         }
-
         const chords = [
-            [NOTE.D2, NOTE.A2, NOTE.F3],
-            [NOTE.As2, NOTE.F3, NOTE.D3],
-            [NOTE.C2, NOTE.G2, NOTE.E3],
-            [NOTE.A2, NOTE.E3, NOTE.Cs3],
-            [NOTE.D2, NOTE.A2, NOTE.F3],
-            [NOTE.G2, NOTE.D3, NOTE.As3],
-            [NOTE.C2, NOTE.G2, NOTE.E3],
-            [NOTE.A2, NOTE.E3, NOTE.Cs3],
+            [NOTE.D2, NOTE.A2, NOTE.F3], [NOTE.As2, NOTE.F3, NOTE.D3],
+            [NOTE.C2, NOTE.G2, NOTE.E3], [NOTE.A2, NOTE.E3, NOTE.Cs3],
+            [NOTE.D2, NOTE.A2, NOTE.F3], [NOTE.G2, NOTE.D3, NOTE.As3],
+            [NOTE.C2, NOTE.G2, NOTE.E3], [NOTE.A2, NOTE.E3, NOTE.Cs3],
         ]
-        playWarmPad(chords[section], barSec * 1.02, isSurge ? 0.18 : 0.13, isSurge ? 900 : 620)
-        if (isSurge) {
-            playChorusChoir(chords[section], barSec * 1.04, 0.20)
-            playWarHorn(section % 2 === 0 ? NOTE.D3 : NOTE.A2, barSec * 0.92, 0.22)
-        }
+        playWarmPad(startTime, chords[section], barSec * 1.02, isSurge ? 0.10 : 0.075, isSurge ? 780 : 540)
 
-        // Relentless driving boss bassline
-        const bassRoots = [NOTE.D2, NOTE.As2, NOTE.C2, NOTE.A2, NOTE.D2, NOTE.G2, NOTE.C2, NOTE.A2]
-        const root = bassRoots[section]
+        const roots = [NOTE.D2, NOTE.As2, NOTE.C2, NOTE.A2, NOTE.D2, NOTE.G2, NOTE.C2, NOTE.A2]
         for (let i = 0; i < 8; i++) {
-            const octave = i % 4 === 2 ? root * 2 : root
-            scheduleLater(i * (beatMs * 0.5), () => playBass(octave, beatMs * 0.00042, isSurge ? 0.27 : 0.22, "growl"))
+            playBattleBass(startTime + i * beatSec * 0.5, i % 4 === 2 ? roots[section] * 2 : roots[section], beatSec * 0.42, isSurge ? 0.15 : 0.12)
         }
+        const drumBeats = isSurge ? [0, 0.75, 1.5, 2, 2.5, 3, 3.5] : [0, 1.5, 2, 3, 3.5]
+        drumBeats.forEach(b => playTaiko(startTime + b * beatSec, b % 2 === 0 ? 118 : 152, b % 2 === 0 ? 44 : 68, b % 2 === 0 ? 0.34 : 0.22, 0.3, b % 2 === 0 ? -0.1 : 0.1))
 
-        // Heavy taiko war drums + rim claps
-        const drumHits = isSurge
-            ? [n(0, 130, 44, 0.72), n(0.75, 168, 74, 0.42), n(1, 126, 46, 0.54), n(1.5, 164, 72, 0.46), n(2, 130, 44, 0.68), n(2.5, 168, 76, 0.44), n(3, 132, 46, 0.62), n(3.5, 174, 78, 0.52)]
-            : [n(0, 126, 44, 0.68), n(1, 160, 70, 0.44), n(1.5, 124, 46, 0.48), n(2, 126, 44, 0.64), n(3, 160, 72, 0.46), n(3.5, 132, 48, 0.52)]
-        drumHits.forEach(([b, f1, f2, g]) => {
-            scheduleLater(b * beatMs, () => playTaiko(f1, f2, g, 0.32, b % 2 === 0 ? -0.1 : 0.12))
-        })
-        ;[1, 3].forEach(b => scheduleLater(b * beatMs, () => playClap(isSurge ? 0.24 : 0.18, b === 1 ? -0.34 : 0.34)))
-
-        // Blazing guzheng ostinato
-        const ostinatos = [
+        const osts = [
             [NOTE.D4, NOTE.F4, NOTE.A4, NOTE.F4, NOTE.D4, NOTE.G4, NOTE.F4, NOTE.E4],
             [NOTE.As3, NOTE.D4, NOTE.F4, NOTE.D4, NOTE.As3, NOTE.G4, NOTE.F4, NOTE.D4],
             [NOTE.C4, NOTE.E4, NOTE.G4, NOTE.E4, NOTE.C4, NOTE.As4, NOTE.G4, NOTE.E4],
             [NOTE.A3, NOTE.Cs4, NOTE.E4, NOTE.G4, NOTE.A4, NOTE.G4, NOTE.E4, NOTE.Cs4],
         ]
-        const ost = ostinatos[section % 4]
-        for (let i = 0; i < 8; i++) {
-            scheduleLater(i * (beatMs * 0.5), () => playKoto(ost[i], isSurge ? 0.28 : 0.24, 0.55, i % 2 === 0 ? -0.38 : 0.38, 8.6))
-        }
+        osts[section % 4].forEach((f, i) => playKoto(startTime + i * beatSec * 0.5, f, 0.48, isSurge ? 0.14 : 0.12, i % 2 === 0 ? -0.28 : 0.28, 6.2))
 
-        // Dual battle leads: soaring sharp flute + fierce erhu on surge bars
         const leads = [
-            [n(0, NOTE.D5, 1.3, 1.0), n(1.5, NOTE.F5, 1.0, 0.95), n(2.5, NOTE.E5, 1.5, 1.0)],
-            [n(0, NOTE.G5, 1.4, 1.0), n(1.5, NOTE.F5, 1.0, 0.95), n(2.5, NOTE.D5, 1.5, 0.95)],
-            [n(0, NOTE.A5, 1.2, 1.05), n(1.25, NOTE.G5, 0.8, 0.95), n(2, NOTE.F5, 1.0, 0.95), n(3, NOTE.E5, 1.0, 1.0)],
-            [n(0, NOTE.Cs5, 1.1, 1.0), n(1.25, NOTE.E5, 1.1, 1.0), n(2.5, NOTE.A5, 1.6, 1.1)],
-            [n(0, NOTE.D5, 1.0, 1.1), n(1, NOTE.A5, 1.4, 1.1), n(2.5, NOTE.G5, 0.8, 1.0), n(3.25, NOTE.F5, 0.9, 1.0)],
-            [n(0, NOTE.As5, 1.4, 1.1), n(1.5, NOTE.A5, 0.9, 1.0), n(2.5, NOTE.G5, 1.5, 1.05)],
-            [n(0, NOTE.C6, 1.2, 1.1), n(1.5, NOTE.As5, 0.9, 1.0), n(2.5, NOTE.G5, 1.5, 1.05)],
-            [n(0, NOTE.E5, 1.0, 1.05), n(1, NOTE.G5, 1.0, 1.05), n(2, NOTE.A5, 2.0, 1.15)],
+            [n(0, NOTE.D5, 1.3), n(1.5, NOTE.F5, 1.0), n(2.5, NOTE.E5, 1.5)],
+            [n(0, NOTE.G5, 1.4), n(1.5, NOTE.F5, 1.0), n(2.5, NOTE.D5, 1.5)],
+            [n(0, NOTE.A5, 1.2), n(1.25, NOTE.G5, 0.8), n(2, NOTE.F5, 1.0), n(3, NOTE.E5, 1.0)],
+            [n(0, NOTE.Cs5, 1.1), n(1.25, NOTE.E5, 1.1), n(2.5, NOTE.A5, 1.5)],
+            [n(0, NOTE.D5, 1.0), n(1, NOTE.A5, 1.4), n(2.5, NOTE.G5, 0.8), n(3.25, NOTE.F5, 0.85)],
+            [n(0, NOTE.As5, 1.4), n(1.5, NOTE.A5, 0.9), n(2.5, NOTE.G5, 1.4)],
+            [n(0, NOTE.C6, 1.2), n(1.5, NOTE.As5, 0.9), n(2.5, NOTE.G5, 1.4)],
+            [n(0, NOTE.E5, 1.0), n(1, NOTE.G5, 1.0), n(2, NOTE.A5, 2.0)],
         ]
-        leads[section].forEach(([b, f, d, g]) => {
-            scheduleLater(b * beatMs, () => {
-                playFlute(f, d * (beatMs / 1000) * 1.1, isSurge ? 0.19 * g : 0.16 * g, 0.16, true)
-                if (isSurge) playErhu(f * 0.5, d * (beatMs / 1000) * 1.1, 0.16 * g, -0.18)
-            })
+        leads[section].forEach(([b, f, d]) => {
+            playFlute(startTime + b * beatSec, f, d * beatSec * 1.08, isSurge ? 0.12 : 0.10, 0.12, true)
         })
-
-        loopTimer = setTimeout(playBattleBar, barMs)
+        return barSec
     }
 
-    function applyMasterGain(target, fadeSec = 0.7) {
+    function schedulerTick() {
+        if (!musicEnabled || !isStarted || document.hidden || !audioCtx || audioCtx.state !== "running") return
+        if (nextBarTime < audioCtx.currentTime - 0.1) {
+            nextBarTime = audioCtx.currentTime + 0.08
+        }
+        while (nextBarTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
+            const dur = currentMode === "battle"
+                ? scheduleBattleBar(nextBarTime)
+                : scheduleAmbientBar(nextBarTime)
+            nextBarTime += Math.max(1.0, dur)
+        }
+    }
+
+    function stopSchedulerLoop() {
+        if (schedulerTimer) {
+            clearInterval(schedulerTimer)
+            schedulerTimer = null
+        }
+    }
+
+    function applyMasterGain(target, fadeSec = 0.5) {
         if (!audioCtx || !masterGain) return
         const now = audioCtx.currentTime
-        masterGain.gain.cancelScheduledValues(now)
-        masterGain.gain.setValueAtTime(masterGain.gain.value, now)
-        masterGain.gain.linearRampToValueAtTime(Math.max(0, target), now + fadeSec)
+        masterGain.gain.setTargetAtTime(Math.max(0, target), now, Math.max(0.06, fadeSec * 0.35))
     }
 
     function startScheduler() {
-        clearScheduledNotes()
+        stopSchedulerLoop()
+        if (!audioCtx) return
         const parsed = parseTrackSelection(selectedTrack)
         if (currentMode === "battle" || parsed.type === "battle") {
             battleBarIndex = 0
             nowPlayingText = currentMode === "battle" && parsed.type !== "battle"
                 ? "Patriarch Duel (Boss Battle)"
                 : "Patriarch Duel (Manual)"
-            updateMusicUI()
             currentMode = "battle"
-            playBattleBar()
         } else {
             activeThemeKey = parsed.themeKey || detectRebirthThemeKey()
             barIndex = 0
             if (parsed.type === "variation") activeVariationIdx = parsed.variationIndex
-            playAmbientBar()
+            nowPlayingText = formatNowPlaying(parsed, activeThemeKey, activeVariationIdx)
         }
+        updateMusicUI()
+        nextBarTime = audioCtx.currentTime + 0.08
+        schedulerTick()
+        schedulerTimer = setInterval(schedulerTick, LOOKAHEAD_MS)
     }
 
     function startMusicPlayback() {
         if (!musicEnabled || document.hidden) return
         if (!ensureAudioGraph()) return
-        if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {})
+        const boot = () => {
+            if (!musicEnabled || document.hidden) return
+            isStarted = true
+            applyMasterGain(musicVolume * 1.0, 0.7)
+            startScheduler()
         }
-        isStarted = true
-        applyMasterGain(musicVolume * 1.0, 0.9)
-        startScheduler()
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume().then(boot).catch(() => {})
+        } else {
+            boot()
+        }
     }
 
-    function pauseMusicPlayback(fadeSec = 0.45) {
-        clearScheduledNotes()
+    function unlockAmbientMusic() {
+        if (!musicEnabled || document.hidden) return
+        if (!ensureAudioGraph()) return
+        if (audioCtx.state === "running" && isStarted) return
+        audioCtx.resume().then(() => {
+            if (audioCtx && audioCtx.state === "running" && musicEnabled && !document.hidden && !isStarted) {
+                isStarted = true
+                applyMasterGain(musicVolume * 1.0, 0.7)
+                startScheduler()
+            }
+        }).catch(() => {})
+    }
+
+    function pauseMusicPlayback(fadeSec = 0.4) {
+        stopSchedulerLoop()
         setAmbience(null)
         if (masterGain && audioCtx) applyMasterGain(0, fadeSec)
         isStarted = false
@@ -2002,7 +1473,6 @@
         if (nextMode === currentMode && isStarted) return
         currentMode = nextMode
         if (!musicEnabled || document.hidden) return
-        if (!unlocked) return
         if (!isStarted) {
             startMusicPlayback()
             return
@@ -2027,15 +1497,13 @@
             nowPlayingText = formatNowPlaying(parsed, activeThemeKey, activeVariationIdx)
         }
         updateMusicUI()
-        unlocked = true
         if (musicEnabled && !document.hidden) {
             startMusicPlayback()
         }
         if (typeof showToast === "function") {
             let label = "Soundtrack set to Auto (By Rebirth Status)."
-            if (parsed.type === "battle") {
-                label = "Now playing Patriarch Duel theme."
-            } else if (parsed.type === "variation") {
+            if (parsed.type === "battle") label = "Now playing Patriarch Duel theme."
+            else if (parsed.type === "variation") {
                 const theme = REBIRTH_THEMES[parsed.themeKey]
                 label = `Looping ${theme.label}: ${theme.variations[parsed.variationIndex].name}.`
             } else if (parsed.type === "theme") {
@@ -2063,11 +1531,10 @@
         saveMusicSettings()
         updateMusicUI()
         if (musicEnabled) {
-            unlocked = true
             startMusicPlayback()
             if (typeof showToast === "function") showToast("Ambient music enabled.")
         } else {
-            pauseMusicPlayback(0.4)
+            pauseMusicPlayback(0.35)
             if (typeof showToast === "function") showToast("Ambient music turned off.")
         }
     }
@@ -2078,23 +1545,32 @@
         saveMusicSettings()
         updateMusicUI()
         if (musicEnabled && isStarted && audioCtx && masterGain) {
-            applyMasterGain(musicVolume * 1.0, 0.1)
+            applyMasterGain(musicVolume * 1.0, 0.12)
         }
     }
 
     function initAmbientMusic() {
         loadMusicSettings()
-        const tryUnlock = () => {
-            if (unlocked) return
-            unlocked = true
-            if (musicEnabled && !document.hidden) startMusicPlayback()
+        // Attempt immediate start in case browser permits autoplay
+        if (musicEnabled && !document.hidden) {
+            startMusicPlayback()
         }
-        ;["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
-            document.addEventListener(evt, tryUnlock, { capture: true, passive: true, once: true })
-        })
+        // Keep persistent gesture listeners active until AudioContext actually reaches "running"
+        if (!unlockBound) {
+            unlockBound = true
+            const events = ["pointerdown", "touchstart", "click", "keydown"]
+            const onGesture = () => {
+                if (!musicEnabled || document.hidden) return
+                unlockAmbientMusic()
+                if (audioCtx && audioCtx.state === "running" && isStarted) {
+                    events.forEach(evt => document.removeEventListener(evt, onGesture, true))
+                }
+            }
+            events.forEach(evt => document.addEventListener(evt, onGesture, { capture: true, passive: true }))
+        }
         document.addEventListener("visibilitychange", () => {
-            if (document.hidden) pauseMusicPlayback(0.35)
-            else if (unlocked && musicEnabled) startMusicPlayback()
+            if (document.hidden) pauseMusicPlayback(0.3)
+            else if (musicEnabled) startMusicPlayback()
         })
     }
 
@@ -2103,5 +1579,6 @@
     window.setAmbientMusicMode = setAmbientMusicMode
     window.setAmbientMusicTrack = setAmbientMusicTrack
     window.syncAmbientMusicTheme = syncAmbientMusicTheme
+    window.unlockAmbientMusic = unlockAmbientMusic
     window.initAmbientMusic = initAmbientMusic
 })()
