@@ -1345,12 +1345,12 @@ function getTaskUpkeep(task) {
     const baseUpkeep = task instanceof Job
         ? task.getIncome() * jobUpkeepRate
         : basePathUpkeep
-    return applyMultipliers(baseUpkeep, [
+    return Math.max(0, applyMultipliers(baseUpkeep, [
         getBindedTaskEffect("Bargaining"),
         getBindedTaskEffect("Intimidation"),
         getBindedTaskEffect("Heavenly Barrier"),
         () => getMajorEventMultiplier("upkeepMultiplier"),
-    ])
+    ]))
 }
 
 function startMajorEvent(startDay) {
@@ -1392,6 +1392,7 @@ function rollNextRewardEventDay(fromDay = gameData.days) {
 }
 
 function showRewardEventBanner(title, rewardText) {
+    if (!eventNotificationsEnabled) return
     const banner = document.getElementById("rewardEventBanner")
     const titleEl = document.getElementById("rewardEventBannerTitle")
     const rewardEl = document.getElementById("rewardEventBannerReward")
@@ -1474,6 +1475,7 @@ function advanceRewardEvents() {
 }
 
 function showMajorEvent(event) {
+    if (!eventNotificationsEnabled) return
     const dialog = document.getElementById("majorEventDialog")
     document.getElementById("majorEventDialogTitle").textContent = event.name
     document.getElementById("majorEventDialogDescription").textContent = event.description
@@ -1483,9 +1485,12 @@ function showMajorEvent(event) {
     if (!dialog.open) dialog.showModal()
 }
 
-function closeMajorEvent() {
+function closeMajorEvent(silent = false) {
     const dialog = document.getElementById("majorEventDialog")
-    if (dialog.open) dialog.close()
+    if (dialog.open) {
+        if (silent) suppressMajorEventCloseToast = true
+        dialog.close()
+    }
 }
 
 function showMajorEventInfo(button) {
@@ -1662,6 +1667,14 @@ function setCustomEffects() {
         return multiplier
     }
 
+    var heavenlyBarrier = gameData.taskData["Heavenly Barrier"]
+    if (heavenlyBarrier) {
+        heavenlyBarrier.getEffect = function() {
+            const multiplier = 0.15 + 0.85 / (1 + 0.01 * heavenlyBarrier.level)
+            return Math.max(0.15, multiplier)
+        }
+    }
+
     var timeWarping = gameData.taskData["Time warping"]
     timeWarping.getEffect = function() {
         var multiplier = 1 + getBaseLog(13, timeWarping.level + 1)
@@ -1737,7 +1750,7 @@ function getExpense() {
     }
     expense += getTaskUpkeep(gameData.currentJob)
     expense += getTaskUpkeep(gameData.currentSkill)
-    return expense
+    return Math.max(0, expense)
 }
 
 function goBankrupt() {
@@ -3354,6 +3367,55 @@ function loadBreakthroughFxSetting() {
     updateBreakthroughFxToggleButton()
 }
 
+const EVENT_NOTIFICATIONS_ENABLED_KEY = "cultivationRebirthEventNotifications"
+let eventNotificationsEnabled = true
+let suppressMajorEventCloseToast = false
+
+function updateEventNotificationsToggleButton() {
+    const btn = document.getElementById("eventNotificationsToggleButton")
+    if (!btn) return
+    btn.textContent = eventNotificationsEnabled ? "Event Notices: On" : "Event Notices: Off"
+    btn.setAttribute("aria-pressed", String(eventNotificationsEnabled))
+    btn.classList.toggle("fx-off", !eventNotificationsEnabled)
+}
+
+function loadEventNotificationsSetting() {
+    try {
+        const stored = window.localStorage.getItem(EVENT_NOTIFICATIONS_ENABLED_KEY)
+        eventNotificationsEnabled = !(stored === "0" || stored === "false")
+    } catch (e) {
+        eventNotificationsEnabled = true
+    }
+    updateEventNotificationsToggleButton()
+}
+
+function hideActiveEventNotifications() {
+    if (rewardBannerTimeout) {
+        clearTimeout(rewardBannerTimeout)
+        rewardBannerTimeout = null
+    }
+    const banner = document.getElementById("rewardEventBanner")
+    if (banner) {
+        banner.classList.remove("visible")
+        banner.setAttribute("aria-hidden", "true")
+    }
+    closeMajorEvent(true)
+}
+
+function toggleEventNotifications() {
+    eventNotificationsEnabled = !eventNotificationsEnabled
+    try {
+        window.localStorage.setItem(EVENT_NOTIFICATIONS_ENABLED_KEY, eventNotificationsEnabled ? "1" : "0")
+    } catch (e) {
+        // ignore storage restrictions
+    }
+    if (!eventNotificationsEnabled) {
+        hideActiveEventNotifications()
+    }
+    updateEventNotificationsToggleButton()
+    showToast(eventNotificationsEnabled ? "Event notifications enabled." : "Event notifications turned off.")
+}
+
 function toggleBreakthroughFx() {
     breakthroughFxEnabled = !breakthroughFxEnabled
     try {
@@ -3830,7 +3892,7 @@ function getMobileTaskEffectLabel(task) {
         const eff = task.getEffect()
         return `Time Array ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
     }
-    if (["Bargaining", "Intimidation"].includes(task.name)) return `Upkeep −${format(percent)}%`
+    if (task.baseData.description === "Expenses" || ["Bargaining", "Intimidation", "Heavenly Barrier"].includes(task.name)) return `Upkeep −${format(percent)}%`
     if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) {
         const eff = task.getEffect()
         return `Max Age ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
@@ -4182,7 +4244,6 @@ function autoPromote() {
 function checkSkillSkipped(skill) {
     var row = document.getElementById("row " + skill.name)
     var isSkillSkipped = row ? row.getElementsByClassName("checkbox")[0]?.checked : false
-    if (["Bargaining", "Intimidation"].includes(skill.name) && skill.level >= 65) return true
     return isSkillSkipped
 }
 
@@ -5550,8 +5611,12 @@ function configureResponsiveSwitches() {
 
 function configureMajorEventDialog() {
     const dialog = document.getElementById("majorEventDialog")
-    dialog.addEventListener("click", closeMajorEvent)
+    dialog.addEventListener("click", () => closeMajorEvent(false))
     dialog.addEventListener("close", () => {
+        if (suppressMajorEventCloseToast) {
+            suppressMajorEventCloseToast = false
+            return
+        }
         showToast("Event details are available from the ! beside Event.")
     })
 }
@@ -6504,6 +6569,7 @@ async function initializeGame() {
     configureMajorEventDialog()
     configureSaveImport()
     loadBreakthroughFxSetting()
+    loadEventNotificationsSetting()
     configureDialogBackdropClicks()
     configureFoundationDraggableDialogs()
     initializeMarket()

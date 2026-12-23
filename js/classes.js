@@ -32,25 +32,14 @@ class Task {
     }
 
     increaseXp() {
-        const maxLvl = ["Bargaining", "Intimidation"].includes(this.name) ? 65 : Infinity
-        if (this.level >= maxLvl) {
-            this.level = maxLvl
-            this.xp = this.getMaxXp()
-            return
-        }
         this.xp += applySpeed(this.getXpGain())
         if (this.xp >= this.getMaxXp()) {
             var excess = this.xp - this.getMaxXp()
             while (excess >= 0) {
                 this.level += 1
-                if (this.level >= maxLvl) {
-                    this.level = maxLvl
-                    excess = 0
-                    break
-                }
                 excess -= this.getMaxXp()
             }
-            this.xp = this.level >= maxLvl ? this.getMaxXp() : (this.getMaxXp() + excess)
+            this.xp = this.getMaxXp() + excess
         }
     }
 }
@@ -81,6 +70,7 @@ class Skill extends Task {
 
     getEffect() {
         var effect = 1 + this.baseData.effect * this.level
+        if (this.baseData.effect < 0 && effect < 0.1) return 0.1
         return effect
     }
 
@@ -142,7 +132,7 @@ class Item {
     }
 
     getExpense() {
-        return applyMultipliers(this.baseData.expense, this.expenseMultipliers)
+        return Math.max(0, applyMultipliers(this.baseData.expense, this.expenseMultipliers))
     }
 }
 
