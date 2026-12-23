@@ -169,6 +169,7 @@ button {
     font-weight: 600;
     letter-spacing: 0.035em;
     line-height: 1.15;
+    text-transform: uppercase;
 }
 
 .eyebrow {
@@ -177,12 +178,14 @@ button {
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.2em;
+    text-transform: uppercase;
 }
 
 .sect-subtitle {
     margin-top: 5px;
     color: var(--muted);
     font-size: 12px;
+    text-transform: uppercase;
 }
 
 .realm-card {
@@ -191,6 +194,8 @@ button {
     border: 1px solid var(--line);
     border-radius: 7px;
     background: var(--panel-deep);
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
 }
 
 .realm-card-top,
@@ -422,18 +427,28 @@ button {
     border-left: 0;
     border-bottom: 1px solid var(--line);
     background: transparent;
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
 }
 
 .age-card strong {
     color: #f0dfb1;
+    font-family: system-ui, sans-serif;
     font-size: 28px;
+    font-weight: 700;
     line-height: 1.05;
 }
 
 .age-card small {
     color: var(--muted);
+    font-family: system-ui, sans-serif;
     font-size: 11px;
-    font-weight: 400;
+    font-weight: 700;
+}
+
+.age-card .muted {
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
 }
 
 .muted {
@@ -484,6 +499,12 @@ input[type="checkbox"] {
     text-transform: uppercase;
 }
 
+.treasury-title.sidebar-top-heading {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
 .treasury-balance {
     margin-top: 10px;
     padding-top: 8px;
@@ -500,7 +521,7 @@ input[type="checkbox"] {
     padding: 0;
     list-style: none;
     color: var(--ink);
-    font: 10px system-ui, sans-serif;
+    font: 700 14px/1.35 system-ui, sans-serif;
     text-align: left;
 }
 
@@ -632,7 +653,7 @@ input[type="checkbox"] {
     gap: 4px 8px;
     margin: 6px 0 10px;
     color: var(--muted);
-    font: 11px system-ui, sans-serif;
+    font: 700 11px/1.35 system-ui, sans-serif;
 }
 
 .attribute-summary .attr-item {
@@ -672,11 +693,34 @@ body.is-mobile-layout .attr-name-full {
     display: none !important;
 }
 
+body.is-mobile-layout .attribute-summary {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 4px 6px;
+}
+
+body.is-mobile-layout .attribute-summary .attr-item {
+    padding: 3px 5px;
+}
+
+body.is-mobile-layout .desktop-only-heading {
+    display: none !important;
+}
+
 @media (max-width: 1100px), (orientation: landscape) and (max-height: 600px) {
     .attr-name-short {
         display: inline !important;
     }
     .attr-name-full {
+        display: none !important;
+    }
+    .attribute-summary {
+        grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+        gap: 4px 6px;
+    }
+    .attribute-summary .attr-item {
+        padding: 3px 5px;
+    }
+    .desktop-only-heading {
         display: none !important;
     }
 }
@@ -787,8 +831,15 @@ body.is-mobile-layout .attr-name-full {
 body.is-mobile-layout .sidebar-multiplier-row,
 body.is-mobile-layout .sidebar-qi-richness,
 body.is-mobile-layout .sidebar-epiphany,
+body.is-mobile-layout .sidebar-event-readout,
+body.is-mobile-layout .economy-list {
+    font: 700 11px/1.35 system-ui, sans-serif;
+}
+
+body.is-mobile-layout .sidebar-multiplier-row,
+body.is-mobile-layout .sidebar-qi-richness,
+body.is-mobile-layout .sidebar-epiphany,
 body.is-mobile-layout .sidebar-event-readout {
-    font-size: 11px;
     margin: 5px 0;
 }
 
@@ -804,8 +855,15 @@ body.is-mobile-layout .array-label-desktop {
     .sidebar-multiplier-row,
     .sidebar-qi-richness,
     .sidebar-epiphany,
+    .sidebar-event-readout,
+    .economy-list {
+        font: 700 11px/1.35 system-ui, sans-serif;
+    }
+
+    .sidebar-multiplier-row,
+    .sidebar-qi-richness,
+    .sidebar-epiphany,
     .sidebar-event-readout {
-        font-size: 11px;
         margin: 5px 0;
     }
 
@@ -4793,7 +4851,6 @@ body.foundation-dragging .chakra-pulse-ring {
         font-size: 21px;
     }
 
-    .economy-list,
     .attribute-summary {
         font-size: 12px;
     }
@@ -4904,6 +4961,8 @@ body.foundation-dragging .chakra-pulse-ring {
         margin: 0 0 4px;
         padding: 0 4px 5px;
         border-bottom: 1px solid rgb(143 200 154 / 24%);
+        font-family: system-ui, sans-serif;
+        font-weight: 700;
     }
 
     .mobile-age strong {
@@ -4911,7 +4970,9 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .mobile-age .muted {
+        font-family: system-ui, sans-serif;
         font-size: 10px;
+        font-weight: 700;
     }
 
     .mobile-actions {
@@ -5028,7 +5089,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .sidebar-panel .muted,
     .sidebar-panel .economy-list {
-        font-size: 11px;
+        font: 700 11px/1.35 system-ui, sans-serif;
     }
 
     .sidebar-panel .age-card,

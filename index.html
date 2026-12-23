@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=36">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=37">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +76,7 @@
                     <div class="death-title">Your mortal lifespan has ended</div>
                     <div class="sidebar-element muted">The cycle awaits. Rebirth before your final breath.</div>
                 </div>
+                <div class="treasury-title desktop-only-heading sidebar-top-heading">PLAYER MANUAL</div>
                 <div class="age-card"><span class="eyebrow">MORTAL AGE</span><strong><span id="ageDisplay">14</span><small> years</small></strong><span class="muted">Day <b id="dayDisplay">0</b> · Max Age <b id="lifespanDisplay">70</b> years</span></div>
 
                 <div class="sidebar-actions">
@@ -122,6 +123,7 @@
                     <div class="sidebar-element muted quick-skill-label">Current path</div>
                 </span>
 
+                <div class="treasury-title desktop-only-heading">PLAYER DATA</div>
                 <div class="vitality-readout">
                     <span>Attributes</span>
                     <button class="qi-richness-info-button" type="button" aria-label="About Attributes" aria-haspopup="dialog" aria-expanded="false" onClick="showEffectInfo('Attributes &amp; Combat Stats', 'Strength (STR) is red: determines physical attack power. Vitality (VIT) is green: determines health and survivability. Dodge (DDG) is blue: chance to completely evade enemy attacks. Health (HP) is yellow: your combat life pool.', this)">!</button>
@@ -132,6 +134,7 @@
                     <span class="attr-item attr-ddg"><span class="attr-name-full">Dodge: </span><span class="attr-name-short">DDG: </span><b id="dodgeDisplay" class="attr-ddg">0%</b></span>
                     <span class="attr-item attr-hp"><span class="attr-name-full">Health: </span><span class="attr-name-short">HP: </span><b id="healthDisplay" class="attr-hp">100 / 100</b></span>
                 </div>
+                <div class="treasury-title desktop-only-heading">BOOST EFFECT</div>
                 <div class="sidebar-multiplier-row" id="sidebarXpMultiplier">
                     <span>XP multiplier: <strong id="focusDisplay">x1.0</strong></span>
                     <button class="qi-richness-info-button" type="button" aria-label="About the XP multiplier" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('XP multiplier', 'Global XP multiplier from your equipped gear, Foundation, Meditation, Butler, Residence, and Legacy Study. Passive XP skills add together inside one shared skill pool, and equipped tool/treasure XP bonuses add together inside one shared gear pool.', this)">!</button>
