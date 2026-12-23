@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=37">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=40">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,8 @@
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=7">
     <link rel="preload" as="script" href="js/items.js?v=4">
-    <link rel="preload" as="script" href="js/main.js?v=45">
+    <link rel="preload" as="script" href="js/audio.js?v=5">
+    <link rel="preload" as="script" href="js/main.js?v=47">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -838,6 +839,70 @@
                                 </div>
                             </div>
                         </li>
+                        <li>
+                            <h2>Sound</h2>
+                            <div class="settings-sound-controls">
+                                <button id="ambientMusicToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleAmbientMusic()">Ambient Music: On</button>
+                                <div class="settings-music-control" role="group" aria-label="Ambient music volume">
+                                    <label class="settings-zoom-label" for="ambientMusicVolumeSlider">Volume</label>
+                                    <input id="ambientMusicVolumeSlider" class="settings-music-slider" type="range" min="0" max="100" step="1" value="100" oninput="setAmbientMusicVolume(this.value)">
+                                    <span id="ambientMusicVolumeDisplay" class="zoom-value">100%</span>
+                                </div>
+                                <div class="settings-music-control settings-track-control" role="group" aria-label="Soundtrack selector">
+                                    <label class="settings-zoom-label" for="musicTrackSelect">Track</label>
+                                    <select id="musicTrackSelect" class="settings-track-select" onchange="setAmbientMusicTrack(this.value)">
+                                        <option value="auto">Auto (By Rebirth Status)</option>
+                                        <optgroup label="Mortal Bamboo (Normal)">
+                                            <option value="normal">All 3 Variations (Rotate)</option>
+                                            <option value="normal:0">Mist Over Bamboo</option>
+                                            <option value="normal:1">Village Hearth</option>
+                                            <option value="normal:2">Quiet Courtyard</option>
+                                        </optgroup>
+                                        <optgroup label="Dawn Awakening">
+                                            <option value="awakening">All 3 Variations (Rotate)</option>
+                                            <option value="awakening:0">First Spirit Light</option>
+                                            <option value="awakening:1">Jade Morning</option>
+                                            <option value="awakening:2">Open Meridians</option>
+                                        </optgroup>
+                                        <optgroup label="Shattered Seal (Breakseal)">
+                                            <option value="breakseal">All 3 Variations (Rotate)</option>
+                                            <option value="breakseal:0">Cracked Tablet</option>
+                                            <option value="breakseal:1">Ashen Pulse</option>
+                                            <option value="breakseal:2">Unbound Gate</option>
+                                        </optgroup>
+                                        <optgroup label="Cloud Tribulation">
+                                            <option value="tribulation">All 3 Variations (Rotate)</option>
+                                            <option value="tribulation:0">Gathering Storm</option>
+                                            <option value="tribulation:1">Thunder Veil</option>
+                                            <option value="tribulation:2">Lightning Tempering</option>
+                                        </optgroup>
+                                        <optgroup label="Celestial Ascent">
+                                            <option value="ascendant">All 3 Variations (Rotate)</option>
+                                            <option value="ascendant:0">Sea of Stars</option>
+                                            <option value="ascendant:1">Starlight Corridor</option>
+                                            <option value="ascendant:2">Cloud Sovereign</option>
+                                        </optgroup>
+                                        <optgroup label="Timeless Nirvana">
+                                            <option value="nirvana">All 3 Variations (Rotate)</option>
+                                            <option value="nirvana:0">Empty Mirror</option>
+                                            <option value="nirvana:1">Still Samsara</option>
+                                            <option value="nirvana:2">Boundless Breath</option>
+                                        </optgroup>
+                                        <optgroup label="Forbidden Sovereign">
+                                            <option value="forbidden">All 3 Variations (Rotate)</option>
+                                            <option value="forbidden:0">Obsidian Throne</option>
+                                            <option value="forbidden:1">Blood Eclipse</option>
+                                            <option value="forbidden:2">Immortal Dominion</option>
+                                        </optgroup>
+                                        <optgroup label="Boss Battle">
+                                            <option value="battle">Patriarch Duel (Battle Theme)</option>
+                                        </optgroup>
+                                    </select>
+                                    <button id="musicAutoResetButton" class="w3-button button zoom-reset-btn" type="button" onClick="setAmbientMusicTrack('auto')" disabled>Auto</button>
+                                </div>
+                                <p id="musicNowPlaying" class="settings-now-playing">Auto (By Rebirth Status)</p>
+                            </div>
+                        </li>
                         <li class="hidden">
                             <h2>Testing</h2>
                             <p>Directly set your current age or maximum age (lifespan) to test progression and rebirth thresholds.</p>
@@ -1263,7 +1328,8 @@
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=7"></script>
     <script type="text/javascript" src="js/items.js?v=4"></script>
-    <script type="text/javascript" src="js/main.js?v=45"></script>
+    <script type="text/javascript" src="js/audio.js?v=5"></script>
+    <script type="text/javascript" src="js/main.js?v=47"></script>
 </body>
 
 </html>

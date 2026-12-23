@@ -1370,6 +1370,70 @@ body.is-mobile-layout .array-label-desktop {
     background: var(--panel-deep);
 }
 
+.settings-music-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-deep);
+}
+
+.settings-music-slider {
+    width: 96px;
+    accent-color: var(--gold);
+    cursor: pointer;
+}
+
+.settings-sound-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-track-control {
+    flex-wrap: nowrap;
+}
+
+.settings-track-select {
+    min-height: 28px;
+    max-width: 100%;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--ink);
+    font: 600 12px system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.settings-track-select optgroup {
+    color: var(--gold);
+    background: var(--panel);
+    font-weight: 700;
+}
+
+.settings-track-select option {
+    color: var(--ink);
+    background: var(--panel);
+    font-weight: 500;
+}
+
+.settings-track-select:focus {
+    outline: 1px solid var(--gold);
+    border-color: var(--gold);
+}
+
+.settings-now-playing {
+    flex: 1 0 100%;
+    margin: 2px 0 0;
+    color: var(--gold);
+    font: 600 11.5px system-ui, sans-serif;
+    opacity: 0.9;
+}
+
 .settings-zoom-label {
     margin-right: 2px;
     color: var(--muted);

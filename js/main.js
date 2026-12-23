@@ -5286,6 +5286,7 @@ function rebirthOne(tierId = "normal") {
         gameData.evil += getEvilGain()
     }
     completeRebirth(tier.id)
+    if (typeof window.syncAmbientMusicTheme === "function") window.syncAmbientMusicTheme(true)
 }
 
 function rebirthTwo() {
@@ -5296,6 +5297,7 @@ function rebirthTwo() {
         gameData.majorRebirthsCompleted.push("forbidden")
     }
     completeRebirth("forbidden")
+    if (typeof window.syncAmbientMusicTheme === "function") window.syncAmbientMusicTheme(true)
 }
 
 function completeRebirth(mode) {
@@ -7282,6 +7284,7 @@ async function initializeGame() {
     loadEventNotificationsSetting()
     loadSidebarAutoScrollSetting()
     initSidebarAutoScroll()
+    if (typeof initAmbientMusic === "function") initAmbientMusic()
     configureDialogBackdropClicks()
     configureFoundationDraggableDialogs()
     initializeMarket()
@@ -8531,6 +8534,7 @@ function startBossBattle() {
     const dialog = document.getElementById("bossBattleDialog")
     dialog.onclose = () => cleanupBossBattleLoop()
     if (!dialog.open) dialog.showModal()
+    if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("battle")
     scheduleNextBossTurn(900)
 }
 
@@ -8540,6 +8544,7 @@ function cleanupBossBattleLoop() {
         bossBattleTimer = null
     }
     bossBattleState = null
+    if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
 }
 
 function scheduleNextBossTurn(delayMs = null) {
