@@ -3195,46 +3195,300 @@ function toggleInventoryItemDetails(button, item) {
     toggleAnchoredInfo(button, dialog)
 }
 
+let inventorySortOrder = "rarity"
+
+const sortLabels = {
+    rarity: "Rarity",
+    equipped: "Equipped",
+    owned: "Most Owned",
+    name_asc: "Name (A-Z)",
+    name_desc: "Name (Z-A)",
+    sellPrice: "Highest Sell",
+    epiphany: "Epiphany",
+    strength: "Strength",
+    vitality: "Vitality",
+    dodge: "Dodge",
+    hp: "Health (HP)",
+    practice: "Practice",
+    xp: "XP Multi",
+    qi: "Qi/sec",
+    lifespan: "Lifespan",
+}
+
+function setInventorySort(order) {
+    inventorySortOrder = order || "rarity"
+    updateSortButtonLabel()
+    updateSortDialogActiveOption()
+    renderInventory()
+}
+
+function toggleInventorySortPanel(triggerBtn) {
+    const dialog = document.getElementById("inventorySortDialog")
+    if (!dialog) return
+    if (dialog.open) {
+        dialog.close()
+        triggerBtn?.setAttribute("aria-expanded", "false")
+    } else {
+        updateSortDialogActiveOption()
+        dialog.showModal()
+        triggerBtn?.setAttribute("aria-expanded", "true")
+    }
+}
+
+function closeInventorySortPanel() {
+    const dialog = document.getElementById("inventorySortDialog")
+    if (dialog?.open) {
+        dialog.close()
+    }
+    const btn = document.getElementById("inventorySortButton")
+    btn?.setAttribute("aria-expanded", "false")
+}
+
+function selectInventorySort(order) {
+    inventorySortOrder = order || "rarity"
+    updateSortDialogActiveOption()
+    updateSortButtonLabel()
+    closeInventorySortPanel()
+    renderInventory()
+}
+
+function updateSortDialogActiveOption() {
+    const dialog = document.getElementById("inventorySortDialog")
+    if (!dialog) return
+    dialog.querySelectorAll(".sort-option-btn").forEach(btn => {
+        const isMatch = btn.getAttribute("data-sort") === inventorySortOrder
+        btn.classList.toggle("active", isMatch)
+    })
+}
+
+function updateSortButtonLabel() {
+    const labelEl = document.getElementById("currentSortLabel")
+    if (labelEl) {
+        labelEl.textContent = `Sort: ${sortLabels[inventorySortOrder] || "Rarity"}`
+    }
+}
+
+function toggleAutoSellDuplicates() {
+    gameData.autoSellDuplicates = !gameData.autoSellDuplicates
+    updateAutoSellDuplicatesUI()
+    showToast(gameData.autoSellDuplicates ? "Auto-sell duplicates enabled." : "Auto-sell duplicates disabled.")
+}
+
+function updateAutoSellDuplicatesUI() {
+    const btn = document.getElementById("autoSellDuplicatesButton")
+    const label = document.getElementById("autoSellDuplicatesLabel")
+    const enabled = Boolean(gameData.autoSellDuplicates)
+    if (btn) {
+        btn.classList.toggle("active", enabled)
+        btn.setAttribute("aria-pressed", enabled ? "true" : "false")
+    }
+    if (label) {
+        label.textContent = enabled ? "Auto-Sell: ON" : "Auto-Sell: OFF"
+    }
+    const legacyCheck = document.getElementById("autoSellDuplicates")
+    if (legacyCheck) legacyCheck.checked = enabled
+}
+
+function getItemStatVal(item, sortKey) {
+    if (!item) return 0
+    const stats = item.stats || getItemStatObject(item)
+    const age = daysToYears(gameData.days)
+    switch (sortKey) {
+        case "epiphany":
+            return stats.epiphany || 0
+        case "strength":
+            return stats.strength || 0
+        case "vitality":
+            return stats.vitality || 0
+        case "dodge":
+            return stats.dodge || 0
+        case "hp":
+            return (stats.vitality || 0) * 20
+        case "practice":
+            return stats.practiceMultiplier || 0
+        case "xp":
+            return stats.xpMultiplier || 0
+        case "qi":
+            return (stats.flatQiPerSec || 0) + (stats.flatQiPerSecPerAge || 0) * age
+        case "lifespan":
+            return stats.maxAge || 0
+        default:
+            return 0
+    }
+}
+
+function getItemEffectsList(stats) {
+    if (!stats) return []
+    const effects = []
+    const age = daysToYears(gameData.days)
+    if (stats.strength) effects.push({ label: `+${format(stats.strength)} STR`, type: "str", full: `+${format(stats.strength)} Strength` })
+    if (stats.vitality) {
+        effects.push({ label: `+${format(stats.vitality)} VIT`, type: "vit", full: `+${format(stats.vitality)} Vitality` })
+        effects.push({ label: `+${format(stats.vitality * 20)} HP`, type: "hp", full: `+${format(stats.vitality * 20)} Max Health` })
+    }
+    if (stats.dodge) effects.push({ label: `+${format(Math.round(stats.dodge * 100))}% DDG`, type: "ddg", full: `+${format(Math.round(stats.dodge * 100))}% Dodge` })
+    if (stats.epiphany) effects.push({ label: `+${format(Math.round(stats.epiphany * 100))}% Epiphany`, type: "epiphany", full: `+${format(Math.round(stats.epiphany * 100))}% Epiphany` })
+    if (stats.practiceMultiplier) effects.push({ label: `+${format(Math.round(stats.practiceMultiplier * 100))}% Practice`, type: "practice", full: `+${format(Math.round(stats.practiceMultiplier * 100))}% Practice Speed` })
+    if (stats.xpMultiplier) effects.push({ label: `+${format(Math.round(stats.xpMultiplier * 100))}% XP`, type: "xp", full: `+${format(Math.round(stats.xpMultiplier * 100))}% XP Multiplier` })
+    if (stats.flatQiPerSec) {
+        const perAge = stats.flatQiPerSecPerAge || 0
+        const totalQi = stats.flatQiPerSec + perAge * age
+        effects.push({ label: `+${format(totalQi)}/s Qi`, type: "qi", full: perAge ? `+${format(totalQi)}/s Flat Qi (+${format(perAge)}/age)` : `+${format(totalQi)}/s Flat Qi` })
+    } else if (stats.flatQiPerSecPerAge) {
+        effects.push({ label: `+${format(stats.flatQiPerSecPerAge)}/age Qi`, type: "qi", full: `+${format(stats.flatQiPerSecPerAge)}/age Flat Qi` })
+    }
+    if (stats.maxAge) effects.push({ label: `+${format(stats.maxAge)} Yrs Age`, type: "lifespan", full: `+${format(stats.maxAge)} Max Age` })
+    return effects
+}
+
+const rarityRankMap = {
+    "Mythical": 5,
+    "Legendary": 4,
+    "Epic": 3,
+    "Rare": 2,
+    "Uncommon": 1,
+    "Common": 0,
+}
+
 function renderInventory() {
     const inventoryList = document.getElementById("inventoryList")
+    if (!inventoryList) return
     inventoryList.replaceChildren()
-    document.getElementById("equippedItemCount").textContent =
-        `Equipped ${gameData.inventory.filter(item => item.equipped).length} / ${maxEquippedItems}`
+    const equippedCountEl = document.getElementById("equippedItemCount")
+    if (equippedCountEl) {
+        equippedCountEl.textContent = `Equipped ${gameData.inventory.filter(item => item.equipped).length} / ${maxEquippedItems}`
+    }
 
-    gameData.inventory.forEach(item => {
+    updateSortButtonLabel()
+    updateAutoSellDuplicatesUI()
+
+    const nameCounts = new Map()
+    if (inventorySortOrder === "owned") {
+        gameData.inventory.forEach(i => nameCounts.set(i.name, (nameCounts.get(i.name) || 0) + 1))
+    }
+
+    const sortedInventory = [...gameData.inventory].sort((a, b) => {
+        if (inventorySortOrder === "equipped") {
+            if (a.equipped !== b.equipped) return a.equipped ? -1 : 1
+        } else if (inventorySortOrder === "name_asc") {
+            return a.name.localeCompare(b.name)
+        } else if (inventorySortOrder === "name_desc") {
+            return b.name.localeCompare(a.name)
+        } else if (inventorySortOrder === "owned") {
+            const countA = nameCounts.get(a.name) || 0
+            const countB = nameCounts.get(b.name) || 0
+            if (countA !== countB) return countB - countA
+        } else if (inventorySortOrder === "sellPrice") {
+            const priceA = getSellPrice(a)
+            const priceB = getSellPrice(b)
+            if (priceA !== priceB) return priceB - priceA
+        } else if (["epiphany", "strength", "vitality", "dodge", "hp", "practice", "xp", "qi", "lifespan"].includes(inventorySortOrder)) {
+            const valA = getItemStatVal(a, inventorySortOrder)
+            const valB = getItemStatVal(b, inventorySortOrder)
+            if (valA !== valB) return valB - valA
+        }
+
+        // Secondary / default sort: rarity rank descending
+        const rankA = rarityRankMap[a.tier] ?? -1
+        const rankB = rarityRankMap[b.tier] ?? -1
+        if (rankA !== rankB) return rankB - rankA
+
+        return a.name.localeCompare(b.name)
+    })
+
+    sortedInventory.forEach(item => {
         const card = document.createElement("article")
-        card.className = `inventory-card${item.tier ? ` tier-${item.tier.toLowerCase()}` : ""}`
-        const title = document.createElement("div")
+        card.className = `inventory-card${item.tier ? ` tier-${item.tier.toLowerCase()}` : ""}${item.equipped ? " equipped" : ""}`
+        
+        // 1. Top: Name & Tier (+ optional equipped badge)
+        const header = document.createElement("div")
+        header.className = "inventory-card-header"
+        
+        const titleGroup = document.createElement("div")
+        titleGroup.className = "inventory-card-title-group"
+        
+        const title = document.createElement("h4")
         title.className = "inventory-card-title"
         title.textContent = item.name
+        
         const rarity = document.createElement("span")
         rarity.className = "item-tier inventory-card-tier"
         rarity.textContent = item.tier || ""
+        titleGroup.append(title, rarity)
+        header.appendChild(titleGroup)
+
+        if (item.equipped) {
+            const eqBadge = document.createElement("span")
+            eqBadge.className = "card-equipped-badge"
+            eqBadge.textContent = "EQUIPPED"
+            header.appendChild(eqBadge)
+        }
+
+        // 2. Middle: Left Icon, Right Description + Effects (direct stats)
+        const body = document.createElement("div")
+        body.className = "inventory-card-body"
+
+        // Left Icon
+        const iconCol = document.createElement("div")
+        iconCol.className = "inventory-card-icon-col"
+        const iconBox = document.createElement("div")
+        iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}`
+        const definition = huntItemData.find(candidate => candidate.name === item.name)
+        const iconName = item.icon || definition?.icon || "gem"
+        const glyph = document.createElement("i")
+        glyph.className = `fa-solid fa-${iconName}`
+        glyph.setAttribute("aria-hidden", "true")
+        iconBox.appendChild(glyph)
+        iconCol.appendChild(iconBox)
+
+        // Right Info: Description & Direct Effects
+        const infoCol = document.createElement("div")
+        infoCol.className = "inventory-card-info-col"
         const description = document.createElement("p")
         description.className = "inventory-card-description"
         description.textContent = item.description || ""
+        
+        const effectsContainer = document.createElement("div")
+        effectsContainer.className = "inventory-card-effects"
+        const effectsList = getItemEffectsList(item.stats || getItemStatObject(definition || item))
+        effectsList.forEach(eff => {
+            const tag = document.createElement("span")
+            tag.className = `effect-tag effect-${eff.type}`
+            tag.textContent = eff.label
+            tag.title = eff.full
+            effectsContainer.appendChild(tag)
+        })
+
+        infoCol.append(description, effectsContainer)
+        body.append(iconCol, infoCol)
+
+        // 3. Bottom: Equip & Sell buttons side-by-side (no details button)
         const actions = document.createElement("div")
         actions.className = "inventory-card-actions"
+        
         const equipButton = document.createElement("button")
-        equipButton.className = "w3-button"
+        equipButton.className = `w3-button equip-button${item.equipped ? " equipped" : ""}`
+        equipButton.type = "button"
         equipButton.textContent = item.equipped ? "Unequip" : "Equip"
         equipButton.onclick = () => toggleEquipItem(item.id)
+
         const sellButton = document.createElement("button")
         sellButton.className = "w3-button sell-button"
+        sellButton.type = "button"
         sellButton.textContent = `Sell: ${format(getSellPrice(item))}`
         sellButton.onclick = () => sellInventoryItem(item.id)
-        const detailsButton = document.createElement("button")
-        detailsButton.className = "w3-button inventory-details-button"
-        detailsButton.type = "button"
-        detailsButton.textContent = "Details"
-        detailsButton.setAttribute("aria-haspopup", "dialog")
-        detailsButton.setAttribute("aria-expanded", "false")
-        detailsButton.onclick = () => toggleInventoryItemDetails(detailsButton, item)
-        actions.append(equipButton, sellButton, detailsButton)
-        card.append(title, rarity, description, actions)
+
+        actions.append(equipButton, sellButton)
+        card.append(header, body, actions)
         inventoryList.appendChild(card)
     })
-    document.getElementById("autoSellDuplicates").checked = gameData.autoSellDuplicates
+
+    if (!sortedInventory.length) {
+        const emptyNotice = document.createElement("div")
+        emptyNotice.className = "inventory-empty-notice"
+        emptyNotice.textContent = "Your inventory is currently empty. Hunt spirit beasts or trade at the market to acquire artifacts and talismans."
+        inventoryList.appendChild(emptyNotice)
+    }
 }
 
 function sellInventoryItem(itemId) {
@@ -4073,6 +4327,12 @@ function updateText() {
     const focus = getCultivationFocus()
     const focusText = "x" + (focus >= 1000 ? format(focus) : focus.toFixed(1))
     document.getElementById("focusDisplay").textContent = focusText
+    const practiceBonusVal = 1 + getEquippedItemStat("practiceMultiplier")
+    const practiceText = "x" + (practiceBonusVal >= 1000 ? format(practiceBonusVal) : practiceBonusVal.toFixed(2))
+    const practiceDisplay = document.getElementById("practiceMultiplierDisplay")
+    if (practiceDisplay) practiceDisplay.textContent = practiceText
+    const mobilePracticeDisplay = document.getElementById("mobilePracticeDisplay")
+    if (mobilePracticeDisplay) mobilePracticeDisplay.textContent = practiceText
 
     const showDemonic = isBreaksealUnlocked() || gameData.evil > 0
     const evilStatGroup = document.getElementById("evilStatGroup")
@@ -5538,19 +5798,19 @@ function configureResponsiveLayout() {
     const mobileAge = status.querySelector(".mobile-age")
     const mobileActions = status.querySelector(".mobile-actions")
     const mobileAttributes = status.querySelector(".mobile-attributes")
-    const qiRichness = sidebar.querySelector(".sidebar-qi-richness")
-    const epiphany = sidebar.querySelector(".sidebar-epiphany")
-    const eventReadout = sidebar.querySelector(".sidebar-event-readout")
-    const qiRichnessParent = qiRichness.parentNode
-    const qiRichnessNextSibling = qiRichness.nextSibling
-    const epiphanyParent = epiphany.parentNode
-    const epiphanyNextSibling = epiphany.nextSibling
-    const eventReadoutParent = eventReadout.parentNode
-    const eventReadoutNextSibling = eventReadout.nextSibling
+    const qiRichness = document.getElementById("sidebarQiRichness") || sidebar.querySelector(".sidebar-qi-richness")
+    const epiphany = document.getElementById("sidebarEpiphany") || sidebar.querySelector(".sidebar-epiphany")
+    const eventReadout = document.getElementById("sidebarEventReadout") || sidebar.querySelector(".sidebar-event-readout")
+    const qiRichnessParent = qiRichness?.parentNode
+    const qiRichnessNextSibling = qiRichness?.nextSibling
+    const epiphanyParent = epiphany?.parentNode
+    const epiphanyNextSibling = epiphany?.nextSibling
+    const eventReadoutParent = eventReadout?.parentNode
+    const eventReadoutNextSibling = eventReadout?.nextSibling
     const restoreQiRichness = () => {
-        qiRichnessParent.insertBefore(qiRichness, qiRichnessNextSibling)
-        epiphanyParent.insertBefore(epiphany, epiphanyNextSibling)
-        eventReadoutParent.insertBefore(eventReadout, eventReadoutNextSibling)
+        if (qiRichnessParent && qiRichness) qiRichnessParent.insertBefore(qiRichness, qiRichnessNextSibling)
+        if (epiphanyParent && epiphany) epiphanyParent.insertBefore(epiphany, epiphanyNextSibling)
+        if (eventReadoutParent && eventReadout) eventReadoutParent.insertBefore(eventReadout, eventReadoutNextSibling)
     }
     const moveRealmCard = () => {
         document.body.classList.toggle("is-mobile-layout", isMobileViewport())
@@ -5586,10 +5846,15 @@ function configureResponsiveLayout() {
 
 function configureInventoryControls() {
     const autoSell = document.getElementById("autoSellDuplicates")
-    autoSell.checked = gameData.autoSellDuplicates
-    autoSell.addEventListener("change", () => {
-        gameData.autoSellDuplicates = autoSell.checked
-    })
+    if (autoSell) {
+        autoSell.checked = Boolean(gameData.autoSellDuplicates)
+        autoSell.addEventListener("change", () => {
+            gameData.autoSellDuplicates = autoSell.checked
+            updateAutoSellDuplicatesUI()
+        })
+    }
+    updateAutoSellDuplicatesUI()
+    updateSortButtonLabel()
 }
 
 function configureResponsiveSwitches() {

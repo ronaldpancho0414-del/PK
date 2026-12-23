@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=28">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=32">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=4">
     <link rel="preload" as="script" href="js/items.js?v=3">
-    <link rel="preload" as="script" href="js/main.js?v=34">
+    <link rel="preload" as="script" href="js/main.js?v=38">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -59,15 +59,19 @@
                     <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
                 </div>
                 <div class="mobile-focus">
-                    <span>XP multiplier <b id="mobileFocusDisplay">x1.0</b></span>
-                    <button class="mobile-info-button" type="button" aria-label="About the XP multiplier" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('XP multiplier', 'Increases job and skill XP. It does not directly increase Qi/day.', this)">!</button>
+                    <span>XP multi <b id="mobileFocusDisplay">x1.0</b></span>
+                    <button class="mobile-info-button" type="button" aria-label="About the XP multiplier" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('XP multiplier', 'Increases job and skill XP gain across all activities.', this)">!</button>
+                </div>
+                <div class="mobile-focus">
+                    <span>Practice <b id="mobilePracticeDisplay">x1.0</b></span>
+                    <button class="mobile-info-button" type="button" aria-label="About Practice Speed" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Practice Speed &amp; Multiplier', 'Increases cultivation practice and focus speed across all jobs and paths.', this)">!</button>
                 </div>
             </div>
             <div class="mobile-attributes">
-                <span>Strength <b id="mobileStrengthDisplay">10</b></span>
-                <span>Vitality <b id="mobileVitalityDisplay">10</b></span>
-                <span>Dodge <b id="mobileDodgeDisplay">2%</b></span>
-                <span>Health <b id="mobileHealthDisplay">300 / 300</b></span>
+                <span class="attr-str">STR: <b id="mobileStrengthDisplay" class="attr-str">10</b></span>
+                <span class="attr-vit">VIT: <b id="mobileVitalityDisplay" class="attr-vit">10</b></span>
+                <span class="attr-ddg">DDG: <b id="mobileDodgeDisplay" class="attr-ddg">2%</b></span>
+                <span class="attr-hp">HP: <b id="mobileHealthDisplay" class="attr-hp">300 / 300</b></span>
             </div>
         </div>
         <main class="game-layout">
@@ -127,24 +131,33 @@
                     <div class="sidebar-element muted quick-skill-label">Current path</div>
                 </span>
 
-                <div class="vitality-readout">Attributes</div>
-                <div class="attribute-summary">
-                    <span>Strength <b id="strengthDisplay">1</b></span>
-                    <span>Vitality <b id="vitalityDisplay">1</b></span>
-                    <span>Dodge <b id="dodgeDisplay">0%</b></span>
-                    <span>Health <b id="healthDisplay">100 / 100</b></span>
+                <div class="vitality-readout">
+                    <span>Attributes</span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About Attributes" aria-haspopup="dialog" aria-expanded="false" onClick="showEffectInfo('Attributes &amp; Combat Stats', 'Strength (STR) is red: determines physical attack power. Vitality (VIT) is green: determines health and survivability. Dodge (DDG) is blue: chance to completely evade enemy attacks. Health (HP) is yellow: your combat life pool.', this)">!</button>
                 </div>
-                <div class="vitality-readout">XP multiplier <strong id="focusDisplay">1.0</strong></div>
-                <div class="muted sidebar-element">Boosts job and skill XP, not Qi/day.</div>
-                <div class="sidebar-qi-richness">
+                <div class="attribute-summary">
+                    <span class="attr-item attr-str"><span class="attr-name-full">Strength: </span><span class="attr-name-short">STR: </span><b id="strengthDisplay" class="attr-str">1</b></span>
+                    <span class="attr-item attr-vit"><span class="attr-name-full">Vitality: </span><span class="attr-name-short">VIT: </span><b id="vitalityDisplay" class="attr-vit">1</b></span>
+                    <span class="attr-item attr-ddg"><span class="attr-name-full">Dodge: </span><span class="attr-name-short">DDG: </span><b id="dodgeDisplay" class="attr-ddg">0%</b></span>
+                    <span class="attr-item attr-hp"><span class="attr-name-full">Health: </span><span class="attr-name-short">HP: </span><b id="healthDisplay" class="attr-hp">100 / 100</b></span>
+                </div>
+                <div class="sidebar-multiplier-row" id="sidebarXpMultiplier">
+                    <span>XP multiplier: <strong id="focusDisplay">x1.0</strong></span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About the XP multiplier" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('XP multiplier', 'Increases job and skill XP gain across all activities. Compounded with meditation and study upgrades.', this)">!</button>
+                </div>
+                <div class="sidebar-multiplier-row" id="sidebarPracticeSpeed">
+                    <span>Practice Speed: <strong id="practiceMultiplierDisplay">x1.0</strong></span>
+                    <button class="qi-richness-info-button" type="button" aria-label="About Practice Speed" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Practice Speed &amp; Multiplier', 'Increases cultivation practice and focus speed across all jobs and paths, compounding with gear and Foundation.', this)">!</button>
+                </div>
+                <div class="sidebar-qi-richness sidebar-multiplier-row" id="sidebarQiRichness">
                     <span>Qi Richness: <strong id="qiRichnessDisplay">100%</strong></span>
                     <button class="qi-richness-info-button" type="button" aria-label="About Qi Richness" aria-haspopup="dialog" aria-expanded="false" onClick="toggleQiRichnessInfo(this)">!</button>
                 </div>
-                <div class="sidebar-epiphany">
+                <div class="sidebar-epiphany sidebar-multiplier-row" id="sidebarEpiphany">
                     <span>Epiphany: <strong id="epiphanyDisplay">+0%</strong></span>
                     <button class="qi-richness-info-button" type="button" aria-label="About Epiphany" aria-haspopup="dialog" aria-expanded="false" onClick="toggleEpiphanyInfo(this)">!</button>
                 </div>
-                <div class="sidebar-event-readout">
+                <div class="sidebar-event-readout sidebar-multiplier-row" id="sidebarEventReadout">
                     <span>Event: <strong id="majorEventStatus">Next at age 17</strong> <span id="majorEventEffect">None</span></span>
                     <button class="qi-richness-info-button" type="button" aria-label="About the current event" aria-haspopup="dialog" aria-expanded="false" onclick="showMajorEventInfo(this)">!</button>
                 </div>
@@ -671,11 +684,26 @@
 
                 <div class="tab" id="inventory">
                     <div class="inventory-heading">
-                        <h2>Inventory</h2>
-                        <span id="equippedItemCount" class="muted">Equipped 0 / 10</span>
-                        <label class="auto-sell-toggle"><input id="autoSellDuplicates" type="checkbox" checked> Auto-sell duplicates</label>
+                        <div class="inventory-title-group">
+                            <h2>Inventory</h2>
+                            <span id="equippedItemCount" class="muted">Equipped 0 / 10</span>
+                        </div>
+                        <div class="inventory-toolbar-actions">
+                            <button id="autoSellDuplicatesButton" class="w3-button inventory-tool-btn auto-sell-btn active" type="button" onclick="toggleAutoSellDuplicates()" title="Automatically sell duplicate items received from hunts">
+                                <span class="auto-indicator"></span>
+                                <span id="autoSellDuplicatesLabel">Auto-Sell: ON</span>
+                            </button>
+                            <button id="manualSellDuplicatesButton" class="w3-button inventory-tool-btn manual-sell-btn" type="button" onclick="sellDuplicateItems()" title="Sell duplicate items currently in inventory">
+                                <span>🪙 Sell Duplicates</span>
+                            </button>
+                            <button id="inventorySortButton" class="w3-button inventory-tool-btn sort-btn" type="button" onclick="toggleInventorySortPanel(this)" aria-haspopup="dialog" aria-expanded="false" title="Sort inventory items">
+                                <span>⇅</span>
+                                <span id="currentSortLabel">Sort: Rarity</span>
+                                <span class="sort-caret">▾</span>
+                            </button>
+                            <input id="autoSellDuplicates" type="checkbox" checked style="display:none" aria-hidden="true">
+                        </div>
                     </div>
-                    <button class="w3-button sell-duplicates-button" type="button" onClick="sellDuplicateItems()">Sell duplicates</button>
                     <div id="inventoryList" class="inventory-list"></div>
                 </div>
 
@@ -867,6 +895,84 @@
         <p id="inventoryItemDetailsTier" class="item-tier"></p>
         <p id="inventoryItemDetailsDescription"></p>
         <ul id="inventoryItemDetailsStats" class="city-req-list inventory-item-stats-list"></ul>
+    </dialog>
+    <dialog id="inventorySortDialog" class="qi-richness-dialog inventory-sort-dialog" aria-labelledby="inventorySortDialogTitle">
+        <div class="inventory-sort-header">
+            <h2 id="inventorySortDialogTitle" class="inventory-sort-dialog-title">Sort Inventory</h2>
+            <button class="dialog-close sort-dialog-close" type="button" aria-label="Close sort panel" onclick="closeInventorySortPanel()">×</button>
+        </div>
+        <div class="inventory-sort-body">
+            <div class="sort-half general-sort-half">
+                <div class="sort-half-title">General &amp; Status</div>
+                <div class="sort-options-list">
+                    <button type="button" class="sort-option-btn active" data-sort="rarity" onclick="selectInventorySort('rarity')">
+                        <span class="sort-icon-box"><i class="fa-solid fa-gem" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Rarity (Highest)</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="equipped" onclick="selectInventorySort('equipped')">
+                        <span class="sort-icon-box"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Equipped First</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="owned" onclick="selectInventorySort('owned')">
+                        <span class="sort-icon-box"><i class="fa-solid fa-ring" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Most Owned / Copies</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="name_asc" onclick="selectInventorySort('name_asc')">
+                        <span class="sort-icon-box">A→Z</span>
+                        <span class="sort-option-name">Name (A to Z)</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="name_desc" onclick="selectInventorySort('name_desc')">
+                        <span class="sort-icon-box">Z→A</span>
+                        <span class="sort-option-name">Name (Z to A)</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="sellPrice" onclick="selectInventorySort('sellPrice')">
+                        <span class="sort-icon-box">🪙</span>
+                        <span class="sort-option-name">Highest Sell Value</span>
+                    </button>
+                </div>
+            </div>
+            <div class="sort-half attributes-sort-half">
+                <div class="sort-half-title">Attributes &amp; Effects</div>
+                <div class="sort-options-list">
+                    <button type="button" class="sort-option-btn" data-sort="epiphany" onclick="selectInventorySort('epiphany')">
+                        <span class="sort-icon-box" style="color: #f0c040;"><i class="fa-solid fa-sun" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Epiphany</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="strength" onclick="selectInventorySort('strength')">
+                        <span class="sort-icon-box" style="color: #e5554e;"><i class="fa-solid fa-boxing-glove" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Strength</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="vitality" onclick="selectInventorySort('vitality')">
+                        <span class="sort-icon-box" style="color: #52c46a;"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Vitality</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="dodge" onclick="selectInventorySort('dodge')">
+                        <span class="sort-icon-box" style="color: #5ea4ff;"><i class="fa-solid fa-feather" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Dodge</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="hp" onclick="selectInventorySort('hp')">
+                        <span class="sort-icon-box" style="color: #f6c445;"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Health (HP)</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="practice" onclick="selectInventorySort('practice')">
+                        <span class="sort-icon-box" style="color: #48cfad;"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Practice Speed</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="xp" onclick="selectInventorySort('xp')">
+                        <span class="sort-icon-box" style="color: #50c18e;"><i class="fa-solid fa-stamp" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest XP Multiplier</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="qi" onclick="selectInventorySort('qi')">
+                        <span class="sort-icon-box" style="color: #4fc1e9;"><i class="fa-solid fa-water" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Qi Generation</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="lifespan" onclick="selectInventorySort('lifespan')">
+                        <span class="sort-icon-box" style="color: #e8d59f;"><i class="fa-solid fa-tree" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Highest Lifespan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </dialog>
     <dialog id="effectInfoDialog" class="qi-richness-dialog effect-info-dialog" aria-labelledby="effectInfoDialogTitle">
         <h2 id="effectInfoDialogTitle"></h2>
@@ -1149,7 +1255,7 @@
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=5"></script>
     <script type="text/javascript" src="js/items.js?v=3"></script>
-    <script type="text/javascript" src="js/main.js?v=34"></script>
+    <script type="text/javascript" src="js/main.js?v=38"></script>
 </body>
 
 </html>
