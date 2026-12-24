@@ -6856,6 +6856,7 @@ function clampUiZoom(value) {
 function applyUiZoom(value, persist = true) {
     currentUiZoom = clampUiZoom(value)
     document.documentElement.style.setProperty("--ui-zoom", String(currentUiZoom))
+    document.documentElement.style.setProperty("--ui-inv-zoom", String(1 / (currentUiZoom || 1)))
     document.documentElement.style.zoom = String(currentUiZoom)
     const display = document.getElementById("uiZoomDisplay")
     if (display) display.textContent = `${currentUiZoom.toFixed(1)}x`
@@ -7365,12 +7366,19 @@ async function initializeGame() {
 }
 
 function configureDialogBackdropClicks() {
+    const noBackdropCloseIds = new Set([
+        "bossBattleDialog",
+        "seniorDialog",
+        "darkMerchantDialog",
+        "tricksterDialog",
+    ])
     document.querySelectorAll("dialog").forEach(dialog => {
         dialog.addEventListener("click", event => {
             const dropdown = dialog.querySelector("#rebirthMoreDropdown")
             if (dropdown?.open && !dropdown.contains(event.target)) {
                 dropdown.open = false
             }
+            if (noBackdropCloseIds.has(dialog.id)) return
             if (event.detail === 0) return
             const rect = dialog.getBoundingClientRect()
             const clickedOutside = event.clientX < rect.left
