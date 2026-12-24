@@ -8455,6 +8455,11 @@ body.foundation-dragging .chakra-pulse-ring {
     visibility: hidden;
 }
 
+.dm-scene.dm-is-peeking .enc-calligraphy-side {
+    opacity: 0.14;
+    transition: opacity 0.25s ease;
+}
+
 .enc-scene-whisper {
     margin: 0;
     padding: 6px 12px;
@@ -9477,6 +9482,301 @@ body.foundation-dragging .chakra-pulse-ring {
     .tr-figure { width: min(176px, 30dvh); }
     .sr-cal-hanzi { font-size: clamp(28px, 5dvh, 42px); }
     .sr-challenge-question { font-size: 16px; }
+}
+
+/* Desktop Presentation Upgrade — preserves mobile UI untouched */
+@media (min-width: 768px) and (min-height: 600px) {
+    /* Centered vertical ink-scroll stamp framing the character instead of corner drift */
+    .enc-calligraphy-side {
+        top: 50%;
+        right: max(28px, calc(50vw - 455px));
+        transform: translateY(-50%);
+        gap: 10px;
+        padding: 16px 12px;
+        border-right: 1px solid rgba(235, 212, 152, 0.22);
+    }
+    .enc-cal-hanzi {
+        font-size: clamp(44px, 6.2dvh, 66px);
+        letter-spacing: 0.12em;
+    }
+    .enc-cal-sub {
+        font-size: 12.5px;
+        letter-spacing: 0.2em;
+    }
+    .enc-cal-kicker {
+        font-size: 10.5px;
+        padding: 6px 4px;
+    }
+
+    /* Shared desktop sizing & crisp contrast */
+    .enc-scene {
+        padding: 20px 28px 24px;
+    }
+    .enc-hero-stage {
+        max-width: 1080px;
+    }
+    .enc-btn {
+        min-height: 44px;
+        padding: 10px 24px;
+        font-size: 14px;
+        border-radius: 8px;
+    }
+    .enc-btn-compact {
+        min-height: 38px;
+        padding: 8px 20px;
+        font-size: 13.5px;
+    }
+    .enc-actions {
+        gap: 12px;
+        margin-top: 12px;
+    }
+    .enc-float-result {
+        max-width: 540px;
+        padding: 14px 22px;
+        font-size: 14.5px;
+        gap: 5px;
+    }
+
+    /* 1. Dark Merchant — commanding shadow presence & balanced pouch stage */
+    .enc-top-whisper-wrap {
+        width: min(680px, 76vw);
+        margin-right: 0;
+        padding-top: 4px;
+    }
+    .enc-scene-whisper {
+        padding: 10px 20px;
+        font-size: clamp(14.5px, 1.3vw, 17px);
+        border-radius: 9px;
+    }
+    .dm-figure {
+        bottom: clamp(152px, 21dvh, 212px);
+        width: clamp(360px, 49dvh, 520px);
+    }
+    .dm-smoke-layer {
+        bottom: clamp(104px, 15dvh, 160px);
+        width: min(860px, 92vw);
+        height: min(520px, 60dvh);
+    }
+    .dm-smoke-puff.p1 { width: 380px; height: 300px; left: 6%; }
+    .dm-smoke-puff.p2 { width: 420px; height: 320px; right: 5%; }
+    .dm-smoke-puff.p3 { width: 340px; height: 270px; left: 31%; }
+    .dm-pouch-arc {
+        max-width: 820px;
+        margin-bottom: 10px;
+    }
+    .dm-pouch-row {
+        gap: 24px;
+    }
+    .dm-pouch-slot[data-idx="0"],
+    .dm-pouch-slot[data-idx="3"] {
+        margin-bottom: 18px;
+    }
+    .dm-pouch-trigger {
+        width: clamp(104px, 13.5dvh, 132px);
+        height: clamp(112px, 14.5dvh, 142px);
+    }
+    .dm-pouch-relic-rise {
+        width: 44px;
+        height: 44px;
+    }
+    .dm-buy-chip {
+        min-height: 34px;
+        padding: 7px 14px;
+        font-size: 13px;
+        border-radius: 7px;
+    }
+    .dm-hud-bar {
+        gap: 22px;
+        padding-top: 6px;
+    }
+    .dm-balance-readout {
+        font-size: 14.5px;
+    }
+    .enc-item-popover.dm-peek-popover {
+        top: 50%;
+        width: min(410px, 46vw);
+        transform: translate(-50%, -56%);
+    }
+    .enc-item-popover.dm-peek-popover.enc-pop-in {
+        animation: encPopInDesktop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dm-popover-scroll {
+        max-height: calc(100dvh - 230px);
+        padding: 16px 18px;
+        border-radius: 12px;
+    }
+    .dm-peek-actor {
+        width: clamp(178px, 18vw, 224px);
+    }
+    .dm-peek-actor.peek-left-grip { right: calc(100% - 14px); top: 28px; }
+    .dm-peek-actor.peek-right-grip { left: calc(100% - 14px); top: 28px; }
+    .dm-peek-actor.peek-low-crouch { right: calc(100% - 14px); bottom: -10px; }
+    .dm-peek-bubble {
+        max-width: 220px;
+        padding: 8px 12px;
+        font-size: 13.5px;
+    }
+    .dm-peek-bubble.peek-left-grip { right: calc(100% + 18px); top: -22px; }
+    .dm-peek-bubble.peek-right-grip { left: calc(100% + 18px); top: -22px; }
+    .dm-peek-bubble.peek-low-crouch { right: calc(100% + 18px); bottom: 168px; }
+    .enc-pop-icon { width: 52px; height: 52px; border-radius: 10px; }
+    .relic-svg { width: 40px; height: 40px; }
+    .enc-pop-name { font-size: 16.5px; }
+    .enc-pop-rarity { font-size: 10px; padding: 3px 6px; }
+    .enc-pop-sub { font-size: 12px; }
+    .enc-pop-desc { font-size: 13px; margin-bottom: 10px; }
+    .enc-pop-stats { gap: 6px; padding-top: 10px; font-size: 13px; }
+    .enc-pop-foot { margin-top: 12px; padding-top: 12px; }
+    .enc-pop-price { font-size: 15px; }
+
+    /* 2. Trickster Cultivator — large dramatic figure & roomy riddle console */
+    .tr-hero-stage {
+        max-width: 1040px;
+        padding-top: 16px;
+        padding-bottom: 12px;
+    }
+    .tr-figure {
+        width: clamp(320px, 49dvh, 480px);
+        margin: auto auto -18px;
+    }
+    .tr-vfx-ring {
+        width: min(490px, 58dvh);
+        height: min(490px, 58dvh);
+        top: 38%;
+    }
+    .tr-talisman {
+        width: 22px;
+        height: 52px;
+    }
+    .tr-mist-ghost {
+        width: min(420px, 46vw);
+        height: min(440px, 52dvh);
+    }
+    .tr-floating-ui {
+        width: min(760px, 84vw);
+        margin-top: 0;
+    }
+    .tr-idle-taunt {
+        font-size: 13.5px;
+        margin-bottom: 8px;
+        min-height: 18px;
+    }
+    .tr-whisper {
+        padding: 13px 22px;
+        margin-bottom: 12px;
+        font-size: clamp(14.5px, 1.3vw, 17px);
+        line-height: 1.46;
+        border-radius: 10px;
+    }
+    .tr-options-grid {
+        gap: 12px;
+    }
+    .tr-option-btn {
+        min-height: 50px;
+        padding: 12px 18px;
+        font-size: 14px;
+        border-radius: 9px;
+    }
+    .tr-orbs-row {
+        gap: clamp(48px, 8vw, 110px);
+        margin: 8px 0 4px;
+    }
+    .tr-hand-svg {
+        width: clamp(104px, 13.5dvh, 130px);
+        height: clamp(104px, 13.5dvh, 130px);
+    }
+    .tr-orb-title { font-size: 16px; }
+    .tr-orb-sub { font-size: 13px; }
+
+    /* 3. Senior Cultivator — regal full-height portrait & balanced duel arena */
+    .sr-scene {
+        padding: 0 28px 34px;
+    }
+    .sr-ambient-aura {
+        background:
+            radial-gradient(ellipse 56% 52% at 50% 34%, rgba(235, 186, 76, 0.18), transparent 68%),
+            linear-gradient(180deg, transparent 42%, rgba(5, 4, 3, 0.72) 72%, rgba(4, 3, 2, 0.96) 96%);
+    }
+    .sr-stretch-cutout {
+        height: 98dvh;
+        min-height: 90dvh;
+        object-fit: contain;
+        object-position: center top;
+        -webkit-mask-image: linear-gradient(to bottom, #000 54%, rgba(0, 0, 0, 0.45) 78%, transparent 96%);
+        mask-image: linear-gradient(to bottom, #000 54%, rgba(0, 0, 0, 0.45) 78%, transparent 96%);
+    }
+    .sr-scene.phase-dying .sr-stretch-cutout {
+        height: min(90dvh, 800px);
+        min-height: 76dvh;
+    }
+    .sr-challenge-footer {
+        width: min(760px, 88vw);
+        gap: 10px;
+    }
+    .sr-cal-hanzi {
+        font-size: clamp(48px, 7.4dvh, 72px);
+        letter-spacing: 0.16em;
+    }
+    .sr-cal-compact .sr-cal-hanzi {
+        font-size: clamp(36px, 5.4dvh, 50px);
+    }
+    .sr-cal-sub {
+        font-size: 13.5px;
+        letter-spacing: 0.24em;
+    }
+    .sr-challenge-question {
+        max-width: 680px;
+        margin: 4px 0 8px;
+        font-size: clamp(20px, 1.85vw, 25px);
+        line-height: 1.3;
+    }
+    .sr-challenge-actions {
+        justify-content: center;
+        gap: clamp(64px, 11vw, 180px);
+        margin-top: 6px;
+    }
+    .sr-btn-decline,
+    .sr-btn-accept {
+        min-width: 176px;
+        min-height: 48px;
+        padding: 12px 28px;
+        font-size: 15px;
+        letter-spacing: 0.05em;
+    }
+    .sr-whisper {
+        max-width: 680px;
+        padding: 12px 22px;
+        font-size: 15.5px;
+        line-height: 1.48;
+        border-radius: 10px;
+    }
+    .sr-penalty-grid {
+        max-width: 680px;
+        gap: 16px;
+    }
+    .sr-penalty-seal {
+        padding: 16px 18px;
+        border-radius: 10px;
+        gap: 6px;
+    }
+    .sr-penalty-seal strong { font-size: 16px; }
+    .sr-penalty-seal span { font-size: 13px; }
+    .boss-battle-dialog.sr-battle-wrap {
+        width: min(1040px, 92vw);
+        padding: 18px;
+        border-radius: 12px;
+    }
+    .boss-battle-dialog.sr-battle-wrap .boss-battle-stage-title { font-size: 15.5px; }
+    .boss-battle-dialog.sr-battle-wrap .boss-battle-turn-badge { font-size: 13px; }
+    .boss-battle-dialog.sr-battle-wrap .boss-battle-arena {
+        min-height: 440px;
+        padding: 20px 28px;
+    }
+}
+
+@keyframes encPopInDesktop {
+    0% { opacity: 0; transform: translate(-50%, calc(-56% + 12px)) scale(0.95); }
+    100% { opacity: 1; transform: translate(-50%, -56%) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

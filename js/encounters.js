@@ -32,7 +32,7 @@
 
     const SR_SPRITES = {
         challenge: "assets/images/sr_challenge_v2.png?v=2",
-        angry: "assets/images/sr_angry_v3.png?v=3",
+        angry: "assets/images/sr_angry_v3.png?v=4",
         disappointed: "assets/images/sr_disappointed_v3.png?v=3",
         strike: "assets/images/sr_strike_v3.png?v=3",
         throw: "assets/images/sr_throw_v3.png?v=3",
@@ -2132,7 +2132,6 @@
         } else if (s.phase === "win") {
             body.innerHTML = `
                 <div class="sr-calligraphy-center sr-cal-compact">
-                    <span class="sr-cal-hanzi">劍道前輩</span>
                     <span id="seniorTitle" class="sr-cal-sub">Senior Cultivator</span>
                 </div>
                 <p class="sr-whisper sr-dying-quote">"Ugh... sixty years of sword intent, shattered by a junior's palm... Take this relic... and go."</p>
