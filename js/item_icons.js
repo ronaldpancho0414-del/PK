@@ -37,27 +37,27 @@
 
     // Keyword-guided base hues so names feel visually faithful (Frost = icy blue, Cinder = ember orange, etc.)
     const KEYWORD_PALETTES = [
-        { re: /cinder|ember|flame|fire|blaze|inferno|pyre|furnace|hearth|sun|solar|noon|dawn|phoenix|crimson|blood|ruby|cinnabar|scarlet|vermilion|magma/, h: 14, s: 78, acc: 46 },
-        { re: /frost|ice|snow|glacier|winter|chilled|rime|cold|hail|blizzard|crystal|quartz/, h: 198, s: 74, acc: 174 },
-        { re: /thunder|lightning|storm|spark|tempest|bolt|arc|static|gale/, h: 214, s: 82, acc: 52 },
-        { re: /jade|emerald|verdant|moss|bamboo|pine|willow|herb|leaf|grass|green|forest|clover|spring|worldroot|worldtree|evergreen|wood|oak/, h: 144, s: 58, acc: 86 },
-        { re: /azure|river|stream|brook|spring|tide|ocean|sea|water|dew|rain|bluepool|mist|vapor|flood|wave/, h: 204, s: 68, acc: 168 },
-        { re: /shadow|void|abyss|eclipse|night|dusk|gloom|midnight|dark|obsidian|soot|umbral|stygian|nether|phantom|ghost|raven|crow/, h: 266, s: 52, acc: 318 },
-        { re: /moon|lunar|silver|star|astral|zenith|constellation|sky|heaven|celestial|empyrean|cloud/, h: 230, s: 58, acc: 48 },
-        { re: /gold|golden|amber|brass|honey|imperial|sovereign|royal|titan|crown|monarch|gilded|sunlit/, h: 42, s: 78, acc: 18 },
-        { re: /violet|purple|plum|amethyst|orchid|demonic|karma|karmic|cursed|forbidden|hex/, h: 286, s: 66, acc: 332 },
-        { re: /rose|sakura|lotus|petal|blossom|peach|coral|pink|silk/, h: 336, s: 62, acc: 44 },
-        { re: /bronze|copper|iron|steel|slate|stone|clay|earth|mountain|cliff|peak|rock|pebble|sand|canyon/, h: 28, s: 36, acc: 192 },
-        { re: /bone|skull|ivory|pale|bleached|ash|white|pearl|cicada|moth|hemp|reed/, h: 40, s: 22, acc: 176 }
+        { re: /cinder|ember|flame|fire|blaze|inferno|pyre|furnace|hearth|sun|solar|noon|dawn|phoenix|crimson|blood|ruby|cinnabar|scarlet|vermilion|magma|lava|volcan/, h: 14, s: 78, acc: 46 },
+        { re: /frost|ice|snow|glacier|winter|chilled|rime|cold|hail|blizzard|crystal|quartz|glacial|arctic/, h: 198, s: 74, acc: 174 },
+        { re: /thunder|lightning|storm|spark|tempest|bolt|arc|static|gale|volt|tempest/, h: 216, s: 82, acc: 52 },
+        { re: /jade|emerald|verdant|moss|bamboo|pine|willow|herb|leaf|grass|green|forest|clover|spring|worldroot|worldtree|evergreen|wood|oak|vine|cypress|fern|ginseng|lingzhi/, h: 144, s: 58, acc: 86 },
+        { re: /azure|river|stream|brook|tide|ocean|sea|water|dew|rain|bluepool|mist|vapor|flood|wave|cerulean|cobalt|lagoon/, h: 204, s: 68, acc: 168 },
+        { re: /shadow|void|abyss|eclipse|night|dusk|gloom|midnight|dark|obsidian|soot|umbral|stygian|nether|phantom|ghost|raven|crow|vesper|wraith|barrow/, h: 266, s: 54, acc: 318 },
+        { re: /moon|lunar|silver|star|astral|zenith|constellation|sky|heaven|celestial|empyrean|cloud|comet|nebula|cosmos/, h: 230, s: 60, acc: 48 },
+        { re: /gold|golden|amber|brass|honey|imperial|sovereign|royal|titan|crown|monarch|gilded|sunlit|auric|gilt/, h: 42, s: 78, acc: 18 },
+        { re: /violet|purple|plum|amethyst|orchid|demonic|karma|karmic|cursed|forbidden|hex|miasma|venom|toxic|blight/, h: 286, s: 66, acc: 332 },
+        { re: /rose|sakura|lotus|petal|blossom|peach|coral|pink|silk|peony|camellia/, h: 336, s: 64, acc: 44 },
+        { re: /bronze|copper|iron|steel|slate|stone|clay|earth|mountain|cliff|peak|rock|pebble|sand|canyon|granite|basalt|ochre/, h: 28, s: 38, acc: 192 },
+        { re: /bone|skull|ivory|pale|bleached|ash|white|pearl|cicada|moth|hemp|reed|chalk|alabaster|shell/, h: 40, s: 24, acc: 176 }
     ];
 
     const TIER_BOOST = {
-        common: { sat: -10, rimL: 66, coreL: 52, auraO: 0.14 },
-        uncommon: { sat: 0, rimL: 72, coreL: 56, auraO: 0.2 },
-        rare: { sat: 8, rimL: 76, coreL: 60, auraO: 0.26 },
-        epic: { sat: 14, rimL: 80, coreL: 62, auraO: 0.34 },
-        legendary: { sat: 18, rimL: 84, coreL: 66, auraO: 0.42 },
-        mythical: { sat: 22, rimL: 88, coreL: 68, auraO: 0.5 }
+        common: { sat: -8, rimL: 66, coreL: 52, auraO: 0.14 },
+        uncommon: { sat: 2, rimL: 72, coreL: 56, auraO: 0.2 },
+        rare: { sat: 9, rimL: 76, coreL: 60, auraO: 0.26 },
+        epic: { sat: 15, rimL: 80, coreL: 62, auraO: 0.34 },
+        legendary: { sat: 19, rimL: 84, coreL: 66, auraO: 0.42 },
+        mythical: { sat: 24, rimL: 88, coreL: 68, auraO: 0.5 }
     };
 
     function pickPalette(name, tier, rng) {
@@ -68,9 +68,9 @@
 
         for (const p of KEYWORD_PALETTES) {
             if (p.re.test(key)) {
-                baseH = p.h + (rng() * 28 - 14);
-                baseS = p.s + (rng() * 16 - 8);
-                accH = p.acc + (rng() * 32 - 16);
+                baseH = p.h + (rng() * 36 - 18);
+                baseS = p.s + (rng() * 18 - 9);
+                accH = p.acc + (rng() * 44 - 22);
                 break;
             }
         }
@@ -83,7 +83,7 @@
             bright: hsl(baseH, sat + 6, tb.coreL + 10 + (rng() * 8 - 4)),
             stroke: hsl(accH, Math.min(86, sat + 10), tb.rimL + (rng() * 8 - 4)),
             accent: hsl(accH, Math.min(94, sat + 16), 66 + (rng() * 12 - 6)),
-            gem: hsl((accH + 22 + rng() * 90) % 360, 82, 68),
+            gem: hsl((accH + 22 + rng() * 110) % 360, 82, 68),
             aura: hsl(accH, 80, 62, tb.auraO)
         };
     }
@@ -92,56 +92,74 @@
         const k = String(name || "").toLowerCase();
         if (/war fan/.test(k)) return "warfan";
         if (/\bfan\b/.test(k)) return "fan";
-        if (/hourglass/.test(k)) return "hourglass";
-        if (/abacus/.test(k)) return "abacus";
-        if (/umbrella|parasol/.test(k)) return "umbrella";
+        if (/hourglass|sandglass/.test(k)) return "hourglass";
+        if (/abacus|tally/.test(k)) return "abacus";
+        if (/umbrella|parasol|canopy/.test(k)) return "umbrella";
         if (/blindfold|visor/.test(k)) return "blindfold";
-        if (/mask|faceplate/.test(k)) return "mask";
+        if (/mask|faceplate|visage/.test(k)) return "mask";
         if (/lantern|lamp/.test(k)) return "lantern";
         if (/candle|wick|taper/.test(k)) return "candle";
-        if (/censer|burner|brazier|cauldron|furnace|tripod/.test(k)) return "censer";
-        if (/incense|joss/.test(k)) return "incense";
+        if (/cauldron|tripod|alembic/.test(k)) return "cauldron";
+        if (/censer|burner|brazier|furnace/.test(k)) return "censer";
+        if (/incense|joss|stick/.test(k)) return "incense";
         if (/keyring|lockpick|\bkey\b/.test(k)) return "key";
         if (/dice|die\b/.test(k)) return "dice";
         if (/scales|balance/.test(k)) return "scales";
         if (/kunai|dart|needle|pin\b|hairpin|bodkin/.test(k)) return "hairpin";
+        if (/shears|scissors/.test(k)) return "shears";
         if (/whistle/.test(k)) return "whistle";
         if (/flute|pipe|clarinet|xiao/.test(k)) return "flute";
         if (/zither|guqin|lute|harp|pipa/.test(k)) return "zither";
         if (/bell|chime|gong/.test(k)) return "bell";
         if (/drum|tambour/.test(k)) return "drum";
+        if (/horn|conch/.test(k)) return "horn";
         if (/compass|astrolabe|dial|sundial|lodestone/.test(k)) return "compass";
         if (/mirror|glass/.test(k)) return "mirror";
         if (/gourd|calabash|flask|bottle/.test(k)) return "gourd";
-        if (/vial|elixir|potion|dew|serum|tonic/.test(k)) return "vial";
+        if (/vial|elixir|potion|dew|serum|tonic|phial/.test(k)) return "vial";
         if (/cup|chalice|goblet|bowl|teapot|kettle|mug|tea/.test(k)) return "chalice";
-        if (/rosary|mala|necklace|prayer beads/.test(k)) return "rosary";
+        if (/pagoda|tower|pavilion|spire/.test(k)) return "pagoda";
+        if (/stele|monolith|monument|pillar|totem|obelisk/.test(k)) return "stele";
+        if (/rosary|mala|prayer beads/.test(k)) return "rosary";
+        if (/necklace|torc|collar|choker/.test(k)) return "necklace";
+        if (/pendant|brooch|locket|bi-disc/.test(k)) return "pendant";
         if (/signet|ring|band|circlet|bangle|bracelet|anklet|hoop/.test(k)) return "ring";
+        if (/helm|helmet|hood|cowl/.test(k)) return "helmet";
         if (/crown|tiara|diadem|coronet|crest|hat|conical|cap/.test(k)) return "crown";
-        if (/sword|blade|saber|sabre|edge|cleaver|scimitar|katana|greatsword|rapier/.test(k)) return "sword";
-        if (/dagger|knife|fang|dirk|stiletto|talon|claw/.test(k)) return "dagger";
+        if (/scythe|sickle|crescent/.test(k)) return "scythe";
+        if (/axe|hatchet|cleaver|tomahawk/.test(k)) return "axe";
+        if (/hammer|mallet|maul|mace|club/.test(k)) return "hammer";
+        if (/whip|chain|flail|lash/.test(k)) return "whip";
+        if (/hook|anchor|claw/.test(k)) return "hook";
+        if (/sword|blade|saber|sabre|edge|scimitar|katana|greatsword|rapier/.test(k)) return "sword";
+        if (/dagger|knife|fang|dirk|stiletto|talon/.test(k)) return "dagger";
         if (/spear|lance|halberd|glaive|trident|pike|staff|rod|scepter|cane/.test(k)) return "polearm";
         if (/bow|crossbow|arrow|quiver/.test(k)) return "bow";
         if (/brush|quill|pen|stylus/.test(k)) return "brush";
-        if (/scroll|slip|manual|sutra|codex|canon|tome|book|tablet|decree|scripture|ledger|grimoire|almanac|chronicle/.test(k)) return "scroll";
+        if (/spindle|shuttle/.test(k)) return "spindle";
+        if (/scroll|slip|manual|sutra|codex|canon|tome|book|tablet|decree|scripture|ledger|grimoire|almanac|chronicle|folio/.test(k)) return "scroll";
         if (/seal|stamp|token|medallion|emblem|badge|sigil|plaque/.test(k)) return "seal";
-        if (/coin|ingot|tael|copper|piece/.test(k)) return "coin";
+        if (/ingot|sycee|tael|bar\b/.test(k)) return "ingot";
+        if (/coin|copper|piece|jade-disc/.test(k)) return "coin";
         if (/cloak|mantle|cape|shawl|scarf|robe|tunic|vest|jacket|garment|coat|wrap/.test(k)) return "robe";
         if (/sash|belt|buckle|ribbon|cord|knot|girdle/.test(k)) return "sash";
         if (/boot|sandal|shoe|greave|slipper/.test(k)) return "boot";
         if (/bracer|gauntlet|glove|knuckle|wrist|fist|pauldron|armor|plate|buckler|shield|aegis/.test(k)) return "shield";
         if (/feather|plume|wing|down/.test(k)) return "feather";
-        if (/lotus|blossom|flower|petal|orchid|plum|chrysanthemum|peony/.test(k)) return "lotus";
-        if (/leaf|branch|twig|root|seed|bamboo|vine|moss|herb|pill|mushroom|ginseng|lingzhi/.test(k)) return "botanical";
-        if (/bead|pearl|orb|core|heart|eye|stone|pebble|gem|crystal|shard|fragment|relic|shell|husk|amber|bone|skull|horn|tooth|scale/.test(k)) return "orb";
-        if (/talisman|charm|amulet|pendant|brooch|chime|knot|totem|idol|banner|flag|gate|shrine|hearth/.test(k)) return "talisman";
+        if (/lotus|blossom|flower|petal|orchid|plum|chrysanthemum|peony|camellia/.test(k)) return "lotus";
+        if (/leaf|branch|twig|root|seed|bamboo|vine|moss|herb|pill|mushroom|ginseng|lingzhi|clover|fern/.test(k)) return "botanical";
+        if (/skull|cranium|bone|vertebra/.test(k)) return "skull";
+        if (/crystal|quartz|prism|shard|fragment/.test(k)) return "crystal";
+        if (/chess|go stone|tile|pawn/.test(k)) return "chess";
+        if (/bead|pearl|orb|core|heart|eye|stone|pebble|gem|relic|shell|husk|amber|tooth|scale/.test(k)) return "orb";
+        if (/talisman|charm|amulet|banner|flag|gate|shrine|hearth/.test(k)) return "talisman";
         return "orb";
     }
 
-    // Center inlay motif rendered inside/over items for unmistakable uniqueness
+    // Center inlay motif rendered inside/over items for unmistakable uniqueness (16 variants)
     function buildMotif(rng, p, cx, cy, size, v) {
         const s = size;
-        switch (v % 10) {
+        switch (v % 16) {
             case 0: // Diamond star
                 return `<polygon points="${cx},${cy - s} ${cx + s * 0.65},${cy} ${cx},${cy + s} ${cx - s * 0.65},${cy}" fill="${p.gem}" stroke="#fff" stroke-width="0.9" stroke-opacity="0.7"/>`;
             case 1: // Crescent
@@ -160,28 +178,53 @@
                 return `<circle cx="${cx}" cy="${cy - s * 0.45}" r="${s * 0.32}" fill="${p.gem}"/><circle cx="${cx - s * 0.5}" cy="${cy + s * 0.4}" r="${s * 0.28}" fill="${p.accent}"/><circle cx="${cx + s * 0.5}" cy="${cy + s * 0.4}" r="${s * 0.28}" fill="${p.accent}"/>`;
             case 8: // Flame tear
                 return `<path d="M${cx} ${cy - s * 1.1} C${cx + s * 0.9} ${cy - s * 0.1} ${cx + s * 0.65} ${cy + s} ${cx} ${cy + s} C${cx - s * 0.65} ${cy + s} ${cx - s * 0.9} ${cy - s * 0.1} ${cx} ${cy - s * 1.1} Z" fill="${p.gem}"/>`;
+            case 9: // Spiral swirl
+                return `<path d="M${cx} ${cy} C${cx + s * 0.4} ${cy - s * 0.5} ${cx + s * 0.9} ${cy + s * 0.3} ${cx} ${cy + s * 0.8} C${cx - s * 0.9} ${cy + s * 0.5} ${cx - s * 0.8} ${cy - s * 0.8} ${cx + s * 0.5} ${cy - s * 0.9}" fill="none" stroke="${p.accent}" stroke-width="1.4" stroke-linecap="round"/>`;
+            case 10: // Bagua trigram bars
+                return `<path d="M${cx - s * 0.7} ${cy - s * 0.5} H${cx + s * 0.7} M${cx - s * 0.7} ${cy} H${cx - s * 0.15} M${cx + s * 0.15} ${cy} H${cx + s * 0.7} M${cx - s * 0.7} ${cy + s * 0.5} H${cx + s * 0.7}" fill="none" stroke="${p.accent}" stroke-width="1.35" stroke-linecap="round"/>`;
+            case 11: // Twin triangles hourglass
+                return `<polygon points="${cx - s * 0.7},${cy - s * 0.75} ${cx + s * 0.7},${cy - s * 0.75} ${cx},${cy}" fill="${p.gem}"/><polygon points="${cx - s * 0.7},${cy + s * 0.75} ${cx + s * 0.7},${cy + s * 0.75} ${cx},${cy}" fill="${p.accent}"/>`;
+            case 12: // Lightning glyph
+                return `<polyline points="${cx + s * 0.3},${cy - s * 0.95} ${cx - s * 0.35},${cy} ${cx + s * 0.25},${cy + s * 0.05} ${cx - s * 0.3},${cy + s * 0.95}" fill="none" stroke="${p.gem}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+            case 13: // Petal quatrefoil
+                return `<circle cx="${cx}" cy="${cy - s * 0.45}" r="${s * 0.38}" fill="${p.accent}"/><circle cx="${cx}" cy="${cy + s * 0.45}" r="${s * 0.38}" fill="${p.accent}"/><circle cx="${cx - s * 0.45}" cy="${cy}" r="${s * 0.38}" fill="${p.gem}"/><circle cx="${cx + s * 0.45}" cy="${cy}" r="${s * 0.38}" fill="${p.gem}"/>`;
+            case 14: // Crossed swords micro-sigil
+                return `<path d="M${cx - s * 0.7} ${cy - s * 0.7} L${cx + s * 0.7} ${cy + s * 0.7} M${cx + s * 0.7} ${cy - s * 0.7} L${cx - s * 0.7} ${cy + s * 0.7}" stroke="${p.accent}" stroke-width="1.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${s * 0.28}" fill="${p.gem}"/>`;
             default: // Concentric dot
                 return `<circle cx="${cx}" cy="${cy}" r="${s * 0.78}" fill="${p.gem}"/><circle cx="${cx - s * 0.22}" cy="${cy - s * 0.24}" r="${s * 0.26}" fill="#fff" opacity="0.78"/>`;
         }
     }
 
-    // Subtle background/orbital filigree that guarantees uniqueness across items
+    // Subtle background/orbital filigree that guarantees distinct silhouettes across items (12 styles)
     function buildAuraAndFrame(rng, p, tierKey, hash) {
         const parts = [];
-        const auraStyle = hash % 6;
+        const auraStyle = hash % 12;
         const rOuter = 17 + (hash % 4);
         if (auraStyle === 0) {
             parts.push(`<circle cx="24" cy="24" r="${rOuter}" fill="${p.aura}"/>`);
         } else if (auraStyle === 1) {
-            parts.push(`<circle cx="24" cy="24" r="${rOuter}" fill="none" stroke="${p.stroke}" stroke-width="0.9" stroke-dasharray="${2 + (hash % 4)} ${3 + ((hash >> 3) % 4)}" opacity="0.45"/>`);
+            parts.push(`<circle cx="24" cy="24" r="${rOuter}" fill="none" stroke="${p.stroke}" stroke-width="0.9" stroke-dasharray="${2 + (hash % 4)} ${3 + ((hash >> 3) % 4)}" opacity="0.48"/>`);
         } else if (auraStyle === 2) {
-            parts.push(`<polygon points="24,${24 - rOuter} ${24 + rOuter},24 24,${24 + rOuter} ${24 - rOuter},24" fill="${p.aura}" stroke="${p.stroke}" stroke-width="0.7" stroke-opacity="0.32"/>`);
+            parts.push(`<polygon points="24,${24 - rOuter} ${24 + rOuter},24 24,${24 + rOuter} ${24 - rOuter},24" fill="${p.aura}" stroke="${p.stroke}" stroke-width="0.75" stroke-opacity="0.34"/>`);
         } else if (auraStyle === 3) {
-            parts.push(`<rect x="${24 - rOuter + 2}" y="${24 - rOuter + 2}" width="${(rOuter - 2) * 2}" height="${(rOuter - 2) * 2}" rx="${4 + (hash % 7)}" fill="${p.aura}" stroke="${p.stroke}" stroke-width="0.7" stroke-opacity="0.28"/>`);
+            parts.push(`<rect x="${24 - rOuter + 2}" y="${24 - rOuter + 2}" width="${(rOuter - 2) * 2}" height="${(rOuter - 2) * 2}" rx="${4 + (hash % 7)}" fill="${p.aura}" stroke="${p.stroke}" stroke-width="0.75" stroke-opacity="0.3"/>`);
         } else if (auraStyle === 4) {
             parts.push(`<circle cx="24" cy="24" r="${rOuter - 1}" fill="${p.aura}"/><path d="M${24 - rOuter} 24 A${rOuter} ${rOuter} 0 0 1 24 ${24 - rOuter}" fill="none" stroke="${p.accent}" stroke-width="1.2" opacity="0.55"/>`);
+        } else if (auraStyle === 5) {
+            parts.push(`<ellipse cx="24" cy="24" rx="${rOuter}" ry="${rOuter - 3}" transform="rotate(${(hash % 18) * 10 - 90} 24 24)" fill="none" stroke="${p.accent}" stroke-width="0.95" opacity="0.4"/>`);
+        } else if (auraStyle === 6) {
+            const h2 = Math.round(rOuter * 0.86);
+            parts.push(`<polygon points="24,${24 - rOuter} ${24 + h2},${24 - rOuter * 0.5} ${24 + h2},${24 + rOuter * 0.5} 24,${24 + rOuter} ${24 - h2},${24 + rOuter * 0.5} ${24 - h2},${24 - rOuter * 0.5}" fill="${p.aura}" stroke="${p.stroke}" stroke-width="0.7" stroke-opacity="0.34"/>`);
+        } else if (auraStyle === 7) {
+            parts.push(`<circle cx="24" cy="24" r="${rOuter}" fill="${p.aura}"/><path d="M8 14 L8 8 L14 8 M34 8 L40 8 L40 14 M8 34 L8 40 L14 40 M34 40 L40 40 L40 34" fill="none" stroke="${p.stroke}" stroke-width="1" opacity="0.42"/>`);
+        } else if (auraStyle === 8) {
+            parts.push(`<ellipse cx="24" cy="24" rx="${rOuter}" ry="${rOuter - 6}" transform="rotate(35 24 24)" fill="none" stroke="${p.stroke}" stroke-width="0.8" opacity="0.36"/><ellipse cx="24" cy="24" rx="${rOuter}" ry="${rOuter - 6}" transform="rotate(-35 24 24)" fill="none" stroke="${p.accent}" stroke-width="0.8" opacity="0.36"/>`);
+        } else if (auraStyle === 9) {
+            parts.push(`<circle cx="24" cy="24" r="${rOuter - 2}" fill="${p.aura}"/><circle cx="24" cy="24" r="${rOuter}" fill="none" stroke="${p.accent}" stroke-width="0.8" stroke-dasharray="1 3.5" opacity="0.55"/>`);
+        } else if (auraStyle === 10) {
+            parts.push(`<path d="M24 5 L28 17 L41 24 L28 31 L24 43 L20 31 L7 24 L20 17 Z" fill="${p.aura}" opacity="0.75"/>`);
         } else {
-            parts.push(`<ellipse cx="24" cy="24" rx="${rOuter}" ry="${rOuter - 3}" transform="rotate(${(hash % 18) * 10 - 90} 24 24)" fill="none" stroke="${p.accent}" stroke-width="0.9" opacity="0.38"/>`);
+            parts.push(`<circle cx="24" cy="24" r="${rOuter - 1}" fill="${p.aura}"/><path d="M${24 - rOuter} 24 A${rOuter} ${rOuter} 0 0 0 ${24 + rOuter} 24" fill="none" stroke="${p.gem}" stroke-width="1.1" opacity="0.45"/>`);
         }
 
         // Per-item micro spark coordinates (encodes unique signature visually too)
@@ -214,6 +257,12 @@
                 const extra = v % 2 === 0 ? `<circle cx="14" cy="20" r="2" fill="${p.accent}"/><circle cx="34" cy="20" r="2" fill="${p.accent}"/>` : `<path d="M16 ${cy + 8} Q24 ${cy + 13} 32 ${cy + 8}" fill="none" stroke="${p.accent}" stroke-width="1.4"/>`;
                 return `<ellipse cx="24" cy="${cy}" rx="${11 + (v % 2)}" ry="${10 + (v % 3)}" fill="none" stroke="${p.stroke}" stroke-width="${bandW}"/><ellipse cx="24" cy="${cy}" rx="${8.2 + (v % 2)}" ry="${7.2 + (v % 2)}" fill="none" stroke="${p.dark}" stroke-width="1.4"/>${top}${extra}${m(24, 14, 2.8)}`;
             }
+            case "pendant": {
+                return `<line x1="24" y1="5" x2="24" y2="12" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="24" cy="13" r="3" fill="none" stroke="${p.accent}" stroke-width="1.5"/>${v % 2 === 0 ? `<path d="M24 15 L35 28 L24 41 L13 28 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.9"/>` : `<circle cx="24" cy="27" r="12" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="${p.bg}" stroke="${p.accent}" stroke-width="1.3"/>`}<line x1="24" y1="40" x2="24" y2="45" stroke="${p.accent}" stroke-width="2" stroke-linecap="round"/>${m(24, 27, 3.6)}`;
+            }
+            case "necklace": {
+                return `<path d="M10 15 Q24 38 38 15" fill="none" stroke="${p.stroke}" stroke-width="2.6" stroke-linecap="round"/><path d="M13 18 Q24 33 35 18" fill="none" stroke="${p.accent}" stroke-width="1.3"/><polygon points="24,27 29,34 24,41 19,34" fill="${p.gem}" stroke="${p.stroke}" stroke-width="1.5"/><circle cx="15" cy="24" r="2.2" fill="${p.bright}"/><circle cx="33" cy="24" r="2.2" fill="${p.bright}"/>${m(24, 34, 2.4)}`;
+            }
             case "sword": {
                 const len = 6 + (v % 4);
                 const w = 3.2 + (v % 3) * 0.9;
@@ -223,6 +272,21 @@
             case "dagger": {
                 const curve = v % 2 === 0 ? 5 : -5;
                 return `<g transform="rotate(${tilt} 24 24)"><path d="M36 9 Q${26 + curve} 20 19 29 L15 24 Q24 14 36 9 Z" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.7" stroke-linejoin="round"/><rect x="13" y="25" width="9" height="3.4" rx="1.4" transform="rotate(-45 17 27)" fill="${p.accent}"/><line x1="15" y1="29" x2="9" y2="36" stroke="${p.dark}" stroke-width="4" stroke-linecap="round"/><circle cx="9" cy="37" r="2.6" fill="${p.gem}" stroke="${p.stroke}" stroke-width="1.2"/></g>`;
+            }
+            case "axe": {
+                return `<g transform="rotate(${-20 + tilt} 24 24)"><line x1="20" y1="7" x2="20" y2="41" stroke="${p.dark}" stroke-width="3.6" stroke-linecap="round"/><path d="M21 11 C34 10 40 16 38 25 C31 23 26 23 21 24 Z" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.7" stroke-linejoin="round"/><path d="M33 13 C36 17 36 21 34 24" fill="none" stroke="${p.accent}" stroke-width="1.3"/>${m(29, 18, 2.8)}<circle cx="20" cy="41" r="2.4" fill="${p.gem}"/></g>`;
+            }
+            case "hammer": {
+                return `<g transform="rotate(${-30 + tilt} 24 24)"><line x1="24" y1="18" x2="24" y2="42" stroke="${p.dark}" stroke-width="3.6" stroke-linecap="round"/><rect x="11" y="9" width="26" height="12" rx="3" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.9"/><line x1="15" y1="9" x2="15" y2="21" stroke="${p.accent}" stroke-width="1.4"/><line x1="33" y1="9" x2="33" y2="21" stroke="${p.accent}" stroke-width="1.4"/>${m(24, 15, 3.2)}</g>`;
+            }
+            case "scythe": {
+                return `<g transform="rotate(${tilt} 24 24)"><path d="M26 11 L16 42" stroke="${p.dark}" stroke-width="3.4" stroke-linecap="round"/><path d="M26 11 C36 8 42 15 39 24 C34 18 29 17 23 19 Z" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.7" stroke-linejoin="round"/><path d="M25 11 C17 7 9 12 8 19" fill="none" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/>${m(31, 15, 2.4)}</g>`;
+            }
+            case "whip": {
+                return `<path d="M12 39 L17 31" stroke="${p.stroke}" stroke-width="3.4" stroke-linecap="round"/><path d="M17 31 C28 34 36 25 27 19 C19 14 27 7 37 11" fill="none" stroke="${p.mid}" stroke-width="2.6" stroke-linecap="round"/><path d="M17 31 C28 34 36 25 27 19 C19 14 27 7 37 11" fill="none" stroke="${p.stroke}" stroke-width="1.1" stroke-dasharray="2.5 3.5"/><circle cx="37" cy="11" r="2.8" fill="${p.gem}"/>`;
+            }
+            case "hook": {
+                return `<g transform="rotate(${tilt} 24 24)"><path d="M16 39 V17 C16 9 30 8 31 16 C31 20 26 22 23 20" fill="none" stroke="${p.stroke}" stroke-width="2.8" stroke-linecap="round"/><path d="M16 32 H23 C26 32 28 35 26 38" fill="none" stroke="${p.accent}" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="39" r="3" fill="${p.gem}"/></g>`;
             }
             case "polearm": {
                 return `<g transform="rotate(${-24 + tilt} 24 24)"><line x1="24" y1="12" x2="24" y2="42" stroke="${p.dark}" stroke-width="3.2" stroke-linecap="round"/><line x1="24" y1="12" x2="24" y2="42" stroke="${p.stroke}" stroke-width="1.1" stroke-dasharray="6 4"/><path d="M24 5 L30 16 L24 20 L18 16 Z" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.5"/>${v % 2 === 0 ? `<path d="M18 16 Q12 18 15 25 Q20 22 24 20" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.2"/>` : `<circle cx="24" cy="14" r="3" fill="${p.gem}"/>`}</g>`;
@@ -242,6 +306,9 @@
             case "candle": {
                 return `<ellipse cx="24" cy="39" rx="13" ry="3.8" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.6"/><rect x="18" y="21" width="12" height="17" rx="2" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.5"/><path d="M24 7 C29 14 28 20 24 21 C20 20 19 14 24 7 Z" fill="${p.accent}" stroke="#fff" stroke-width="0.9"/><circle cx="24" cy="16" r="2.3" fill="#fff"/>`;
             }
+            case "cauldron": {
+                return `<path d="M12 20 C11 31 16 36 24 36 C32 36 37 31 36 20 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2"/><ellipse cx="24" cy="20" rx="12" ry="3.5" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.5"/><path d="M15 34 L12 42 M33 34 L36 42 M24 36 V42" stroke="${p.stroke}" stroke-width="2.4" stroke-linecap="round"/><path d="M19 14 C17 9 23 8 22 4 M29 14 C27 9 32 8 30 5" fill="none" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>${m(24, 28, 3.4)}`;
+            }
             case "censer": {
                 return `<ellipse cx="24" cy="25" rx="13" ry="7.5" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.9"/><path d="M14 30 L11 40 M34 30 L37 40 M24 32 V41" stroke="${p.stroke}" stroke-width="2.4" stroke-linecap="round"/><path d="M19 18 C16 12 24 11 22 6 M29 18 C26 12 32 11 30 7" fill="none" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="24" cy="22" rx="7" ry="2.6" fill="${p.gem}"/>`;
             }
@@ -257,14 +324,29 @@
             case "chalice": {
                 return `<path d="M12 14 H36 C36 27 30 31 24 31 C18 31 12 27 12 14 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.9"/><ellipse cx="24" cy="14" rx="12" ry="3.6" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.5"/><rect x="21.5" y="30" width="5" height="8" fill="${p.stroke}"/><ellipse cx="24" cy="39" rx="9" ry="3" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.4"/>${m(24, 22, 3.1)}`;
             }
+            case "pagoda": {
+                return `<line x1="24" y1="5" x2="24" y2="10" stroke="${p.accent}" stroke-width="2"/><polygon points="24,8 34,15 14,15" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.5"/><rect x="17" y="15" width="14" height="6" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.3"/><polygon points="24,18 37,25 11,25" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.5"/><rect x="15" y="25" width="18" height="7" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.3"/><polygon points="24,29 40,36 8,36" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.6"/><rect x="13" y="36" width="22" height="5" rx="1" fill="${p.stroke}"/>${m(24, 29, 2.2)}`;
+            }
+            case "stele": {
+                return `<path d="M14 13 Q24 6 34 13 V39 H14 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="38" width="28" height="4" rx="1.2" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.4"/>${m(24, 24, 4.4)}`;
+            }
             case "scroll": {
                 return `<g transform="rotate(${-14 + tilt} 24 24)"><rect x="11" y="13" width="26" height="22" rx="2" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.8"/><rect x="8" y="10" width="5" height="28" rx="2.2" fill="${p.stroke}"/><rect x="35" y="10" width="5" height="28" rx="2.2" fill="${p.stroke}"/><line x1="16" y1="19" x2="32" y2="19" stroke="${p.bg}" stroke-width="1.4" opacity="0.6"/><line x1="16" y1="24" x2="32" y2="24" stroke="${p.bg}" stroke-width="1.4" opacity="0.6"/><line x1="16" y1="29" x2="26" y2="29" stroke="${p.bg}" stroke-width="1.4" opacity="0.6"/>${m(29, 28, 2.8)}</g>`;
             }
             case "brush": {
                 return `<g transform="rotate(${-38 + tilt} 24 24)"><rect x="22" y="14" width="4" height="26" rx="1.6" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.4"/><rect x="20.5" y="12" width="7" height="4" rx="1" fill="${p.accent}"/><path d="M24 3 C29 8 28 13 24 13 C20 13 19 8 24 3 Z" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.2"/></g><path d="M12 40 Q22 36 33 41" fill="none" stroke="${p.accent}" stroke-width="2.2" stroke-linecap="round"/>`;
             }
+            case "spindle": {
+                return `<g transform="rotate(${28 + tilt} 24 24)"><path d="M24 5 L29 24 L24 43 L19 24 Z" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.7"/><circle cx="24" cy="24" r="5" fill="${p.dark}" stroke="${p.accent}" stroke-width="1.4"/>${m(24, 24, 2.6)}</g>`;
+            }
+            case "shears": {
+                return `<path d="M14 11 L32 31 M34 11 L16 31" stroke="${p.bright}" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="35" r="5" fill="none" stroke="${p.stroke}" stroke-width="2.2"/><circle cx="33" cy="35" r="5" fill="none" stroke="${p.stroke}" stroke-width="2.2"/><circle cx="24" cy="22" r="2.2" fill="${p.gem}"/>`;
+            }
             case "seal": {
                 return `<rect x="12" y="12" width="24" height="24" rx="${v % 2 === 0 ? 4 : 11}" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2.2"/><rect x="16" y="16" width="16" height="16" rx="${v % 2 === 0 ? 2 : 7}" fill="none" stroke="${p.accent}" stroke-width="1.3"/>${m(24, 24, 5.2)}`;
+            }
+            case "ingot": {
+                return `<path d="M8 22 Q16 28 24 22 Q32 28 40 22 L36 35 Q24 40 12 35 Z" fill="${p.mid}" stroke="${p.stroke}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="24" cy="20" rx="9" ry="5.5" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.6"/>${m(24, 20, 2.8)}`;
             }
             case "coin": {
                 return `<circle cx="24" cy="24" r="14" fill="${p.mid}" stroke="${p.stroke}" stroke-width="2.4"/><circle cx="24" cy="24" r="10.5" fill="none" stroke="${p.accent}" stroke-width="1.1"/><rect x="20" y="20" width="8" height="8" rx="1" fill="${p.bg}" stroke="${p.stroke}" stroke-width="1.6"/>`;
@@ -280,6 +362,9 @@
             }
             case "shield": {
                 return `<path d="M24 7 L38 12 V25 C38 34 31 40 24 42 C17 40 10 34 10 25 V12 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M24 11 L34 15 V25 C34 31 29 36 24 38 C19 36 14 31 14 25 V15 Z" fill="${p.mid}" opacity="0.55"/>${m(24, 24, 5.2)}`;
+            }
+            case "helmet": {
+                return `<path d="M11 26 C11 13 37 13 37 26 L40 35 L32 34 L30 28 H18 L16 34 L8 35 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M24 7 Q31 9 28 15 H20 Q17 9 24 7 Z" fill="${p.accent}"/><line x1="24" y1="15" x2="24" y2="28" stroke="${p.stroke}" stroke-width="1.6"/>${m(24, 22, 3)}`;
             }
             case "crown": {
                 return `<path d="M9 34 L7 17 L16 23 L24 9 L32 23 L41 17 L39 34 Z" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="9" y="34" width="30" height="5" rx="2" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.5"/>${m(24, 23, 4)}<circle cx="15" cy="28" r="2" fill="${p.accent}"/><circle cx="33" cy="28" r="2" fill="${p.accent}"/>`;
@@ -311,6 +396,9 @@
             case "drum": {
                 return `<ellipse cx="24" cy="24" rx="14" ry="12" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2.2"/><ellipse cx="24" cy="24" rx="10" ry="8.5" fill="${p.mid}" stroke="${p.accent}" stroke-width="1.2"/>${m(24, 24, 4.4)}`;
             }
+            case "horn": {
+                return `<path d="M10 34 C14 20 23 11 38 9 C36 22 28 32 14 38 Z" fill="${p.mid}" stroke="${p.stroke}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="12" cy="36" rx="4" ry="2.5" transform="rotate(-35 12 36)" fill="${p.dark}" stroke="${p.accent}" stroke-width="1.4"/><path d="M22 22 Q27 25 31 20" fill="none" stroke="${p.accent}" stroke-width="1.5"/>`;
+            }
             case "flute": {
                 return `<g transform="rotate(${tilt} 24 24)"><path d="M9 35 L36 8 L40 12 L13 39 Z" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="20" cy="28" r="1.6" fill="${p.bg}"/><circle cx="24" cy="24" r="1.6" fill="${p.bg}"/><circle cx="28" cy="20" r="1.6" fill="${p.bg}"/><path d="M11 37 C9 41 13 43 16 40" fill="none" stroke="${p.accent}" stroke-width="2" stroke-linecap="round"/></g>`;
             }
@@ -341,6 +429,15 @@
             case "botanical": {
                 return `<path d="M24 40 C24 26 24 14 24 9" fill="none" stroke="${p.stroke}" stroke-width="2.1" stroke-linecap="round"/><path d="M24 28 C14 27 11 19 13 13 C20 14 24 20 24 28 Z" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.5"/><path d="M24 22 C34 21 37 14 35 8 C28 9 24 15 24 22 Z" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.5"/><circle cx="24" cy="9" r="3.4" fill="${p.gem}"/>`;
             }
+            case "skull": {
+                return `<path d="M12 22 C12 12 36 12 36 22 C36 28 32 31 30 33 V39 H18 V33 C16 31 12 28 12 22 Z" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.9"/><circle cx="19" cy="23" r="3" fill="${p.bg}"/><circle cx="29" cy="23" r="3" fill="${p.bg}"/><line x1="21" y1="35" x2="21" y2="39" stroke="${p.bg}" stroke-width="1.3"/><line x1="24" y1="35" x2="24" y2="39" stroke="${p.bg}" stroke-width="1.3"/><line x1="27" y1="35" x2="27" y2="39" stroke="${p.bg}" stroke-width="1.3"/>${m(24, 16, 2.5)}`;
+            }
+            case "crystal": {
+                return `<polygon points="24,6 32,16 30,38 24,42 18,38 16,16" fill="${p.mid}" stroke="${p.stroke}" stroke-width="1.9"/><polygon points="15,18 19,24 17,37 11,32" fill="${p.dark}" stroke="${p.stroke}" stroke-width="1.4"/><polygon points="33,18 37,32 31,37 29,24" fill="${p.bright}" stroke="${p.stroke}" stroke-width="1.4"/>${m(24, 24, 3.6)}`;
+            }
+            case "chess": {
+                return `<ellipse cx="24" cy="27" rx="13" ry="8" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2"/><ellipse cx="24" cy="21" rx="13" ry="8" fill="${p.mid}" stroke="${p.stroke}" stroke-width="2"/>${m(24, 21, 4)}`;
+            }
             case "rosary": {
                 const pts = [[24,11],[33,14],[37,22],[33,30],[24,34],[15,30],[11,22],[15,14]];
                 const beads = pts.map(([bx, by], i) => `<circle cx="${bx}" cy="${by}" r="${i === 4 ? 4.1 : 3}" fill="${i % 2 === 0 ? p.mid : p.dark}" stroke="${p.stroke}" stroke-width="1.4"/>`).join("");
@@ -349,7 +446,7 @@
             case "talisman": {
                 return `<rect x="14" y="9" width="20" height="30" rx="3" fill="${p.mid}" stroke="${p.stroke}" stroke-width="2"/><line x1="24" y1="4" x2="24" y2="9" stroke="${p.stroke}" stroke-width="2"/><rect x="17.5" y="13" width="13" height="22" rx="1.5" fill="none" stroke="${p.accent}" stroke-width="1.1"/>${m(24, 24, 4.6)}`;
             }
-            default: { // orb / core / pearl / crystal / stone / relic
+            default: { // orb / core / pearl / stone / relic
                 const r = 11 + (v % 3);
                 return v % 3 === 0
                     ? `<polygon points="24,7 36,16 33,36 24,41 15,36 12,16" fill="${p.dark}" stroke="${p.stroke}" stroke-width="2"/><polygon points="24,11 32,18 24,37 16,18" fill="${p.mid}" opacity="0.8"/>${m(24, 24, 4.6)}`
@@ -379,7 +476,7 @@
         const sigR = (0.7 + ((hash >>> 16) % 7) * 0.1).toFixed(2);
         const sigId = (hash & 0xffff).toString(16);
 
-        const svg = `<svg viewBox="0 0 48 48" class="relic-svg" data-icon-sig="${sigId}" aria-hidden="true">${bg}${body}<circle cx="${sigX}" cy="${sigY}" r="${sigR}" fill="${p.stroke}" opacity="0.45"/></svg>`;
+        const svg = `<svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" class="relic-svg" data-icon-sig="${sigId}" aria-hidden="true">${bg}${body}<circle cx="${sigX}" cy="${sigY}" r="${sigR}" fill="${p.stroke}" opacity="0.45"/></svg>`;
         SVG_CACHE.set(key, svg);
         return svg;
     }

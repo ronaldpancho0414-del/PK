@@ -682,6 +682,132 @@
         },
     }
 
+    const EVENT_MODES = new Set(["dark-merchant", "trickster", "senior"])
+
+    // Event-specific ambience themes played automatically when encountering each cultivator
+    const EVENT_THEMES = {
+        "dark-merchant": {
+            nowPlaying: "Dark Merchant: Ledger of Souls",
+            bpm: 56, beats: 4, filterHz: 3200, dry: 0.60, wet: 0.50,
+            ambience: { type: "souls", gain: 0.048 },
+            padLevel: 0.085, padCutoff: 410,
+            chords: [
+                [NOTE.D2, NOTE.F2, NOTE.Gs2],
+                [NOTE.Cs2, NOTE.E2, NOTE.G2],
+                [NOTE.D2, NOTE.Gs2, NOTE.C3],
+                [NOTE.C2, NOTE.Ds2, NOTE.Gs2],
+            ],
+            bowlBars: { 0: NOTE.D3, 2: NOTE.Gs2 },
+            thunderBars: [1, 3],
+            soulGrowls: [
+                [[0.15, 62, 3.1, 0.145, -0.26], [2.2, 54, 2.3, 0.11, 0.24]],
+                [[0.4, 74, 2.7, 0.13, 0.28], [2.6, 58, 2.4, 0.12, -0.18]],
+                [[0.1, 56, 3.3, 0.15, 0.18], [1.9, 68, 2.5, 0.12, -0.3]],
+                [[0.35, 70, 2.8, 0.135, -0.24], [2.15, 52, 2.9, 0.14, 0.22]],
+            ],
+            koto: [
+                [n(0, NOTE.D4, 2.1, 0.72), n(1.5, NOTE.F4, 1.8, 0.64), n(3, NOTE.Gs4, 2.2, 0.66)],
+                [n(0.5, NOTE.G4, 1.9, 0.65), n(2.25, NOTE.E4, 2.0, 0.60), n(3.25, NOTE.Cs4, 1.8, 0.58)],
+                [n(0, NOTE.D3, 2.2, 0.70), n(1.25, NOTE.Gs3, 2.0, 0.62), n(2.75, NOTE.C4, 2.0, 0.64)],
+                [n(0, NOTE.Gs4, 2.0, 0.66), n(1.5, NOTE.Ds4, 1.8, 0.60), n(3, NOTE.D4, 2.4, 0.66)],
+            ],
+            musicBox: [
+                [n(2.5, NOTE.D5, 2.2, 0.52)],
+                [n(1.0, NOTE.Gs5, 2.0, 0.50), n(2.75, NOTE.G5, 2.0, 0.46)],
+                [n(2.25, NOTE.F5, 2.2, 0.50)],
+                [n(1.25, NOTE.Ds5, 2.2, 0.50), n(3.0, NOTE.D5, 2.4, 0.48)],
+            ],
+            crystal: [
+                [n(1.25, NOTE.Gs5, 2.8, 0.48)],
+                [],
+                [n(0.75, NOTE.C6, 2.6, 0.46)],
+                [],
+            ],
+            bass: [
+                [n(0, NOTE.D2, 3.8, 0.78)],
+                [n(0, NOTE.Cs2, 3.8, 0.74)],
+                [n(0, NOTE.D2, 3.8, 0.78)],
+                [n(0, NOTE.C2, 3.8, 0.76)],
+            ],
+        },
+        "trickster": {
+            nowPlaying: "Trickster: Mocking Jade Fan",
+            bpm: 108, beats: 4, filterHz: 4600, dry: 0.74, wet: 0.28,
+            ambience: { type: "bamboo", gain: 0.018 },
+            padLevel: 0.05, padCutoff: 640,
+            chords: [
+                [NOTE.E3, NOTE.B3, NOTE.G4],
+                [NOTE.D3, NOTE.A3, NOTE.F4],
+                [NOTE.E3, NOTE.As3, NOTE.G4],
+                [NOTE.B2, NOTE.Fs3, NOTE.D4],
+            ],
+            // Playful, sly off-kilter mocking bounce + chromatic smirk notes
+            koto: [
+                [n(0, NOTE.E4, 0.7, 0.86), n(0.75, NOTE.G4, 0.65, 0.74), n(1.5, NOTE.As4, 0.75, 0.82), n(2.5, NOTE.A4, 0.65, 0.76), n(3.25, NOTE.G4, 0.7, 0.72)],
+                [n(0, NOTE.D4, 0.7, 0.84), n(1.0, NOTE.A4, 0.65, 0.74), n(1.75, NOTE.Gs4, 0.7, 0.78), n(2.5, NOTE.G4, 0.65, 0.74), n(3.5, NOTE.E4, 0.6, 0.76)],
+                [n(0, NOTE.E4, 0.7, 0.86), n(0.5, NOTE.B4, 0.65, 0.80), n(1.5, NOTE.As4, 0.75, 0.84), n(2.25, NOTE.G4, 0.65, 0.74), n(3.0, NOTE.E4, 0.7, 0.78)],
+                [n(0, NOTE.B3, 0.7, 0.82), n(0.75, NOTE.D4, 0.65, 0.76), n(1.5, NOTE.Fs4, 0.75, 0.80), n(2.5, NOTE.G4, 0.65, 0.76), n(3.25, NOTE.Ds4, 0.7, 0.78)],
+            ],
+            musicBox: [
+                [n(0.5, NOTE.E5, 0.9, 0.68), n(2.0, NOTE.B5, 0.8, 0.64), n(3.5, NOTE.As5, 0.7, 0.60)],
+                [n(0.75, NOTE.A5, 0.85, 0.66), n(2.25, NOTE.F5, 0.85, 0.62), n(3.25, NOTE.D5, 0.8, 0.58)],
+                [n(0.25, NOTE.G5, 0.8, 0.68), n(1.75, NOTE.Cs6, 0.75, 0.62), n(3.0, NOTE.B5, 0.85, 0.66)],
+                [n(0.5, NOTE.Fs5, 0.8, 0.66), n(1.5, NOTE.G5, 0.7, 0.68), n(2.5, NOTE.E5, 0.7, 0.66), n(3.5, NOTE.B4, 0.7, 0.62)],
+            ],
+            mockingFlute: [
+                [[0.25, NOTE.B4, 0.65, 0.095, 0.16, "up"], [2.25, NOTE.E5, 0.75, 0.095, -0.14, "down"]],
+                [[1.0, NOTE.D5, 0.70, 0.095, 0.18, "trill"], [2.75, NOTE.As4, 0.75, 0.09, -0.16, "down"]],
+                [[0.5, NOTE.E5, 0.65, 0.10, 0.14, "up"], [2.0, NOTE.G5, 0.60, 0.095, 0.2, "trill"], [3.25, NOTE.E5, 0.60, 0.09, -0.18, "down"]],
+                [[0.75, NOTE.D5, 0.65, 0.095, 0.12, "down"], [2.25, NOTE.B4, 0.85, 0.09, -0.15, "trill"]],
+            ],
+            bass: [
+                [n(0, NOTE.E2, 0.7, 0.66), n(1.5, NOTE.B2, 0.7, 0.56), n(2.5, NOTE.E2, 0.7, 0.64)],
+                [n(0, NOTE.D2, 0.7, 0.66), n(1.5, NOTE.A2, 0.7, 0.56), n(2.5, NOTE.D2, 0.7, 0.64)],
+                [n(0, NOTE.E2, 0.7, 0.66), n(1.5, NOTE.As2, 0.7, 0.62), n(2.5, NOTE.G2, 0.7, 0.60)],
+                [n(0, NOTE.B2, 0.7, 0.66), n(1.5, NOTE.Fs2, 0.7, 0.58), n(3.0, NOTE.B2, 0.7, 0.62)],
+            ],
+        },
+        "senior": {
+            nowPlaying: "Senior Cultivator: Sword Peak Hymn",
+            bpm: 56, beats: 4, filterHz: 4100, dry: 0.64, wet: 0.44,
+            ambience: { type: "mountain", gain: 0.024 },
+            padLevel: 0.095, padCutoff: 760,
+            // Reverent traditional Chinese D-Gong pentatonic hymn (D E Fs A B)
+            chords: [
+                [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4],
+                [NOTE.G2, NOTE.D3, NOTE.B3, NOTE.G4],
+                [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.A4],
+                [NOTE.A2, NOTE.E3, NOTE.A3, NOTE.Fs4],
+            ],
+            gongBars: { 0: NOTE.D2 },
+            bowlBars: { 2: NOTE.A2 },
+            koto: [
+                [n(0, NOTE.D3, 2.2, 0.76), n(0.12, NOTE.A3, 2.2, 0.72), n(0.24, NOTE.D4, 2.4, 0.82), n(2.0, NOTE.Fs4, 2.2, 0.76), n(3.0, NOTE.A4, 1.8, 0.70)],
+                [n(0, NOTE.G3, 2.2, 0.74), n(0.14, NOTE.B3, 2.2, 0.72), n(1.5, NOTE.D4, 2.0, 0.76), n(2.75, NOTE.B3, 2.0, 0.68)],
+                [n(0, NOTE.E3, 2.2, 0.74), n(0.14, NOTE.B3, 2.2, 0.70), n(1.5, NOTE.E4, 2.2, 0.76), n(3.0, NOTE.Fs4, 1.8, 0.70)],
+                [n(0, NOTE.A2, 2.4, 0.76), n(0.14, NOTE.E3, 2.2, 0.72), n(0.28, NOTE.A3, 2.4, 0.78), n(2.0, NOTE.Fs4, 2.2, 0.72), n(3.25, NOTE.E4, 1.8, 0.64)],
+            ],
+            flute: [
+                [n(0.5, NOTE.Fs4, 2.0, 0.82), n(2.5, NOTE.A4, 1.8, 0.78)],
+                [n(0, NOTE.B4, 2.0, 0.86), n(2.0, NOTE.D5, 1.4, 0.84), n(3.25, NOTE.B4, 1.2, 0.72)],
+                [n(0.25, NOTE.A4, 2.0, 0.82), n(2.25, NOTE.E4, 1.8, 0.74)],
+                [n(0, NOTE.Fs4, 2.4, 0.82), n(2.5, NOTE.D4, 2.0, 0.72)],
+            ],
+            softString: [
+                [n(0, NOTE.A4, 3.8, 0.62)],
+                [n(0, NOTE.G4, 3.8, 0.60)],
+                [n(0, NOTE.E4, 3.8, 0.60)],
+                [n(0, NOTE.D4, 3.8, 0.62)],
+            ],
+            bass: [
+                [n(0, NOTE.D2, 3.8, 0.72)],
+                [n(0, NOTE.G2, 3.8, 0.70)],
+                [n(0, NOTE.E2, 3.8, 0.68)],
+                [n(0, NOTE.A2, 3.8, 0.72)],
+            ],
+        },
+    }
+
     // Audio state
     let audioCtx = null
     let masterGain = null
@@ -698,11 +824,12 @@
     let selectedTrack = "auto"
     let nowPlayingText = "Auto (By Rebirth Status)"
     let isStarted = false
-    let currentMode = "ambient" // "ambient" | "battle"
+    let currentMode = "ambient" // "ambient" | "battle" | "dark-merchant" | "trickster" | "senior"
     let activeThemeKey = "normal"
     let activeVariationIdx = 0
     let barIndex = 0
     let battleBarIndex = 0
+    let eventBarIndex = 0
     let nextBarTime = 0
     let schedulerTimer = null
     let unlockBound = false
@@ -939,7 +1066,7 @@
                 ambienceNode = null
                 currentAmbienceType = null
                 old.gain.gain.setTargetAtTime(0, now, 0.35)
-                setTimeout(() => { try { old.src.stop(); old.lfo?.stop() } catch (e) {} }, 1200)
+                setTimeout(() => { try { old.src.stop(); old.lfo?.stop(); old.lfo2?.stop() } catch (e) {} }, 1200)
             }
             return
         }
@@ -950,7 +1077,7 @@
         if (ambienceNode) {
             const old = ambienceNode
             old.gain.gain.setTargetAtTime(0, now, 0.28)
-            setTimeout(() => { try { old.src.stop(); old.lfo?.stop() } catch (e) {} }, 1000)
+            setTimeout(() => { try { old.src.stop(); old.lfo?.stop(); old.lfo2?.stop() } catch (e) {} }, 1000)
             ambienceNode = null
         }
         const src = audioCtx.createBufferSource()
@@ -963,10 +1090,46 @@
         gain.gain.linearRampToValueAtTime(targetGain, now + 0.9)
 
         let lfo = null
+        let lfo2 = null
         if (nextType === "rain") {
             filter.type = "bandpass"; filter.frequency.value = 1650; filter.Q.value = 0.6
+            src.connect(filter); filter.connect(gain)
+            connectVoice(gain, 0, 0.25)
         } else if (nextType === "warm") {
             filter.type = "lowpass"; filter.frequency.value = 380; filter.Q.value = 0.6
+            src.connect(filter); filter.connect(gain)
+            connectVoice(gain, 0, 0.45)
+        } else if (nextType === "souls") {
+            // Dual formant bandpass sweep creating whispering, cavernous underworld wind & soul groans
+            filter.type = "bandpass"; filter.frequency.value = 215; filter.Q.value = 3.1
+            lfo = audioCtx.createOscillator()
+            const lfoGain = audioCtx.createGain()
+            lfo.type = "sine"; lfo.frequency.value = 0.095; lfoGain.gain.value = 95
+            lfo.connect(lfoGain); lfoGain.connect(filter.frequency)
+            lfo.start(now)
+
+            const upperFormant = audioCtx.createBiquadFilter()
+            upperFormant.type = "bandpass"; upperFormant.frequency.value = 540; upperFormant.Q.value = 2.5
+            lfo2 = audioCtx.createOscillator()
+            const lfo2Gain = audioCtx.createGain()
+            lfo2.type = "sine"; lfo2.frequency.value = 0.14; lfo2Gain.gain.value = 165
+            lfo2.connect(lfo2Gain); lfo2Gain.connect(upperFormant.frequency)
+            lfo2.start(now)
+
+            const upperMix = audioCtx.createGain()
+            upperMix.gain.value = 0.45
+            src.connect(filter); filter.connect(gain)
+            src.connect(upperFormant); upperFormant.connect(upperMix); upperMix.connect(gain)
+            connectVoice(gain, 0, 0.72)
+        } else if (nextType === "mountain") {
+            filter.type = "bandpass"; filter.frequency.value = 480; filter.Q.value = 0.95
+            lfo = audioCtx.createOscillator()
+            const lfoGain = audioCtx.createGain()
+            lfo.type = "sine"; lfo.frequency.value = 0.08; lfoGain.gain.value = 140
+            lfo.connect(lfoGain); lfoGain.connect(filter.frequency)
+            lfo.start(now)
+            src.connect(filter); filter.connect(gain)
+            connectVoice(gain, 0, 0.56)
         } else {
             filter.type = "bandpass"; filter.frequency.value = 620; filter.Q.value = 1.2
             lfo = audioCtx.createOscillator()
@@ -974,11 +1137,11 @@
             lfo.type = "sine"; lfo.frequency.value = 0.12; lfoGain.gain.value = 240
             lfo.connect(lfoGain); lfoGain.connect(filter.frequency)
             lfo.start(now)
+            src.connect(filter); filter.connect(gain)
+            connectVoice(gain, 0, 0.45)
         }
-        src.connect(filter); filter.connect(gain)
-        connectVoice(gain, 0, nextType === "rain" ? 0.25 : 0.45)
         src.start(now)
-        ambienceNode = { src, filter, gain, lfo }
+        ambienceNode = { src, filter, gain, lfo, lfo2 }
         currentAmbienceType = nextType
     }
 
@@ -1255,6 +1418,151 @@
         })
     }
 
+    // Spectral "growls of souls" for Dark Merchant ambience & decline SFX
+    function playSoulGrowl(time, baseFreq = 66, durSec = 2.8, peakGain = 0.14, pan = 0, ignoreMusicFlag = false) {
+        if (!audioCtx || document.hidden) return
+        if (!ignoreMusicFlag && !musicEnabled) return
+
+        const mix = audioCtx.createGain()
+        mix.gain.setValueAtTime(0.0001, time)
+        mix.gain.linearRampToValueAtTime(peakGain, time + Math.min(0.45, durSec * 0.22))
+        mix.gain.setValueAtTime(peakGain * 0.84, time + durSec * 0.62)
+        mix.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.25)
+
+        const formant = audioCtx.createBiquadFilter()
+        formant.type = "bandpass"
+        formant.Q.value = 3.1
+        formant.frequency.setValueAtTime(Math.max(150, baseFreq * 3.8), time)
+        formant.frequency.exponentialRampToValueAtTime(Math.max(115, baseFreq * 2.1), time + durSec * 0.85)
+
+        const bodyLp = audioCtx.createBiquadFilter()
+        bodyLp.type = "lowpass"
+        bodyLp.frequency.setValueAtTime(420, time)
+        bodyLp.frequency.exponentialRampToValueAtTime(190, time + durSec)
+
+        const vib = audioCtx.createOscillator()
+        const vibGain = audioCtx.createGain()
+        vib.frequency.value = 4.3
+        vibGain.gain.value = baseFreq * 0.036
+        vib.connect(vibGain)
+
+        ;[
+            { type: "sawtooth", mult: 1.0, endMult: 0.89, amp: 0.55 },
+            { type: "sawtooth", mult: 1.018, endMult: 0.87, amp: 0.45 },
+            { type: "triangle", mult: 1.498, endMult: 1.38, amp: 0.34 },
+        ].forEach(cfg => {
+            const osc = audioCtx.createOscillator()
+            osc.type = cfg.type
+            osc.frequency.setValueAtTime(baseFreq * cfg.mult, time)
+            osc.frequency.exponentialRampToValueAtTime(Math.max(36, baseFreq * cfg.endMult), time + durSec)
+            vibGain.connect(osc.frequency)
+            const vg = audioCtx.createGain()
+            vg.gain.value = cfg.amp
+            osc.connect(vg)
+            vg.connect(formant)
+            vg.connect(bodyLp)
+            osc.start(time)
+            osc.stop(time + durSec + 0.3)
+        })
+
+        // Breathy spectral rasp overlay from crossfaded noise
+        if (noiseBuffer) {
+            const nSrc = audioCtx.createBufferSource()
+            nSrc.buffer = noiseBuffer
+            nSrc.loop = true
+            const nBp = audioCtx.createBiquadFilter()
+            nBp.type = "bandpass"
+            nBp.Q.value = 2.8
+            nBp.frequency.setValueAtTime(360, time)
+            nBp.frequency.exponentialRampToValueAtTime(210, time + durSec)
+            const nGain = audioCtx.createGain()
+            nGain.gain.value = 0.42
+            nSrc.connect(nBp); nBp.connect(nGain); nGain.connect(mix)
+            nSrc.start(time); nSrc.stop(time + durSec + 0.25)
+        }
+
+        const fGain = audioCtx.createGain()
+        fGain.gain.value = 0.72
+        const lGain = audioCtx.createGain()
+        lGain.gain.value = 0.36
+        formant.connect(fGain); fGain.connect(mix)
+        bodyLp.connect(lGain); lGain.connect(mix)
+
+        connectVoice(mix, pan, 0.92)
+        vib.start(time)
+        vib.stop(time + durSec + 0.3)
+    }
+
+    // Mischievous, teasing pitch-bent flute for Trickster Cultivator mocking theme
+    function playMockingFlute(time, freq, durSec = 0.65, peakGain = 0.095, pan = 0.14, bend = "up", ignoreMusicFlag = false) {
+        if (!audioCtx || document.hidden) return
+        if (!ignoreMusicFlag && !musicEnabled) return
+
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + Math.min(0.08, durSec * 0.18))
+        g.gain.setValueAtTime(peakGain * 0.85, time + durSec * 0.68)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.12)
+
+        const osc = audioCtx.createOscillator()
+        osc.type = "triangle"
+        if (bend === "down") {
+            osc.frequency.setValueAtTime(freq * 1.07, time)
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.86, time + durSec)
+        } else if (bend === "trill") {
+            osc.frequency.setValueAtTime(freq, time)
+            const trillOsc = audioCtx.createOscillator()
+            const trillGain = audioCtx.createGain()
+            trillOsc.type = "sine"
+            trillOsc.frequency.value = 10.5
+            trillGain.gain.value = freq * 0.055
+            trillOsc.connect(trillGain); trillGain.connect(osc.frequency)
+            trillOsc.start(time); trillOsc.stop(time + durSec + 0.15)
+        } else {
+            osc.frequency.setValueAtTime(freq * 0.84, time)
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.03, time + durSec * 0.45)
+            osc.frequency.exponentialRampToValueAtTime(freq, time + durSec)
+        }
+
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"
+        lp.frequency.value = Math.min(3400, freq * 3.0)
+        osc.connect(lp); lp.connect(g)
+        connectVoice(g, pan, 0.72)
+        osc.start(time)
+        osc.stop(time + durSec + 0.18)
+    }
+
+    // Reverent warm hymn choir-organ pad for Senior Cultivator Chinese hymn theme
+    function playHymnChoirPad(time, freqs, durSec, peakGain = 0.095, cutoffHz = 760) {
+        if (!audioCtx || !musicEnabled || document.hidden) return
+        const lp = audioCtx.createBiquadFilter()
+        lp.type = "lowpass"
+        lp.frequency.setValueAtTime(cutoffHz * 0.78, time)
+        lp.frequency.linearRampToValueAtTime(cutoffHz * 1.08, time + durSec * 0.45)
+        lp.frequency.linearRampToValueAtTime(cutoffHz * 0.80, time + durSec)
+        lp.Q.value = 0.7
+
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(peakGain, time + Math.min(1.0, durSec * 0.28))
+        g.gain.setValueAtTime(peakGain * 0.88, time + durSec * 0.72)
+        g.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.45)
+
+        lp.connect(g)
+        connectVoice(g, 0, 0.90)
+        freqs.forEach((f, i) => {
+            const osc = audioCtx.createOscillator()
+            osc.type = i === 0 ? "sine" : "triangle"
+            osc.frequency.value = f
+            osc.detune.value = (i % 2 === 0 ? -3.2 : 3.2)
+            const vg = audioCtx.createGain()
+            vg.gain.value = 1 / Math.max(2, freqs.length)
+            osc.connect(vg); vg.connect(lp)
+            osc.start(time); osc.stop(time + durSec + 0.55)
+        })
+    }
+
     // ---- Hardware-clock bar scheduler (zero setTimeout note jitter!) ----
     function scheduleAmbientBar(startTime) {
         const parsed = parseTrackSelection(selectedTrack)
@@ -1384,15 +1692,94 @@
         return barSec
     }
 
+    function scheduleEventBar(startTime, mode) {
+        const song = EVENT_THEMES[mode]
+        if (!song) return scheduleAmbientBar(startTime)
+
+        const beatSec = 60 / song.bpm
+        const barSec = song.beats * beatSec
+        const bIdx = eventBarIndex % song.chords.length
+
+        if (eventBarIndex === 0) {
+            nowPlayingText = song.nowPlaying
+            updateMusicUI()
+            applyMixProfile(song.filterHz, song.dry, song.wet, startTime)
+            setAmbience(song.ambience || null)
+        }
+
+        if (song.chords[bIdx]) {
+            if (mode === "senior") {
+                playHymnChoirPad(startTime, song.chords[bIdx], barSec * 1.08, song.padLevel || 0.095, song.padCutoff || 760)
+            } else {
+                playWarmPad(startTime, song.chords[bIdx], barSec * 1.05, song.padLevel || 0.075, song.padCutoff || 540)
+            }
+        }
+        if (song.gongBars && song.gongBars[bIdx]) {
+            playGong(startTime, song.gongBars[bIdx], 0.145, barSec * 1.45)
+        }
+        if (song.bowlBars && song.bowlBars[bIdx]) {
+            playSingingBowl(startTime, song.bowlBars[bIdx], barSec * 1.4, 0.095)
+        }
+        if (song.thunderBars && song.thunderBars.includes(bIdx)) {
+            playThunder(startTime, 3.0, 0.10)
+        }
+        if (song.soulGrowls && song.soulGrowls[bIdx]) {
+            song.soulGrowls[bIdx].forEach(([b, f, d, g, pan]) => {
+                playSoulGrowl(startTime + b * beatSec, f, d, g, pan)
+            })
+        }
+        if (song.bass && song.bass[bIdx]) {
+            song.bass[bIdx].forEach(([b, f, d, g]) => playSubBass(startTime + b * beatSec, f, d * beatSec, 0.14 * g))
+        }
+        if (song.koto && song.koto[bIdx]) {
+            song.koto[bIdx].forEach(([b, f, d, g], i) => {
+                playKoto(startTime + b * beatSec, f, Math.max(0.55, d * beatSec * 1.1), 0.14 * g, i % 2 === 0 ? -0.26 : 0.26, mode === "trickster" ? 5.6 : 4.2)
+            })
+        }
+        if (song.musicBox && song.musicBox[bIdx]) {
+            song.musicBox[bIdx].forEach(([b, f, d, g], i) => {
+                playMusicBox(startTime + b * beatSec, f, Math.max(0.65, d * beatSec * 1.15), 0.11 * g, -0.3 + (i % 3) * 0.3)
+            })
+        }
+        if (song.crystal && song.crystal[bIdx]) {
+            song.crystal[bIdx].forEach(([b, f, d, g], i) => {
+                playCrystal(startTime + b * beatSec, f, Math.max(1.4, d * beatSec * 1.2), 0.08 * g, i % 2 === 0 ? -0.32 : 0.32)
+            })
+        }
+        if (song.flute && song.flute[bIdx]) {
+            song.flute[bIdx].forEach(([b, f, d, g]) => {
+                playFlute(startTime + b * beatSec, f, Math.max(1.2, d * beatSec * 1.08), 0.105 * g, 0.12, false)
+            })
+        }
+        if (song.mockingFlute && song.mockingFlute[bIdx]) {
+            song.mockingFlute[bIdx].forEach(([b, f, d, g, pan, bend]) => {
+                playMockingFlute(startTime + b * beatSec, f, Math.max(0.38, d * beatSec), g, pan, bend)
+            })
+        }
+        if (song.softString && song.softString[bIdx]) {
+            song.softString[bIdx].forEach(([b, f, d, g]) => {
+                playSoftString(startTime + b * beatSec, f, Math.max(1.4, d * beatSec * 1.06), 0.09 * g, -0.14)
+            })
+        }
+
+        eventBarIndex += 1
+        return barSec
+    }
+
     function schedulerTick() {
         if (!musicEnabled || !isStarted || document.hidden || !audioCtx || audioCtx.state !== "running") return
         if (nextBarTime < audioCtx.currentTime - 0.1) {
             nextBarTime = audioCtx.currentTime + 0.08
         }
         while (nextBarTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
-            const dur = currentMode === "battle"
-                ? scheduleBattleBar(nextBarTime)
-                : scheduleAmbientBar(nextBarTime)
+            let dur
+            if (currentMode === "battle") {
+                dur = scheduleBattleBar(nextBarTime)
+            } else if (EVENT_MODES.has(currentMode)) {
+                dur = scheduleEventBar(nextBarTime, currentMode)
+            } else {
+                dur = scheduleAmbientBar(nextBarTime)
+            }
             nextBarTime += Math.max(1.0, dur)
         }
     }
@@ -1414,7 +1801,10 @@
         stopSchedulerLoop()
         if (!audioCtx) return
         const parsed = parseTrackSelection(selectedTrack)
-        if (currentMode === "battle" || parsed.type === "battle") {
+        if (EVENT_MODES.has(currentMode)) {
+            eventBarIndex = 0
+            nowPlayingText = EVENT_THEMES[currentMode]?.nowPlaying || "Special Encounter"
+        } else if (currentMode === "battle" || parsed.type === "battle") {
             battleBarIndex = 0
             nowPlayingText = currentMode === "battle" && parsed.type !== "battle"
                 ? "Patriarch Duel (Boss Battle)"
@@ -1469,7 +1859,14 @@
     }
 
     function setAmbientMusicMode(mode) {
-        const nextMode = mode === "battle" ? "battle" : (selectedTrack === "battle" ? "battle" : "ambient")
+        let nextMode
+        if (EVENT_MODES.has(mode)) {
+            nextMode = mode
+        } else if (mode === "battle") {
+            nextMode = "battle"
+        } else {
+            nextMode = selectedTrack === "battle" ? "battle" : "ambient"
+        }
         if (nextMode === currentMode && isStarted) return
         currentMode = nextMode
         if (!musicEnabled || document.hidden) return
@@ -1549,6 +1946,215 @@
         }
     }
 
+    // ---- Distinct Encounter SFX Helpers ----
+    function sfxTone(time, freqStart, freqEnd, dur, gainPeak, type = "sine", pan = 0, wetScale = 0.45) {
+        if (!audioCtx) return
+        const osc = audioCtx.createOscillator()
+        osc.type = type
+        osc.frequency.setValueAtTime(Math.max(24, freqStart), time)
+        if (freqEnd && freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd), time + dur)
+        }
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(gainPeak, time + Math.min(0.022, dur * 0.25))
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
+        osc.connect(g)
+        connectVoice(g, pan, wetScale)
+        osc.start(time)
+        osc.stop(time + dur + 0.06)
+    }
+
+    function sfxNoiseBurst(time, filterType, freqStart, freqEnd, Q, dur, gainPeak, pan = 0, wetScale = 0.45) {
+        if (!audioCtx || !noiseBuffer) return
+        const src = audioCtx.createBufferSource()
+        src.buffer = noiseBuffer
+        src.loop = true
+        const bp = audioCtx.createBiquadFilter()
+        bp.type = filterType
+        bp.Q.value = Q
+        bp.frequency.setValueAtTime(freqStart, time)
+        if (freqEnd && freqEnd !== freqStart) {
+            bp.frequency.exponentialRampToValueAtTime(freqEnd, time + dur)
+        }
+        const g = audioCtx.createGain()
+        g.gain.setValueAtTime(0.0001, time)
+        g.gain.linearRampToValueAtTime(gainPeak, time + Math.min(0.03, dur * 0.25))
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
+        src.connect(bp); bp.connect(g)
+        connectVoice(g, pan, wetScale)
+        src.start(time)
+        src.stop(time + dur + 0.06)
+    }
+
+    function dispatchEncounterSfx(type, opts = {}) {
+        if (!audioCtx || document.hidden || !musicEnabled || musicVolume <= 0.005) return
+        const t = audioCtx.currentTime + 0.014
+
+        switch (type) {
+            // ---- Dark Merchant SFX ----
+            case "merchant-enter":
+                sfxNoiseBurst(t, "bandpass", 640, 220, 2.2, 0.55, 0.12, 0, 0.65)
+                playSoulGrowl(t + 0.05, 68, 1.4, 0.15, -0.15, true)
+                sfxTone(t + 0.16, NOTE.D5, NOTE.Cs5, 0.9, 0.08, "sine", 0.18, 0.8)
+                break
+            case "merchant-pouch-open": {
+                const idx = Number(opts.index) || 0
+                const notes = [NOTE.D5, NOTE.F5, NOTE.Gs5, NOTE.A5]
+                const baseNote = notes[idx % notes.length]
+                sfxNoiseBurst(t, "bandpass", 1500, 700, 1.6, 0.18, 0.08, -0.15, 0.35)
+                sfxTone(t + 0.03, baseNote * 0.75, baseNote, 0.22, 0.09, "triangle", 0.12, 0.55)
+                sfxTone(t + 0.10, baseNote, baseNote, 0.48, 0.075, "sine", 0.18, 0.72)
+                break
+            }
+            case "merchant-pouch-close":
+                sfxNoiseBurst(t, "bandpass", 720, 260, 1.4, 0.16, 0.07, 0, 0.3)
+                sfxTone(t, NOTE.G3, NOTE.D3, 0.18, 0.09, "triangle", 0, 0.3)
+                break
+            case "merchant-buy":
+                sfxTone(t, NOTE.A5, NOTE.A5, 0.36, 0.11, "sine", -0.15, 0.6)
+                sfxTone(t + 0.08, NOTE.E6, NOTE.E6, 0.52, 0.12, "sine", 0.15, 0.72)
+                sfxTone(t + 0.04, 110, 56, 0.22, 0.16, "triangle", 0, 0.25)
+                break
+            case "merchant-surcharge-warn":
+                sfxTone(t, NOTE.Gs4, NOTE.G4, 0.32, 0.11, "sawtooth", -0.12, 0.45)
+                sfxTone(t + 0.06, NOTE.D5, NOTE.D5, 0.45, 0.10, "triangle", 0.14, 0.6)
+                sfxTone(t, 136, 92, 0.24, 0.15, "sine", 0, 0.3)
+                break
+            case "merchant-decline": {
+                const count = Math.max(1, Math.min(7, Number(opts.declineCount) || 1))
+                if (count >= 7 || opts.triggersDuel) {
+                    // Ledger slam + roaring collector soul chorus
+                    sfxTone(t, 145, 40, 0.48, 0.26, "sine", 0, 0.4)
+                    playSoulGrowl(t, 54, 1.85, 0.18, -0.25, true)
+                    playSoulGrowl(t + 0.12, 74, 1.75, 0.16, 0.25, true)
+                    sfxTone(t + 0.05, NOTE.D5, NOTE.Gs4, 0.75, 0.10, "sawtooth", 0, 0.75)
+                } else if (count >= 5) {
+                    // Crimson eyes intense snarl + tense tritone chime
+                    playSoulGrowl(t, 60, 1.45, 0.165, -0.2, true)
+                    sfxTone(t + 0.04, 128, 52, 0.34, 0.19, "sine", 0, 0.35)
+                    sfxTone(t + 0.14, NOTE.Gs5, NOTE.D5, 0.55, 0.085, "sine", 0.2, 0.7)
+                } else if (count >= 3) {
+                    // Displeased double growl + dissonant whisper
+                    playSoulGrowl(t, 68, 1.25, 0.145, 0.18, true)
+                    sfxTone(t + 0.1, NOTE.F4, NOTE.Ds4, 0.42, 0.08, "triangle", -0.15, 0.65)
+                } else {
+                    // First/second cold glance growl
+                    playSoulGrowl(t, 76, 1.05, 0.125, -0.12, true)
+                    sfxNoiseBurst(t + 0.06, "bandpass", 520, 260, 2.5, 0.48, 0.075, 0.1, 0.6)
+                }
+                break
+            }
+            case "merchant-win":
+                [NOTE.D5, NOTE.F5, NOTE.A5, NOTE.D6].forEach((f, idx) => {
+                    sfxTone(t + idx * 0.09, f, f, 0.55, 0.11, idx % 2 === 0 ? "triangle" : "sine", -0.2 + idx * 0.13, 0.75)
+                })
+                sfxTone(t, NOTE.D3, NOTE.D3, 0.9, 0.13, "sine", 0, 0.45)
+                break
+            case "merchant-fail":
+                sfxTone(t, 128, 42, 0.5, 0.24, "sine", 0, 0.45)
+                playSoulGrowl(t + 0.04, 62, 1.8, 0.17, 0, true)
+                sfxTone(t + 0.18, NOTE.D4, NOTE.Gs3, 0.85, 0.10, "triangle", 0, 0.7)
+                break
+
+            // ---- Trickster Cultivator SFX ----
+            case "trickster-enter":
+                playMockingFlute(t, NOTE.E5, 0.34, 0.11, 0.16, "up", true)
+                sfxTone(t + 0.22, NOTE.B5, NOTE.B5, 0.38, 0.08, "sine", -0.16, 0.65)
+                break
+            case "trickster-riddle":
+                sfxNoiseBurst(t, "bandpass", 1800, 900, 2.0, 0.16, 0.07, -0.12, 0.35)
+                ;[NOTE.E5, NOTE.G5, NOTE.As5].forEach((f, idx) => {
+                    sfxTone(t + 0.06 + idx * 0.08, f, f, 0.32, 0.085, "triangle", -0.15 + idx * 0.15, 0.55)
+                })
+                break
+            case "trickster-decline":
+                // Fan snap + sarcastic fluttering mocking chuckle
+                sfxNoiseBurst(t, "bandpass", 2200, 1100, 1.8, 0.11, 0.10, 0.1, 0.35)
+                playMockingFlute(t + 0.04, NOTE.E5, 0.42, 0.11, -0.14, "trill", true)
+                sfxTone(t + 0.24, NOTE.D5, NOTE.As4, 0.14, 0.095, "triangle", 0.15, 0.4)
+                sfxTone(t + 0.37, NOTE.B4, NOTE.G4, 0.28, 0.095, "triangle", -0.12, 0.5)
+                break
+            case "trickster-right":
+                [NOTE.E5, NOTE.G5, NOTE.B5, NOTE.E6].forEach((f, idx) => {
+                    sfxTone(t + idx * 0.07, f, f, 0.42, 0.105, "sine", -0.22 + idx * 0.15, 0.68)
+                })
+                break
+            case "trickster-wrong":
+            case "trickster-fail":
+                // Cheeky mocking downward slide + teasing 3-note "ha-ha-ha" laugh
+                playMockingFlute(t, NOTE.G5, 0.32, 0.12, 0.12, "down", true)
+                sfxTone(t + 0.18, NOTE.E5, NOTE.C5, 0.11, 0.10, "triangle", -0.14, 0.35)
+                sfxTone(t + 0.30, NOTE.Ds5, NOTE.B4, 0.11, 0.10, "triangle", 0.14, 0.35)
+                sfxTone(t + 0.42, NOTE.D5, NOTE.As4, 0.28, 0.11, "triangle", 0, 0.45)
+                sfxTone(t + 0.16, 110, 58, 0.28, 0.14, "sine", 0, 0.25)
+                break
+            case "trickster-hand-pick":
+                sfxTone(t, NOTE.B4, NOTE.Fs5, 0.28, 0.095, "sine", -0.15, 0.72)
+                sfxTone(t + 0.11, NOTE.B5, NOTE.E6, 0.42, 0.09, "sine", 0.15, 0.8)
+                break
+            case "trickster-win":
+                ;[NOTE.E5, NOTE.G5, NOTE.B5, NOTE.D6, NOTE.E6].forEach((f, idx) => {
+                    sfxTone(t + idx * 0.075, f, f, 0.50, 0.10, idx === 4 ? "triangle" : "sine", -0.24 + idx * 0.12, 0.72)
+                })
+                break
+
+            // ---- Senior Cultivator SFX ----
+            case "senior-enter":
+                sfxNoiseBurst(t, "bandpass", 520, 320, 1.1, 0.65, 0.08, 0, 0.6)
+                sfxTone(t, NOTE.D2, NOTE.D2, 1.4, 0.15, "triangle", 0, 0.85)
+                sfxTone(t + 0.18, NOTE.A4, NOTE.A4, 0.55, 0.075, "sine", 0.16, 0.75)
+                break
+            case "senior-decline-1":
+                // First refusal: sharp angry sword-scabbard rattle & stern warning chord
+                sfxTone(t, 138, 62, 0.24, 0.19, "sine", -0.12, 0.3)
+                sfxTone(t + 0.04, NOTE.A4, NOTE.Gs4, 0.45, 0.10, "sawtooth", 0.14, 0.55)
+                sfxTone(t + 0.06, NOTE.As4, NOTE.A4, 0.42, 0.09, "triangle", -0.16, 0.55)
+                break
+            case "senior-decline-2":
+                // Second refusal (let go): disappointed heavy sigh + somber muted temple bowl
+                sfxTone(t, NOTE.A4, NOTE.D4, 0.68, 0.10, "sine", 0.12, 0.72)
+                sfxNoiseBurst(t + 0.05, "bandpass", 620, 260, 2.2, 0.62, 0.075, 0, 0.65)
+                sfxTone(t + 0.16, NOTE.D3, NOTE.D3, 1.1, 0.11, "sine", -0.15, 0.85)
+                break
+            case "senior-accept":
+                // Jian sword unsheathe ring + deep taiko drum
+                sfxNoiseBurst(t, "bandpass", 1400, 3600, 3.2, 0.32, 0.095, 0.12, 0.65)
+                sfxTone(t + 0.03, NOTE.D6, NOTE.D6, 0.65, 0.085, "sine", 0.15, 0.78)
+                sfxTone(t, 128, 46, 0.34, 0.22, "sine", 0, 0.35)
+                break
+            case "senior-win":
+                ;[NOTE.D4, NOTE.Fs4, NOTE.A4, NOTE.D5].forEach((f, idx) => {
+                    sfxTone(t + idx * 0.09, f, f, 0.65, 0.11, "triangle", -0.2 + idx * 0.14, 0.78)
+                })
+                sfxTone(t + 0.12, NOTE.D2, NOTE.D2, 1.35, 0.14, "sine", 0, 0.85)
+                break
+            case "senior-fail":
+                // Shattered pride crack + sorrowful descending cadence
+                sfxNoiseBurst(t, "highpass", 1800, 620, 1.0, 0.22, 0.12, 0, 0.5)
+                sfxTone(t, 118, 44, 0.42, 0.21, "sine", 0, 0.4)
+                sfxTone(t + 0.14, NOTE.A4, NOTE.D4, 0.82, 0.10, "triangle", -0.1, 0.75)
+                break
+            case "senior-penalty":
+                sfxTone(t, 108, 38, 0.40, 0.23, "sine", 0, 0.4)
+                sfxTone(t + 0.08, NOTE.A2, NOTE.D2, 0.95, 0.13, "triangle", 0, 0.7)
+                break
+        }
+    }
+
+    function playEncounterSfx(type, opts = {}) {
+        if (!musicEnabled || document.hidden || musicVolume <= 0.005) return
+        if (!ensureAudioGraph()) return
+        if (masterGain && masterGain.gain.value < musicVolume * 0.5) {
+            applyMasterGain(musicVolume * 1.0, 0.15)
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume().then(() => dispatchEncounterSfx(type, opts)).catch(() => {})
+        } else {
+            dispatchEncounterSfx(type, opts)
+        }
+    }
+
     function initAmbientMusic() {
         loadMusicSettings()
         // Attempt immediate start in case browser permits autoplay
@@ -1580,5 +2186,6 @@
     window.setAmbientMusicTrack = setAmbientMusicTrack
     window.syncAmbientMusicTheme = syncAmbientMusicTheme
     window.unlockAmbientMusic = unlockAmbientMusic
+    window.playEncounterSfx = playEncounterSfx
     window.initAmbientMusic = initAmbientMusic
 })()

@@ -65,6 +65,7 @@ var gameData = {
     extremeEventWindow: -1,
     extremeEventQueue: [],
     extremeGapDaysRemaining: 0,
+    minorEventCooldownDays: 0,
     extremeEventCooldowns: {},
     tricksterXpBonus: 0,
     tricksterStrengthBonus: 0,
@@ -106,12 +107,13 @@ const saveRecordKey = "main-save"
 const saveFormatName = "cultivation-chronicles-save"
 const saveFormatVersion = 1
 const maxEquippedItems = 10
-const maxMarketOffers = 15
+const maxMarketOffers = 20
 const maxRebirthUpgradeLevel = 15
 const spiritStoneEarningsMultiplier = 0.25
 const firstMajorEventDay = 365 * 17
 const majorEventInterval = 365 * 7
 const legacyMajorEventInterval = 365 * 3
+const minorEventPostEncounterCooldownDays = 50
 const minRewardEventDays = 365 * 3
 const maxRewardEventDays = 365 * 5
 const maxLogEntries = 20
@@ -1396,6 +1398,19 @@ function startMajorEvent(startDay) {
     updateMajorEventReadout()
 }
 
+function isEncounterDialogBlocking() {
+    if (typeof window.isExtremeEncounterActive === "function" && window.isExtremeEncounterActive()) return true
+    return ["darkMerchantDialog", "tricksterDialog", "seniorDialog", "bossBattleDialog"].some(id =>
+        Boolean(document.getElementById(id)?.open)
+    )
+}
+
+function startMinorEventEncounterCooldown() {
+    if (typeof gameData === "undefined") return
+    gameData.minorEventCooldownDays = Math.max(gameData.minorEventCooldownDays || 0, minorEventPostEncounterCooldownDays)
+    updateMajorEventReadout()
+}
+
 function advanceMajorEvents() {
     if (gameData.days < firstMajorEventDay) {
         if (gameData.activeEventId || gameData.eventStartedAtDay || gameData.eventEndsAtDay) {
@@ -1405,14 +1420,16 @@ function advanceMajorEvents() {
         }
         return
     }
+    if (isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) {
+        return
+    }
     if (!getCurrentMajorEvent()) {
-        const eventStart = firstMajorEventDay
-            + Math.floor((gameData.days - firstMajorEventDay) / majorEventInterval) * majorEventInterval
+        const eventStart = Math.max(firstMajorEventDay, Math.floor(gameData.days))
         startMajorEvent(eventStart)
         return
     }
-    while (gameData.days >= gameData.eventEndsAtDay) {
-        startMajorEvent(gameData.eventEndsAtDay)
+    if (gameData.days >= gameData.eventEndsAtDay) {
+        startMajorEvent(Math.floor(gameData.days))
     }
 }
 
@@ -1422,7 +1439,7 @@ function rollNextRewardEventDay(fromDay = gameData.days) {
 }
 
 function showRewardEventBanner(title, rewardText) {
-    if (!eventNotificationsEnabled) return
+    if (!eventNotificationsEnabled || isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) return
     const banner = document.getElementById("rewardEventBanner")
     const titleEl = document.getElementById("rewardEventBannerTitle")
     const rewardEl = document.getElementById("rewardEventBannerReward")
@@ -1492,8 +1509,13 @@ function triggerRandomRewardEvent() {
     showRewardEventBanner(title, rewardText)
 }
 
+function isEffectivelyPaused() {
+    return Boolean(gameData.paused || chronicleScrollOpen || introScrollActive)
+}
+
 function advanceRewardEvents() {
-    if (!isAlive() || gameData.paused) return
+    if (!isAlive() || isEffectivelyPaused()) return
+    if (isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) return
     if (!gameData.nextRewardEventDay || gameData.nextRewardEventDay < 365 * 14) {
         gameData.nextRewardEventDay = rollNextRewardEventDay(gameData.days)
         return
@@ -1505,7 +1527,7 @@ function advanceRewardEvents() {
 }
 
 function showMajorEvent(event) {
-    if (!eventNotificationsEnabled) return
+    if (!eventNotificationsEnabled || isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) return
     const dialog = document.getElementById("majorEventDialog")
     document.getElementById("majorEventDialogTitle").textContent = event.name
     document.getElementById("majorEventDialogDescription").textContent = event.description
@@ -1526,6 +1548,17 @@ function closeMajorEvent(silent = false) {
 function showMajorEventInfo(button) {
     const event = getCurrentMajorEvent()
     if (!event) {
+        if (gameData.days >= firstMajorEventDay) {
+            const cd = Math.ceil(Math.max(0, gameData.minorEventCooldownDays || 0))
+            showEffectInfo(
+                "Major events",
+                cd > 0
+                    ? `Paused briefly after a major encounter. Next regional event arrives in ${cd} day${cd === 1 ? "" : "s"}.`
+                    : "A new regional event will begin shortly.",
+                button,
+            )
+            return
+        }
         showEffectInfo(
             "Major events",
             `The first random event begins at age 17. New events appear every 7 years. Next event at age ${daysToYears(firstMajorEventDay)}.`,
@@ -1544,13 +1577,23 @@ function showMajorEventInfo(button) {
 
 function updateMajorEventReadout() {
     const event = getCurrentMajorEvent()
-    document.getElementById("majorEventStatus").textContent = event?.name || "Next at age 17"
+    const statusEl = document.getElementById("majorEventStatus")
+    if (statusEl) {
+        if (event) {
+            statusEl.textContent = event.name
+        } else if (gameData.days >= firstMajorEventDay) {
+            const cd = Math.ceil(Math.max(0, gameData.minorEventCooldownDays || 0))
+            statusEl.textContent = cd > 0 ? `Next in ${cd}d` : "Pending"
+        } else {
+            statusEl.textContent = "Next at age 17"
+        }
+    }
     const effectEl = document.getElementById("majorEventEffect")
     if (effectEl) effectEl.textContent = ""
 }
 
 function gainCultivationQi() {
-    if (!gameData.paused && isAlive()) {
+    if (!isEffectivelyPaused() && isAlive()) {
         const demonicRate = getDemonicQiPerDay()
         if (demonicRate > 0) gameData.evil += demonicRate * applySpeed(1)
     }
@@ -1559,7 +1602,7 @@ function gainCultivationQi() {
         attemptBreakthrough()
         return
     }
-    const flatQiGained = (!gameData.paused && isAlive()) ? getFlatQiPerSec() / updateSpeed : 0
+    const flatQiGained = (!isEffectivelyPaused() && isAlive()) ? getFlatQiPerSec() / updateSpeed : 0
     const qiGained = getQiPerDay() * applySpeed(1) + flatQiGained
     gameData.qi += qiGained
     gameData.totalQi += qiGained
@@ -1772,7 +1815,7 @@ function getGameSpeed() {
     var timeWarpingSpeed = gameData.timeWarpingEnabled
         ? getEffectiveTimeArraySpeed()
         : 1
-    var gameSpeed = baseGameSpeed * +!gameData.paused * +isAlive() * timeWarpingSpeed
+    var gameSpeed = baseGameSpeed * +!isEffectivelyPaused() * +isAlive() * timeWarpingSpeed
     return gameSpeed
 }
 
@@ -1978,7 +2021,7 @@ function getTierRequirementsStatus(tier) {
 }
 
 function getTaskMasteryProgress() {
-    const allTasks = Object.values(gameData.taskData)
+    const allTasks = Object.values(gameData.taskData).filter(task => !isRegionalTask(task.name))
     const mastered = allTasks.filter(task => task.level >= masteryLevelRequirement).length
     return {mastered, total: allTasks.length}
 }
@@ -2592,7 +2635,7 @@ function updateHuntTimer() {
         return
     }
     if (!activeHuntStartedAt) activeHuntStartedAt = Date.now()
-    if (gameData.paused) {
+    if (isEffectivelyPaused()) {
         if (huntPausedAt === null) huntPausedAt = Date.now()
         updateHuntProgressLabel(selected)
         return
@@ -2644,11 +2687,11 @@ function updateHuntProgressLabel(enemy, elapsed) {
         if (label.title !== "") label.title = ""
         return
     }
-    const effectiveNow = gameData.paused && huntPausedAt !== null ? huntPausedAt : Date.now()
+    const effectiveNow = isEffectivelyPaused() && huntPausedAt !== null ? huntPausedAt : Date.now()
     const fightElapsed = elapsed ?? Math.max(0, (effectiveNow - activeHuntStartedAt) / 1000)
     const progress = Math.min(100, Math.max(1, Math.ceil(fightElapsed / enemy.durationSec * 100)))
     const nextText = `${progress}/100%`
-    const nextTitle = gameData.paused ? "Hunt progress is paused with the game." : ""
+    const nextTitle = isEffectivelyPaused() ? "Hunt progress is paused with the game." : ""
     if (label.textContent !== nextText) label.textContent = nextText
     if (label.title !== nextTitle) label.title = nextTitle
 }
@@ -2722,46 +2765,87 @@ function renderMarketItems() {
     gameData.marketOffers.forEach(offer => {
         const item = huntItemData.find(candidate => candidate.name === offer.itemName)
         if (!item) return
+        const tierLower = (item.tier || "common").toLowerCase()
         const card = document.createElement("article")
-        card.className = `market-item-card tier-${item.tier.toLowerCase()}`
-        const icon = document.createElement("span")
-        icon.className = "market-item-icon"
-        icon.setAttribute("aria-hidden", "true")
-        if (typeof window.getUniqueItemIconSvg === "function") {
-            icon.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
-        } else if (typeof window.getEncounterRelicIconSvg === "function") {
-            icon.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
-        }
-        const tier = document.createElement("span")
-        tier.className = "item-tier"
-        tier.textContent = item.tier
+        card.className = `market-item-card inventory-card tier-${tierLower}`
+
+        const header = document.createElement("div")
+        header.className = "inventory-card-header market-card-header"
+
         const title = document.createElement("h3")
+        title.className = "inventory-card-title"
         title.textContent = item.name
+        title.title = item.name
+
+        const headerMeta = document.createElement("div")
+        headerMeta.className = "inventory-card-header-meta"
+
+        const tier = document.createElement("span")
+        tier.className = "item-tier inventory-card-tier"
+        tier.textContent = item.tier || ""
+        headerMeta.appendChild(tier)
+        header.append(title, headerMeta)
+
+        const body = document.createElement("div")
+        body.className = "inventory-card-body market-card-body"
+
+        const iconCol = document.createElement("div")
+        iconCol.className = "inventory-card-icon-col market-card-icon-col"
+        const iconBox = document.createElement("div")
+        iconBox.className = `inventory-card-icon-box market-item-icon tier-${tierLower}`
+        iconBox.setAttribute("aria-hidden", "true")
+        if (typeof window.getUniqueItemIconSvg === "function") {
+            iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
+        } else if (typeof window.getEncounterRelicIconSvg === "function") {
+            iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
+        }
+        iconCol.appendChild(iconBox)
+
+        const infoCol = document.createElement("div")
+        infoCol.className = "inventory-card-info-col market-card-info-col"
         const description = document.createElement("p")
-        description.className = "market-item-description"
-        description.textContent = `${item.description} ${formatItemStats(getItemStatObject(item))}`
+        description.className = "inventory-card-description market-item-description"
+        description.textContent = item.description || ""
+
+        const effectsContainer = document.createElement("div")
+        effectsContainer.className = "inventory-card-effects market-card-effects"
+        const effectsList = getItemEffectsList(getItemStatObject(item))
+        effectsList.forEach(eff => {
+            const tag = document.createElement("span")
+            tag.className = `effect-tag effect-${eff.type}`
+            tag.textContent = eff.label
+            tag.title = eff.full
+            effectsContainer.appendChild(tag)
+        })
+
+        infoCol.append(description, effectsContainer)
+        body.append(iconCol, infoCol)
+
         const detailsButton = document.createElement("button")
         detailsButton.className = "w3-button market-item-details-button"
         detailsButton.type = "button"
         detailsButton.textContent = "Details"
         detailsButton.setAttribute("aria-label", `View details for ${item.name}`)
         detailsButton.onclick = () => openMarketItemDetails(item.name)
+
         const actions = document.createElement("div")
         actions.className = "market-item-actions"
-        const button = document.createElement("button")
-        button.className = "w3-button"
-        button.dataset.marketLabel = `Buy · ${format(item.marketPrice)} stones`
-        button.textContent = button.dataset.marketLabel
-        button.dataset.marketPrice = item.marketPrice
         if (offer.purchased) {
             const bought = document.createElement("div")
             bought.className = "market-item-status bought"
             bought.textContent = "Bought"
             actions.append(detailsButton, bought)
-            card.append(icon, tier, title, description, actions)
+            card.append(header, body, actions)
             list.appendChild(card)
             return
         }
+
+        const button = document.createElement("button")
+        button.className = "w3-button"
+        button.type = "button"
+        button.dataset.marketLabel = `Buy · ${format(item.marketPrice)} stones`
+        button.textContent = button.dataset.marketLabel
+        button.dataset.marketPrice = item.marketPrice
         button.onclick = () => buyMarketOffer(offer.id)
         if (gameData.coins < item.marketPrice) {
             button.disabled = true
@@ -2769,7 +2853,7 @@ function renderMarketItems() {
             button.classList.add("market-unaffordable")
         }
         actions.append(detailsButton, button)
-        card.append(icon, tier, title, description, actions)
+        card.append(header, body, actions)
         list.appendChild(card)
     })
 }
@@ -2779,34 +2863,57 @@ function openMarketItemDetails(itemName) {
     if (!item) return
     const content = document.getElementById("marketItemDetailsContent")
     content.replaceChildren()
+    const tierLower = (item.tier || "common").toLowerCase()
 
-    const heading = document.createElement("div")
-    heading.className = `item-details-heading tier-${item.tier.toLowerCase()}`
-    const icon = document.createElement("span")
-    icon.className = "market-item-icon"
-    icon.setAttribute("aria-hidden", "true")
-    if (typeof window.getUniqueItemIconSvg === "function") {
-        icon.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
-    } else if (typeof window.getEncounterRelicIconSvg === "function") {
-        icon.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
-    }
-    const titleGroup = document.createElement("div")
-    const tier = document.createElement("span")
-    tier.className = "item-tier"
-    tier.textContent = item.tier
+    const header = document.createElement("div")
+    header.className = `inventory-card-header market-details-header tier-${tierLower}`
     const title = document.createElement("h2")
     title.id = "marketItemDetailsTitle"
+    title.className = "inventory-card-title"
     title.textContent = item.name
-    titleGroup.append(tier, title)
-    heading.append(icon, titleGroup)
+    const headerMeta = document.createElement("div")
+    headerMeta.className = "inventory-card-header-meta"
+    const tier = document.createElement("span")
+    tier.className = "item-tier inventory-card-tier"
+    tier.textContent = item.tier || ""
+    headerMeta.appendChild(tier)
+    header.append(title, headerMeta)
 
+    const body = document.createElement("div")
+    body.className = "inventory-card-body market-details-body"
+
+    const iconCol = document.createElement("div")
+    iconCol.className = "inventory-card-icon-col"
+    const iconBox = document.createElement("div")
+    iconBox.className = `inventory-card-icon-box market-details-icon-box tier-${tierLower}`
+    iconBox.setAttribute("aria-hidden", "true")
+    if (typeof window.getUniqueItemIconSvg === "function") {
+        iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
+    } else if (typeof window.getEncounterRelicIconSvg === "function") {
+        iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
+    }
+    iconCol.appendChild(iconBox)
+
+    const infoCol = document.createElement("div")
+    infoCol.className = "inventory-card-info-col"
     const description = document.createElement("p")
-    description.className = "item-details-description"
-    description.textContent = item.description
-    const stats = document.createElement("p")
-    stats.className = "item-details-stats"
-    stats.textContent = formatItemStats(getItemStatObject(item))
-    content.append(heading, description, stats)
+    description.className = "market-details-description"
+    description.textContent = item.description || ""
+
+    const effectsContainer = document.createElement("div")
+    effectsContainer.className = "inventory-card-effects market-details-effects"
+    const effectsList = getItemEffectsList(getItemStatObject(item))
+    effectsList.forEach(eff => {
+        const tag = document.createElement("span")
+        tag.className = `effect-tag effect-${eff.type}`
+        tag.textContent = eff.label
+        tag.title = eff.full
+        effectsContainer.appendChild(tag)
+    })
+
+    infoCol.append(description, effectsContainer)
+    body.append(iconCol, infoCol)
+    content.append(header, body)
     document.getElementById("marketItemDetailsDialog").showModal()
 }
 
@@ -3448,29 +3555,31 @@ function renderInventory() {
         const card = document.createElement("article")
         card.className = `inventory-card${item.tier ? ` tier-${item.tier.toLowerCase()}` : ""}${item.equipped ? " equipped" : ""}`
         
-        // 1. Top: Name & Tier (+ optional equipped badge)
+        // 1. Top: Name on Left & Rarity (+ optional equipped badge) on Far Right
         const header = document.createElement("div")
         header.className = "inventory-card-header"
-        
-        const titleGroup = document.createElement("div")
-        titleGroup.className = "inventory-card-title-group"
-        
+
         const title = document.createElement("h4")
         title.className = "inventory-card-title"
         title.textContent = item.name
-        
-        const rarity = document.createElement("span")
-        rarity.className = "item-tier inventory-card-tier"
-        rarity.textContent = item.tier || ""
-        titleGroup.append(title, rarity)
-        header.appendChild(titleGroup)
+        title.title = item.name
+
+        const headerMeta = document.createElement("div")
+        headerMeta.className = "inventory-card-header-meta"
 
         if (item.equipped) {
             const eqBadge = document.createElement("span")
             eqBadge.className = "card-equipped-badge"
             eqBadge.textContent = "EQUIPPED"
-            header.appendChild(eqBadge)
+            headerMeta.appendChild(eqBadge)
         }
+
+        const rarity = document.createElement("span")
+        rarity.className = "item-tier inventory-card-tier"
+        rarity.textContent = item.tier || ""
+        headerMeta.appendChild(rarity)
+
+        header.append(title, headerMeta)
 
         // 2. Middle: Left Icon, Right Description + Effects (direct stats)
         const body = document.createElement("div")
@@ -5363,6 +5472,7 @@ function rebirthReset() {
     gameData.extremeEventWindow = -1
     gameData.extremeEventQueue = []
     gameData.extremeGapDaysRemaining = 0
+    gameData.minorEventCooldownDays = 0
     gameData.extremeEventCooldowns = {}
     gameData.tricksterXpBonus = 0
     gameData.tricksterStrengthBonus = 0
@@ -5627,7 +5737,7 @@ function validateGameSave(data) {
         }
     }
     for (const field of ["qi", "totalQi", "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount",
-        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeDays", "lifetimePlaySeconds"]) {
+        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeDays", "lifetimePlaySeconds", "minorEventCooldownDays"]) {
         if (field in data && (!Number.isFinite(data[field]) || data[field] < 0)) {
             throw new Error(`The save has an invalid ${field} value.`)
         }
@@ -6014,6 +6124,9 @@ function normalizeGameSave(data) {
     }
     if (!Number.isFinite(data.extremeGapDaysRemaining) || data.extremeGapDaysRemaining < 0) {
         normalized.extremeGapDaysRemaining = 0
+    }
+    if (!Number.isFinite(data.minorEventCooldownDays) || data.minorEventCooldownDays < 0) {
+        normalized.minorEventCooldownDays = 0
     }
     if (!isRecord(data.extremeEventCooldowns)) {
         normalized.extremeEventCooldowns = {}
@@ -6648,11 +6761,13 @@ function closeChronicleScroll() {
         chronicleCloseTimer = null
         overlay.classList.remove("is-open")
         chronicleScrollOpen = false
+        lastPlayTimeTickAt = Date.now()
         if (closingIntro) {
             introScrollActive = false
-            lastPlayTimeTickAt = Date.now()
             updateUI()
             showToast("Just click the scroll on the left side to access this again.")
+        } else {
+            updateUI()
         }
     }, reducedMotion ? 10 : 180)
 }
@@ -6663,19 +6778,33 @@ function dismissIntroScroll() {
     closeChronicleScroll()
 }
 
+let wasEncounterBlockingMinorEvents = false
+
 function update() {
     const now = Date.now()
     const realDeltaSec = Math.max(0, Math.min(5, (now - lastPlayTimeTickAt) / 1000))
     lastPlayTimeTickAt = now
-    if (introScrollActive) return
+    if (introScrollActive || chronicleScrollOpen) return
     gameData.lifetimePlaySeconds = (gameData.lifetimePlaySeconds || 0) + realDeltaSec
 
     const previousDays = gameData.days
     increaseDays()
+    const deltaDays = Math.max(0, gameData.days - previousDays)
+    const encounterBlocking = isEncounterDialogBlocking()
+    if (encounterBlocking) {
+        wasEncounterBlockingMinorEvents = true
+    } else if (wasEncounterBlockingMinorEvents) {
+        wasEncounterBlockingMinorEvents = false
+        startMinorEventEncounterCooldown()
+    } else if (!isEffectivelyPaused() && deltaDays > 0 && (gameData.minorEventCooldownDays || 0) > 0) {
+        gameData.minorEventCooldownDays = Math.max(0, gameData.minorEventCooldownDays - deltaDays)
+        updateMajorEventReadout()
+    }
+
     advanceMajorEvents()
     advanceRewardEvents()
-    if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(gameData.days - previousDays)
-    advanceTravel(gameData.days - previousDays)
+    if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(deltaDays)
+    advanceTravel(deltaDays)
     enforceRegionalTaskConstraints(true)
     updateYearlyChronicle()
     gainCultivationQi()

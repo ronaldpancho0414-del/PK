@@ -154,6 +154,18 @@
         bow: "assets/images/tr_bow_v2.png?v=2",
     }
 
+    const TRICKSTER_DECLINE_LINES = [
+        "Heh! Running off before hearing a single word? Even a mud turtle peeks out of its shell longer than you!",
+        "Too scared to wager a precious stage against a wandering fool's tongue? Run along then, timid sparrow!",
+        "Wise enough to know you'd lose... or just echoing hollow between the ears? Either way, how dull!",
+        "My jade fan hasn't even cooled the air and you're already backing out! Don't trip over your hem, junior!",
+        "No riddle, no gamble, no spine! Go meditate on why a proud cultivator fears three lines of ink!",
+        "Sparing yourself the embarrassment? Very prudent... and terribly cowardly! Hehehe!",
+        "Leaving empty-handed already? Good—saves me from wasting rare blessings on a frightened mouse!",
+        "Backing down from a harmless riddle? Go count pebbles by the mountain path, hero!",
+    ]
+    let lastTricksterDeclineIdx = -1
+
     const SR_SPRITES = {
         challenge: "assets/images/sr_challenge_v2.png?v=2",
         angry: "assets/images/sr_angry_v3.png?v=4",
@@ -978,6 +990,7 @@
 
     function isAnyMajorDialogOpen() {
         if (isCurrentEncounterActive()) return true
+        if (document.getElementById("chronicleScrollOverlay")?.classList.contains("is-open")) return true
         const openDialog = document.querySelector("dialog[open]")
         return Boolean(openDialog)
     }
@@ -1118,6 +1131,7 @@
 
     function advanceExtremeEvents(deltaDays) {
         if (typeof gameData === "undefined" || gameData.paused) return
+        if (document.getElementById("chronicleScrollOverlay")?.classList.contains("is-open")) return
         if (!isAlive()) return
         ensureCooldownState()
 
@@ -1171,6 +1185,17 @@
     function triggerExtremeEvent(type) {
         if (typeof window.unlockAmbientMusic === "function") window.unlockAmbientMusic()
         clearEncounterTimers()
+        const rewardBanner = document.getElementById("rewardEventBanner")
+        if (rewardBanner) {
+            rewardBanner.classList.remove("visible")
+            rewardBanner.setAttribute("aria-hidden", "true")
+        }
+        if (typeof window.closeMajorEvent === "function") {
+            window.closeMajorEvent(true)
+        } else {
+            const majorDialog = document.getElementById("majorEventDialog")
+            if (majorDialog?.open) majorDialog.close()
+        }
         startExtremeCooldowns(type)
         if (type === "dark-merchant") openDarkMerchant()
         else if (type === "trickster-cultivator") openTricksterCultivator()
@@ -1351,6 +1376,8 @@
 
         renderDarkMerchantStock()
         if (!dialog.open) dialog.showModal()
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("dark-merchant")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-enter")
 
         scheduleEnc(680, () => {
             if (activeEncounter !== "dark-merchant" || dmEyesMode || dmState?.phase === "battle") return
@@ -1412,6 +1439,7 @@
             const item = merchantStock[idx]
             const rx = pickBagClickReaction(item)
             setMerchantMood(rx.mood, rx.line, rx.anim)
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-pouch-open", { index: idx })
         } else {
             const closeLines = [
                 "\"Returning the seal already? Everything here demands a price.\"",
@@ -1419,6 +1447,7 @@
                 "\"Cold feet, little cultivator?\"",
             ]
             setMerchantMood("scoff", closeLines[Math.floor(Math.random() * closeLines.length)], "dm-react-scoff")
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-pouch-close")
         }
         updatePouchOpenStates()
     }
@@ -1558,6 +1587,7 @@
         merchantPurchasedAny = true
         closeDmSurchargeConfirm()
         addInventoryItem(item, false)
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-buy")
         if (surchargeMult) {
             addStoryEntry(`Purchased ${item.name} (${item.tier}) from the Dark Merchant without Demonic Qi for ${format(paySs)} Spirit Stones (${surchargeMult}x surcharge).`, "event")
             setMerchantMood("pleased", `\"${surchargeMult}x Spirit Stones and no Demonic Qi... fine by me!\"`, "dm-react-pleased")
@@ -1633,6 +1663,7 @@
             if (actor) pulseReactionClass(actor, "dm-peek-twitch")
             if (bubble) bubble.textContent = `\"No Demonic Qi? It costs ${surcharge.mult}x Spirit Stones!\"`
             setMerchantMood("scoff", `\"Short on Demonic Qi! Pay ${surcharge.mult}x (${format(surcharge.ssOnly)} SS) to bypass it.\"`, "dm-react-scoff")
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-surcharge-warn")
             showDmSurchargeConfirm(item, surcharge)
             return
         }
@@ -1643,6 +1674,7 @@
             if (actor) pulseReactionClass(actor, "dm-peek-twitch")
             if (bubble) bubble.textContent = "\"Empty pockets?! Put that back before I bite!\""
             setMerchantMood("scoff", `\"Empty pockets? Bring ${format(ss)} Spirit Stones.\"`, "dm-react-scoff")
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-surcharge-warn")
             showToast(`Need ${format(ss)} Spirit Stones for this relic.`, true)
             return
         }
@@ -1652,6 +1684,7 @@
 
     function showDarkMerchantEyesOverlay(declineCount, triggersDuel) {
         dmEyesMode = triggersDuel ? "duel" : "watch"
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-decline", { declineCount, triggersDuel })
         const stageEl = document.getElementById("darkMerchantStage")
         const popEl = document.getElementById("darkMerchantPopover")
         const eyesEl = document.getElementById("dmEyesOverlay")
@@ -1704,6 +1737,8 @@
         if (dialog?.open) dialog.close()
         activeEncounter = null
         dmState = null
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
         saveGameData()
     }
 
@@ -1740,6 +1775,8 @@
         if (dialog?.open) dialog.close()
         activeEncounter = null
         dmState = null
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
         saveGameData()
     }
 
@@ -2143,7 +2180,8 @@
 
     function finishDmVictory() {
         clearEncounterTimers()
-        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("dark-merchant")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-win")
         dmState = { phase: "win", finished: true }
         gameData.darkMerchantDeclineCount = 0
 
@@ -2183,7 +2221,8 @@
 
     function finishDmDefeat() {
         clearEncounterTimers()
-        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("dark-merchant")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-fail")
         dmState = { phase: "loss", finished: true }
         gameData.darkMerchantDeclineCount = 0
 
@@ -2346,6 +2385,8 @@
         if (fig) fig.className = "tr-figure"
         renderTricksterStep()
         if (!dialog.open) dialog.showModal()
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("trickster")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("trickster-enter")
         startIdleReactivityLoop("trickster-cultivator")
     }
 
@@ -2361,14 +2402,26 @@
             body.innerHTML = `
                 <p class="tr-whisper">"Ho, traveler! Answer one little riddle. Right, and pick a gift from either hand. Wrong, and I peel a realm off your pride!"</p>
                 <div class="enc-actions">
+                    <button type="button" class="enc-btn enc-btn-danger" id="tricksterDeclineBtn">Decline</button>
                     <button type="button" class="enc-btn enc-btn-jade" id="tricksterAskBtn">Hear His Riddle</button>
                 </div>
             `
+            body.querySelector("#tricksterDeclineBtn")?.addEventListener("click", declineTricksterRiddle)
             body.querySelector("#tricksterAskBtn")?.addEventListener("click", () => {
                 s.step = "question"
                 setTricksterMood("smirk", "tr-react-lean")
+                if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("trickster-riddle")
                 renderTricksterStep()
             })
+        } else if (s.step === "declined") {
+            setTricksterMood("laugh", "tr-react-laugh")
+            body.innerHTML = `
+                <p class="tr-whisper tr-mock">"${s.declineLine}"</p>
+                <div class="enc-actions">
+                    <button type="button" class="enc-btn enc-btn-shadow" id="tricksterCloseBtn">Walk Away</button>
+                </div>
+            `
+            body.querySelector("#tricksterCloseBtn")?.addEventListener("click", closeTricksterCultivator)
         } else if (s.step === "question") {
             const optsHtml = s.riddle.options
                 .map((opt, idx) => `<button type="button" class="tr-option-btn" data-idx="${idx}">${opt}</button>`)
@@ -2439,17 +2492,37 @@
             ` : ""
             body.innerHTML = `
                 <p class="tr-whisper tr-right">"Enjoy your blessing before the wind turns!"</p>
-                <div class="enc-float-result is-win">
-                    <strong>${s.rewardTitle}</strong>
-                    <span>${s.rewardDetail}</span>
+                <div class="tr-reward-row${s.rewardItem ? " has-item" : ""}">
+                    <div class="enc-float-result is-win">
+                        <strong>${s.rewardTitle}</strong>
+                        <span>${s.rewardDetail}</span>
+                    </div>
+                    ${bonusHtml}
                 </div>
-                ${bonusHtml}
                 <div class="enc-actions">
                     <button type="button" class="enc-btn enc-btn-gold" id="tricksterCloseBtn">Accept &amp; Close</button>
                 </div>
             `
             body.querySelector("#tricksterCloseBtn")?.addEventListener("click", closeTricksterCultivator)
         }
+    }
+
+    function declineTricksterRiddle() {
+        if (!tricksterState || tricksterState.step !== "intro") return
+        clearEncounterTimers()
+        let nextIdx = Math.floor(Math.random() * TRICKSTER_DECLINE_LINES.length)
+        if (TRICKSTER_DECLINE_LINES.length > 1 && nextIdx === lastTricksterDeclineIdx) {
+            nextIdx = (nextIdx + 1) % TRICKSTER_DECLINE_LINES.length
+        }
+        lastTricksterDeclineIdx = nextIdx
+        tricksterState.step = "declined"
+        tricksterState.declineLine = TRICKSTER_DECLINE_LINES[nextIdx]
+        setTricksterMood("laugh", "tr-react-laugh")
+        const stage = document.getElementById("tricksterStage")
+        if (stage) pulseReactionClass(stage, "enc-flash-wrong")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("trickster-decline")
+        addStoryEntry("Declined the Trickster Cultivator's riddle and walked away under his mocking laughter.", "event")
+        renderTricksterStep()
     }
 
     function answerTrickster(idx) {
@@ -2468,6 +2541,7 @@
             tricksterState.step = "choose-hand"
             // Swap immediately BEFORE saving or rendering hands so there is zero reaction delay
             setTricksterMood("impressed", "tr-react-impressed")
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("trickster-right")
             if (stage) {
                 stage.classList.remove("enc-flash-wrong")
                 stage.classList.add("enc-flash-right")
@@ -2479,6 +2553,7 @@
             tricksterState.penalty = declineRealmByOne()
             tricksterState.step = "wrong"
             setTricksterMood("laugh", "tr-react-laugh")
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("trickster-wrong")
             if (stage) {
                 stage.classList.remove("enc-flash-right")
                 stage.classList.add("enc-flash-wrong")
@@ -2538,6 +2613,7 @@
             tricksterState.rewardItem = null
         }
         tricksterState.step = "rewarded"
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("trickster-win")
         renderTricksterStep()
         updateUI()
         saveGameData()
@@ -2549,6 +2625,8 @@
         if (dialog?.open) dialog.close()
         activeEncounter = null
         tricksterState = null
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
         saveGameData()
     }
 
@@ -2630,6 +2708,8 @@
 
         renderSeniorView()
         if (!dialog.open) dialog.showModal()
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("senior")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-enter")
         startIdleReactivityLoop("senior-cultivator")
     }
 
@@ -2643,6 +2723,7 @@
             showSeniorChallengeReaction("angry", "Insolent junior... draw your sword! Do not refuse me a second time!")
             if (stage) pulseReactionClass(stage, "enc-flash-wrong")
             if (declBtn) pulseReactionClass(declBtn, "sr-btn-recoil")
+            if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-decline-1")
             return
         }
 
@@ -2653,6 +2734,7 @@
         if (stage) {
             stage.className = "enc-scene sr-scene phase-let-go"
         }
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-decline-2")
         addStoryEntry("Refused the Senior Cultivator twice. Disappointed, he sheathed his blade and let you depart.", "event")
         renderSeniorView()
     }
@@ -2660,6 +2742,7 @@
     function startSeniorDuel() {
         if (!seniorState || seniorState.phase !== "intro") return
         clearEncounterTimers()
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-accept")
         seniorState.phase = "battle"
         seniorState.finished = false
         seniorBattleSpeed = 1
@@ -3061,7 +3144,8 @@
         s.phase = "win"
         s.finished = true
         clearEncounterTimers()
-        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("senior")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-win")
 
         const seniorItems = huntItemData.filter(item => item.eventSource === "senior-cultivator")
         const unowned = seniorItems.filter(item => !gameData.inventory.some(inv => inv.name === item.name))
@@ -3101,7 +3185,8 @@
         s.phase = "loss"
         s.finished = true
         clearEncounterTimers()
-        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("senior")
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-fail")
 
         const battleShell = document.getElementById("seniorBattleShell")
         const stage = document.getElementById("seniorStage")
@@ -3118,6 +3203,7 @@
 
     function chooseSeniorPenalty(choice) {
         if (!seniorState || seniorState.phase !== "loss") return
+        if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-penalty")
         if (choice === "stages") {
             const res = adjustStages(-5)
             seniorState.lossText = `Cultivation crippled: ${res.beforeRealm} (Stage ${res.beforeStage}) to ${res.afterRealm} (Stage ${res.afterStage}).`
@@ -3153,6 +3239,7 @@
         if (dialog?.open) dialog.close()
         activeEncounter = null
         seniorState = null
+        if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
         saveGameData()
     }
 
@@ -3274,7 +3361,8 @@
                 }
             })
             dmDialog.addEventListener("close", () => {
-                if (activeEncounter === "dark-merchant") activeEncounter = null
+                const wasDm = activeEncounter === "dark-merchant"
+                if (wasDm) activeEncounter = null
                 openPouchIndex = -1
                 dmEyesMode = null
                 dmState = null
@@ -3283,6 +3371,8 @@
                 document.getElementById("darkMerchantBattleShell")?.classList.add("hidden")
                 document.getElementById("dmDuelOutcome")?.classList.add("hidden")
                 clearEncounterTimers()
+                if (wasDm && typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+                if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
                 updateExtremeScheduleReadout()
             })
             const dmStage = document.getElementById("darkMerchantStage")
@@ -3291,22 +3381,29 @@
                 if (ev.target.closest(".dm-pouch-slot") || ev.target.closest("#darkMerchantPopover") || ev.target.closest("#darkMerchantShop")) return
                 openPouchIndex = -1
                 setMerchantMood("scoff", "\"Keeping your Spirit Stones guarded? Smart... perhaps.\"", "dm-react-scoff")
+                if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("merchant-pouch-close")
                 updatePouchOpenStates()
             })
         }
         const trDialog = document.getElementById("tricksterDialog")
         if (trDialog) {
             trDialog.addEventListener("close", () => {
-                if (activeEncounter === "trickster-cultivator") activeEncounter = null
+                const wasTr = activeEncounter === "trickster-cultivator"
+                if (wasTr) activeEncounter = null
                 clearEncounterTimers()
+                if (wasTr && typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+                if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
                 updateExtremeScheduleReadout()
             })
         }
         const srDialogClose = document.getElementById("seniorDialog")
         if (srDialogClose) {
             srDialogClose.addEventListener("close", () => {
-                if (activeEncounter === "senior-cultivator") activeEncounter = null
+                const wasSr = activeEncounter === "senior-cultivator"
+                if (wasSr) activeEncounter = null
                 clearEncounterTimers()
+                if (wasSr && typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+                if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
                 updateExtremeScheduleReadout()
             })
         }
@@ -3315,6 +3412,7 @@
 
     window.advanceExtremeEvents = advanceExtremeEvents
     window.triggerExtremeEvent = triggerExtremeEvent
+    window.isExtremeEncounterActive = isCurrentEncounterActive
     window.closeDarkMerchant = closeDarkMerchant
     window.closeDarkMerchantEyesOverlay = closeDarkMerchantEyesOverlay
     window.closeTricksterCultivator = closeTricksterCultivator

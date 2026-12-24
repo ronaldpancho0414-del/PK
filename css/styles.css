@@ -2368,37 +2368,44 @@ tr.regional-locked .progressBar {
 
 .market-item-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 16px;
+}
+
+@media (max-width: 1100px) {
+    .market-item-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+
+@media (max-width: 820px) {
+    .market-item-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
 }
 
 .market-item-card {
-    display: flex;
     height: 100%;
-    min-width: 0;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 10px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--panel-deep);
-    text-align: center;
+    text-align: left;
 }
 
 .market-item-status {
     display: grid;
     width: 100%;
-    min-height: 34px;
+    min-height: 30px;
     place-items: center;
-    border-radius: 7px;
-    font: 700 11px system-ui, sans-serif;
+    border-radius: 4px;
+    font: 700 10.5px system-ui, sans-serif;
     text-align: center;
 }
 
 .market-item-status.bought {
     color: #a4e3aa;
     background: rgb(43 112 67 / 24%);
+    border: 1px solid rgba(82, 196, 106, 0.35);
 }
 
 .market-item-status.unaffordable {
@@ -2407,39 +2414,40 @@ tr.regional-locked .progressBar {
 }
 
 .market-item-icon {
-    display: grid;
-    width: 42px;
-    height: 42px;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    line-height: 0;
     color: var(--gold);
-    font-size: 25px;
+    font-size: 20px;
 }
 
 .market-item-icon .relic-svg {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     display: block;
-}
-
-.item-details-heading .market-item-icon .relic-svg {
-    width: 42px;
-    height: 42px;
+    margin: 0 auto;
+    flex-shrink: 0;
 }
 
 .market-item-details-dialog {
     position: fixed;
-    width: min(440px, calc(100vw - 28px));
-    max-height: min(78dvh, 560px);
+    width: min(420px, calc(100vw - 24px));
+    max-height: min(80dvh, 520px);
     overflow: auto;
-    border: 1px solid var(--gold);
-    border-radius: 12px;
-    padding: 22px;
+    border: 1px solid rgb(115 133 116 / 45%);
+    border-radius: 8px;
+    padding: 14px 16px;
     color: var(--ink);
-    background: var(--panel-raised);
+    background: #0f1714;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
 }
 
 .market-item-details-dialog::backdrop {
-    background: rgb(0 0 0 / 72%);
+    background: rgb(0 0 0 / 74%);
 }
 
 .market-item-details-dialog .dialog-close {
@@ -2448,58 +2456,54 @@ tr.regional-locked .progressBar {
     right: 12px;
 }
 
-.item-details-heading {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 4px 26px 14px 0;
-    border-bottom: 1px solid var(--line);
+.market-details-header {
+    padding: 2px 32px 8px 0;
+    margin-bottom: 10px;
 }
 
-.item-details-heading .market-item-icon {
-    width: 54px;
-    height: 54px;
-    flex: 0 0 54px;
-    border: 1px solid var(--gold);
-    border-radius: 50%;
+.market-details-header .inventory-card-title {
+    font-size: 15px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
 }
 
-.item-details-heading h2 {
-    margin: 4px 0 0;
-    color: #e8d59f;
-    font-size: 20px;
+.market-details-header .inventory-card-tier {
+    font-size: 10px;
 }
 
-.item-details-description,
-.item-details-stats {
-    margin: 14px 0 0;
+.market-details-body {
+    gap: 12px;
+    margin-bottom: 0;
+    min-height: 52px;
+}
+
+.market-details-icon-box {
+    width: 52px;
+    height: 52px;
+}
+
+.market-details-icon-box .relic-svg {
+    width: 38px;
+    height: 38px;
+    display: block;
+    margin: 0 auto;
+    flex-shrink: 0;
+}
+
+.market-details-description {
+    margin: 0 0 6px;
     color: var(--muted);
-    font: 13px/1.55 system-ui, sans-serif;
+    font: 12.5px/1.45 system-ui, sans-serif;
 }
 
-.item-details-stats {
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    color: var(--jade);
-    background: var(--panel-deep);
+.market-details-effects {
+    gap: 4px 6px;
 }
 
-.market-item-card h3 {
-    margin: 0;
-    color: var(--ink);
-    font-size: 13px;
-}
-
-.market-item-card p {
-    margin: 0;
-    color: var(--muted);
-    font: 11px/1.4 system-ui, sans-serif;
-    text-align: center;
-}
-
-.market-item-description {
-    flex: 1;
+.market-details-effects .effect-tag {
+    font-size: 10.5px;
+    padding: 2.5px 6px;
 }
 
 .market-item-actions {
@@ -2515,9 +2519,10 @@ tr.regional-locked .progressBar {
 
 .market-item-card .w3-button {
     width: 100%;
-    min-height: 34px;
-    padding: 6px;
-    font-size: 10px;
+    min-height: 30px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font: 700 10.5px system-ui, sans-serif;
 }
 
 .market-item-card .w3-button.market-unaffordable {
@@ -3664,7 +3669,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .inventory-card-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 6px;
     padding-bottom: 6px;
@@ -3672,12 +3677,18 @@ body.foundation-dragging .chakra-pulse-ring {
     margin-bottom: 8px;
 }
 
-.inventory-card-title-group {
-    min-width: 0;
-    flex: 1;
+.inventory-card-header-meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .inventory-card-title {
+    flex: 1;
+    min-width: 0;
     margin: 0;
     color: #f0dfb1;
     font-size: 13px;
@@ -3690,10 +3701,12 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .inventory-card-tier {
     display: inline-block;
-    margin-top: 2px;
-    font: 700 9.5px system-ui, sans-serif;
+    margin-top: 0;
+    font: 700 9.5px/1 system-ui, sans-serif;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    white-space: nowrap;
+    text-align: right;
 }
 
 .card-equipped-badge {
@@ -3722,10 +3735,13 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 .inventory-card-icon-box {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 46px;
     height: 46px;
+    padding: 0;
+    line-height: 0;
     border-radius: 6px;
     border: 1px solid rgb(115 133 116 / 35%);
     background: rgba(0, 0, 0, 0.35);
@@ -3734,9 +3750,11 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 .inventory-card-icon-box .relic-svg {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     display: block;
+    margin: 0 auto;
+    flex-shrink: 0;
 }
 
 .inventory-details-icon .relic-svg {
@@ -4686,12 +4704,70 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .market-item-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         gap: 5px;
         padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel-deep);
+        text-align: center;
     }
 
-    .market-item-card .market-item-description {
+    .market-card-header,
+    .market-card-body,
+    .market-card-header .inventory-card-header-meta {
+        display: contents;
+    }
+
+    .market-card-icon-col {
+        order: 1;
+    }
+
+    .market-card-icon-col .market-item-icon {
+        width: 42px;
+        height: 42px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .market-card-icon-col .market-item-icon .relic-svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .market-card-header .inventory-card-tier {
+        order: 2;
+        margin: 0;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+    }
+
+    .market-card-header .inventory-card-title {
+        order: 3;
+        flex: 0 0 auto;
+        width: 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        color: var(--ink);
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .market-card-info-col {
         display: none;
+    }
+
+    .market-item-card .market-item-actions {
+        order: 4;
+        display: grid;
+        width: 100%;
+        gap: 6px;
+        margin-top: auto;
     }
 
     .market-item-details-button {
@@ -4700,10 +4776,6 @@ body.foundation-dragging .chakra-pulse-ring {
         min-height: 30px;
         padding: 5px 8px;
         font-size: 10px;
-    }
-
-    .market-item-card h3 {
-        font-size: 12px;
     }
 
     .market-item-card p,
@@ -4820,7 +4892,6 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .inventory-card-title {
         font-size: 11px;
-        overflow-wrap: anywhere;
     }
 
     .inventory-card-actions {
@@ -5340,8 +5411,76 @@ body.foundation-dragging .chakra-pulse-ring {
         display: none !important;
     }
 
-    .market-item-card .market-item-description {
+    .market-item-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .market-item-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel-deep);
+        text-align: center;
+    }
+
+    .market-card-header,
+    .market-card-body,
+    .market-card-header .inventory-card-header-meta {
+        display: contents;
+    }
+
+    .market-card-icon-col {
+        order: 1;
+    }
+
+    .market-card-icon-col .market-item-icon {
+        width: 42px;
+        height: 42px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .market-card-icon-col .market-item-icon .relic-svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .market-card-header .inventory-card-tier {
+        order: 2;
+        margin: 0;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+    }
+
+    .market-card-header .inventory-card-title {
+        order: 3;
+        flex: 0 0 auto;
+        width: 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        color: var(--ink);
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .market-card-info-col {
         display: none;
+    }
+
+    .market-item-card .market-item-actions {
+        order: 4;
+        display: grid;
+        width: 100%;
+        gap: 6px;
+        margin-top: auto;
     }
 
     .market-item-details-button {
@@ -9567,18 +9706,34 @@ dialog.boss-battle-dialog {
 
 .tr-hero-stage {
     justify-content: flex-end;
-    padding-top: clamp(6px, 2dvh, 18px);
+    padding-top: max(6px, env(safe-area-inset-top));
+    overflow: hidden;
 }
 
 .tr-figure {
     position: relative;
-    flex: 0 1 auto;
-    width: min(260px, 38dvh, 62vw);
-    margin: auto auto -10px;
+    flex: 1 1 0;
+    min-height: 0;
+    width: auto;
+    max-width: min(260px, 60vw);
+    max-height: 100%;
+    margin: 0 auto -10px;
     z-index: 4;
     pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
     filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.88));
     animation: trFloatIdle 4.2s ease-in-out infinite;
+}
+
+.tr-cutout {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
 }
 
 .tr-figure.tr-react-pulse { animation: trReactPulse 0.36s ease !important; }
@@ -9675,7 +9830,40 @@ dialog.boss-battle-dialog {
 }
 
 .tr-whisper.tr-wrong { border-color: rgba(235, 108, 120, 0.55); background: rgba(48, 14, 20, 0.88); }
+.tr-whisper.tr-mock { border-color: rgba(242, 174, 84, 0.58); background: rgba(42, 24, 10, 0.90); color: #fff2dc; }
 .tr-whisper.tr-right { border-color: rgba(242, 200, 96, 0.55); background: rgba(42, 34, 12, 0.88); }
+
+/* Side-by-side reward blessing & relic chip to keep height compact on mobile & desktop */
+.tr-reward-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0 auto 4px;
+}
+
+.tr-reward-row .enc-float-result {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: min(360px, 100%);
+    margin: 0;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.3;
+}
+
+.tr-reward-row.has-item .enc-float-result {
+    text-align: left;
+}
+
+.tr-reward-row .enc-reward-item-chip {
+    flex: 0 1 auto;
+    max-width: 48%;
+    margin: 0;
+    padding: 7px 12px 7px 9px;
+}
 .tr-idle-taunt {
     margin: 0 0 4px;
     text-align: center;
@@ -10026,7 +10214,7 @@ dialog.boss-battle-dialog {
     .dm-peek-bubble.peek-left-grip { right: calc(100% + 6px); top: -8px; }
     .dm-peek-bubble.peek-right-grip { left: calc(100% + 6px); top: -8px; }
     .dm-peek-bubble.peek-low-crouch { right: calc(100% + 6px); bottom: 118px; }
-    .tr-figure { width: min(210px, 33dvh, 60vw); }
+    .tr-figure { max-width: min(210px, 56vw); }
     .tr-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .tr-option-btn { min-height: 36px; padding: 6px 8px; font-size: 11px; }
     .sr-penalty-grid { grid-template-columns: 1fr; }
@@ -10036,7 +10224,7 @@ dialog.boss-battle-dialog {
 @media (max-height: 620px) {
     .dm-figure { width: min(190px, 32dvh); bottom: 118px; }
     .dm-popover-scroll { max-height: calc(100dvh - 175px); }
-    .tr-figure { width: min(176px, 30dvh); }
+    .tr-figure { max-width: min(186px, 52vw); }
     .sr-cal-hanzi { font-size: clamp(28px, 5dvh, 42px); }
     .sr-challenge-question { font-size: 16px; }
 }
@@ -10235,7 +10423,7 @@ dialog.boss-battle-dialog {
         bottom: clamp(208px, calc(14vw * 1.08 + 12px), 268px);
     }
     body:not(.is-mobile-layout) .enc-pop-icon { width: 64px; height: 64px; }
-    body:not(.is-mobile-layout) .relic-svg { width: 50px; height: 50px; }
+    body:not(.is-mobile-layout) .enc-pop-icon .relic-svg { width: 50px; height: 50px; }
     body:not(.is-mobile-layout) .enc-pop-name { font-size: 21px; }
     body:not(.is-mobile-layout) .enc-pop-rarity { font-size: 12px; padding: 3px 7px; }
     body:not(.is-mobile-layout) .enc-pop-sub { font-size: 14px; }
@@ -10396,7 +10584,22 @@ dialog.boss-battle-dialog {
         min-height: clamp(360px, 50vh, 460px);
     }
 
-    /* Reward relic chip (Trickster & Senior) scaled & centered for desktop */
+    body:not(.is-mobile-layout) .tr-reward-row {
+        gap: 16px;
+        margin: 0 auto 8px;
+        max-width: 900px;
+    }
+    body:not(.is-mobile-layout) .tr-reward-row .enc-float-result {
+        flex: 1 1 0;
+        max-width: 440px;
+        padding: 12px 20px;
+        font-size: 16px;
+    }
+    body:not(.is-mobile-layout) .tr-reward-row .enc-reward-item-chip {
+        flex: 0 1 auto;
+        max-width: 440px;
+        margin: 0;
+    }
     body:not(.is-mobile-layout) .enc-reward-item-chip {
         max-width: min(520px, 92%);
         padding: 12px 22px 12px 14px;
