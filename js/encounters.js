@@ -23,6 +23,130 @@
         peek: "assets/images/dm_peek_v3.png?v=3",
     }
 
+    const DM_BATTLE_SPRITES = {
+        ready: "assets/images/dm_battle_ready.png?v=2",
+        strike: "assets/images/dm_battle_strike.png?v=2",
+        cast: "assets/images/dm_battle_cast.png?v=2",
+        defeat: "assets/images/dm_battle_defeat.png?v=2",
+    }
+
+    const DM_MAX_DECLINES = 7
+
+    const DM_BATTLE_ARTS = [
+        {
+            id: "dm-sleeve-lash",
+            name: "Shadow Sleeve Lash",
+            tag: "Wide Sweep",
+            description: "Snaps an ink-heavy sleeve across the arena to cut through stance (0.96x).",
+            poseSrc: DM_BATTLE_SPRITES.strike,
+            anim: "anim-dm-sleeve-lash",
+            fx: "fx-dm-sleeve",
+            multiplier: 0.96,
+        },
+        {
+            id: "dm-needle-volley",
+            name: "Night-Market Needle Rain",
+            tag: "3-Hit Barrage",
+            description: "Flicks three poisoned silver needles from his cuff (0.40x each, dodged separately).",
+            poseSrc: DM_BATTLE_SPRITES.strike,
+            anim: "anim-dm-needle-rain",
+            fx: "fx-dm-needles",
+            hits: 3,
+            multiplier: 0.40,
+        },
+        {
+            id: "dm-coin-toss",
+            name: "Abyssal Coin Toll",
+            tag: "Twin Ricochet",
+            description: "Hurls heavy ferryman coins spinning straight at the ribs (0.58x x2, pierces guard).",
+            poseSrc: DM_BATTLE_SPRITES.strike,
+            anim: "anim-dm-coin-toss",
+            fx: "fx-dm-coins",
+            hits: 2,
+            multiplier: 0.58,
+            pierce: true,
+        },
+        {
+            id: "dm-soul-scales",
+            name: "Soul-Weighing Scales",
+            tag: "Crushing Judgment",
+            description: "Drops invisible ledger weights over your shoulders (1.22x, pierces guard).",
+            poseSrc: DM_BATTLE_SPRITES.cast,
+            anim: "anim-dm-scales-drop",
+            fx: "fx-dm-scales",
+            multiplier: 1.22,
+            pierce: true,
+        },
+        {
+            id: "dm-pouch-veil",
+            name: "Veil of Four Pouches",
+            tag: "Shadow Guard",
+            description: "Spins four empty pouches into a whirling screen (+20% defense for 1 turn) and grazes for 0.72x.",
+            poseSrc: DM_BATTLE_SPRITES.cast,
+            anim: "anim-dm-veil-spin",
+            fx: "fx-dm-veil",
+            multiplier: 0.72,
+            guardTurns: 1,
+        },
+        {
+            id: "dm-demonic-siphon",
+            name: "Demonic Debt Siphon",
+            tag: "Life Drain",
+            description: "Pulls a thin violet cord from your dantian, healing 26% of damage dealt (0.88x).",
+            poseSrc: DM_BATTLE_SPRITES.cast,
+            anim: "anim-dm-siphon-pull",
+            fx: "fx-dm-siphon",
+            multiplier: 0.88,
+            lifesteal: 0.26,
+        },
+        {
+            id: "dm-lantern-flash",
+            name: "Eclipse Lantern Flash",
+            tag: "Blinding Burst",
+            description: "Opens the shutter on his paper lantern in a stark flash of cold ink (1.18x).",
+            poseSrc: DM_BATTLE_SPRITES.cast,
+            anim: "anim-dm-lantern-flash",
+            fx: "fx-dm-lantern",
+            multiplier: 1.18,
+            pierce: true,
+        },
+        {
+            id: "dm-iron-chains",
+            name: "Miser's Ledger Chains",
+            tag: "4-Chain Bind",
+            description: "Shoots four black chain links from the shadows beneath his hem (0.31x x4).",
+            poseSrc: DM_BATTLE_SPRITES.cast,
+            anim: "anim-dm-chain-bind",
+            fx: "fx-dm-chains",
+            hits: 4,
+            multiplier: 0.31,
+        },
+        {
+            id: "dm-double-step",
+            name: "Phantom Broker Step",
+            tag: "Afterimage Twin",
+            description: "Steps sideways leaving an ink echo that strikes from behind (0.64x x2).",
+            poseSrc: DM_BATTLE_SPRITES.strike,
+            anim: "anim-dm-double-step",
+            fx: "fx-dm-echo",
+            hits: 2,
+            multiplier: 0.64,
+        },
+        {
+            id: "dm-auction-verdict",
+            name: "Midnight Auction Verdict",
+            tag: "7-Debt Ultimate",
+            description: "Giant unblinking eyes tear open behind him, dropping a final black seal (1.68x, pierces guard).",
+            poseSrc: DM_BATTLE_SPRITES.cast,
+            anim: "anim-dm-ult-verdict",
+            vfx: "vfx-burst-ink-ult",
+            fx: "fx-dm-verdict",
+            multiplier: 1.68,
+            pierce: true,
+            ultimate: true,
+        },
+    ]
+
     const TR_SPRITES = {
         smirk: "assets/images/tr_smirk_v2.png?v=2",
         laugh: "assets/images/tr_laugh_v2.png?v=2",
@@ -37,7 +161,11 @@
         strike: "assets/images/sr_strike_v3.png?v=3",
         throw: "assets/images/sr_throw_v3.png?v=3",
         intent: "assets/images/sr_intent_v3.png?v=3",
-        hurt: "assets/images/sr_challenge_v2.png?v=2",
+        battleReady: "assets/images/sr_battle_ready.png?v=1",
+        battleLunge: "assets/images/sr_battle_lunge.png?v=1",
+        battleCast: "assets/images/sr_battle_cast.png?v=1",
+        battleGuard: "assets/images/sr_battle_guard.png?v=1",
+        hurt: "assets/images/sr_battle_guard.png?v=1",
         dying: "assets/images/sr_dying_v3.png?v=3",
         defeat: "assets/images/sr_dying_v3.png?v=3",
     }
@@ -48,7 +176,10 @@
             lines: [
                 "\"You're not stealing them, right?\"",
                 "\"Easy with those mortal fingers, junior.\"",
-                "\"Eyes only until Spirit Stones hit the pouch!\"",
+                "\"Eyes only until Spirit Stones and Demonic Qi hit the tray!\"",
+                "\"Peeking is free. Fingerprints cost extra.\"",
+                "\"Careful, that silk cord bites back.\"",
+                "\"Looking left? I still see your hand moving right.\"",
             ],
         },
         {
@@ -56,7 +187,10 @@
             lines: [
                 "\"Counting every stat twice? Looking isn't buying!\"",
                 "\"You're not planning to slip that up your sleeve, are you?\"",
-                "\"Touch lightly... that relic has sharp teeth.\"",
+                "\"Touch lightly... that relic holds a grudge.\"",
+                "\"No haggling with fog, little cultivator.\"",
+                "\"Yes, yes, it's real. No, you can't borrow it.\"",
+                "\"Every breath you stare adds a line to my ledger.\"",
             ],
         },
         {
@@ -65,15 +199,51 @@
                 "\"Psst... take it before Heaven notices it exists.\"",
                 "\"You're staring mighty hard... planning a heist on a ghost?\"",
                 "\"A fair price for a forbidden thing, don't you think?\"",
+                "\"Keep your voice down. Two sect elders walked past earlier.\"",
+                "\"Pay the toll below the bag, not with your eyebrows.\"",
+                "\"Go on, press the seal... or close it and waste my night.\"",
             ],
         },
     ]
+
+    const DM_POUCH_CLICK_REACTIONS = [
+        { mood: "open", anim: "dm-react-lean", line: "\"Ah, that bag? Heavy with old regret... and good stats.\"" },
+        { mood: "open", anim: "dm-react-tilt", line: "\"Oh? Good nose for trouble. Mind the ribbon.\"" },
+        { mood: "scoff", anim: "dm-react-shrug", line: "\"That pouch was meant for a richer corpse, yet here you are.\"" },
+        { mood: "open", anim: "dm-react-snap", line: "\"Tsk! Open it slowly, don't bruise the charm.\"" },
+        { mood: "open", anim: "dm-react-lean", line: "\"Found something shiny? Look at the price before you fall in love.\"" },
+        { mood: "scoff", anim: "dm-react-scoff", line: "\"You keep poking bags like melons at a morning stall.\"" },
+        { mood: "open", anim: "dm-react-jitter", line: "\"Careful... that one hums when someone greedy breathes on it.\"" },
+        { mood: "open", anim: "dm-react-pulse", line: "\"Smart pick. If your pockets agree, anyway.\"" },
+        { mood: "scoff", anim: "dm-react-tilt", line: "\"Switching bags again? My shadow wrists aren't made of iron.\"" },
+        { mood: "open", anim: "dm-react-lean", line: "\"Read fast. I don't keep the lantern lit for free.\"" },
+    ]
+
+    const DM_TIER_REACTIONS = {
+        Common: "\"Humble goods for cautious pockets. Still beats empty hands.\"",
+        Uncommon: "\"Modest edge, modest toll. Every immortal bought junk once.\"",
+        Rare: "\"Now we're talking. A tidy little upgrade if you've got the Qi.\"",
+        Epic: "\"Oho... bold eye. That piece doesn't come out of the sleeve lightly.\"",
+        Legendary: "\"Hush! Keep that aura tucked inside the pouch before thunder notices.\"",
+        Mythical: "\"My finest curse... I mean relic. Priced in stones and Demonic Qi alike.\"",
+    }
 
     const DM_IDLE_WHISPERS = [
         "\"Still window-shopping in the mist, junior?\"",
         "\"Four pouches, four secrets... and my patience thins.\"",
         "\"My shadow arms grow stiff holding these bags for you.\"",
         "\"Tap a pouch before the night wind claims them back.\"",
+        "\"Did you fall asleep standing up? Pick a bag or leave!\"",
+        "\"Even turtles decide faster than you do.\"",
+        "\"Clock is ticking, cultivator. Stones, Demonic Qi, or the door.\"",
+        "\"Taking your sweet time admiring dust? My eyes are drying out.\"",
+    ]
+
+    const DM_STARE_WHISPERS = [
+        "\"Staring won't lower the price by a single speck.\"",
+        "\"Are you memorizing every word so you can copy it?\"",
+        "\"You've been gaping at that bag for ages. Buy it or shut it!\"",
+        "\"I can hear you calculating... the answer is either yes or no.\"",
     ]
 
     const TR_IDLE_QUIPS = [
@@ -91,10 +261,10 @@
 
     const ENCOUNTER_BATTLE_SPEEDS = [1, 2, 4, 8]
 
-    const PLAYER_READY_SRC = typeof MONK_READY_IMG !== "undefined" ? MONK_READY_IMG : "assets/images/monk_player_ready.png"
-    const PLAYER_STRIKE_SRC = typeof MONK_STRIKE_IMG !== "undefined" ? MONK_STRIKE_IMG : "assets/images/monk_player_strike.png"
-    const PLAYER_KICK_SRC = typeof MONK_KICK_IMG !== "undefined" ? MONK_KICK_IMG : "assets/images/monk_player_kick.png"
-    const PLAYER_MUDRA_SRC = typeof MONK_MUDRA_IMG !== "undefined" ? MONK_MUDRA_IMG : "assets/images/monk_player_mudra.png"
+    const PLAYER_READY_SRC = typeof MONK_READY_IMG !== "undefined" ? MONK_READY_IMG : "assets/images/monk_player_ready.png?v=2"
+    const PLAYER_STRIKE_SRC = typeof MONK_STRIKE_IMG !== "undefined" ? MONK_STRIKE_IMG : "assets/images/monk_player_strike.png?v=2"
+    const PLAYER_KICK_SRC = typeof MONK_KICK_IMG !== "undefined" ? MONK_KICK_IMG : "assets/images/monk_player_kick.png?v=2"
+    const PLAYER_MUDRA_SRC = typeof MONK_MUDRA_IMG !== "undefined" ? MONK_MUDRA_IMG : "assets/images/monk_player_mudra.png?v=2"
 
     const FALLBACK_MONK_ARTS = [
         {
@@ -165,7 +335,7 @@
             name: "Sword Intent Draw",
             tag: "Grandmaster Cut",
             description: "Clean horizontal jian draw rippling with mountain wind (0.98x).",
-            poseSrc: SR_SPRITES.strike,
+            poseSrc: SR_SPRITES.battleLunge,
             anim: "anim-enemy-lunge",
             vfx: "vfx-burst-obsidian",
             multiplier: 0.98,
@@ -175,7 +345,7 @@
             name: "Flying Jian Cast",
             tag: "Thrown Sword",
             description: "Hurls a spinning spirit jian trailing fierce qi across the arena (1.12x).",
-            poseSrc: SR_SPRITES.throw,
+            poseSrc: SR_SPRITES.battleCast,
             anim: "anim-enemy-echo",
             fx: "fx-cleave",
             multiplier: 1.12,
@@ -186,7 +356,7 @@
             name: "Crosswind Double Slash",
             tag: "2-Strike Flurry",
             description: "Twin diagonal sword arcs (0.58x each, dodged per slash).",
-            poseSrc: SR_SPRITES.strike,
+            poseSrc: SR_SPRITES.battleLunge,
             anim: "anim-enemy-barrage",
             vfx: "vfx-burst-crimson",
             hits: 2,
@@ -197,7 +367,7 @@
             name: "Sword-Finger Spirit Seal",
             tag: "Hovering Guard",
             description: "Forms a two-finger sword seal summoning orbiting blades (+18% defense for 1 turn) and sweeps a 0.78x wave.",
-            poseSrc: SR_SPRITES.intent,
+            poseSrc: SR_SPRITES.battleGuard,
             anim: "anim-guard-pulse",
             fx: "fx-shield",
             multiplier: 0.78,
@@ -208,7 +378,7 @@
             name: "Sky-Splitting Jian Throw",
             tag: "Heavy Piercing Arc",
             description: "Sends his blade arcing downward like a falling star to split stone and Qi (1.28x, pierces guard).",
-            poseSrc: SR_SPRITES.throw,
+            poseSrc: SR_SPRITES.battleCast,
             anim: "anim-enemy-descend",
             vfx: "vfx-burst-crimson",
             fx: "fx-slam",
@@ -220,7 +390,7 @@
             name: "Nine-Heaven Sword Array",
             tag: "3-Blade Formation",
             description: "Summons 3 phantom blades hovering behind his shoulder (0.44x each).",
-            poseSrc: SR_SPRITES.intent,
+            poseSrc: SR_SPRITES.battleCast,
             anim: "anim-enemy-chains",
             fx: "fx-chains",
             hits: 3,
@@ -231,7 +401,7 @@
             name: "Ten-Thousand Sword Tempest",
             tag: "Grandmaster Finale",
             description: "Looses a full storm of conjured sword intent across the mountain peak (1.58x, pierces guard).",
-            poseSrc: SR_SPRITES.throw,
+            poseSrc: SR_SPRITES.battleCast,
             anim: "anim-enemy-ult",
             vfx: "vfx-burst-gold",
             fx: "fx-slam",
@@ -248,230 +418,189 @@
     ]
 
     const TRICKSTER_RIDDLES = [
-        {
-            q: "A cultivator climbs ten thousand steps with a full gourd. Each morning he pours half away to lighten his burden, yet the gourd never empties. What does the gourd hold?",
-            options: ["Patience and Dao intent", "Spirit spring water", "Stolen demon ash", "Golden elixir pills"],
-            correct: 0,
-            winLine: "Sharp mind! True cultivation grows lighter the more greed you empty from the heart.",
-            loseLine: "Too greedy, little cultivator. You clung to matter and missed the Dao."
-        },
-        {
-            q: "Two elders meditate beside a frozen stream. One strikes the ice to force it to flow; the other waits for spring. Which reaches the ocean first?",
-            options: ["The one who strikes hardest", "Neither leaves the bank", "The one who waits in stillness", "The elder who sells the ice"],
-            correct: 2,
-            winLine: "Haha! Forcing the river breaks your own fist. Harmony flows farther than pride.",
-            loseLine: "Hah! Shattering ice only gives you cold hands and a cracked foundation."
-        },
-        {
-            q: "I shine brightest inside the darkest cave, burn without firewood, and fade the moment you try to lock me in a jade box. What am I?",
-            options: ["A Spirit Lantern", "A sudden Epiphany", "Thunderfire Ore", "Blood Qi"],
-            correct: 1,
-            winLine: "Bravo! Insight cannot be hoarded or caged; it lives only in the moment you awaken.",
-            loseLine: "Wrong! Lock fire in jade and you only keep warm dust."
-        },
-        {
-            q: "A thief steals a hundred spirit stones from a master, yet the master thanks him and laughs. Why?",
-            options: ["The stones were fake", "The thief dropped a relic", "The master shed a worldly attachment", "The thief was weaker"],
-            correct: 2,
-            winLine: "Delightful! Losing stones weighs nothing against unburdening the spirit.",
-            loseLine: "No, no! A master doesn't count copper while crossing the sky."
-        },
-        {
-            q: "Between the sword that never misses and the step that is never struck, which survives ten centuries of tribulation?",
-            options: ["The sword that never misses", "Both shatter in year ten", "The step that is never struck", "Whichever is forged of gold"],
-            correct: 2,
-            winLine: "Clever eyes! Victory without taking a blow outlives the sharpest steel.",
-            loseLine: "Even immortal blades dull under lightning; avoiding the blow endures."
-        },
-        {
-            q: "Which is heavier on a cultivator's shoulders: a mountain of bronze armor, or a single unspoken regret?",
-            options: ["The mountain of bronze", "An unspoken regret", "Ten thousand spirit beasts", "Both weigh nothing at Foundation"],
-            correct: 1,
-            winLine: "Well spoken! You can drop bronze in a breath, but regret steals a thousand years.",
-            loseLine: "Muscles can lift bronze; only clarity lifts the heart."
-        },
-        {
-            q: "A phoenix burns to ash only to rise stronger. What must a cultivator burn before every true breakthrough?",
-            options: ["Their alchemy furnace", "Their old limits and doubt", "Their sect robes", "Their entire city"],
-            correct: 1,
-            winLine: "Yes! Every stage is a small rebirth where yesterday's limits turn to ash.",
-            loseLine: "Burn your robes and you'll only catch a cold on the summit."
-        },
-        {
-            q: "When thunder clouds gather above your head, the sky strikes without hatred or mercy. Why does heaven test cultivators?",
-            options: ["To steal their spirit stones", "To refine what is impure", "Because it hates mortals", "To entertain passing gods"],
-            correct: 1,
-            winLine: "Exactly! Lightning hammers dross from jade so only the true core remains.",
-            loseLine: "Heaven holds no grudge against ants. It simply burns away what is weak."
-        },
-        {
-            q: "What grows wider every time you share it with a rival, yet shrinks whenever you hide it in silence?",
-            options: ["A spirit stone treasury", "Understanding of the Dao", "A secret treasure map", "Your enemy's army"],
-            correct: 1,
-            winLine: "Aha! Sparring with ideas sharpens both blades. You earned my favor.",
-            loseLine: "Hoarding only shrinks your horizon into a tiny dark well."
-        },
-        {
-            q: "A mortal asks for immortality in a single day. The hermit hands him a broom and tells him to sweep fallen leaves. What lesson lies in the broom?",
-            options: ["Cleanliness earns spirit stones", "Small daily discipline builds eternity", "Leaves hide rare herbs", "Immortals love chores"],
-            correct: 1,
-            winLine: "Hahaha! Every grand Dao stands upon ten thousand quiet sweeps.",
-            loseLine: "Hmph, you looked for treasure in the dirt and missed the hand holding the broom."
-        },
-        {
-            q: "A blind swordsman crosses a bamboo bridge in howling gale while four sighted youths tumble below. How did he cross?",
-            options: ["He tied himself to a crane", "He listened to the wind instead of his fear", "His sword dragged him across", "The youths pushed him over first"],
-            correct: 1,
-            winLine: "Precisely! Sight deceives when terror fills your eyes; stillness hears the path.",
-            loseLine: "No crane rescues an unsteady heart on narrow bamboo."
-        },
-        {
-            q: "Three alchemists brew the same pill. The first counts every breath, the second prays to ancestors, and the third watches the flame turn azure. Who succeeds?",
-            options: ["The one who reads the flame's timing", "The one praying loudest", "All three explode together", "The one with the costliest cauldron"],
-            correct: 0,
-            winLine: "Clever! Alchemy answers truth in the fire, not flattery on the tongue.",
-            loseLine: "Flames don't care how loud your prayers are when the pill scorches!"
-        },
-        {
-            q: "You stand before a sealed bronze gate with no lock, no keyhole, and no hinges. How does a true cultivator open it?",
-            options: ["Shatter it with blood qi", "Walk around and see there are no walls", "Dig beneath it for a decade", "Bribe the gate spirit with pills"],
-            correct: 1,
-            winLine: "Hoho! Half the cages mortals weep before have no walls on either side.",
-            loseLine: "Banging your forehead on bronze when the sky is wide open!"
-        },
-        {
-            q: "A river bends around every boulder without cursing the stone, yet after a thousand years the boulder vanishes. Why?",
-            options: ["A giant swallowed the rock", "Patient softness wears down rigid force", "Sunlight melted the granite", "The river dried up first"],
-            correct: 1,
-            winLine: "Good! Unyielding steel snaps; patient water reshapes valleys.",
-            loseLine: "A rock doesn't flee from thunder, yet rain turns it to sand."
-        },
-        {
-            q: "An apprentice asks how many bowls of qi fit inside a human dantian. His master places an empty cup in the rain. What is the master showing?",
-            options: ["Buy a larger ceramic cup", "Stop measuring and keep receiving", "Rainwater ruins purity", "Cultivators shouldn't drink tea"],
-            correct: 1,
-            winLine: "Well read! A petty gauge cannot measure an ocean that keeps pouring.",
-            loseLine: "If you stare at the rim, you spill the rain right beside you."
-        },
-        {
-            q: "What belongs entirely to you at birth, is stolen bit by bit by worry, and can only be lengthened through mastery of self?",
-            options: ["Your sect crest", "Your mortal lifespan", "Your storage ring", "Your master's robe"],
-            correct: 1,
-            winLine: "Indeed! Breath squandered in panic buys nothing, while serene years bloom.",
-            loseLine: "A ring stays in your pocket long after your hair turns white!"
-        },
-        {
-            q: "A demon offers to double your strength tonight if you surrender tomorrow's memories. Why does a wise sage walk away?",
-            options: ["Without memory, victory belongs to a stranger", "Demons forge dull weapons", "Tomorrow has better weather", "Demons charge too many stones"],
-            correct: 0,
-            winLine: "Sharp! Power without knowing who you are makes you the demon's puppet.",
-            loseLine: "What use is a mountain of muscle to a puppet with an empty skull?"
-        },
-        {
-            q: "Which burns away faster in a duel: armor forged from star-iron, or a stance built on borrowed arrogance?",
-            options: ["Star-iron armor", "Borrowed arrogance", "Both last equally long", "Silk sleeves burn first"],
-            correct: 1,
-            winLine: "Haha! Pride folds at the first true strike; earn every inch yourself.",
-            loseLine: "Star-iron endures flames, while false confidence cracks at the first spark."
-        },
-        {
-            q: "Two monks argue whether the temple banner moves or the wind moves. What would the wandering Daoist answer?",
-            options: ["Only your restless minds are moving", "The silk banner pulls the wind", "Neither moves without stones", "Burn the banner and sleep"],
-            correct: 0,
-            winLine: "Splendid! When the mind is still, banners and gales sit neatly in their place.",
-            loseLine: "Arguing about wind while letting your thoughts blow away!"
-        },
-        {
-            q: "You plant a spirit seed in ash and water it with patience; your rival plants his in gold dust and waters it with rage. Whose tree bears fruit?",
-            options: ["Yours, from patient ash", "Your rival's gold-fed tree", "Neither grows in soil", "Whoever shouts louder"],
-            correct: 0,
-            winLine: "True! Ash nourishes roots, while rage poisons every spring.",
-            loseLine: "Gold gleams brightly above dead roots!"
-        },
-        {
-            q: "If ten masters agree on the same lie and one novice whispers the quiet truth, how many steps are needed to reach the Dao?",
-            options: ["Follow the ten loud masters", "Follow the single quiet truth", "Invent a twelfth lie", "Flip a spirit coin"],
-            correct: 1,
-            winLine: "Fearless answer! Crowds cannot bend the heavens with applause.",
-            loseLine: "Following nine blind elders only ensures a grander fall off the cliff."
-        },
-        {
-            q: "A bell hung in an empty hall rings clearly; stuffed with gold coins, it barely sighs. What lesson is hidden in the bronze?",
-            options: ["Sell the coins for a flute", "Emptiness lets true resonance ring", "Iron bells beat bronze ones", "Close the hall windows"],
-            correct: 1,
-            winLine: "Haha! Clutter inside the spirit muffles heaven's clear note.",
-            loseLine: "Stuff a bell with treasure and all you hear is a dull thud."
-        },
-        {
-            q: "A fox and a crane race up Jade Peak. The fox sprints from shadow to shadow; the crane glides on one steady wind. Why does the crane arrive unharmed?",
-            options: ["It wore heavier boots", "Rhythm beats frantic bursts over long journeys", "The fox got lost buying herbs", "Peak winds hate fur"],
-            correct: 1,
-            winLine: "Well judged! Steady breath climbs higher than desperate leaps.",
-            loseLine: "Sprinting up a mountain only leaves you breathless halfway to the clouds!"
-        },
-        {
-            q: "What blade becomes sharper the more it is sheathed in restraint, yet turns brittle every time it is swung in vanity?",
-            options: ["Bronze cleaver", "Disciplined will", "Fire crystal spear", "Iron sickle"],
-            correct: 1,
-            winLine: "Sharp indeed! Tempered will shines brightest before it ever leaves the scabbard.",
-            loseLine: "Steel chips on bone; only disciplined spirit sharpens in silence."
-        },
-        {
-            q: "An immortal fisherman casts a straight barbless needle into the cloud sea. Why do wise dragons still swim toward him?",
-            options: ["He uses gilded bait", "He forces nothing, so only willing fates draw near", "Dragons have poor eyesight", "The needle smells of blood"],
-            correct: 1,
-            winLine: "Haha! A barbless hook catches no greedy fool, only destined clarity.",
-            loseLine: "Dragons aren't fooled by shinier worms; they honor unforced truth."
-        },
-        {
-            q: "When you look into a deep well by moonlight, do you see the moon above, the water below, or the stillness between?",
-            options: ["Only black mud", "The stillness between that reflects both", "Ten sunken silver coins", "Nothing without a torch"],
-            correct: 1,
-            winLine: "Clear sight! Ripple-free stillness holds heaven and earth in a single palm.",
-            loseLine: "Stir the water searching for the sky and both moon and mirror shatter."
-        },
-        {
-            q: "A beggar owns one cracked bowl and sleeps soundly; an emperor owns ten realms and sleeps with a dagger under his pillow. Who is richer in Dao?",
-            options: ["The emperor's guard", "The beggar at peace", "The blacksmith", "Neither sleeps well"],
-            correct: 1,
-            winLine: "True! Peace of mind cannot be bought with ten provinces of tax.",
-            loseLine: "Sleep guarded by dread is poverty dressed in silk!"
-        },
-        {
-            q: "Why does the mountain pine stay green beneath winter frost while proud summer blossoms vanish overnight?",
-            options: ["It hides underground", "Deep roots endure cold seasons gracefully", "Snow fears pine needles", "Blossoms migrate south"],
-            correct: 1,
-            winLine: "Wise! Quiet foundations mock blizzards that strip fleeting glory.",
-            loseLine: "No blossom outruns winter just by strutting in July!"
-        },
-        {
-            q: "One lamp lights a thousand others without losing a flicker of its flame. What in cultivation behaves the same way?",
-            options: ["Spirit stone ore", "Wisdom passed from teacher to disciple", "A finite healing pill", "Stolen demon blood"],
-            correct: 1,
-            winLine: "Radiant answer! Sharing wisdom only fills the night with brighter dawns.",
-            loseLine: "Divide a healing pill a thousand times and only dust remains!"
-        },
-        {
-            q: "A hermit carves away useless stone until a dragon appears inside the cliff. Was the dragon sculpted, or merely uncovered?",
-            options: ["Glued onto the mountain", "Already dwelling there beneath excess weight", "Painted after sunset", "Summoned by spirit tax"],
-            correct: 1,
-            winLine: "Brilliant! Refinement adds no fake wings; it peels away what hid your true form.",
-            loseLine: "No chisel invents beauty that silence wasn't already holding!"
-        },
-        {
-            q: "You stand at a forked trail in thick fog: one path smells of roasting meat and easy gold, the other of steep pine and cold rain. Which leads to the summit?",
-            options: ["The steep pine and cold rain", "The banquet stall", "Walk in circles forever", "Build an inn at the fork"],
-            correct: 0,
-            winLine: "Haha! No mountain summit smells of lazy gravy. Onward you climb!",
-            loseLine: "Stop at the warm soup stall and watch the summit disappear in the mist."
-        },
-        {
-            q: "Before striking a drum, silence waits inside. After the beat fades, where does the thunder return?",
-            options: ["Into your neighbor's barn", "Back into the same endless stillness", "Into the mallet handle", "It escapes to the moon"],
-            correct: 1,
-            winLine: "Cleanly answered! Power rises from quietude and rests right back within it.",
-            loseLine: "Sound cannot be trapped in wood; it folds back into silence."
-        },
+        {"q":"Two mirrors face each other inside a sealed windowless room with no candle or lantern. How many reflections appear between them?","options":["Infinite","Zero","Two","One"],"correct":1,"winLine":"Sharp eye! Without light to bounce, glass holds nothing but darkness.","loseLine":"All that mirror talk, yet you forgot to light a lamp!"},
+        {"q":"Five crows perch on a pine bough. An arrow drops one straight to the ground. How many crows remain on the bough?","options":["Zero","Four","One","Five"],"correct":0,"winLine":"Hah! One falls and the other four beat wings into the clouds.","loseLine":"Counting on fingers without listening to the bowstring!"},
+        {"q":"A monk lights a tall candle that burns four hours and a short candle that burns six hours at the same instant. Which runs out first?","options":["The short candle","Both at once","Neither in wind","The tall candle"],"correct":3,"winLine":"Clean reading! Four hours always arrives before six.","loseLine":"Height fooled your eyes while the numbers told the truth."},
+        {"q":"A stone bridge has lanterns in a row. The third lantern from the north end is also the third lantern from the south end. How many lanterns stand on the bridge?","options":["Six","Seven","Five","Four"],"correct":2,"winLine":"Quick tally! Two before, one shared in the center, two after.","loseLine":"You counted the middle lantern twice, little scholar."},
+        {"q":"An herbalist has two hourglasses: one measures 7 breaths and one measures 4 breaths. How can she time exactly 3 breaths?","options":["Flip 7 alone twice","Flip both, stop at 4","Flip 4 twice, then 7","Wait half a turn"],"correct":1,"winLine":"Neat! When the 4 empties, 3 breaths still wait inside the 7.","loseLine":"No guesswork needed when subtraction sits on the table."},
+        {"q":"Before Mount Tian was first named by mortals, what was the tallest peak in the province?","options":["Mount Tian itself","Mount Luo","No peak existed","The northern ridge"],"correct":0,"winLine":"Haha! A name arrives long after the stone.","loseLine":"Mountains do not sprout the day a cartographer dips his brush."},
+        {"q":"A disciple walks due south ten li, due east ten li, and due north ten li, arriving back at his very gate. Where does his sect stand?","options":["A valley crater","A foggy river bend","The western desert","The northern pole"],"correct":3,"winLine":"Well reasoned! On the curved earth, only the pole closes that triangle.","loseLine":"Draw it on a flat scroll and you miss the curve of the world."},
+        {"q":"You overtake the runner currently holding second place in a sect footrace. What place are you standing in now?","options":["First place","Third place","Second place","Tied for first"],"correct":2,"winLine":"Exact! Passing second claims second; first still runs ahead.","loseLine":"Too eager for the crown! First place never saw your shadow."},
+        {"q":"In a dark cellar sit 6 red seals, 6 black seals, and 6 white seals. With eyes shut, what is the fewest seals you must draw to guarantee a matching pair?","options":["Two","Four","Three","Seven"],"correct":1,"winLine":"Crisp logic! Three colors could differ, so the fourth forces a pair.","loseLine":"Chance may smile at two, yet certainty waits for the fourth."},
+        {"q":"A ferryman charges 3 stones per crossing for each rider, one way only. Seven disciples start on the east bank and must all reach the west bank. What is the lowest fee possible?","options":["Twenty-one stones","Three stones","Forty-two stones","Six stones"],"correct":0,"winLine":"Aha! A fare per rider means seven riders still pay seven tolls.","loseLine":"Read the ferryman's contract carefully before boarding!"},
+        {"q":"Two coins in a pouch total 11 stones. One coin is worth 10 stones more than the other. What is the lighter coin worth?","options":["One stone","Two stones","Five stones","Half a stone"],"correct":3,"winLine":"Splendid! Half plus ten and a half makes eleven cleanly.","loseLine":"One plus eleven gives twelve, not eleven! Back to arithmetic."},
+        {"q":"A jade jar doubles the lotus seeds inside every full hour. At hour twenty it fills the jar completely. At what hour was the jar half full?","options":["Hour ten","Hour fifteen","Hour nineteen","Hour eighteen"],"correct":2,"winLine":"Sharp! If it doubles each hour, half a jar fills one hour before full.","loseLine":"Instinct cries ten, yet doubling leaps twice at the very end."},
+        {"q":"A thief steals a blank scroll, a wet brush, and an inkstone on a rainy night. Which object absorbs damp fog and grows slightly heavier?","options":["The inkstone","The blank scroll","The glazed jar","None of them"],"correct":1,"winLine":"Clever! Paper drinks damp air far faster than glazed stone.","loseLine":"Stone rejects mist; parchment quietly swallows it."},
+        {"q":"I have cities without houses, rivers without water, and forests without trees. What am I?","options":["A folded map","A dream realm","An illusion array","A ghost town"],"correct":0,"winLine":"Classic and crisp! Every realm shrinks to ink upon a map.","loseLine":"No magic required, only parchment and a careful brush."},
+        {"q":"The more of it gathers in a quiet courtyard, the less you can see across the wall. What is it?","options":["Moonlight","Silence","Autumn frost","Darkness"],"correct":3,"winLine":"True! Thick darkness steals distance without taking a single inch.","loseLine":"Frost and moonlight both sharpen lines instead of hiding them."},
+        {"q":"A smith rings his anvil: strike, pause, strike, pause, strike. Three chimes take six seconds total. How many seconds do six chimes take at the same spacing?","options":["Twelve seconds","Eighteen seconds","Fifteen seconds","Ten seconds"],"correct":2,"winLine":"Good catch! Three chimes hold two gaps, so six hold five gaps of three.","loseLine":"You forgot to count the gaps instead of the bells!"},
+        {"q":"If five talisman scribes draw five seals in five minutes, how long does it take one hundred scribes to draw one hundred seals?","options":["One hundred minutes","Five minutes","One minute","Twenty minutes"],"correct":1,"winLine":"Steady head! Each scribe still needs five minutes for their single seal.","loseLine":"Adding more hands speeds the pile, not a single brush stroke."},
+        {"q":"What word in the old ledger is always spelled incorrectly even by the Grand Scholar?","options":["Incorrectly","Immortality","Tribulation","Continuity"],"correct":0,"winLine":"Hah! Wordplay beats brute cultivation every single afternoon.","loseLine":"Caught staring straight past the letter itself!"},
+        {"q":"Three boxes hold pills: one labeled Qi, one labeled Blood, one labeled Both. Every single label is wrong. Which box must you draw one pill from to identify all three?","options":["The Qi box","The Blood box","Cannot be solved","The Both box"],"correct":3,"winLine":"Masterful! Both cannot hold both, so one pill reveals all three boxes.","loseLine":"Opening Qi or Blood leaves two possibilities dangling."},
+        {"q":"A wooden chest stands sealed on a marble floor. It weighs less the moment you add something to it. What did you put into it?","options":["Dry feathers","Empty air","A carved hole","Lamp oil"],"correct":2,"winLine":"Fine wit! Cut a hole into oak and wood leaves with the chisel.","loseLine":"Even feathers add weight, small as they are."},
+        {"q":"Which month of the mortal calendar holds twenty-eight days?","options":["Only the second","Every single month","The winter solstice","None in leap years"],"correct":1,"winLine":"Caught it! Every month passes its twenty-eighth day before ending.","loseLine":"You mistook 'at least twenty-eight' for 'only twenty-eight'!"},
+        {"q":"A flat mirror sits at the bottom of a pond ten feet deep. If a heron looks straight down from the surface, how far away does its own reflection appear?","options":["Twenty feet","Ten feet","Five feet","Fifteen feet"],"correct":0,"winLine":"Tricky angle! The reflection sits ten feet behind the glass, twenty feet total.","loseLine":"Ten feet down plus ten feet behind the glass makes twenty."},
+        {"q":"A rope ladder hangs from the side of a floating spirit ship, six rungs above the tide. Each hour the tide rises two rungs. After two hours, how many rungs stand above water?","options":["Two rungs","Four rungs","Zero rungs","Six rungs"],"correct":3,"winLine":"Smooth! A floating ship rises right alongside the tide.","loseLine":"You nailed the ladder to the riverbed instead of the hull!"},
+        {"q":"A father is forty and his son is ten. In how many years will the father be exactly twice his son's age?","options":["Fifteen years","Ten years","Twenty years","Twenty-five years"],"correct":2,"winLine":"Clean math! At sixty and thirty, the gap of thirty stands halved.","loseLine":"The age gap never shrinks while both keep aging."},
+        {"q":"Which weighs more upon a merchant's iron scale: a jin of crushed lead or a jin of dry crane feathers?","options":["Crushed lead","Both weigh equal","Dry crane feathers","Depends on wind"],"correct":1,"winLine":"Of course! A jin is still a jin, whatever fills the sack.","loseLine":"Volume tricks the eye far faster than weight tricks iron."},
+        {"q":"What breaks the very moment you speak its true name aloud?","options":["Silence","A thunder seal","A spirit oath","Mirror ice"],"correct":0,"winLine":"Quiet perfection. One syllable shatters it cleanly.","loseLine":"Most oaths bind tighter when spoken; only silence breaks."},
+        {"q":"You enter a cold room with one match, holding an oil lamp, a bundle of incense, and a hearth log. What must you light first?","options":["The oil lamp","The hearth log","The incense bundle","The matchstick"],"correct":3,"winLine":"Aha! Without striking the match first, none of the others catch.","loseLine":"You forgot to read the step before the flame."},
+        {"q":"A square watchtower has four walls. Every single wall faces south. What creature wanders right past its gate?","options":["A mountain goat","A steppe wolf","A polar bear","A river crane"],"correct":2,"winLine":"Ha! Four south-facing walls can only stand at the North Pole.","loseLine":"Think of where every compass direction points due south!"},
+        {"q":"Seven lamps burn along a hall. A gust blows out three lamps, and a servant shuts the window. How many lamps remain in the hall by dawn?","options":["Four","Seven","Three","One"],"correct":1,"winLine":"Sharp wording! Blown out means dark, not carried out the door.","loseLine":"The question asked how many stay in the hall, not lit!"},
+        {"q":"A lantern-maker walks down a street carrying three lanterns. Which hand holds the shadow of his left elbow?","options":["Neither hand","His left hand","His right hand","Both palms"],"correct":0,"winLine":"Sly! Nobody carries a shadow inside a fist.","loseLine":"Don't chase fingers when the shadow sits flat on stone."},
+        {"q":"An archer fires twice with equal force in zero wind: once north, once east. Which arrow travels farther from her bow?","options":["The north arrow","The east arrow","Cannot be told","Equal distance"],"correct":3,"winLine":"Level mind! Compass headings never bend an unblown shaft.","loseLine":"Without wind or slope, north and east measure the same pace."},
+        {"q":"What belongs strictly to you, yet others speak it far more often than you do?","options":["Your sword hilt","Your spirit vein","Your own name","Your courtyard gate"],"correct":2,"winLine":"Exact! Others call your name ten times for every time you speak it.","loseLine":"You use your own gear daily; your name lives on other tongues."},
+        {"q":"Two disciples were born in the same year, same month, same hour, from the same mother, yet they are not twins. How?","options":["Different fathers","Part of triplets","Time array drift","Leap year quirk"],"correct":1,"winLine":"Classic twist! Three newborns born together are triplets, not twins.","loseLine":"Always check whether someone quietly hid a third child."},
+        {"q":"A scholar writes: 'All cats have claws. This beast has claws. Therefore this beast is a cat.' What is the flaw?","options":["Reversed logic","False premise","Wrong grammar","No flaw at all"],"correct":0,"winLine":"Sharp logic! Bears and eagles bear claws too without being cats.","loseLine":"Sharing a trait never proves two creatures are the same."},
+        {"q":"A silver cup holds pure wine; a jade cup holds pure water. One spoon of wine enters water, is stirred, then one spoon of that mix returns to wine. Which cup holds more of the other liquid?","options":["More wine in water","More water in wine","Depends on cup size","Exactly equal"],"correct":3,"winLine":"Impressive! Whatever water leaves must be replaced by equal wine.","loseLine":"The spoon moved the exact same volume both ways."},
+        {"q":"An alchemist writes a number between 1 and 100. Dropping its final digit leaves a number evenly divisible by 9. Which number fits?","options":["Eighty-six","Seventy-one","Ninety-four","One hundred"],"correct":2,"winLine":"Crisp! Drop the 4 from 94 and 9 sits cleanly divisible by 9.","loseLine":"Check the remaining digits after slicing off the end!"},
+        {"q":"A boatman rows across a calm lake at 4 li per hour and returns at 6 li per hour. What is his average speed for the round trip?","options":["5.0 li per hour","4.8 li per hour","5.2 li per hour","4.5 li per hour"],"correct":1,"winLine":"Harmonic perfection! Slower legs consume more time, pulling the average below 5.","loseLine":"Five looks neat, yet you spend longer rowing slow than fast."},
+        {"q":"A monk walks 3 steps forward, turns 90 degrees left, and repeats that pair four times total. Where does he finish?","options":["Where he began","Six steps left","Three steps north","Twelve steps ahead"],"correct":0,"winLine":"Clean geometry! Four right angles of equal stride close a square.","loseLine":"Trace the four corners slowly in the dirt."},
+        {"q":"If today is Tuesday, what day is two days after three days before tomorrow?","options":["Monday","Wednesday","Sunday","Tuesday"],"correct":3,"winLine":"Exact! Tomorrow (+1) minus 3 plus 2 lands right back on Tuesday.","loseLine":"Add carefully: +1 - 3 + 2 equals zero change."},
+        {"q":"What runs continuously yet never walks, holds a mouth yet never speaks, and keeps a bed yet never sleeps?","options":["An elder","A storm cloud","A river","A silk curtain"],"correct":2,"winLine":"Timeless! Rivers run, hold beds, and empty through wide mouths.","loseLine":"Neither cloud nor cloth rests in a riverbed."},
+        {"q":"Five brothers sit at a round table. Each brother has exactly one sister across the hall. How many children did their parents raise?","options":["Ten","Six","Five","Eleven"],"correct":1,"winLine":"Sharp! All five brothers share the very same single sister.","loseLine":"Counting a sister separately for every brother duplicates her five times."},
+        {"q":"A sealed scroll carries only the date: '30th day of the second month.' What is the simplest explanation?","options":["A forged date","A leap year","An autumn equinox","A full moon"],"correct":0,"winLine":"Eagle eye! The second month never reaches thirty days.","loseLine":"Leap years add one day, not two or three extra."},
+        {"q":"One hundred doors start shut. Monk 1 flips every door, Monk 2 flips every 2nd, Monk 3 flips every 3rd, up to Monk 100. How many doors end open?","options":["Fifty","Twelve","One","Ten"],"correct":3,"winLine":"Brilliant! Only perfect squares have odd divisor counts, leaving 10 open.","loseLine":"Most numbers pair divisors evenly; only squares break the pair."},
+        {"q":"Which letter sits directly halfway between D and N in the twenty-six letter alphabet?","options":["J","H","I","K"],"correct":2,"winLine":"Clean tally! D is 4, N is 14, and halfway stands 9, which is I.","loseLine":"Count D (4) to N (14) and split the difference evenly."},
+        {"q":"A peddler boasts he brewed a liquid that dissolves every material in existence. Why did a disciple laugh right away?","options":["Stone resists acid","What would hold it","It smells like tea","It freezes solid"],"correct":1,"winLine":"Sharp skepticism! A solvent that eats everything has nowhere to sit.","loseLine":"Ask what jar keeps an unstoppable liquid from leaking through the shelf!"},
+        {"q":"Three switches outside a closed lamp room control one single bulb inside. You may open the door only once. How do you identify its switch?","options":["Warm one, flip one","Flip all three","Click rapidly","Guess by sound"],"correct":0,"winLine":"Clever! Leave one on briefly to heat it, switch another on, leave one cold.","loseLine":"Sight alone gives two clues; warmth gives you the third."},
+        {"q":"A tall pine casts a shadow of 12 paces when a 4-pace staff casts a shadow of 3 paces. How tall stands the pine?","options":["Nine paces","Fourteen paces","Twelve paces","Sixteen paces"],"correct":3,"winLine":"Neat ratio! Staff is 4/3 of its shadow, so 12 times 4/3 gives 16.","loseLine":"Ratio matters more than subtracting the difference."},
+        {"q":"Two guards stand by twin gates: one always lies, one always tells truth. One gate is safe. Which question always points to the false gate so you pick the other?","options":["Which gate is safe","Are you the liar","What says the other","Is this door iron"],"correct":2,"winLine":"Timeless! Asking what the other guard would name always yields the false gate.","loseLine":"Ask either guard alone without involving the other and the answer flips."},
+        {"q":"A snail climbs a slick well 10 feet deep. Each day it climbs 3 feet; each night it slips 2 feet. On which day does it first crest the rim?","options":["Day ten","Day eight","Day nine","Day seven"],"correct":1,"winLine":"Right on cue! After 7 days it sits at 7 feet; Day 8's climb clears 10.","loseLine":"Once it clears the lip in daylight, it does not slide back that night."},
+        {"q":"Which word becomes shorter strictly when you add two letters to its end?","options":["Short","Tall","Brief","Quick"],"correct":0,"winLine":"Haha! Add 'e' and 'r' to short and you literally hold 'shorter'.","loseLine":"Look at the word itself rather than its dictionary meaning."},
+        {"q":"If a brick weighs one jin plus half of its own weight, what does one full brick weigh?","options":["One and a half jin","Three jin","Two and a half jin","Two jin"],"correct":3,"winLine":"Exact! Half a brick equals one jin, so the full brick weighs two.","loseLine":"Half of its own weight is half the total, not half a jin."},
+        {"q":"A clock drops one marble every hour on the hour. From 1:00 through 9:00 inclusive, how many marbles drop?","options":["Eight","Ten","Nine","Seven"],"correct":2,"winLine":"Easy count when you stay calm: 1 through 9 inclusive is nine.","loseLine":"Watch inclusive endpoints carefully before subtracting."},
+        {"q":"A farmer swaps 3 sacks of rice for 2 sheep, and 4 sheep for 1 jade horse. How many sacks of rice equal 1 jade horse?","options":["Eight sacks","Six sacks","Five sacks","Twelve sacks"],"correct":1,"winLine":"Clean trade! Two pairs of sheep cost two sets of three sacks: six.","loseLine":"Double the sheep exchange, not quadruple it."},
+        {"q":"What single digit becomes smaller every time you flip it upside down?","options":["Nine","Six","Eight","Zero"],"correct":0,"winLine":"Slick! Flip a nine upside down and it turns into a six.","loseLine":"Eight and zero stay identical; six grows larger."},
+        {"q":"A blind man drops his silver key into a basin filled with ink, yet pulls it back out bone dry. How?","options":["Wax gloves","Chilled handle","Swift fingers","Dry ink powder"],"correct":3,"winLine":"Nice catch! Dry ink powder never wets cold metal.","loseLine":"Not all ink sits in a liquid bowl."},
+        {"q":"A scholar rides into town on Friday, stays three full nights, and rides out on Friday. How?","options":["Calendar error","Skipped midnight","Horse named Friday","Time array spell"],"correct":2,"winLine":"A classic grin! The steed carried the name Friday.","loseLine":"Days move on; horse names stay stitched to the saddle."},
+        {"q":"If ten doves sit on a wall and a loud clap sends all ten away, how many of ten jade bird statues remain after a second loud clap?","options":["Zero","Ten","Five","One"],"correct":1,"winLine":"Of course! Stone never startles at clapping palms.","loseLine":"Don't let the previous sentence steer your hand blindly."},
+        {"q":"A river splits twice into equal channels, then merges once. If 80 buckets enter at the head and none leak, how many buckets exit at the foot?","options":["Eighty","Forty","Twenty","One hundred"],"correct":0,"winLine":"Pure conservation! Splitting and merging loses nothing if zero leaks.","loseLine":"Follow the water, not the forks drawn on paper."},
+        {"q":"How many tiles form the outer border of a solid 5-by-5 square tiled grid?","options":["Twenty","Twenty-five","Eighteen","Sixteen"],"correct":3,"winLine":"Crisp! Four corners belong to two sides, leaving 5+5+3+3 = 16.","loseLine":"Count corners once instead of twice!"},
+        {"q":"One fair coin is tossed three times and lands heads all three. What is the chance the fourth toss lands tails?","options":["Seven in eight","One in four","One in two","One in eight"],"correct":2,"winLine":"Clear mind! Copper has no memory of the three tosses before it.","loseLine":"Coins never feel overdue to change sides."},
+        {"q":"A room has four corners. In each corner sits one cat looking at three other cats. How many cats sit inside the room?","options":["Sixteen","Four","Twelve","Eight"],"correct":1,"winLine":"Clean count! Each of the four simply watches the other three.","loseLine":"Multiplying observers counts the same four cats repeatedly."},
+        {"q":"Which weighs slightly less: a sealed hollow iron sphere full of air, or the same hollow sphere pumped down to vacuum?","options":["Vacuum inside","Full of air","Exact same weight","Depends on heat"],"correct":0,"winLine":"Sharp physics! Even air carries slight weight upon delicate scales.","loseLine":"Invisible air still presses downward on the pan."},
+        {"q":"Every clay jar holds exactly 3 cups of salt. If a merchant packs 7 full cups into jars with zero spilling, how many jars does she need?","options":["Two jars","Four jars","Two and a half","Three jars"],"correct":3,"winLine":"Right! Two jars hold 6 cups, forcing a third jar for the last cup.","loseLine":"You cannot leave the seventh cup floating over the counter."},
+        {"q":"Which of these words can be built using only the letters inside 'IMMORTAL' (each used no more than it appears)?","options":["MORTAR","TAILOR","MOLAR","TRAIL"],"correct":2,"winLine":"Eagle eye! M-O-L-A-R all live inside I-M-M-O-R-T-A-L.","loseLine":"Check whether every letter actually appears in IMMORTAL!"},
+        {"q":"Three elders drink tea. Elder A finishes before B, and C finishes after B. Who finished last?","options":["Elder A","Elder C","Elder B","Tied pair"],"correct":1,"winLine":"Straightforward! A then B then C leaves C holding the last cup.","loseLine":"Read the sequence slowly: A before B, C after B."},
+        {"q":"A square garden of side 10 has a path 1 pace wide all around its outside edge. What is the outer square's side length?","options":["Twelve","Eleven","Ten and a half","Fourteen"],"correct":0,"winLine":"Good eye! The path adds 1 pace on BOTH opposite sides: 10 + 1 + 1.","loseLine":"Paths surround both sides of a square, not just one!"},
+        {"q":"What word stays pronounced the exact same way even after removing four of its five letters?","options":["Crane","Blade","Ghost","Queue"],"correct":3,"winLine":"Timeless! Strip u-e-u-e and 'Q' still speaks the full word.","loseLine":"Try reading each single first letter aloud!"},
+        {"q":"A wheel has 12 evenly spaced spokes. How many degrees separate one spoke from its neighbor?","options":["Twenty-four","Thirty-six","Thirty","Fifteen"],"correct":2,"winLine":"Exact! A full circle of 360 divided by 12 gives 30 degrees.","loseLine":"Divide 360 evenly across twelve intervals."},
+        {"q":"A tree is planted every 5 paces along a straight road 20 paces long, starting and ending with a tree. How many trees stand?","options":["Four trees","Five trees","Six trees","Three trees"],"correct":1,"winLine":"Right! At 0, 5, 10, 15, and 20 paces stand five trees.","loseLine":"Don't forget the very first tree standing at pace zero!"},
+        {"q":"Two people walk toward each other 12 li apart at 3 li per hour each. A hawk zips back and forth between them at 8 li per hour until they meet. How far does the hawk fly?","options":["Sixteen li","Twelve li","Twenty-four li","Eight li"],"correct":0,"winLine":"Brilliant shortcut! They meet in 2 hours, so 8 times 2 equals 16 li.","loseLine":"Never trace each bounce when time alone solves it in one breath!"},
+        {"q":"Which claim is strictly true for every odd integer greater than 2?","options":["Divisible by three","Prime always","Ends in five","One more than even"],"correct":3,"winLine":"Rock solid! Nine disproves prime, seven disproves three and five.","loseLine":"One counterexample shatters a loose claim."},
+        {"q":"A bowl holds 4 red beads and 4 blue beads. Without looking, how many must you draw to guarantee one bead of each color?","options":["Two","Three","Five","Four"],"correct":2,"winLine":"Sharp! You might grab all four red first, forcing the fifth to be blue.","loseLine":"Bad luck can hand you four matching beads before the other color appears."},
+        {"q":"A debt is paid in half today, then half of what remains tomorrow. What fraction of the original debt is still unpaid?","options":["Zero","One quarter","One third","One half"],"correct":1,"winLine":"Clean fractions! Half left, then half of that leaves a quarter.","loseLine":"The second payment halves the remainder, not the whole debt."},
+        {"q":"Facing east, you turn 180 degrees, then 90 clockwise, then 90 counterclockwise. Which direction do you face now?","options":["West","North","South","East"],"correct":0,"winLine":"Calm footing! The last two turns cancel, leaving the 180 flip to west.","loseLine":"Cancel opposite turns before worrying about compass points."},
+        {"q":"What comes once in a minute, twice in a moment, yet never once in a thousand years?","options":["The moon","A heartbeat","A thunderclap","The letter M"],"correct":3,"winLine":"Classic! 'm' sits once in minute, twice in moment, absent from thousand years.","loseLine":"Stop searching the sky and read the letters themselves."},
+        {"q":"A 20-jin bronze bell is melted and recast into two smaller identical bells with zero slag lost. What does each weigh?","options":["Twenty jin","Five jin","Ten jin","Twelve jin"],"correct":2,"winLine":"Clean conservation! Twenty split cleanly into two equal pieces gives ten each.","loseLine":"Recasting reshapes metal without multiplying it."},
+        {"q":"An oil tank leaks 1 drop per second while a servant drips in 1 drop every 2 seconds. Over ten minutes, what happens to the level?","options":["Rises slowly","Drops slowly","Stays steady","Doubles full"],"correct":1,"winLine":"Simple balance! Outflow doubles inflow, so the oil steadily sinks.","loseLine":"Compare the leak rate with the refill rate side by side."},
+        {"q":"A sealed box holds one single sentence: 'Every statement inside this box is false.' What is that sentence?","options":["A paradox","True statement","False statement","A proven vow"],"correct":0,"winLine":"Sharp! If true it turns false; if false it turns true.","loseLine":"Neither true nor false holds steady without flipping itself."},
+        {"q":"A bridge holds at most 100 jin. A 98-jin traveler carries three 1-jin peaches and cannot leave any behind or throw them ahead. Can he cross in one trip by juggling?","options":["Yes, while airborne","Yes, walking slowly","Yes, leaning forward","No, it still snaps"],"correct":3,"winLine":"Real physics! Catching and tossing peaches keeps average downward force at 101 jin.","loseLine":"Every tossed peach pushes extra force down when caught or thrown!"},
+        {"q":"How many times does the digit '7' appear when writing every whole number from 1 through 100?","options":["Ten times","Eleven times","Twenty times","Nineteen times"],"correct":2,"winLine":"Eagle counter! Ten times in the ones place, ten times in the tens (77 gives two).","loseLine":"Count 70 through 79 AND remember 77 holds two sevens!"},
+        {"q":"A lit candle sits inside a tightly sealed glass jar of ordinary air. What happens to the flame over time?","options":["Burns brighter","Gradually dies out","Freezes the wick","Turns bright green"],"correct":1,"winLine":"Exact! Without fresh air feeding it, the flame suffocates on its own smoke.","loseLine":"Fire consumes what keeps it alive inside a closed jar."},
+        {"q":"A monk sits facing a window looking directly out at the sunrise. Which shoulder points toward north?","options":["Left shoulder","Right shoulder","Behind his back","Above his head"],"correct":0,"winLine":"Steady bearings! Facing east puts north directly on your left.","loseLine":"Picture rising sun ahead, south right, north left."},
+        {"q":"If yesterday had been Thursday, what day would two days after today be?","options":["Saturday","Monday","Friday","Sunday"],"correct":3,"winLine":"Neat step! Today would be Friday, so two days later is Sunday.","loseLine":"Anchor today first before jumping forward."},
+        {"q":"A square courtyard uses 1-by-1 stones, 7 stones along each edge. How many stones cover the entire courtyard floor?","options":["Twenty-eight","Forty-two","Forty-nine","Thirty-five"],"correct":2,"winLine":"Clean multiplication! Seven rows of seven yield forty-nine.","loseLine":"Twenty-eight only counts the perimeter, not the interior."},
+        {"q":"What has a head and a tail, is struck from silver or bronze, yet owns no legs or lungs?","options":["A river carp","A coin","A hairpin","A brass whistle"],"correct":1,"winLine":"Sharp and fast! Coins carry heads and tails without a breath.","loseLine":"Read the metals first and the answer steps forward."},
+        {"q":"If 3 cats catch 3 mice in 3 minutes, how many cats catch 100 mice in 100 minutes at the same steady rate?","options":["Three cats","One hundred cats","Thirty-three cats","Ten cats"],"correct":0,"winLine":"Classic trap dodged! Each cat catches about 33 mice in 100 minutes.","loseLine":"Don't scale cats when you already scaled the time!"},
+        {"q":"Pick any age. Double it, add 6, divide by 2, then subtract your starting age. What number always remains?","options":["Zero","Six","One","Three"],"correct":3,"winLine":"Algebra smiles! The age cancels out completely, leaving half of 6: three.","loseLine":"Test it with age 10 and age 20; the result never moves."},
+        {"q":"Steps run 1 at the bottom to 10 at the top. You step from 4 up to 9, then down 3. Which step holds your boots?","options":["Step five","Step seven","Step six","Step four"],"correct":2,"winLine":"Clean arithmetic! Four to nine, down three lands solidly on six.","loseLine":"Track each number on your fingers before guessing."},
+        {"q":"Which flat shape keeps the exact same outline no matter how many degrees you spin it?","options":["A pentagon","A circle","A square","A diamond"],"correct":1,"winLine":"Pure symmetry! Only a circle shows identical edge at every degree.","loseLine":"Corners always change position as a shape turns."},
+        {"q":"Two fathers and two sons enter a tea house. They buy only three cups of tea, yet each gets his own full cup. How?","options":["Grandfather, father, son","One shared a sip","One cup doubled","A guard drank free"],"correct":0,"winLine":"Neat overlap! The middle man serves as both son and father.","loseLine":"Three generations fill two father roles and two son roles."},
+        {"q":"A bamboo shoot grows 1 foot day one, 2 feet day two, 3 feet day three, and so on. How tall stands the shoot after day five?","options":["Twelve feet","Twenty feet","Ten feet","Fifteen feet"],"correct":3,"winLine":"Swift sum! 1 + 2 + 3 + 4 + 5 totals fifteen feet.","loseLine":"Add every day rather than multiplying the last day."},
+        {"q":"Box A holds green tea, Box B holds black tea, both labeled correctly. If you swap only the lids, what happens to the tea inside?","options":["Turns mixed","Turns stale","Stays unchanged","Turns white"],"correct":2,"winLine":"Sensible! Painted labels never alter leaves beneath them.","loseLine":"Words on wood do not magically change what sits underneath."},
+        {"q":"Four jade rings weigh 40 grams total, each 2 grams heavier than the one before. What does the lightest ring weigh?","options":["Six grams","Seven grams","Eight grams","Five grams"],"correct":1,"winLine":"Clean math! 7 + 9 + 11 + 13 adds neatly to 40.","loseLine":"Test your guess by adding three steps of +2 up from it!"},
+        {"q":"Which object grows wetter the longer it works to dry something else?","options":["A hand towel","A hearth stone","Dry sawdust","Morning wind"],"correct":0,"winLine":"Of course! Towels soak up what they wipe from hands and bowls.","loseLine":"Wind and fire carry dampness away; linen keeps it."},
+        {"q":"A circular wall has 5 watch-posts spaced evenly around it. How many sections of wall link neighboring posts?","options":["Four sections","Six sections","Ten sections","Five sections"],"correct":3,"winLine":"Good loop awareness! On a circle, gaps equal posts: five.","loseLine":"Straight fences lose one gap; closed loops keep every gap."},
+        {"q":"A watchtower bell tolls every 15 minutes. Counting right now (minute 0) through minute 60, how many tolls sound?","options":["Four tolls","Six tolls","Five tolls","Three tolls"],"correct":2,"winLine":"Sharp! At 0, 15, 30, 45, and 60 stand five clean tolls.","loseLine":"Remember both ends of the hour count!"},
+        {"q":"A bowl holds 9 coins; 8 match and 1 is lighter. On a balance scale, what is the fewest weighings guaranteed to catch the light coin?","options":["Three weighings","Two weighings","Four weighings","Five weighings"],"correct":1,"winLine":"Sharp! Weigh 3 vs 3, then 1 vs 1 from the light trio.","loseLine":"Split into three groups of three instead of halves!"},
+        {"q":"If half of a half of a half of a jar equals 2 spoons, how many spoons fill the whole jar?","options":["Sixteen spoons","Eight spoons","Twelve spoons","Six spoons"],"correct":0,"winLine":"Exact! Three halves make one-eighth, and 8 times 2 fills 16 spoons.","loseLine":"Double it three full times: 2 -> 4 -> 8 -> 16!"},
+        {"q":"A ferry starts facing west and spins 270 degrees clockwise. Where does its bow point?","options":["North","East","West","South"],"correct":3,"winLine":"Clean compass! West -> North -> East -> South.","loseLine":"Three-quarters clockwise from west lands squarely on south."},
+        {"q":"What has hands sweeping steadily all night long yet cannot lift a single teacup?","options":["A stone statue","A silk puppet","A bronze clock","A willow branch"],"correct":2,"winLine":"Crisp! Clock hands sweep endlessly without lifting anything.","loseLine":"Think of hands that mark time instead of gripping wood."},
+        {"q":"A rope is cut cleanly in half, then each half is cut cleanly in half again. How many pieces sit on the mat?","options":["Three","Four","Six","Five"],"correct":1,"winLine":"Easy win when calm: 1 -> 2 -> 4 pieces.","loseLine":"Every existing piece doubled once on the second cut."},
+        {"q":"You walk into a dark room holding one lit candle. Inside wait an unlit brazier, a tallow wick, and a lantern. What lights the room first?","options":["The candle itself","The brazier","The tallow wick","The lantern"],"correct":0,"winLine":"Clean reading! The candle is already lit in your palm.","loseLine":"Notice which source already carries fire when you step in!"},
+        {"q":"At noon a pole casts its shortest shadow north. Six hours later at sunset, where does its shadow stretch?","options":["Straight west","Straight south","No shadow","Straight east"],"correct":3,"winLine":"Right! Sun drops in the west, throwing shadows directly east.","loseLine":"Shadows always point opposite the sun."},
+        {"q":"Mix 1 cup of 10-degree water with 1 cup of 30-degree water in an insulated gourd. What temperature settles?","options":["Forty degrees","Fifteen degrees","Twenty degrees","Twenty-five degrees"],"correct":2,"winLine":"Steady balance! Equal cups meet neatly in the middle at twenty.","loseLine":"Temperatures average out rather than adding together."},
+        {"q":"A merchant buys peaches for 12 stones, sells them for 30, and drops 4 stones down a well. What net profit remains?","options":["Sixteen stones","Fourteen stones","Eighteen stones","Twelve stones"],"correct":1,"winLine":"Clean ledger! 30 earned minus 12 cost minus 4 lost leaves 14.","loseLine":"Check all three ledger entries before stamping the receipt."},
+        {"q":"Which word among these reads identically forward and backward?","options":["LEVEL","STARS","DEALS","MINDS"],"correct":0,"winLine":"Simple and clean! L-E-V-E-L mirrors itself perfectly.","loseLine":"Spell the letters backward slowly one by one."},
+        {"q":"A chest holds 3 white robes, 2 grey robes, and 1 black robe. Pulling one blind, which color is least likely?","options":["White","Grey","All equal","Black"],"correct":3,"winLine":"Quick odds! Only one black robe sits among six.","loseLine":"Count the single black robe against three white and two grey."},
+        {"q":"Water fills a well 4 paces deep with a cork floating on top. Heavy rain raises the water by 1 pace. How far above the floor does the cork sit now?","options":["Four paces","Three paces","Five paces","Same spot"],"correct":2,"winLine":"Good eye! Floating objects rise along with the waterline.","loseLine":"Only sunk stones stay locked to the bottom."},
+        {"q":"Does sound travel farther through dense water or thin dry mountain air?","options":["Dry mountain air","Dense water","Neither carries sound","Exact same range"],"correct":1,"winLine":"Surprising truth! Sound travels faster and farther through dense water.","loseLine":"Denser water passes vibration far better than thin air."},
+        {"q":"A rectangular pen measures 8 paces long by 5 paces wide. What is its outer fence length?","options":["Twenty-six paces","Forty paces","Thirteen paces","Thirty paces"],"correct":0,"winLine":"Exact! 8 + 8 + 5 + 5 sums to twenty-six.","loseLine":"Forty measures area, not the fence running around it."},
+        {"q":"Five sit in a row: E far left, C far right, D next to C, A next to B. Who sits dead center (seat 3)?","options":["Person A","Person B","Person D","Either A or B"],"correct":3,"winLine":"Sharp eye! E _ _ D C lets A and B swap seats 2 and 3 either way.","loseLine":"Check whether the clue actually locks A and B in order!"},
+        {"q":"Double a number and add 10 to reach 36. What was the starting number?","options":["Twelve","Eighteen","Thirteen","Fourteen"],"correct":2,"winLine":"Crisp! 36 minus 10 is 26, halved gives 13.","loseLine":"Peel off the +10 first, then split in half."},
+        {"q":"Lamp A blinks every 4 seconds; Lamp B blinks every 6 seconds. Blinking together now, when do they next blink together?","options":["Ten seconds","Twelve seconds","Twenty-four seconds","Eight seconds"],"correct":1,"winLine":"Sharp! Twelve is the least common multiple of four and six.","loseLine":"Check 12 before leaping straight to 4 times 6."},
+        {"q":"Which animal is NOT one of the twelve classic zodiac years?","options":["Wolf","Rooster","Tiger","Rabbit"],"correct":0,"winLine":"Exact! Dog guards the eleventh house, not Wolf.","loseLine":"The twelve hold Dog, not Wolf."},
+        {"q":"Inside a chamber completely emptied of air, a feather and a bronze weight drop together. Which hits the floor first?","options":["Bronze weight","Feather","Neither falls","Both hit together"],"correct":3,"winLine":"Pure clarity! Without air drag, gravity pulls both at the same rate.","loseLine":"Air resistance slows feathers; vacuum strips that away."},
+        {"q":"From 12 numbered tiles, removing every even-numbered tile (2, 4, 6...) leaves how many?","options":["Five tiles","Seven tiles","Six tiles","Four tiles"],"correct":2,"winLine":"Clean split! Six even tiles vanish, six odd tiles remain.","loseLine":"Twelve divides neatly into six odd and six even."},
+        {"q":"A pouch holds 1 coin. Each dawn, the merchant triples whatever sits inside. After 3 dawns, how many coins sit inside?","options":["Nine coins","Twenty-seven coins","Twelve coins","Eighteen coins"],"correct":1,"winLine":"Exact! 1 -> 3 -> 9 -> 27.","loseLine":"Triple multiplies again each dawn rather than adding three."},
+        {"q":"Which mountain slope slips into afternoon shade first on a clear autumn day?","options":["East-facing slope","West-facing slope","Valley center","Summit tip"],"correct":0,"winLine":"Nice reading of the sun! As sun leans west, eastern slopes cool first.","loseLine":"Follow the afternoon shadow climbing across the east side."},
+        {"q":"Sawing one log into 4 pieces takes 12 minutes. How long does sawing a twin log into 8 pieces take at the same pace?","options":["Twenty-four minutes","Thirty-two minutes","Twenty minutes","Twenty-eight minutes"],"correct":3,"winLine":"Genius! Four pieces take 3 cuts (4 min each); 8 pieces need 7 cuts (28 min).","loseLine":"Always count cuts, never final chunks!"},
+        {"q":"Four fingers and a thumb, yet neither flesh nor bone. What am I?","options":["A wooden comb","A shadow hand","A stitched glove","A brass bell"],"correct":2,"winLine":"Simple and classic! Gloves match the hand without skin or bone.","loseLine":"Look closer at what wraps around a fist in winter."},
+        {"q":"Climb 3 floors up, 1 floor down, 4 up, and 2 down. Relative to start, where do you stand?","options":["Three floors up","Four floors up","Five floors up","Two floors up"],"correct":1,"winLine":"Clean count! +3 - 1 + 4 - 2 lands squarely four floors up.","loseLine":"Track upward and downward steps separately."},
+        {"q":"Besides zero, what whole number equals its own square?","options":["One","Two","Three","Four"],"correct":0,"winLine":"Sharp! One times one stays one.","loseLine":"Multiply each option by itself once to check."},
+        {"q":"Five monks stand single-file facing north. The rear monk sees 4 backs. How many backs does the front monk see?","options":["Four backs","One back","Five backs","Zero backs"],"correct":3,"winLine":"Quick check! First in line faces open sky with nobody ahead.","loseLine":"Picture them all facing the same way before counting."},
+        {"q":"What is half of two plus two?","options":["Two","Four","Three","One"],"correct":2,"winLine":"Order wins! Half of two is 1, plus 2 makes 3.","loseLine":"Pause between 'half of two' and '+ 2'!"},
+        {"q":"Pillars sit 3 steps apart in a row. Walking from Pillar 1 straight to Pillar 5 takes how many steps?","options":["Fifteen steps","Twelve steps","Nine steps","Eighteen steps"],"correct":1,"winLine":"Fencepost nailed! Four intervals times three steps equals twelve.","loseLine":"Between pillar 1 and pillar 5 sit four gaps, not five!"},
+        {"q":"A purse holds only copper and silver. Every coin but two is silver. Every coin but two is copper. How many coins sit inside?","options":["Two coins","Four coins","Three coins","Six coins"],"correct":0,"winLine":"Classic stunner! Just one copper and one silver satisfy both lines.","loseLine":"Try holding just one of each coin and reread the riddle."},
+        {"q":"Two inner angles of a flat triangle measure 50 degrees each. What does the third measure?","options":["Fifty degrees","Sixty degrees","Ninety degrees","Eighty degrees"],"correct":3,"winLine":"Clean sum! 180 minus 100 leaves 80 degrees.","loseLine":"All three inner angles inside a flat triangle sum to 180."},
+        {"q":"Read backwards, which word spells 'DESSERTS'?","options":["PRESSED","REDRESS","STRESSED","DRESSES"],"correct":2,"winLine":"Crisp flip! Reverse D-E-S-S-E-R-T-S and you get STRESSED.","loseLine":"Read the letters from right to left one beat at a time."},
+        {"q":"Doubling the weight of a hanging pendulum's bob changes its swing timing how?","options":["Doubles speed","Barely changes it","Halves speed","Stops swinging"],"correct":1,"winLine":"Fine instinct! Pendulum timing hinges on length, not weight.","loseLine":"Lengthen the cord to slow a swing, not thicken the bob."},
+        {"q":"Three identical pills sit out: two harmless, one sleeping powder. You swallow two and stay wide awake. What is the chance the third puts you to sleep?","options":["Certain (100%)","One in three","One in two","Zero"],"correct":0,"winLine":"Pure deduction! With two harmless gone, the last pill must be the sleeper.","loseLine":"When only one pill remains, luck has already left the room."},
+        {"q":"From 1 through 50 inclusive, how many whole numbers divide evenly by 10?","options":["Four","Six","Ten","Five"],"correct":3,"winLine":"Crisp! 10, 20, 30, 40, and 50 make exactly five.","loseLine":"Count by tens straight up to fifty."},
+        {"q":"Close 4 separate iron links into one circular loop. How many links form that ring?","options":["Three","Five","Four","Two"],"correct":2,"winLine":"Simple check! Closing a ring never loses a link.","loseLine":"Read the question calmly!"},
+        {"q":"In the northern provinces, which season sits directly between winter solstice and summer solstice?","options":["Autumn","Spring","Mid-winter","Late summer"],"correct":1,"winLine":"Steady bearings! After winter thaw always walks spring before summer.","loseLine":"Trace the wheel of the year forward from deepest cold."},
+        {"q":"A ferry carries two monks across a river at dusk. It returns empty, yet the oars are dry. How?","options":["It was tied to a shore rope","The current drifted it back","Wind pushed the canopy","It floated on mist"],"correct":0,"winLine":"Clean deduction! A shore rope hauls an empty skiff without dipping an oar.","loseLine":"Check what pulls a wooden hull when nobody sits on the bench!"},
+        {"q":"Four lamps sit in a sealed room. One goes out, and all four shadows shrink to zero. Why?","options":["The floor turned white","Smoke hid the floor","The wick froze solid","No other lamp was lit"],"correct":3,"winLine":"Right! The remaining three had already burned dark, so the last lamp held all light.","loseLine":"Only one lamp was burning; extinguishing it left pure dark."},
+        {"q":"A scholar writes ten letters each day for nine days, yet only mails eighty. Ten stay inked on his desk. Why?","options":["Paper shrank overnight","One day held no mailman","He drafted ten extras for himself","The seal broke twice"],"correct":2,"winLine":"Exact! Writing ten more than he mailed leaves ten sitting right on the desk.","loseLine":"Simple arithmetic hides behind fancy phrasing."},
+        {"q":"Two disciples climb the same staircase. One counts forty steps going up; the other counts forty going down. They pause at the same landing. Which step holds both?","options":["Step twenty-one","Step twenty","Step nineteen","Step forty"],"correct":1,"winLine":"Sharp! Halfway across a forty-step stair places both pairs of boots on twenty.","loseLine":"Meet halfway instead of racing to either end."},
+        {"q":"Which grows longer the shorter you cut a candle?","options":["The shadow on the wall","Its wooden tray","Its remaining burn time","The length of melted wax"],"correct":0,"winLine":"Clever! Trimming wax shifts the angle below the lamp frame and stretches the wall shadow.","loseLine":"Watch the light cone on the plaster, not just the tallow."},
+        {"q":"A baker divides one round mooncake into eight equal pieces with just three straight cuts. Where goes the third cut?","options":["Along the crust edge","It bends halfway","Diagonally off center","Straight through the horizontal middle"],"correct":3,"winLine":"Neat! Two vertical crosses make four wedges; one flat slice through the middle doubles them to eight.","loseLine":"Think in three dimensions, not just flat on the plate."},
+        {"q":"You stand on a bridge looking east. Your shadow falls behind you, directly west. What time is it?","options":["Late evening","High noon","Early morning","Midnight"],"correct":2,"winLine":"Correct! Morning sun rises in the east and casts shadows straight west.","loseLine":"Stand facing the dawn and check where your heels point."},
+        {"q":"An hourglass measures seven minutes; a second measures eleven. You flip both together to boil herbs for exactly fifteen. What happens when the seven runs dry?","options":["Stop and wait eight","Flip the seven immediately","Pour half the sand out","Wait for the eleven to finish"],"correct":1,"winLine":"Precise! Flipping seven at seven leaves four left on eleven; at eleven, wait for the four to finish your count.","loseLine":"Resetting the short glass on time bridges the gap to fifteen."},
+        {"q":"A merchant buys a jade cup for sixty stones, sells it for seventy, buys it back for eighty, and sells it for ninety. What is his net gain?","options":["Twenty stones","Thirty stones","Ten stones","Nothing at all"],"correct":0,"winLine":"Clean tally! Ten profit on the first trade plus ten on the second makes twenty.","loseLine":"Split the two trades apart and add both margins."},
+        {"q":"Three boxes hold red beads, white beads, and mixed beads. Every single label is wrong. You may draw just one bead from one box to fix all labels. Which box?","options":["The box labeled red","Any outer corner box","The box labeled white","The box labeled mixed"],"correct":3,"winLine":"Masterful! Because mixed is wrongly labeled, one bead reveals its true single color, and the rest lock into place.","loseLine":"Start where the label forces a single pure color."},
+        {"q":"A rope ladder hangs down a ship side with rungs one foot apart. Three rungs sit above the tide. The tide rises two feet. How many rungs remain above water?","options":["One rung","Two rungs","Three rungs","Five rungs"],"correct":2,"winLine":"Hah! The ship rises with the tide, lifting the entire ladder right alongside it.","loseLine":"Ships float on the tide, little cultivator!"},
+        {"q":"What word becomes shorter when you add two letters to it?","options":["Brief","Short","Small","Narrow"],"correct":1,"winLine":"Classic twist! Adding two letters turns short into shorter.","loseLine":"Listen to the spelling rather than measuring the meaning."},
+        {"q":"A bronze clock strikes six in five seconds. How many seconds does it take to strike twelve?","options":["Eleven seconds","Twelve seconds","Ten seconds","Nine seconds"],"correct":0,"winLine":"Exact! Six strikes hold five gaps of one second each; twelve strikes hold eleven gaps.","loseLine":"Count the silent intervals between chimes, not just the clangs."},
+        {"q":"A gardener plants four pine trees so every tree stands the exact same distance from all three others. How?","options":["On the corners of a square","In a hollow triangle ring","In one straight ridge line","One on top of a small hill mound"],"correct":3,"winLine":"Bright! Three form a triangle below, and the fourth tops a mound to complete a tetrahedron.","loseLine":"Flat ground runs out of equal corners after three."},
+        {"q":"You have two fuses, each burning unevenly for sixty minutes total. How can you time forty-five minutes?","options":["Cut one fuse in quarters","Light one fuse slowly from the middle","Light both ends of one and one end of the other","Tie both side by side and light one end"],"correct":2,"winLine":"Slick! When the double-lit fuse dies at thirty, light the second fuse from both ends for fifteen more.","loseLine":"Uneven burn forbids cutting in halves; burn from both ends instead."},
+        {"q":"A wooden chest weighs twenty pounds empty and forty pounds full. What fills it so it weighs less than twenty?","options":["Dry pine sawdust","Holes bored through the walls","Feathers stuffed tight","Cold mountain air"],"correct":1,"winLine":"Well caught! Carving holes removes wood and drops the empty weight.","loseLine":"Air and feathers still add ounces; removing wood lowers weight."},
+        {"q":"Two coins add up to fifteen copper bits. One coin is not a five. What are the two coins?","options":["A ten and a five","Two tens","A seven and an eight","A twelve and a three"],"correct":0,"winLine":"Got you grinning! One is not a five because the other one is.","loseLine":"Re-read which single coin was ruled out."},
+        {"q":"A snail climbs four feet up a slick well each day and slides three feet back each night. The well is ten feet deep. On which day does it crest the rim?","options":["Day ten","Day nine","Day eight","Day seven"],"correct":3,"winLine":"Spot on! At dawn of day seven it starts at six feet, climbs four, and escapes before night.","loseLine":"Once it grips the rim in daylight, it never slides back at night."},
+        {"q":"Which month of the lunar or solar calendar holds twenty-eight days?","options":["Only the second month","Only leap winters","All twelve of them","None during drought"],"correct":2,"winLine":"Easy trap, neatly dodged! Every month contains at least twenty-eight days.","loseLine":"I asked which holds twenty-eight, not which stops there."},
+        {"q":"A blind archer faces north and shoots an arrow that travels one hundred paces, then drops at his very own feet. How?","options":["He turned the bow backward","He fired straight upward","Wind circled the field","He knelt on a hill"],"correct":1,"winLine":"Clean arc! Straight up travels high and drops right back to the boot.","loseLine":"North matters little when the arrow aims at the zenith."},
+        {"q":"Five lanterns hang along one corridor. Between each pair stands one pillar. How many pillars stand between the first and last lantern?","options":["Four pillars","Three pillars","Five pillars","Six pillars"],"correct":0,"winLine":"Good eye! Five lamps create four spaces between them.","loseLine":"Fence posts outnumber the gaps between them by one."},
+        {"q":"Before Mount Tai was discovered by travellers, which mountain in the realm stood tallest?","options":["None had formed yet","Mount Kunlun","Mount Hua","Still Mount Tai"],"correct":3,"winLine":"True! Discovery changes maps, never the height of stone.","loseLine":"Being unnamed never shrunk a peak."},
+        {"q":"A farmer sells eggs: half her basket plus half an egg to the first buyer, leaving one whole egg remaining. How many eggs did she start with?","options":["Two eggs","Four eggs","Three eggs","Five eggs"],"correct":2,"winLine":"Exact! Half of three is one and a half; add half an egg to sell two, leaving one.","loseLine":"Test the small odd numbers first and never crack a shell."},
+        {"q":"A pond doubles its floating lotus pads every sunrise. On day twenty-four the entire pond is covered. When was it one quarter covered?","options":["Day six","Day twenty-two","Day twelve","Day twenty-three"],"correct":1,"winLine":"Sharp! Day twenty-three held half, so day twenty-two held one quarter.","loseLine":"Step backward by doublings, not by straight division."},
+        {"q":"A silver cup holds pure ink; a clay bowl holds pure water. You dip one spoon of ink into the water, stir, then return one spoon of the mix to the ink. Which holds more of the other?","options":["Both hold equal amounts of the other","More water sits in the ink","More ink sits in the water","The silver absorbs the ink"],"correct":0,"winLine":"Balanced! Total volume in each vessel stays identical, so missing ink equals misplaced water.","loseLine":"Ignore the stirring; compare the fixed volume of both vessels."},
+        {"q":"A rider leaves the inn on Friday, stays three full nights, and rides home on Friday. How?","options":["The calendar skipped","Night lasts two days","He rode in circles","His horse is named Friday"],"correct":3,"winLine":"Hah! A horse named Friday travels cleanly on any day of the week.","loseLine":"Look past the calendar to the saddle beneath him."},
+        {"q":"How many times does the digit seven appear when counting every integer from one to one hundred?","options":["Ten times","Eleven times","Twenty times","Nineteen times"],"correct":2,"winLine":"Thorough! Ten times in the ones place and ten times in the seventies equals twenty.","loseLine":"Never forget seventy-seven holds two sevens side by side."},
+        {"q":"A cold lantern hangs in a dark cellar with only one dry match. Before you sit an oil lamp, a wood stove, and dry tinder. What do you light first?","options":["The wood stove","The match","The dry tinder","The oil lamp"],"correct":1,"winLine":"Practical! Nothing catches fire until the match itself burns.","loseLine":"Skip ahead and your fingers stay empty in the dark."},
+        {"q":"A boat floats inside a stone canal lock. You drop a heavy iron anchor from the deck straight into the lock water. Does the water level rise, fall, or hold steady?","options":["It falls slightly","It rises slightly","It stays exactly level","It overflows instantly"],"correct":0,"winLine":"Fine physics! Floating, the iron displaced its full weight; sunk, it displaces only its smaller volume.","loseLine":"Dense iron pushes far more water while riding atop a boat."},
+        {"q":"Which word in the sect dictionary is always spelled incorrectly?","options":["Illusion","Careless","Misfortune","Incorrectly"],"correct":3,"winLine":"Wry smile! The word incorrectly is literally spelled incorrectly.","loseLine":"Read the question literally instead of hunting for typos."},
+        {"q":"A merchant sells half his rice to town one, then gives one sack free. Half of the rest goes to town two, plus one sack free. None remain. How many sacks did he haul out?","options":["Eight sacks","Four sacks","Six sacks","Ten sacks"],"correct":2,"winLine":"Exact! Six minus three minus one leaves two; half of two minus one leaves zero.","loseLine":"Walk the sacks backward from zero."},
+        {"q":"Three guards stand before two doors. One guard lies every single time. Still, the gate is open and unlatched. What is the simplest step?","options":["Ask who lies twice","Walk straight through the open gate","Check the hinges","Flip a copper coin"],"correct":1,"winLine":"Refreshing! When a gate already stands open, riddles wait behind you.","loseLine":"Clever minds often stare past an unlatched door."},
+        {"q":"If five weavers stitch five robes in five days, how many days do ten weavers need to stitch ten robes?","options":["Five days","Ten days","Two days","Twenty days"],"correct":0,"winLine":"Crisp! Each weaver still finishes one robe in five steady days.","loseLine":"Doubling both looms and cloth keeps the clock unchanged."},
+        {"q":"What runs around an entire walled courtyard yet never moves a single pace?","options":["The night watch","The moat fish","A stray wind","The perimeter fence"],"correct":3,"winLine":"Right! The outer wall or fence wraps the yard completely in place.","loseLine":"Stop searching for footsteps along the stones."},
+        {"q":"An elder is three times his disciple age today. In twelve years he will be twice as old. How old is the disciple right now?","options":["Six years","Fifteen years","Twelve years","Eight years"],"correct":2,"winLine":"Sharp! Twelve and thirty-six today become twenty-four and forty-eight in twelve years.","loseLine":"Set thirty-six beside twelve and test the gap."},
+        {"q":"A sealed jar contains exactly one hundred pearls: fifty black, fifty white. Blindfolded, how many must you pull to guarantee a matching pair?","options":["Fifty-one pearls","Three pearls","Fifty pearls","Two pearls"],"correct":1,"winLine":"Clean! With only two colors, the third pearl must match one of the first two.","loseLine":"You only need one matching pair, not half the jar."},
+        {"q":"The more of these steps you take toward the north ridge, the more of them you leave behind. What are they?","options":["Footsteps","Lantern sparks","Prayer beads","Shadow lines"],"correct":0,"winLine":"Steady stride! Every step forward stamps another mark behind your heel.","loseLine":"Look backward along the dusty trail."},
+        {"q":"A bronze tray carries six apples. Six pupils each take one apple, yet one apple still rests on the tray. How?","options":["One pupil declined","One apple split cleanly","An apple fell earlier","The last pupil lifted the tray too"],"correct":3,"winLine":"Classic grin! The sixth pupil carried off both tray and final apple.","loseLine":"Nobody forbids lifting the dish beneath the fruit."},
+        {"q":"If a rooster perches strictly on the peak of a gable roof sloping east and west, which way does the egg roll?","options":["Down the west tiles","Down the east tiles","Roosters lay no eggs","Straight along the ridge"],"correct":2,"winLine":"No hesitation! Hens lay eggs, roosters only crow.","loseLine":"Check the bird before calculating the roof slope."},
+        {"q":"A train of ox-carts spans one mile long and crawls at one mile an hour. It enters a one-mile stone tunnel. How long until the very last cart clears the exit?","options":["One hour","Two hours","Half an hour","Ninety minutes"],"correct":1,"winLine":"Exact! One hour brings the front to the exit; another hour pulls the tail clear.","loseLine":"Track both the oxen noses and the trailing wheel."},
+        {"q":"I have cities with no houses, rivers with no water, and mountains with no stone. What am I?","options":["A painted map","A dream cloud","A bronze bell","An empty scroll"],"correct":0,"winLine":"Crisp! Ink maps hold every border without a drop of rain.","loseLine":"Check the table where generals trace their roads."},
+        {"q":"A tailor slices a silk strip of twelve spans into pieces of two spans each. One snip takes two seconds. How long until finished?","options":["Twelve seconds","Fourteen seconds","Eight seconds","Ten seconds"],"correct":3,"winLine":"Precise! Six pieces require just five snips, taking ten seconds flat.","loseLine":"The final piece falls loose on the fifth cut."},
+        {"q":"Forward I am heavy; backward I am not. What single word am I?","options":["Iron","Lead","Ton","Stone"],"correct":2,"winLine":"Clever twist! Read ton backward and it spells not.","loseLine":"Flip the letters end for end rather than lifting the ore."},
+        {"q":"Two fathers and two sons walk into a tea house and each buys one bowl of broth. The steward serves just three bowls, yet nobody shares. How?","options":["One changed his mind","Grandfather, father, and son sat together","One brought his own bowl","A cup held two servings"],"correct":1,"winLine":"Neat! Three generations pack two fathers and two sons into three stools.","loseLine":"Count roles carefully; one man is both son and father."},
+        {"q":"A cold mirror hangs indoors. Breathe once and it clouds white. Wipe it clear and stand ten feet away; where does your reflection go?","options":["It stands ten feet behind the glass","It stays near the frame","It stops at the surface","It folds inside the rim"],"correct":0,"winLine":"Right! Flat glass projects virtual distance equal to how far you stand away.","loseLine":"Stand back and judge where your twin actually seems to linger."},
+        {"q":"Which weighs heavier on a brass balance: a pound of wet river stones or a pound of dry silk thread?","options":["The river stones","The dry silk thread","The balance tilts to the air","Both weigh exactly one pound"],"correct":3,"winLine":"Steady! A pound matches a pound regardless of what rests on the pan.","loseLine":"Let the stated weight speak louder than density."},
+        {"q":"A scribe numbers every page of a hundred-page manual by hand. How many sheets of bound paper hold one hundred numbered sides?","options":["One hundred sheets","Ninety-nine sheets","Fifty sheets","Fifty-one sheets"],"correct":2,"winLine":"Sharp! Each sheet carries both a front and back number.","loseLine":"Turn the page over and remember the reverse side."},
+        {"q":"You throw away the outer husk and cook the inside. Then you eat the outside and throw away the inside. What food is it?","options":["A peach pit","An ear of corn","A chestnut shell","A winter radish"],"correct":1,"winLine":"Hah! Discard the husk, boil the ear, eat the outer kernels, and toss the cob.","loseLine":"Consider what stays bare inside after every bite."},
+        {"q":"What gets wetter every single moment while it dries?","options":["A linen towel","A clay roof","A pine torch","A bronze basin"],"correct":0,"winLine":"Smooth! Soaking water off skin makes the drying towel wetter.","loseLine":"Follow where the wiped moisture actually lands."},
+        {"q":"A clock chimes once at one, twice at two, and so on up to twelve. How many total chimes sound between one in the afternoon and midnight inclusive?","options":["Sixty-six","Eighty-four","Seventy-two","Seventy-eight"],"correct":3,"winLine":"Exact! Twelve times thirteen divided by two equals seventy-eight.","loseLine":"Add first and last, multiply by twelve, and halve it."},
     ]
 
     const POUCH_PALETTES = [
@@ -481,8 +610,80 @@
         { body: "#1c3d35", shade: "#0c201b", trim: "#e7c16a", glow: "#5ce8b3", gem: "#c4ffe8" },
     ]
 
-    function getRelicIconSvg(name) {
+    function getRelicIconSvg(name, tier) {
+        if (typeof window.getUniqueItemIconSvg === "function") {
+            return window.getUniqueItemIconSvg(name, tier)
+        }
         const key = String(name || "").toLowerCase()
+        if (key.includes("incense")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><line x1="24" y1="16" x2="24" y2="42" stroke="#8a6c4c" stroke-width="3.2" stroke-linecap="round"/><line x1="24" y1="14" x2="24" y2="19" stroke="#ff7a45" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="14" r="3" fill="#ffd27d"/><path d="M24 11 C20 8 28 5 23 2" fill="none" stroke="#c8ced6" stroke-width="1.8" stroke-linecap="round"/><path d="M16 40 H32" stroke="#5f5852" stroke-width="3" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("coin")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><circle cx="24" cy="24" r="15" fill="#463b2a" stroke="#d8b464" stroke-width="2.6"/><circle cx="24" cy="24" r="11" fill="#2d261d" stroke="#b6934d" stroke-width="1.2"/><rect x="19" y="19" width="10" height="10" fill="#100d12" stroke="#f0c86a" stroke-width="1.8"/><path d="M24 11 V17 M24 31 V37 M11 24 H17 M31 24 H37" stroke="#f0c86a" stroke-width="1.3"/></svg>`
+        }
+        if (key.includes("bamboo slip")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><rect x="11" y="7" width="7" height="34" rx="2" fill="#c9b47d" stroke="#5c4724" stroke-width="1.5"/><rect x="20.5" y="9" width="7" height="32" rx="2" fill="#b8a16b" stroke="#5c4724" stroke-width="1.5"/><rect x="30" y="6" width="7" height="35" rx="2" fill="#d3be88" stroke="#5c4724" stroke-width="1.5"/><path d="M10 15 H38 M10 31 H38" stroke="#783b2a" stroke-width="2"/><path d="M14.5 19 V27 M24 20 V28 M33.5 18 V27" stroke="#2c2419" stroke-width="1.6" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("hairpin")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><line x1="10" y1="40" x2="33" y2="14" stroke="#b8c0c8" stroke-width="2.6" stroke-linecap="round"/><path d="M31 15 C26 9 35 4 38 11 C43 13 40 22 33 17 Z" fill="#3a3348" stroke="#e2d8f0" stroke-width="1.6"/><path d="M31 15 C22 15 24 24 31 19 Z" fill="#524866" stroke="#c8bedc" stroke-width="1.4"/><circle cx="33" cy="14" r="2.2" fill="#ffe194"/></svg>`
+        }
+        if (key.includes("compass")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><circle cx="24" cy="24" r="15" fill="#1e2428" stroke="#c4a468" stroke-width="2.4"/><circle cx="24" cy="24" r="11" fill="#121619" stroke="#7d8e8c" stroke-width="1.2"/><polygon points="24,11 28,24 24,22 20,24" fill="#d95b52"/><polygon points="24,37 28,24 24,26 20,24" fill="#dbe7ea"/><circle cx="24" cy="24" r="2.6" fill="#f0c86a"/></svg>`
+        }
+        if (key.includes("bracelet")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><ellipse cx="24" cy="24" rx="14" ry="11" fill="none" stroke="#c9c2b2" stroke-width="4"/><ellipse cx="24" cy="24" rx="14" ry="11" fill="none" stroke="#5b544c" stroke-width="1.4" stroke-dasharray="4 3"/><circle cx="24" cy="13" r="4" fill="#e6e0d4" stroke="#857a68" stroke-width="1.4"/><path d="M21 13 L24 9 L27 13 L24 17 Z" fill="#68e0b8"/></svg>`
+        }
+        if (key.includes("brush")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><line x1="9" y1="39" x2="31" y2="17" stroke="#6c4e35" stroke-width="4.2" stroke-linecap="round"/><rect x="28" y="13" width="6" height="6" transform="rotate(-45 31 16)" fill="#e0d6be" stroke="#7d6f55" stroke-width="1.2"/><path d="M32 14 C36 6 42 5 41 11 C40 15 35 16 32 14 Z" fill="#1e1c24" stroke="#9aa0ad" stroke-width="1.4"/><path d="M12 40 C16 42 22 40 26 42" fill="none" stroke="#423d4d" stroke-width="2.4" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("tea-cup")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M11 21 H37 C37 32 32 39 24 39 C16 39 11 32 11 21 Z" fill="#cad2cc" stroke="#4e6357" stroke-width="2"/><ellipse cx="24" cy="21" rx="13" ry="3.5" fill="#4f7c58" stroke="#8fd09c" stroke-width="1.4"/><path d="M19 15 C17 11 21 9 19 6 M27 14 C25 10 29 8 27 5" fill="none" stroke="#b9dec0" stroke-width="1.7" stroke-linecap="round"/><path d="M16 40 H32" stroke="#6c5e4e" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("lockpick")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M11 37 L30 18 L34 11 L39 14 L34 21 L29 22 L15 41 Z" fill="#8b96a3" stroke="#2c3540" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="36" r="4" fill="#2c3540" stroke="#c8d4df" stroke-width="1.6"/><path d="M27 19 L30 22" stroke="#f0f4f8" stroke-width="1.5"/></svg>`
+        }
+        if (/\bcrow\b/.test(key)) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><line x1="24" y1="6" x2="24" y2="14" stroke="#9ea6b3" stroke-width="1.8"/><path d="M14 28 C16 17 26 13 33 19 L40 21 L34 25 C34 34 25 40 16 39 L10 34 Z" fill="#252833" stroke="#929bb0" stroke-width="1.9" stroke-linejoin="round"/><circle cx="28" cy="21" r="2.6" fill="#7be8bd"/><path d="M19 29 Q25 27 29 33" fill="none" stroke="#5f677a" stroke-width="1.5"/></svg>`
+        }
+        if (key.includes("sash")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M7 18 Q24 11 41 18 L39 27 Q24 21 9 27 Z" fill="#3a4c6e" stroke="#a6bceb" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 23 L16 42 L22 39 L24 25 L26 39 L32 42 L27 23 Z" fill="#2b3a54" stroke="#90a8d8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.6" fill="#d8b96a"/></svg>`
+        }
+        if (key.includes("abacus")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><rect x="8" y="10" width="32" height="28" rx="3" fill="#242029" stroke="#d4aa62" stroke-width="2.2"/><line x1="8" y1="20" x2="40" y2="20" stroke="#d4aa62" stroke-width="1.8"/><line x1="16" y1="10" x2="16" y2="38" stroke="#7c7388" stroke-width="1.4"/><line x1="24" y1="10" x2="24" y2="38" stroke="#7c7388" stroke-width="1.4"/><line x1="32" y1="10" x2="32" y2="38" stroke="#7c7388" stroke-width="1.4"/><circle cx="16" cy="15" r="2.6" fill="#e6dcc8"/><circle cx="24" cy="26" r="2.6" fill="#9ea8bf"/><circle cx="24" cy="33" r="2.6" fill="#e6dcc8"/><circle cx="32" cy="15" r="2.6" fill="#9ea8bf"/><circle cx="16" cy="29" r="2.6" fill="#e6dcc8"/></svg>`
+        }
+        if (key.includes("whistle")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M9 27 C9 19 16 14 24 14 H39 V22 H30 C29 31 21 35 15 33 C11 32 9 30 9 27 Z" fill="#ebe3d0" stroke="#786b58" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="24" r="3.4" fill="#221e28"/><path d="M35 10 Q40 7 44 10 M38 14 Q43 13 45 16" fill="none" stroke="#8ad2ff" stroke-width="1.6" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("candle")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><ellipse cx="24" cy="39" rx="14" ry="4" fill="#221e28" stroke="#9ea4b2" stroke-width="1.8"/><rect x="19" y="21" width="10" height="17" rx="1.5" fill="#e8e0cf" stroke="#7a7162" stroke-width="1.6"/><path d="M24 7 C29 14 28 20 24 21 C20 20 19 14 24 7 Z" fill="#8ad8ff" stroke="#e4f6ff" stroke-width="1.2"/><circle cx="24" cy="16" r="2.4" fill="#ffffff"/></svg>`
+        }
+        if (key.includes("umbrella")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M6 25 C9 11 39 11 42 25 Z" fill="#2a2d3a" stroke="#9fb5d6" stroke-width="2" stroke-linejoin="round"/><path d="M24 11 V38 C24 41 20 42 18 39" fill="none" stroke="#c89e52" stroke-width="2.4" stroke-linecap="round"/><path d="M14 25 C17 16 20 13 24 12 M34 25 C31 16 28 13 24 12" fill="none" stroke="#647594" stroke-width="1.4"/></svg>`
+        }
+        if (key.includes("wax seal")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M24 7 C31 7 35 12 37 18 C40 25 36 33 30 37 C23 41 15 38 11 31 C8 25 10 15 16 11 C19 9 21 7 24 7 Z" fill="#9c2929" stroke="#f09284" stroke-width="1.8"/><circle cx="24" cy="24" r="9" fill="#b83232" stroke="#f6d176" stroke-width="1.8"/><path d="M20 21 H28 M24 19 V29 M20 28 H28" stroke="#ffe194" stroke-width="1.8" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("dice")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><rect x="9" y="16" width="18" height="18" rx="3" transform="rotate(-12 18 25)" fill="#e8e2d4" stroke="#6e655a" stroke-width="1.8"/><rect x="21" y="14" width="18" height="18" rx="3" transform="rotate(14 30 23)" fill="#d8d1c2" stroke="#5f5850" stroke-width="1.8"/><circle cx="15" cy="22" r="2" fill="#9c2424"/><circle cx="21" cy="28" r="2" fill="#1e1b22"/><circle cx="30" cy="23" r="2.2" fill="#9c2424"/><circle cx="26" cy="19" r="1.8" fill="#1e1b22"/><circle cx="34" cy="27" r="1.8" fill="#1e1b22"/></svg>`
+        }
+        if (key.includes("hourglass")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><rect x="13" y="6" width="22" height="4" rx="1.5" fill="#c99b44"/><rect x="13" y="38" width="22" height="4" rx="1.5" fill="#c99b44"/><path d="M16 10 C16 20 22 21 24 24 C26 21 32 20 32 10 Z M16 38 C16 28 22 27 24 24 C26 27 32 28 32 38 Z" fill="#1d182e" stroke="#b98cff" stroke-width="1.9"/><path d="M19 14 H29 L24 21 Z" fill="#e6b8ff" opacity="0.8"/><path d="M24 24 V35 M19 37 H29 L24 31 Z" fill="#a268f0"/></svg>`
+        }
+        if (key.includes("kunai")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M39 9 L26 22 L19 15 Z" fill="#3a334e" stroke="#d9c6ff" stroke-width="1.8" stroke-linejoin="round"/><line x1="22" y1="19" x2="15" y2="26" stroke="#c9b4ff" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="29" r="3.4" fill="none" stroke="#c9b4ff" stroke-width="2"/><path d="M12 32 C10 38 19 42 25 38 C30 34 36 39 40 34" fill="none" stroke="#9d8ab8" stroke-width="2" stroke-dasharray="4 2.5"/></svg>`
+        }
+        if (key.includes("scales")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><line x1="24" y1="9" x2="24" y2="40" stroke="#e4b85c" stroke-width="2.4"/><line x1="16" y1="40" x2="32" y2="40" stroke="#e4b85c" stroke-width="3" stroke-linecap="round"/><line x1="9" y1="15" x2="39" y2="15" stroke="#c9a0ff" stroke-width="2.2"/><path d="M12 15 L7 27 H17 Z M36 15 L31 27 H41 Z" fill="none" stroke="#d9c0ff" stroke-width="1.5"/><path d="M7 27 Q12 33 17 27 M31 27 Q36 33 41 27" fill="#5e3c94" stroke="#f0c86a" stroke-width="1.4"/></svg>`
+        }
+        if (key.includes("blindfold")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M6 21 Q24 14 42 21 L40 30 Q24 26 8 30 Z" fill="#1e172c" stroke="#c89eff" stroke-width="2"/><path d="M13 24 Q17 20 21 24 M27 24 Q31 20 35 24" fill="none" stroke="#8ad8ff" stroke-width="1.6" stroke-linecap="round"/><path d="M8 29 Q5 36 10 38 M40 29 Q43 36 38 38" fill="none" stroke="#b98cff" stroke-width="1.8" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("censer")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><ellipse cx="24" cy="24" rx="13" ry="8" fill="#3a2f26" stroke="#f0c86a" stroke-width="2"/><path d="M15 30 L12 40 M33 30 L36 40 M24 32 V41" stroke="#c99b44" stroke-width="2.6" stroke-linecap="round"/><path d="M20 18 C17 12 24 11 22 6 M28 18 C25 12 31 11 29 7" fill="none" stroke="#f0a8ff" stroke-width="2" stroke-linecap="round"/><ellipse cx="24" cy="22" rx="8" ry="3" fill="#ff9e66" opacity="0.8"/></svg>`
+        }
+        if (key.includes("keyring")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><circle cx="24" cy="14" r="7" fill="none" stroke="#f0c86a" stroke-width="2.4"/><line x1="20" y1="20" x2="13" y2="39" stroke="#d9c68a" stroke-width="2.6" stroke-linecap="round"/><path d="M14 35 L19 37 M16 30 L21 32" stroke="#d9c68a" stroke-width="2.2"/><line x1="28" y1="20" x2="35" y2="39" stroke="#b89cff" stroke-width="2.6" stroke-linecap="round"/><path d="M34 35 L29 37 M32 30 L27 32" stroke="#b89cff" stroke-width="2.2"/><line x1="24" y1="21" x2="24" y2="41" stroke="#ffe194" stroke-width="2.6" stroke-linecap="round"/></svg>`
+        }
         if (key.includes("lantern")) {
             return `<svg viewBox="0 0 48 48" class="relic-svg"><line x1="24" y1="4" x2="24" y2="11" stroke="#f0c869" stroke-width="2.5" stroke-linecap="round"/><rect x="16" y="10" width="16" height="4" rx="2" fill="#e2b454"/><ellipse cx="24" cy="24" rx="11" ry="12" fill="#4f277c" stroke="#f0c869" stroke-width="2"/><ellipse cx="24" cy="24" rx="6.5" ry="7.5" fill="#b76cff"/><circle cx="24" cy="24" r="3.4" fill="#fff4b8"/><path d="M18 14 C16 24 16 24 18 34 M30 14 C32 24 32 24 30 34" stroke="#f0c869" stroke-width="1.3" fill="none" opacity="0.8"/><rect x="17" y="34" width="14" height="4" rx="2" fill="#e2b454"/><line x1="24" y1="38" x2="24" y2="44" stroke="#ff7ba3" stroke-width="2.5" stroke-linecap="round"/></svg>`
         }
@@ -515,6 +716,9 @@
         }
         if (key.includes("flute")) {
             return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M9 35 L36 8 L40 12 L13 39 Z" fill="#ece2c8" stroke="#c8963e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="20" cy="28" r="1.6" fill="#261938"/><circle cx="24" cy="24" r="1.6" fill="#261938"/><circle cx="28" cy="20" r="1.6" fill="#261938"/><path d="M12 37 C10 41 13 43 16 41" fill="none" stroke="#ff7096" stroke-width="2.2" stroke-linecap="round"/><path d="M29 10 Q33 6 37 9" fill="none" stroke="#8df0d0" stroke-width="1.6" stroke-linecap="round"/></svg>`
+        }
+        if (key.includes("war fan")) {
+            return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M24 41 L4 18 L11 11 L18 14 L24 9 L30 14 L37 11 L44 18 Z" fill="#171422" stroke="#c8d4e8" stroke-width="2" stroke-linejoin="round"/><path d="M24 41 L11 11 M24 41 L18 14 M24 41 L24 9 M24 41 L30 14 M24 41 L37 11" stroke="#8a96b2" stroke-width="1.4"/><path d="M9 19 L18 18 L24 15 L30 18 L39 19" fill="none" stroke="#e45a76" stroke-width="1.8"/><circle cx="24" cy="40" r="3" fill="#d8b25c"/></svg>`
         }
         if (/\bfan\b/.test(key)) {
             return `<svg viewBox="0 0 48 48" class="relic-svg"><path d="M24 38 L7 20 C14 10 34 10 41 20 Z" fill="#27193f" stroke="#f0c86a" stroke-width="2" stroke-linejoin="round"/><path d="M24 38 L16 14 M24 38 L24 12 M24 38 L32 14" stroke="#b98cff" stroke-width="1.3" opacity="0.8"/><path d="M14 23 Q24 17 34 23" fill="none" stroke="#ff82a8" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="39" r="3" fill="#e6b856"/></svg>`
@@ -553,7 +757,7 @@
             <div class="dm-pouch-visual">
                 <div class="dm-pouch-aura" style="--pouch-glow:${pal.glow}"></div>
                 <div class="dm-pouch-relic-rise" aria-hidden="true">
-                    ${getRelicIconSvg(item.name)}
+                    ${getRelicIconSvg(item.name, item.tier)}
                 </div>
                 <span class="dm-pouch-spark s1" style="--pouch-glow:${pal.glow}"></span>
                 <span class="dm-pouch-spark s2" style="--pouch-glow:${pal.glow}"></span>
@@ -606,14 +810,16 @@
         const rows = getItemStatsRows(item)
             .map(r => `<li><span class="enc-pop-label">${r.label}</span><span class="enc-pop-val">${r.value}</span></li>`)
             .join("")
+        const tierName = item.tier || "Mythical"
+        const tierCls = `tier-${tierName.toLowerCase().replace(/[^a-z]/g, "")}`
         const footerHtml = opts.footerHtml || ""
         return `
             <div class="enc-pop-head">
-                <div class="enc-pop-icon">${getRelicIconSvg(item.name)}</div>
+                <div class="enc-pop-icon">${getRelicIconSvg(item.name, item.tier)}</div>
                 <div class="enc-pop-title-wrap">
                     <div class="enc-pop-title-row">
                         <h3 class="enc-pop-name">${item.name}</h3>
-                        <span class="enc-pop-rarity">Mythical</span>
+                        <span class="enc-pop-rarity ${tierCls}">${tierName}</span>
                     </div>
                     ${opts.subtitle ? `<span class="enc-pop-sub">${opts.subtitle}</span>` : ""}
                 </div>
@@ -640,6 +846,14 @@
     let openPouchIndex = -1
     let activePeekMode = DM_PEEK_MODES[0]
     let lastPeekModeIndex = -1
+    let dmLastReactionIdx = -1
+    let dmSwitchCount = 0
+    let dmState = null
+    let dmBattleTimer = null
+    let dmBattleSpeed = 1
+    let activeDmSubpanel = null
+    let dmEyesMode = null
+    let dmEyesAutoTimer = null
     let tricksterState = null
     let seniorState = null
     let seniorBattleTimer = null
@@ -647,6 +861,15 @@
     let activeSeniorSubpanel = null
     let lastTricksterRiddleIdx = -1
     const srPoseTimeouts = new Map()
+    const dmPoseTimeouts = new Map()
+
+    function preloadSprites(spriteMap) {
+        Object.values(spriteMap).forEach(src => {
+            const img = new Image()
+            img.src = src
+            if (typeof img.decode === "function") img.decode().catch(() => {})
+        })
+    }
 
     function clearEncounterTimers() {
         encounterTimers.forEach(id => clearTimeout(id))
@@ -659,8 +882,18 @@
             clearTimeout(seniorBattleTimer)
             seniorBattleTimer = null
         }
+        if (dmBattleTimer) {
+            clearTimeout(dmBattleTimer)
+            dmBattleTimer = null
+        }
+        if (dmEyesAutoTimer) {
+            clearTimeout(dmEyesAutoTimer)
+            dmEyesAutoTimer = null
+        }
         srPoseTimeouts.forEach(id => clearTimeout(id))
         srPoseTimeouts.clear()
+        dmPoseTimeouts.forEach(id => clearTimeout(id))
+        dmPoseTimeouts.clear()
     }
 
     function startIdleReactivityLoop(type) {
@@ -669,20 +902,28 @@
             idleLiveInterval = null
         }
         idleStepTick = 0
+        const intervalMs = type === "dark-merchant" ? 4800 : 7000
         idleLiveInterval = setInterval(() => {
             if (activeEncounter !== type) return
             idleStepTick += 1
             if (type === "dark-merchant") {
+                if (dmState?.phase === "battle" || dmEyesMode) return
+                if (!document.getElementById("darkMerchantDialog")?.open) return
+                const fig = document.getElementById("darkMerchantFigure")
                 if (openPouchIndex >= 0) {
                     const bubble = document.getElementById("dmPeekBubble")
-                    if (bubble && activePeekMode?.lines?.length) {
-                        bubble.textContent = activePeekMode.lines[idleStepTick % activePeekMode.lines.length]
-                    }
+                    const actor = document.getElementById("darkMerchantPeekActor")
+                    const pool = idleStepTick % 2 === 1 ? DM_STARE_WHISPERS : (activePeekMode?.lines || DM_IDLE_WHISPERS)
+                    if (bubble) bubble.textContent = pool[idleStepTick % pool.length]
+                    if (actor) pulseReactionClass(actor, idleStepTick % 2 === 1 ? "dm-peek-twitch" : "dm-peek-sway-bump")
                 } else {
                     const shopVisible = !document.getElementById("darkMerchantShop")?.classList.contains("hidden")
                     const introEl = document.getElementById("darkMerchantIntroText")
                     if (shopVisible && introEl) {
-                        introEl.textContent = DM_IDLE_WHISPERS[idleStepTick % DM_IDLE_WHISPERS.length]
+                        const line = DM_IDLE_WHISPERS[(idleStepTick + Math.floor(idleStepTick / 2)) % DM_IDLE_WHISPERS.length]
+                        introEl.textContent = line
+                        if (fig) pulseReactionClass(fig, idleStepTick % 2 === 0 ? "dm-react-jitter" : "dm-react-tilt")
+                        if (idleStepTick >= 4) setMerchantMood("scoff", line, "dm-react-shrug")
                     }
                 }
             } else if (type === "trickster-cultivator" && tricksterState) {
@@ -700,7 +941,7 @@
                     prompt.textContent = SR_IDLE_PROMPTS[idleStepTick % SR_IDLE_PROMPTS.length]
                 }
             }
-        }, 7000)
+        }, intervalMs)
     }
 
     function scheduleEnc(ms, fn) {
@@ -995,30 +1236,105 @@
         }
     }
 
+    function getMerchantPrices(item) {
+        return {
+            ss: Math.max(0, Math.floor(item?.shadowPrice || 5000)),
+            dq: Math.max(0, Math.floor(item?.demonicPrice || 1)),
+        }
+    }
+
+    function getMerchantSurcharge(item) {
+        const { ss, dq } = getMerchantPrices(item)
+        const name = String(item?.name || "")
+        let hash = 0
+        for (let i = 0; i < name.length; i += 1) {
+            hash = ((hash * 31) + name.charCodeAt(i)) >>> 0
+        }
+        const multChoices = [2, 2.5, 3]
+        const mult = multChoices[hash % multChoices.length]
+        return {
+            mult,
+            ssOnly: Math.round(ss * mult),
+            normalSs: ss,
+            dq,
+        }
+    }
+
+    function closeDmSurchargeConfirm() {
+        const el = document.getElementById("dmSurchargeConfirm")
+        if (el) {
+            el.classList.add("hidden")
+            el.innerHTML = ""
+        }
+    }
+
+    function getDarkMerchantDeclines() {
+        if (typeof gameData === "undefined") return 0
+        if (!Number.isInteger(gameData.darkMerchantDeclineCount) || gameData.darkMerchantDeclineCount < 0) {
+            gameData.darkMerchantDeclineCount = 0
+        }
+        return Math.min(DM_MAX_DECLINES, gameData.darkMerchantDeclineCount)
+    }
+
+    function updateDarkMerchantHud() {
+        const balanceEl = document.getElementById("darkMerchantBalance")
+        const dqEl = document.getElementById("darkMerchantDqBalance")
+        const decTextEl = document.getElementById("darkMerchantDeclineText")
+        const decFillEl = document.getElementById("darkMerchantDeclineFill")
+        const declines = getDarkMerchantDeclines()
+        if (balanceEl) balanceEl.textContent = format(gameData.coins)
+        if (dqEl) dqEl.textContent = format(gameData.evil || 0)
+        if (decTextEl) decTextEl.textContent = `${declines} / ${DM_MAX_DECLINES}`
+        if (decFillEl) {
+            decFillEl.style.width = `${Math.max(0, Math.min(100, (declines / DM_MAX_DECLINES) * 100))}%`
+            decFillEl.classList.toggle("is-danger", declines >= 5)
+        }
+    }
+
     function openDarkMerchant() {
         const dialog = document.getElementById("darkMerchantDialog")
         if (!dialog) return
         activeEncounter = "dark-merchant"
         openPouchIndex = -1
         merchantPurchasedAny = false
+        dmSwitchCount = 0
+        dmEyesMode = null
+        dmState = { phase: "shop" }
+        preloadSprites(DM_SPRITES)
+        preloadSprites(DM_BATTLE_SPRITES)
 
         const allMerchantItems = huntItemData.filter(item => item.eventSource === "dark-merchant")
-        const unowned = allMerchantItems
-            .filter(item => !gameData.inventory.some(inv => inv.name === item.name))
+        const unowned = allMerchantItems.filter(item => !gameData.inventory.some(inv => inv.name === item.name))
+        const ownedPool = allMerchantItems.filter(item => gameData.inventory.some(inv => inv.name === item.name))
+
+        // Guarantee a balanced mix of rarities when possible (lower/mid + high tiers)
+        const lowMid = unowned.filter(i => ["Common", "Uncommon", "Rare"].includes(i.tier)).sort(() => Math.random() - 0.5)
+        const high = unowned.filter(i => ["Epic", "Legendary", "Mythical"].includes(i.tier)).sort(() => Math.random() - 0.5)
+        const picked = []
+        picked.push(...lowMid.slice(0, 2), ...high.slice(0, 2))
+        const remaining = [...unowned, ...ownedPool]
+            .filter(item => !picked.includes(item))
             .sort(() => Math.random() - 0.5)
-        const ownedPool = allMerchantItems
-            .filter(item => gameData.inventory.some(inv => inv.name === item.name))
-            .sort(() => Math.random() - 0.5)
-        merchantStock = [...unowned, ...ownedPool].slice(0, 4).sort(() => Math.random() - 0.5)
+        while (picked.length < 4 && remaining.length > 0) picked.push(remaining.shift())
+        merchantStock = picked.slice(0, 4).sort(() => Math.random() - 0.5)
 
         const stageEl = document.getElementById("darkMerchantStage")
+        const eyesEl = document.getElementById("dmEyesOverlay")
+        const battleEl = document.getElementById("darkMerchantBattleShell")
+        const outcomeEl = document.getElementById("dmDuelOutcome")
         const shopEl = document.getElementById("darkMerchantShop")
         const arcEl = document.getElementById("darkMerchantBag")
         const popEl = document.getElementById("darkMerchantPopover")
         const introEl = document.getElementById("darkMerchantIntroText")
         const img = document.getElementById("darkMerchantImg")
 
-        if (stageEl) stageEl.className = "enc-scene dm-scene phase-enter"
+        if (eyesEl) { eyesEl.classList.add("hidden"); eyesEl.classList.remove("is-crimson", "is-duel-ready") }
+        if (battleEl) battleEl.classList.add("hidden")
+        if (outcomeEl) { outcomeEl.classList.add("hidden"); outcomeEl.innerHTML = "" }
+        if (stageEl) {
+            stageEl.className = "enc-scene dm-scene phase-enter"
+            stageEl.classList.remove("hidden")
+        }
         if (arcEl) arcEl.classList.remove("is-ready")
         if (shopEl) shopEl.classList.add("hidden")
         if (popEl) {
@@ -1026,13 +1342,18 @@
             popEl.innerHTML = ""
         }
         if (img) img.src = DM_SPRITES.idle
-        if (introEl) introEl.textContent = "Cold ink smoke gathers before your eyes..."
+        const dCount = getDarkMerchantDeclines()
+        if (introEl) {
+            introEl.textContent = dCount >= 5
+                ? `"${dCount} declines on my ledger... keep pushing and we settle this in blood."`
+                : "Cold ink smoke gathers before your eyes..."
+        }
 
         renderDarkMerchantStock()
         if (!dialog.open) dialog.showModal()
 
-        scheduleEnc(760, () => {
-            if (activeEncounter !== "dark-merchant") return
+        scheduleEnc(680, () => {
+            if (activeEncounter !== "dark-merchant" || dmEyesMode || dmState?.phase === "battle") return
             if (stageEl) stageEl.classList.add("phase-awake")
             if (arcEl) arcEl.classList.add("is-ready")
             if (shopEl) {
@@ -1040,7 +1361,9 @@
                 shopEl.classList.add("enc-reveal-up")
             }
             if (introEl && openPouchIndex < 0) {
-                introEl.textContent = "\"Four shadow pouches await. Touch one to unseal its secret.\""
+                introEl.textContent = dCount >= 18
+                    ? `"Back again with empty hands? (${dCount}/${DM_MAX_DECLINES} declines)"`
+                    : "\"Four shadow pouches await. Bring Spirit Stones and Demonic Qi.\""
             }
             startIdleReactivityLoop("dark-merchant")
         })
@@ -1055,17 +1378,47 @@
         return DM_PEEK_MODES[nextIdx]
     }
 
+    function pickBagClickReaction(item) {
+        if (dmSwitchCount > 0 && dmSwitchCount % 3 === 0) {
+            return {
+                mood: "scoff",
+                anim: "dm-react-shrug",
+                line: "\"Opened three bags already... testing my patience or my knots?\"",
+            }
+        }
+        if (item?.tier && Math.random() < 0.4 && DM_TIER_REACTIONS[item.tier]) {
+            return {
+                mood: "open",
+                anim: item.tier === "Mythical" || item.tier === "Legendary" ? "dm-react-snap" : "dm-react-tilt",
+                line: DM_TIER_REACTIONS[item.tier],
+            }
+        }
+        let nextIdx = Math.floor(Math.random() * DM_POUCH_CLICK_REACTIONS.length)
+        if (nextIdx === dmLastReactionIdx && DM_POUCH_CLICK_REACTIONS.length > 1) {
+            nextIdx = (nextIdx + 1) % DM_POUCH_CLICK_REACTIONS.length
+        }
+        dmLastReactionIdx = nextIdx
+        return DM_POUCH_CLICK_REACTIONS[nextIdx]
+    }
+
     function selectDarkMerchantPouch(idx) {
-        if (activeEncounter !== "dark-merchant") return
+        if (activeEncounter !== "dark-merchant" || dmEyesMode || dmState?.phase === "battle") return
         const opening = openPouchIndex !== idx
         openPouchIndex = opening ? idx : -1
+        idleStepTick = 0
         if (opening) {
+            dmSwitchCount += 1
             activePeekMode = pickNextPeekMode()
             const item = merchantStock[idx]
-            const peekLine = activePeekMode.lines[0]
-            setMerchantMood("open", peekLine || (item ? `\"Curious about the ${item.name}? Look closer...\"` : "\"Look inside, cultivator.\""), "dm-react-lean")
+            const rx = pickBagClickReaction(item)
+            setMerchantMood(rx.mood, rx.line, rx.anim)
         } else {
-            setMerchantMood("scoff", "\"Returning the seal already? Everything here demands a price.\"", "dm-react-scoff")
+            const closeLines = [
+                "\"Returning the seal already? Everything here demands a price.\"",
+                "\"Tied it back up? Careful, knots remember greedy fingers.\"",
+                "\"Cold feet, little cultivator?\"",
+            ]
+            setMerchantMood("scoff", closeLines[Math.floor(Math.random() * closeLines.length)], "dm-react-scoff")
         }
         updatePouchOpenStates()
     }
@@ -1097,23 +1450,33 @@
 
         const item = merchantStock[openPouchIndex]
         const owned = gameData.inventory.some(inv => inv.name === item.name)
-        const price = item.shadowPrice || 50000
-        const canAfford = gameData.coins >= price
+        const { ss, dq } = getMerchantPrices(item)
+        const hasSs = gameData.coins >= ss
+        const hasDq = (gameData.evil || 0) >= dq
+        const surcharge = getMerchantSurcharge(item)
+        const canSurcharge = !hasDq && gameData.coins >= surcharge.ssOnly
         const mode = activePeekMode || DM_PEEK_MODES[0]
         const peekText = owned
             ? "\"You already wear that shadow... putting it back?\""
-            : mode.lines[Math.floor(Math.random() * mode.lines.length)]
+            : (hasSs && hasDq
+                ? mode.lines[Math.floor(Math.random() * mode.lines.length)]
+                : (!hasDq
+                    ? (canSurcharge
+                        ? `\"No Demonic Qi? Pay ${surcharge.mult}x Spirit Stones instead!\"`
+                        : `\"No Demonic Qi? Then bring ${format(surcharge.ssOnly)} Spirit Stones!\"`)
+                    : "\"Enough Demonic Qi, empty coin purse!\""))
+
+        // No Buy button inside the item panel; cost readout only (Buy button sits outside below the bag)
         const footerHtml = `
-            <div class="enc-pop-foot">
-                <span class="enc-pop-price">${format(price)} SS</span>
-                <button type="button" class="enc-btn enc-btn-shadow enc-pop-buy" ${owned ? "disabled" : ""}>
-                    ${owned ? "Owned" : (canAfford ? "Buy Relic" : "Need More SS")}
-                </button>
+            <div class="enc-pop-foot enc-pop-foot-costonly">
+                <span class="enc-pop-price ${hasSs ? "" : "is-short"}">${format(ss)} SS</span>
+                <span class="enc-pop-price enc-pop-dq ${hasDq ? "" : "is-short"}">${format(dq)} DQ</span>
+                ${owned ? `<span class="enc-pop-owned-tag">Owned</span>` : (!hasDq ? `<span class="enc-pop-hint is-surcharge">No DQ: ${format(surcharge.ssOnly)} SS (${surcharge.mult}x)</span>` : `<span class="enc-pop-hint">Buy below bag</span>`)}
             </div>
         `
         const cardInner = buildFoundationStyleCard(item, {
             closable: true,
-            subtitle: "Black Market Relic",
+            subtitle: `Black Market · ${item.tier || "Rare"}`,
             footerHtml,
         })
         popEl.innerHTML = `
@@ -1126,8 +1489,9 @@
         popEl.style.setProperty("--pop-anchor-idx", String(openPouchIndex))
         popEl.dataset.idx = String(openPouchIndex)
         popEl.className = `enc-item-popover dm-peek-popover ${mode.cls}`
-        void popEl.offsetWidth
-        popEl.classList.add("enc-pop-in")
+        requestAnimationFrame(() => {
+            if (openPouchIndex >= 0) popEl.classList.add("enc-pop-in")
+        })
 
         popEl.querySelector(".enc-pop-close")?.addEventListener("click", ev => {
             ev.stopPropagation()
@@ -1135,48 +1499,35 @@
             setMerchantMood("scoff", "\"Closing the bag so soon?\"", "dm-react-scoff")
             updatePouchOpenStates()
         })
-        const buyBtn = popEl.querySelector(".enc-pop-buy")
-        if (buyBtn && !owned) {
-            buyBtn.addEventListener("mouseenter", () => {
-                const actor = document.getElementById("darkMerchantPeekActor")
-                const bubble = document.getElementById("dmPeekBubble")
-                if (actor) pulseReactionClass(actor, "dm-peek-twitch")
-                if (bubble) {
-                    bubble.textContent = canAfford
-                        ? "\"Ooh, actually reaching for your coin purse?\""
-                        : "\"Short on Spirit Stones? Don't tease a shadow!\""
-                }
-            })
-            buyBtn.addEventListener("click", ev => {
-                ev.stopPropagation()
-                buyDarkMerchantItem(item.name)
-            })
-        }
     }
 
     function renderDarkMerchantStock() {
         const listEl = document.getElementById("darkMerchantGrid")
-        const balanceEl = document.getElementById("darkMerchantBalance")
-        if (balanceEl) balanceEl.textContent = format(gameData.coins)
+        updateDarkMerchantHud()
         if (!listEl) return
         listEl.innerHTML = ""
 
         merchantStock.forEach((item, idx) => {
             const owned = gameData.inventory.some(inv => inv.name === item.name)
-            const price = item.shadowPrice || 50000
-            const canAfford = gameData.coins >= price
+            const { ss, dq } = getMerchantPrices(item)
+            const hasDq = (gameData.evil || 0) >= dq
+            const surcharge = getMerchantSurcharge(item)
+            const canAfford = hasDq
+                ? gameData.coins >= ss
+                : gameData.coins >= surcharge.ssOnly
+            const tierSlug = (item.tier || "mythical").toLowerCase().replace(/[^a-z]/g, "")
             const slot = document.createElement("div")
-            slot.className = `dm-pouch-slot${owned ? " is-owned" : ""}${idx === openPouchIndex ? " is-open" : ""}${!owned && !canAfford ? " is-pricey" : ""}`
+            slot.className = `dm-pouch-slot tier-${tierSlug}${owned ? " is-owned" : ""}${idx === openPouchIndex ? " is-open" : ""}${!owned && !canAfford ? " is-pricey" : ""}`
             slot.dataset.idx = String(idx)
             slot.style.setProperty("--bob-delay", `${(idx * -0.75).toFixed(2)}s`)
             slot.style.setProperty("--slot-idx", String(idx))
 
             slot.innerHTML = `
-                <button type="button" class="dm-pouch-trigger" aria-expanded="${idx === openPouchIndex}" aria-label="Inspect pouch ${idx + 1}">
+                <button type="button" class="dm-pouch-trigger" aria-expanded="${idx === openPouchIndex}" aria-label="Inspect pouch ${idx + 1}: ${item.tier}">
                     ${buildPouchSvg(item, idx)}
                 </button>
-                <button type="button" class="dm-buy-chip${owned ? " is-owned" : ""}" ${owned ? "disabled" : ""}>
-                    ${owned ? "Owned" : `Buy &middot; ${format(price)}`}
+                <button type="button" class="dm-buy-chip${owned ? " is-owned" : ""}${!owned && !hasDq ? " is-surcharge" : ""}" ${owned ? "disabled" : ""}>
+                    ${owned ? "Owned" : `<span class="dm-chip-top">Buy</span><span class="dm-chip-cost">${format(ss)} SS &middot; ${format(dq)} DQ</span>`}
                 </button>
             `
 
@@ -1186,8 +1537,8 @@
                 selectDarkMerchantPouch(idx)
             })
             trigger?.addEventListener("mouseenter", () => {
-                if (activeEncounter !== "dark-merchant" || openPouchIndex >= 0) return
-                setMerchantMood("open", `\"Touch the seal to inspect pouch ${idx + 1}...\"`, "dm-react-lean")
+                if (activeEncounter !== "dark-merchant" || openPouchIndex >= 0 || dmEyesMode || dmState?.phase === "battle") return
+                setMerchantMood("open", `\"Touch the seal to inspect that ${item.tier} pouch...\"`, "dm-react-lean")
             })
             const buyBtn = slot.querySelector(".dm-buy-chip")
             if (buyBtn && !owned) {
@@ -1201,56 +1552,693 @@
         updatePouchOpenStates()
     }
 
-    function buyDarkMerchantItem(itemName) {
-        const item = merchantStock.find(i => i.name === itemName)
-        if (!item) return
-        const price = item.shadowPrice || 50000
-        if (gameData.inventory.some(inv => inv.name === item.name)) return
-        if (gameData.coins < price) {
-            const actor = document.getElementById("darkMerchantPeekActor")
-            const bubble = document.getElementById("dmPeekBubble")
-            if (actor) pulseReactionClass(actor, "dm-peek-twitch")
-            if (bubble) bubble.textContent = "\"Empty pockets?! Put that back before I bite!\""
-            setMerchantMood("scoff", "\"Empty pockets? Come back when your Spirit Stones weigh more.\"", "dm-react-scoff")
-            showToast("Not enough Spirit Stones for this shadow relic.", true)
-            return
-        }
-        gameData.coins -= price
+    function completeDarkMerchantPurchase(item, paySs, payDq, surchargeMult = null) {
+        gameData.coins = Math.max(0, gameData.coins - paySs)
+        if (payDq > 0) gameData.evil = Math.max(0, (gameData.evil || 0) - payDq)
         merchantPurchasedAny = true
+        closeDmSurchargeConfirm()
         addInventoryItem(item, false)
-        addStoryEntry(`Purchased ${item.name} from the Dark Merchant for ${format(price)} Spirit Stones.`, "event")
+        if (surchargeMult) {
+            addStoryEntry(`Purchased ${item.name} (${item.tier}) from the Dark Merchant without Demonic Qi for ${format(paySs)} Spirit Stones (${surchargeMult}x surcharge).`, "event")
+            setMerchantMood("pleased", `\"${surchargeMult}x Spirit Stones and no Demonic Qi... fine by me!\"`, "dm-react-pleased")
+        } else {
+            addStoryEntry(`Purchased ${item.name} (${item.tier}) from the Dark Merchant for ${format(paySs)} Spirit Stones & ${format(payDq)} Demonic Qi.`, "event")
+            setMerchantMood("pleased", `\"Heheh... the ${item.name} leaves a cold shadow behind.\"`, "dm-react-pleased")
+        }
         showToast(`Acquired ${item.name}! Check Inventory to equip it.`)
         renderInventory()
         openPouchIndex = -1
         renderDarkMerchantStock()
-        setMerchantMood("pleased", `\"Heheh... the ${item.name} leaves a cold shadow behind.\"`, "dm-react-pleased")
         updateUI()
         saveGameData()
     }
 
-    function closeDarkMerchant() {
-        const dialog = document.getElementById("darkMerchantDialog")
-        const finishClose = () => {
-            clearEncounterTimers()
-            openPouchIndex = -1
-            const popEl = document.getElementById("darkMerchantPopover")
-            const stageEl = document.getElementById("darkMerchantStage")
-            if (stageEl) stageEl.classList.remove("dm-is-peeking")
-            if (popEl) {
-                popEl.className = "enc-item-popover dm-peek-popover hidden"
-                popEl.innerHTML = ""
+    function showDmSurchargeConfirm(item, surcharge) {
+        const overlay = document.getElementById("dmSurchargeConfirm")
+        if (!overlay) return
+        const canPay = gameData.coins >= surcharge.ssOnly
+        overlay.innerHTML = `
+            <div class="dm-surcharge-card">
+                <p class="dm-surcharge-eyebrow">No Demonic Qi Warning</p>
+                <h4 class="dm-surcharge-title">${item.name}</h4>
+                <p class="dm-surcharge-copy">
+                    You do not have enough Demonic Qi (need <strong>${format(surcharge.dq)} DQ</strong>).
+                    You can still buy it for <strong>${surcharge.mult}x</strong> the Spirit Stone price instead.
+                </p>
+                <div class="dm-surcharge-compare">
+                    <div class="dm-surcharge-col">
+                        <span>Normal Price</span>
+                        <strong>${format(surcharge.normalSs)} SS + ${format(surcharge.dq)} DQ</strong>
+                    </div>
+                    <div class="dm-surcharge-col is-alt">
+                        <span>Without DQ (${surcharge.mult}x)</span>
+                        <strong>${format(surcharge.ssOnly)} SS</strong>
+                    </div>
+                </div>
+                <p class="dm-surcharge-bal">Your Spirit Stones: <strong class="${canPay ? "" : "is-short"}">${format(gameData.coins)} SS</strong></p>
+                <div class="dm-surcharge-actions">
+                    <button type="button" class="enc-btn enc-btn-shadow" id="dmSurchargeCancelBtn">Cancel</button>
+                    <button type="button" class="enc-btn enc-btn-gold" id="dmSurchargePayBtn" ${canPay ? "" : "disabled"}>
+                        ${canPay ? `Pay ${format(surcharge.ssOnly)} SS` : "Need More SS"}
+                    </button>
+                </div>
+            </div>
+        `
+        overlay.classList.remove("hidden")
+        overlay.querySelector("#dmSurchargeCancelBtn")?.addEventListener("click", ev => {
+            ev.stopPropagation()
+            closeDmSurchargeConfirm()
+        })
+        overlay.querySelector("#dmSurchargePayBtn")?.addEventListener("click", ev => {
+            ev.stopPropagation()
+            if (gameData.coins >= surcharge.ssOnly) {
+                completeDarkMerchantPurchase(item, surcharge.ssOnly, 0, surcharge.mult)
             }
-            if (dialog?.open) dialog.close()
-            activeEncounter = null
-            saveGameData()
-        }
-        if (activeEncounter === "dark-merchant" && !merchantPurchasedAny && dialog?.open) {
-            clearEncounterTimers()
-            setMerchantMood("scoff", "\"Leaving empty-handed? Then drift back into the mist...\"", "dm-react-scoff")
-            scheduleEnc(320, finishClose)
+        })
+    }
+
+    function buyDarkMerchantItem(itemName) {
+        if (dmEyesMode || dmState?.phase === "battle") return
+        const item = merchantStock.find(i => i.name === itemName)
+        if (!item) return
+        const { ss, dq } = getMerchantPrices(item)
+        if (gameData.inventory.some(inv => inv.name === item.name)) return
+        const hasSs = gameData.coins >= ss
+        const hasDq = (gameData.evil || 0) >= dq
+
+        if (!hasDq) {
+            const surcharge = getMerchantSurcharge(item)
+            const actor = document.getElementById("darkMerchantPeekActor")
+            const bubble = document.getElementById("dmPeekBubble")
+            if (actor) pulseReactionClass(actor, "dm-peek-twitch")
+            if (bubble) bubble.textContent = `\"No Demonic Qi? It costs ${surcharge.mult}x Spirit Stones!\"`
+            setMerchantMood("scoff", `\"Short on Demonic Qi! Pay ${surcharge.mult}x (${format(surcharge.ssOnly)} SS) to bypass it.\"`, "dm-react-scoff")
+            showDmSurchargeConfirm(item, surcharge)
             return
         }
-        finishClose()
+
+        if (!hasSs) {
+            const actor = document.getElementById("darkMerchantPeekActor")
+            const bubble = document.getElementById("dmPeekBubble")
+            if (actor) pulseReactionClass(actor, "dm-peek-twitch")
+            if (bubble) bubble.textContent = "\"Empty pockets?! Put that back before I bite!\""
+            setMerchantMood("scoff", `\"Empty pockets? Bring ${format(ss)} Spirit Stones.\"`, "dm-react-scoff")
+            showToast(`Need ${format(ss)} Spirit Stones for this relic.`, true)
+            return
+        }
+
+        completeDarkMerchantPurchase(item, ss, dq, null)
+    }
+
+    function showDarkMerchantEyesOverlay(declineCount, triggersDuel) {
+        dmEyesMode = triggersDuel ? "duel" : "watch"
+        const stageEl = document.getElementById("darkMerchantStage")
+        const popEl = document.getElementById("darkMerchantPopover")
+        const eyesEl = document.getElementById("dmEyesOverlay")
+        const phraseEl = document.getElementById("dmEyesPhrase")
+        const countEl = document.getElementById("dmEyesCountLabel")
+        const fillEl = document.getElementById("dmEyesProgressFill")
+        const hintEl = document.getElementById("dmEyesHint")
+
+        if (popEl) {
+            popEl.className = "enc-item-popover dm-peek-popover hidden"
+            popEl.innerHTML = ""
+        }
+        if (stageEl) stageEl.classList.add("hidden")
+        if (eyesEl) {
+            eyesEl.classList.remove("hidden", "is-crimson", "is-duel-ready")
+            eyesEl.classList.toggle("is-crimson", declineCount >= 5)
+            eyesEl.classList.toggle("is-duel-ready", triggersDuel)
+            eyesEl.style.setProperty("--dm-anger", String(Math.min(1, declineCount / DM_MAX_DECLINES)))
+        }
+        if (phraseEl) {
+            phraseEl.textContent = triggersDuel ? "I'm watching you... no more leaving." : "I'm watching you"
+        }
+        if (countEl) countEl.textContent = `${declineCount} / ${DM_MAX_DECLINES}`
+        if (fillEl) fillEl.style.width = `${Math.max(0, Math.min(100, (declineCount / DM_MAX_DECLINES) * 100))}%`
+        if (hintEl) hintEl.textContent = triggersDuel ? "Prepare yourself..." : "Tap to slip back into the light"
+
+        if (dmEyesAutoTimer) clearTimeout(dmEyesAutoTimer)
+        if (triggersDuel) {
+            dmEyesAutoTimer = setTimeout(() => {
+                dmEyesAutoTimer = null
+                startDarkMerchantDuel()
+            }, 1750)
+        } else {
+            dmEyesAutoTimer = setTimeout(() => {
+                dmEyesAutoTimer = null
+                closeDarkMerchantEyesOverlay()
+            }, 3400)
+        }
+    }
+
+    function closeDarkMerchantEyesOverlay() {
+        if (dmEyesMode === "duel") return
+        clearEncounterTimers()
+        dmEyesMode = null
+        const eyesEl = document.getElementById("dmEyesOverlay")
+        const stageEl = document.getElementById("darkMerchantStage")
+        const dialog = document.getElementById("darkMerchantDialog")
+        if (eyesEl) eyesEl.classList.add("hidden")
+        if (stageEl) stageEl.classList.remove("hidden", "dm-is-peeking")
+        if (dialog?.open) dialog.close()
+        activeEncounter = null
+        dmState = null
+        saveGameData()
+    }
+
+    function closeDarkMerchant() {
+        if (dmState?.phase === "battle" || dmEyesMode === "duel") return
+        closeDmSurchargeConfirm()
+        const dialog = document.getElementById("darkMerchantDialog")
+        const settledDuel = Boolean(dmState && (dmState.phase === "win" || dmState.phase === "loss" || dmState.finished))
+        if (activeEncounter === "dark-merchant" && !merchantPurchasedAny && !dmEyesMode && !settledDuel && dialog?.open) {
+            clearEncounterTimers()
+            openPouchIndex = -1
+            const nextDecline = Math.min(DM_MAX_DECLINES, getDarkMerchantDeclines() + 1)
+            gameData.darkMerchantDeclineCount = nextDecline
+            saveGameData()
+            showDarkMerchantEyesOverlay(nextDecline, nextDecline >= DM_MAX_DECLINES)
+            return
+        }
+        clearEncounterTimers()
+        openPouchIndex = -1
+        dmEyesMode = null
+        const popEl = document.getElementById("darkMerchantPopover")
+        const stageEl = document.getElementById("darkMerchantStage")
+        const eyesEl = document.getElementById("dmEyesOverlay")
+        const battleEl = document.getElementById("darkMerchantBattleShell")
+        const outcomeEl = document.getElementById("dmDuelOutcome")
+        if (stageEl) { stageEl.classList.remove("dm-is-peeking", "hidden") }
+        if (eyesEl) eyesEl.classList.add("hidden")
+        if (battleEl) battleEl.classList.add("hidden")
+        if (outcomeEl) { outcomeEl.classList.add("hidden"); outcomeEl.innerHTML = "" }
+        if (popEl) {
+            popEl.className = "enc-item-popover dm-peek-popover hidden"
+            popEl.innerHTML = ""
+        }
+        if (dialog?.open) dialog.close()
+        activeEncounter = null
+        dmState = null
+        saveGameData()
+    }
+
+    // ---- Dark Merchant 7-Decline Duel Engine (10 unique attack patterns) ----
+    function startDarkMerchantDuel() {
+        clearEncounterTimers()
+        dmEyesMode = null
+        const attrs = getAttributes()
+        const playerMaxHp = Math.max(260, Math.round(attrs.maxHealth || 300))
+        const playerStrength = Math.max(12, Math.round(attrs.strength || 15))
+        const playerBaseAttack = playerStrength * 6.8
+        const enemyMaxHp = Math.max(950, Math.round(playerBaseAttack * 11.2))
+        const enemyAttack = Math.max(48, Math.round(playerMaxHp * 0.145))
+
+        dmState = {
+            phase: "battle",
+            finished: false,
+            turn: 1,
+            actor: "player",
+            realmName: cultivationRealms[gameData.realmIndex]?.name || "Qi Gathering",
+            playerMaxHp,
+            playerHp: playerMaxHp,
+            playerStrength,
+            playerDodge: Math.min(0.45, Math.max(0.06, attrs.dodge || 0.08)),
+            playerGuard: 0,
+            playerMomentum: 0,
+            playerCycleIndex: 0,
+            enemyMaxHp,
+            enemyHp: enemyMaxHp,
+            enemyAttack,
+            enemyDefense: 0.18,
+            enemyGuardTurns: 0,
+            enemyShatterTurns: 0,
+            enemyCycleIndex: 0,
+            enemyChargingUlt: false,
+            enemyUltUsedOnce: false,
+            lastLog: `${DM_MAX_DECLINES} declines on his ledger! The Dark Merchant tears open his sleeves to fight!`,
+        }
+        dmBattleSpeed = 1
+        activeDmSubpanel = null
+
+        const eyesEl = document.getElementById("dmEyesOverlay")
+        const stageEl = document.getElementById("darkMerchantStage")
+        const battleEl = document.getElementById("darkMerchantBattleShell")
+        const outcomeEl = document.getElementById("dmDuelOutcome")
+        const subPanel = document.getElementById("dmBattleSubPanel")
+        const speedBtn = document.getElementById("dmBattleSpeedBtn")
+        if (eyesEl) eyesEl.classList.add("hidden")
+        if (stageEl) stageEl.classList.add("hidden")
+        if (outcomeEl) { outcomeEl.classList.add("hidden"); outcomeEl.innerHTML = "" }
+        if (battleEl) {
+            battleEl.classList.remove("hidden")
+            pulseReactionClass(battleEl, "enc-reveal-up")
+        }
+        if (subPanel) { subPanel.classList.add("hidden"); subPanel.replaceChildren() }
+        if (speedBtn) speedBtn.textContent = "Speed: 1x"
+
+        resetDmBattleVisuals()
+        renderDmBattleHud()
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("battle")
+        scheduleNextDmTurn(780)
+    }
+
+    function resetDmBattleVisuals() {
+        dmPoseTimeouts.forEach(id => clearTimeout(id))
+        dmPoseTimeouts.clear()
+        const pSprite = document.getElementById("dmPlayerSprite")
+        const eSprite = document.getElementById("dmEnemySprite")
+        if (pSprite) {
+            pSprite.src = PLAYER_READY_SRC
+            pSprite.className = "battle-sprite-img"
+        }
+        if (eSprite) {
+            eSprite.src = DM_BATTLE_SPRITES.ready
+            eSprite.className = "battle-sprite-img dm-duel-sprite"
+        }
+        ;["dmPlayerVfxOverlay", "dmEnemyVfxOverlay"].forEach(id => {
+            const el = document.getElementById(id)
+            if (el) el.className = "battle-vfx-img"
+        })
+        ;["dmPlayerVfxFx", "dmEnemyVfxFx"].forEach(id => {
+            const el = document.getElementById(id)
+            if (el) el.className = "battle-fx-layer"
+        })
+        ;["dmPlayerDamagePopup", "dmEnemyDamagePopup"].forEach(id => {
+            const el = document.getElementById(id)
+            if (el) {
+                el.textContent = ""
+                el.className = "battle-damage-popup"
+            }
+        })
+    }
+
+    function triggerDmBattleAnim(spriteId, animClass, strikeSrc, readySrc, baseCls = "battle-sprite-img") {
+        const el = document.getElementById(spriteId)
+        if (!el) return
+        if (dmPoseTimeouts.has(spriteId)) {
+            clearTimeout(dmPoseTimeouts.get(spriteId))
+            dmPoseTimeouts.delete(spriteId)
+        }
+        if (strikeSrc) el.src = strikeSrc
+        el.className = baseCls
+        void el.offsetWidth
+        el.classList.add(animClass)
+        if (readySrc) {
+            const poseMs = Math.max(115, Math.round(860 / dmBattleSpeed))
+            const id = setTimeout(() => {
+                dmPoseTimeouts.delete(spriteId)
+                if (el && dmState && dmState.phase === "battle" && !dmState.finished) {
+                    el.src = readySrc
+                    el.classList.remove("sr-hurt-tint")
+                }
+            }, poseMs)
+            dmPoseTimeouts.set(spriteId, id)
+        }
+    }
+
+    function triggerDmBattleVfx(vfxId, fxId, art) {
+        const vfxEl = document.getElementById(vfxId)
+        if (vfxEl) {
+            vfxEl.className = "battle-vfx-img"
+            if (art?.vfx) {
+                void vfxEl.offsetWidth
+                vfxEl.classList.add(art.vfx)
+            }
+        }
+        const fxEl = document.getElementById(fxId)
+        if (fxEl) {
+            fxEl.className = "battle-fx-layer"
+            if (art?.fx) {
+                void fxEl.offsetWidth
+                fxEl.classList.add(art.fx)
+            }
+        }
+    }
+
+    function showDmPopup(popupId, text, variant = "") {
+        const el = document.getElementById(popupId)
+        if (!el) return
+        el.textContent = text
+        el.className = `battle-damage-popup${variant ? ` ${variant}` : ""}`
+        void el.offsetWidth
+        el.classList.add("show-dmg")
+    }
+
+    function getNextDmEnemyArt(state) {
+        if (state.enemyChargingUlt) {
+            return DM_BATTLE_ARTS.find(a => a.ultimate) || DM_BATTLE_ARTS[DM_BATTLE_ARTS.length - 1]
+        }
+        const rotation = DM_BATTLE_ARTS.filter(a => !a.ultimate)
+        return rotation[state.enemyCycleIndex % rotation.length]
+    }
+
+    function scheduleNextDmTurn(delayMs = null) {
+        if (dmBattleTimer) clearTimeout(dmBattleTimer)
+        if (!dmState || dmState.phase !== "battle" || dmState.finished) return
+        const speedDelay = dmBattleSpeed === 8 ? 165 : (dmBattleSpeed === 4 ? 320 : (dmBattleSpeed === 2 ? 640 : 1280))
+        dmBattleTimer = setTimeout(stepDmBattleTurn, delayMs ?? speedDelay)
+    }
+
+    function stepDmBattleTurn() {
+        const s = dmState
+        if (!s || s.phase !== "battle" || s.finished) return
+
+        if (s.actor === "player") {
+            const art = getNextSeniorPlayerArt(s)
+            if (art.ultimate) {
+                s.playerMomentum = 0
+            } else {
+                s.playerCycleIndex += 1
+                s.playerMomentum = Math.min(100, s.playerMomentum + 25 + (art.bonusMomentum || 0))
+            }
+
+            const basePower = s.playerStrength * 6.8
+            const enemyGuardMult = Math.max(
+                0.15,
+                1 - (art.pierce ? 0 : (s.enemyDefense + (s.enemyGuardTurns > 0 ? 0.2 : 0) - (s.enemyShatterTurns > 0 ? 0.15 : 0)))
+            )
+            const hits = art.hits || 1
+            let totalDamage = 0
+            let critOccurred = false
+            const critChance = art.guaranteedCrit
+                ? 1
+                : Math.min(0.65, 0.14 + (art.bonusCrit || 0) + (gameData.taskData?.["Meditation"]?.level || 0) * 0.001)
+
+            for (let i = 0; i < hits; i += 1) {
+                const variance = 0.92 + Math.random() * 0.16
+                const isCrit = Math.random() < critChance
+                if (isCrit) critOccurred = true
+                totalDamage += Math.max(1, Math.round(basePower * art.multiplier * variance * enemyGuardMult * (isCrit ? 1.45 : 1)))
+            }
+
+            s.enemyHp = Math.max(0, s.enemyHp - totalDamage)
+            let extraNote = ""
+            if (art.guardBonus) { s.playerGuard = art.guardBonus; extraNote = " Qi Guard raised!" }
+            if (art.healPct) {
+                const heal = Math.round(s.playerMaxHp * art.healPct)
+                s.playerHp = Math.min(s.playerMaxHp, s.playerHp + heal)
+                showDmPopup("dmPlayerDamagePopup", `+${format(heal)} HP`, "dmg-heal")
+                extraNote = ` Restored ${format(heal)} HP!`
+            } else if (art.lifesteal && totalDamage > 0) {
+                const heal = Math.round(totalDamage * art.lifesteal)
+                s.playerHp = Math.min(s.playerMaxHp, s.playerHp + heal)
+                showDmPopup("dmPlayerDamagePopup", `+${format(heal)} HP`, "dmg-heal")
+                extraNote = ` Absorbed ${format(heal)} HP!`
+            }
+            if (art.shatterTurns) { s.enemyShatterTurns = art.shatterTurns; extraNote = " Shadow Guard shattered!" }
+            if (s.enemyGuardTurns > 0) s.enemyGuardTurns -= 1
+
+            triggerDmBattleAnim("dmPlayerSprite", art.anim || "anim-player-palm", art.poseSrc || PLAYER_STRIKE_SRC, PLAYER_READY_SRC)
+            const enemyDefeated = s.enemyHp <= 0
+            triggerDmBattleAnim(
+                "dmEnemySprite",
+                "anim-hit-shake",
+                enemyDefeated ? DM_BATTLE_SPRITES.defeat : DM_BATTLE_SPRITES.ready,
+                enemyDefeated ? DM_BATTLE_SPRITES.defeat : DM_BATTLE_SPRITES.ready,
+                enemyDefeated ? "battle-sprite-img dm-duel-sprite" : "battle-sprite-img dm-duel-sprite sr-hurt-tint"
+            )
+            triggerDmBattleVfx("dmEnemyVfxOverlay", "dmEnemyVfxFx", art)
+            showDmPopup("dmEnemyDamagePopup", `-${format(totalDamage)}${critOccurred ? "!" : ""}`, critOccurred ? "dmg-crit" : "")
+            s.lastLog = `Turn ${s.turn} · You unleash ${art.name}! Dealt ${format(totalDamage)} damage.${extraNote}`
+
+            if (s.enemyHp <= 0) {
+                s.finished = true
+                renderDmBattleHud()
+                dmBattleTimer = setTimeout(finishDmVictory, Math.max(180, Math.round(980 / dmBattleSpeed)))
+                return
+            }
+            s.actor = "enemy"
+            renderDmBattleHud()
+            scheduleNextDmTurn()
+            return
+        }
+
+        const inPhaseTwo = s.enemyHp <= s.enemyMaxHp * 0.5
+        if (inPhaseTwo && !s.enemyChargingUlt && !s.enemyUltUsedOnce) {
+            s.enemyChargingUlt = true
+            s.enemyUltUsedOnce = true
+            triggerDmBattleAnim("dmEnemySprite", "anim-dm-lantern-flash", DM_BATTLE_SPRITES.cast, DM_BATTLE_SPRITES.ready, "battle-sprite-img dm-duel-sprite")
+            triggerDmBattleVfx("dmEnemyVfxOverlay", "dmEnemyVfxFx", { fx: "fx-dm-chains" })
+            s.lastLog = `Turn ${s.turn} · Two colossal eyes tear open behind the Dark Merchant... Midnight Auction Verdict approaches!`
+            s.actor = "player"
+            s.turn += 1
+            renderDmBattleHud()
+            scheduleNextDmTurn()
+            return
+        }
+
+        const art = getNextDmEnemyArt(s)
+        if (art.ultimate) {
+            s.enemyChargingUlt = false
+        } else {
+            s.enemyCycleIndex += 1
+        }
+
+        const guardMult = Math.max(0.42, 1 - (art.pierce ? s.playerGuard * 0.35 : s.playerGuard))
+        s.playerGuard = 0
+        const hits = art.hits || 1
+        let landedHits = 0
+        let dodgedHits = 0
+        let totalDamage = 0
+
+        for (let i = 0; i < hits; i += 1) {
+            if (Math.random() < s.playerDodge) {
+                dodgedHits += 1
+            } else {
+                landedHits += 1
+                const variance = 0.9 + Math.random() * 0.2
+                totalDamage += Math.max(1, Math.round(s.enemyAttack * art.multiplier * guardMult * variance))
+            }
+        }
+
+        if (art.guardTurns) s.enemyGuardTurns = art.guardTurns
+        if (s.enemyShatterTurns > 0) s.enemyShatterTurns -= 1
+
+        let enemyHealNote = ""
+        if (art.lifesteal && totalDamage > 0) {
+            const heal = Math.round(totalDamage * art.lifesteal)
+            s.enemyHp = Math.min(s.enemyMaxHp, s.enemyHp + heal)
+            showDmPopup("dmEnemyDamagePopup", `+${format(heal)} HP`, "dmg-heal")
+            enemyHealNote = ` Drained ${format(heal)} HP!`
+        }
+
+        s.playerHp = Math.max(0, s.playerHp - totalDamage)
+
+        triggerDmBattleAnim("dmEnemySprite", art.anim, art.poseSrc || DM_BATTLE_SPRITES.strike, DM_BATTLE_SPRITES.ready, "battle-sprite-img dm-duel-sprite")
+        if (art.guardTurns) {
+            triggerDmBattleVfx("dmEnemyVfxOverlay", "dmEnemyVfxFx", { fx: "fx-dm-veil" })
+        }
+        if (landedHits > 0) {
+            triggerDmBattleAnim("dmPlayerSprite", "anim-hit-shake", PLAYER_MUDRA_SRC, PLAYER_READY_SRC)
+            triggerDmBattleVfx("dmPlayerVfxOverlay", "dmPlayerVfxFx", art)
+            showDmPopup("dmPlayerDamagePopup", `-${format(totalDamage)}`, art.ultimate ? "dmg-crit" : "")
+        } else {
+            showDmPopup("dmPlayerDamagePopup", "Dodged!", "dmg-dodge")
+        }
+
+        if (landedHits === 0) {
+            s.lastLog = `Turn ${s.turn} · Dark Merchant uses ${art.name} and you evade cleanly!`
+        } else {
+            const evadePart = dodgedHits > 0 ? ` (${dodgedHits} evaded)` : ""
+            s.lastLog = `Turn ${s.turn} · Dark Merchant unleashes ${art.name}! Took ${format(totalDamage)} damage${evadePart}.${enemyHealNote}`
+        }
+
+        if (s.playerHp <= 0) {
+            s.finished = true
+            renderDmBattleHud()
+            dmBattleTimer = setTimeout(finishDmDefeat, Math.max(180, Math.round(980 / dmBattleSpeed)))
+            return
+        }
+
+        s.actor = "player"
+        s.turn += 1
+        renderDmBattleHud()
+        scheduleNextDmTurn()
+    }
+
+    function renderDmBattleHud() {
+        const s = dmState
+        if (!s || s.phase !== "battle") return
+        const turnEl = document.getElementById("dmBattleTurnBadge")
+        if (turnEl) turnEl.textContent = `Turn ${s.turn}`
+        const phaseEl = document.getElementById("dmPhaseTag")
+        if (phaseEl) phaseEl.textContent = s.enemyHp <= s.enemyMaxHp * 0.5 ? "Unmasked Debt" : "Night Peddler"
+        const eFill = document.getElementById("dmEnemyHpFill")
+        if (eFill) eFill.style.width = `${Math.max(0, Math.min(100, (s.enemyHp / s.enemyMaxHp) * 100))}%`
+        const eText = document.getElementById("dmEnemyHpText")
+        if (eText) eText.textContent = `HP ${format(s.enemyHp)} / ${format(s.enemyMaxHp)}`
+        const eStatus = document.getElementById("dmEnemyStatusTag")
+        if (eStatus) {
+            eStatus.textContent = s.enemyChargingUlt
+                ? "Eyes Opening!"
+                : (s.enemyGuardTurns > 0 ? "Pouch Veil" : (s.enemyShatterTurns > 0 ? "Guard Shattered" : "Watching"))
+        }
+
+        const pRealm = document.getElementById("dmPlayerRealmTag")
+        if (pRealm) pRealm.textContent = s.realmName
+        const pFill = document.getElementById("dmPlayerHpFill")
+        if (pFill) pFill.style.width = `${Math.max(0, Math.min(100, (s.playerHp / s.playerMaxHp) * 100))}%`
+        const pText = document.getElementById("dmPlayerHpText")
+        if (pText) pText.textContent = `HP ${format(s.playerHp)} / ${format(s.playerMaxHp)}`
+        const pStatus = document.getElementById("dmPlayerStatusTag")
+        if (pStatus) pStatus.textContent = s.playerGuard > 0 ? "Qi Guard" : "Focused"
+        const mFill = document.getElementById("dmPlayerMomentumFill")
+        if (mFill) mFill.style.width = `${s.playerMomentum}%`
+        const mText = document.getElementById("dmPlayerMomentumText")
+        if (mText) mText.textContent = `${s.playerMomentum}%`
+
+        const logEl = document.getElementById("dmBattleLogText")
+        if (logEl) logEl.textContent = s.lastLog
+        const nextEl = document.getElementById("dmBattleNextText")
+        if (nextEl) {
+            const nextArt = s.actor === "player" ? getNextSeniorPlayerArt(s) : getNextDmEnemyArt(s)
+            nextEl.textContent = s.actor === "player"
+                ? `Next Monk Art: ${nextArt.name}`
+                : (s.enemyChargingUlt ? "Incoming: Midnight Auction Verdict!" : `Incoming Merchant Art: ${nextArt.name}`)
+        }
+    }
+
+    function toggleDmBattleSpeed() {
+        const idx = ENCOUNTER_BATTLE_SPEEDS.indexOf(dmBattleSpeed)
+        dmBattleSpeed = ENCOUNTER_BATTLE_SPEEDS[(idx + 1) % ENCOUNTER_BATTLE_SPEEDS.length]
+        const btn = document.getElementById("dmBattleSpeedBtn")
+        if (btn) btn.textContent = `Speed: ${dmBattleSpeed}x`
+    }
+
+    function toggleDmBattleSubpanel(mode) {
+        const panel = document.getElementById("dmBattleSubPanel")
+        if (!panel) return
+        if (activeDmSubpanel === mode && !panel.classList.contains("hidden")) {
+            activeDmSubpanel = null
+            panel.classList.add("hidden")
+            return
+        }
+        activeDmSubpanel = mode
+        panel.replaceChildren()
+        if (mode === "arts") {
+            const heading = document.createElement("div")
+            heading.innerHTML = "<strong>Dark Merchant Arts (10 Patterns):</strong>"
+            panel.appendChild(heading)
+            DM_BATTLE_ARTS.forEach(art => {
+                const line = document.createElement("div")
+                line.textContent = `• ${art.name} (${art.tag}): ${art.description}`
+                panel.appendChild(line)
+            })
+        } else if (dmState) {
+            const s = dmState
+            const defPct = Math.round((s.enemyDefense + (s.enemyGuardTurns > 0 ? 0.2 : 0) - (s.enemyShatterTurns > 0 ? 0.15 : 0)) * 100)
+            ;[
+                `Monk Strength: ${format(s.playerStrength)} · Dodge: ${Math.round(s.playerDodge * 100)}%`,
+                `Monk Guard: ${Math.round(s.playerGuard * 100)}% · Dao Momentum: ${s.playerMomentum}%`,
+                `Merchant Defense: ${Math.max(0, defPct)}% · Reward: All 4 Bag Relics`,
+            ].forEach(txt => {
+                const line = document.createElement("div")
+                line.textContent = txt
+                panel.appendChild(line)
+            })
+        }
+        panel.classList.remove("hidden")
+    }
+
+    function finishDmVictory() {
+        clearEncounterTimers()
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        dmState = { phase: "win", finished: true }
+        gameData.darkMerchantDeclineCount = 0
+
+        const lootItems = merchantStock.slice(0, 4)
+        lootItems.forEach(item => addInventoryItem(item, false))
+        renderInventory()
+        updateUI()
+        addStoryEntry(`Defeated the Dark Merchant after ${DM_MAX_DECLINES} declines! Claimed all ${lootItems.length} relics from his shadow bag and reset his grudge.`, "event")
+        showToast(`Victory! Claimed all ${lootItems.length} Dark Merchant bag items!`)
+        saveGameData()
+
+        const battleEl = document.getElementById("darkMerchantBattleShell")
+        const outcomeEl = document.getElementById("dmDuelOutcome")
+        if (battleEl) battleEl.classList.add("hidden")
+        if (outcomeEl) {
+            const lootCards = lootItems.map(item => `
+                <div class="dm-loot-chip tier-${(item.tier || "mythical").toLowerCase().replace(/[^a-z]/g, "")}">
+                    <span class="dm-loot-icon">${getRelicIconSvg(item.name, item.tier)}</span>
+                    <div class="dm-loot-meta">
+                        <strong>${item.name}</strong>
+                        <span>${item.tier}</span>
+                    </div>
+                </div>
+            `).join("")
+            outcomeEl.innerHTML = `
+                <img src="${DM_BATTLE_SPRITES.defeat}" alt="Defeated Dark Merchant" class="dm-outcome-sprite" draggable="false">
+                <h3 class="dm-outcome-title">Dark Merchant Defeated</h3>
+                <p class="dm-outcome-quote">"Hmph... you actually won the auction. Take all four pouches. Our ledger stands clear... until next time."</p>
+                <div class="dm-loot-grid">${lootCards}</div>
+                <p class="dm-outcome-reset">Decline count reset to 0 / ${DM_MAX_DECLINES}</p>
+                <button type="button" class="enc-btn enc-btn-gold" id="dmOutcomeCloseBtn">Claim &amp; Leave</button>
+            `
+            outcomeEl.classList.remove("hidden")
+            outcomeEl.querySelector("#dmOutcomeCloseBtn")?.addEventListener("click", closeDarkMerchant)
+        }
+    }
+
+    function finishDmDefeat() {
+        clearEncounterTimers()
+        if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+        dmState = { phase: "loss", finished: true }
+        gameData.darkMerchantDeclineCount = 0
+
+        const lostSs = Math.floor(gameData.coins * 0.25)
+        const lostDq = Math.floor((gameData.evil || 0) * 0.15)
+        gameData.coins = Math.max(0, gameData.coins - lostSs)
+        gameData.evil = Math.max(0, (gameData.evil || 0) - lostDq)
+        updateUI()
+        addStoryEntry(`Fell to the Dark Merchant after ${DM_MAX_DECLINES} declines. He claimed ${format(lostSs)} Spirit Stones and ${format(lostDq)} Demonic Qi, clearing the ledger.`, "event")
+        showToast("Defeated by the Dark Merchant. Ledger cleared.", true)
+        saveGameData()
+
+        const battleEl = document.getElementById("darkMerchantBattleShell")
+        const outcomeEl = document.getElementById("dmDuelOutcome")
+        if (battleEl) battleEl.classList.add("hidden")
+        if (outcomeEl) {
+            outcomeEl.innerHTML = `
+                <div class="dm-eyes-pair dm-outcome-eyes" aria-hidden="true">
+                    <svg viewBox="0 0 180 90" class="dm-eye-svg dm-eye-left">
+                        <defs>
+                            <radialGradient id="dmOutEyeL" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff0d4"/>
+                                <stop offset="55%" stop-color="#ff6b4a"/>
+                                <stop offset="100%" stop-color="#c62838" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <path class="dm-eye-shape" d="M12 52 Q88 -4 168 48 Q96 86 12 52 Z" fill="url(#dmOutEyeL)" stroke="#ffd6a8" stroke-width="2.5"/>
+                        <ellipse class="dm-eye-pupil" cx="102" cy="46" rx="11" ry="22" fill="#0d060a"/>
+                        <circle cx="108" cy="36" r="4" fill="#ffffff" opacity="0.9"/>
+                    </svg>
+                    <svg viewBox="0 0 180 90" class="dm-eye-svg dm-eye-right">
+                        <defs>
+                            <radialGradient id="dmOutEyeR" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff0d4"/>
+                                <stop offset="55%" stop-color="#ff6b4a"/>
+                                <stop offset="100%" stop-color="#c62838" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <path class="dm-eye-shape" d="M12 48 Q92 -4 168 52 Q84 86 12 48 Z" fill="url(#dmOutEyeR)" stroke="#ffd6a8" stroke-width="2.5"/>
+                        <ellipse class="dm-eye-pupil" cx="78" cy="46" rx="11" ry="22" fill="#0d060a"/>
+                        <circle cx="84" cy="36" r="4" fill="#ffffff" opacity="0.9"/>
+                    </svg>
+                </div>
+                <h3 class="dm-outcome-title is-loss">Debt Collected</h3>
+                <p class="dm-outcome-quote">"Too slow, too proud. I'll settle the bill from your purse and call us even... for now."</p>
+                <div class="enc-float-result is-loss">
+                    <strong>Toll Paid</strong>
+                    <span>-${format(lostSs)} Spirit Stones · -${format(lostDq)} Demonic Qi</span>
+                </div>
+                <p class="dm-outcome-reset">Decline count reset to 0 / ${DM_MAX_DECLINES}</p>
+                <button type="button" class="enc-btn enc-btn-danger" id="dmOutcomeCloseBtn">Retreat</button>
+            `
+            outcomeEl.classList.remove("hidden")
+            outcomeEl.querySelector("#dmOutcomeCloseBtn")?.addEventListener("click", closeDarkMerchant)
+        }
     }
 
     // =========================================================================
@@ -1291,15 +2279,42 @@
         `
     }
 
+    function ensureTricksterProgress() {
+        if (typeof gameData === "undefined") return []
+        if (!Array.isArray(gameData.tricksterAnsweredRiddles)) {
+            gameData.tricksterAnsweredRiddles = []
+        } else {
+            const seen = new Set()
+            gameData.tricksterAnsweredRiddles = gameData.tricksterAnsweredRiddles
+                .filter(idx => Number.isInteger(idx) && idx >= 0 && idx < TRICKSTER_RIDDLES.length && !seen.has(idx) && seen.add(idx))
+        }
+        if (!Number.isInteger(gameData.tricksterRiddleLoopCount) || gameData.tricksterRiddleLoopCount < 0) {
+            gameData.tricksterRiddleLoopCount = 0
+        }
+        if (gameData.tricksterAnsweredRiddles.length >= TRICKSTER_RIDDLES.length) {
+            gameData.tricksterAnsweredRiddles = []
+            gameData.tricksterRiddleLoopCount += 1
+        }
+        return gameData.tricksterAnsweredRiddles
+    }
+
     function openTricksterCultivator() {
         const dialog = document.getElementById("tricksterDialog")
         if (!dialog) return
         activeEncounter = "trickster-cultivator"
+        preloadSprites(TR_SPRITES)
         const entrance = TRICKSTER_ENTRANCES[Math.floor(Math.random() * TRICKSTER_ENTRANCES.length)]
-        let riddleIdx = Math.floor(Math.random() * TRICKSTER_RIDDLES.length)
-        if (TRICKSTER_RIDDLES.length > 1 && riddleIdx === lastTricksterRiddleIdx) {
-            riddleIdx = (riddleIdx + 1 + Math.floor(Math.random() * (TRICKSTER_RIDDLES.length - 1))) % TRICKSTER_RIDDLES.length
+        const answered = ensureTricksterProgress()
+        const answeredSet = new Set(answered)
+        const unanswered = []
+        for (let i = 0; i < TRICKSTER_RIDDLES.length; i += 1) {
+            if (!answeredSet.has(i)) unanswered.push(i)
         }
+        let pool = unanswered.length > 0 ? unanswered : TRICKSTER_RIDDLES.map((_, i) => i)
+        if (pool.length > 1 && pool.includes(lastTricksterRiddleIdx)) {
+            pool = pool.filter(i => i !== lastTricksterRiddleIdx)
+        }
+        const riddleIdx = pool[Math.floor(Math.random() * pool.length)]
         lastTricksterRiddleIdx = riddleIdx
         const riddle = TRICKSTER_RIDDLES[riddleIdx]
 
@@ -1314,6 +2329,9 @@
             step: "intro",
             entrance,
             riddle,
+            riddleIdx,
+            answeredBefore: answered.length,
+            loopCount: gameData.tricksterRiddleLoopCount || 0,
             answeredCorrect: false,
             rewards: { xpPct, qiMode, qiMult, attrStr, attrVit, attrDodge },
         }
@@ -1410,12 +2428,22 @@
             body.querySelector("#tricksterRightHand")?.addEventListener("click", () => claimTricksterHand("right"))
         } else if (s.step === "rewarded") {
             setTricksterMood("bow", "tr-react-bow")
+            const bonusHtml = s.rewardItem ? `
+                <div class="enc-reward-item-chip tier-${(s.rewardItem.tier || "common").toLowerCase().replace(/[^a-z]/g, "")}">
+                    <span class="enc-reward-item-icon">${getRelicIconSvg(s.rewardItem.name, s.rewardItem.tier)}</span>
+                    <div class="enc-reward-item-meta">
+                        <strong>${s.rewardItem.name}</strong>
+                        <span>${s.rewardItem.tier} · Trickster Relic</span>
+                    </div>
+                </div>
+            ` : ""
             body.innerHTML = `
                 <p class="tr-whisper tr-right">"Enjoy your blessing before the wind turns!"</p>
                 <div class="enc-float-result is-win">
                     <strong>${s.rewardTitle}</strong>
                     <span>${s.rewardDetail}</span>
                 </div>
+                ${bonusHtml}
                 <div class="enc-actions">
                     <button type="button" class="enc-btn enc-btn-gold" id="tricksterCloseBtn">Accept &amp; Close</button>
                 </div>
@@ -1427,17 +2455,30 @@
     function answerTrickster(idx) {
         if (!tricksterState || tricksterState.step !== "question") return
         const stage = document.getElementById("tricksterStage")
+        const answered = ensureTricksterProgress()
+        if (!answered.includes(tricksterState.riddleIdx)) {
+            answered.push(tricksterState.riddleIdx)
+            if (answered.length >= TRICKSTER_RIDDLES.length) {
+                gameData.tricksterAnsweredRiddles = []
+                gameData.tricksterRiddleLoopCount = (gameData.tricksterRiddleLoopCount || 0) + 1
+            }
+        }
         if (idx === tricksterState.riddle.correct) {
             tricksterState.answeredCorrect = true
             tricksterState.step = "choose-hand"
+            // Swap immediately BEFORE saving or rendering hands so there is zero reaction delay
+            setTricksterMood("impressed", "tr-react-impressed")
             if (stage) {
                 stage.classList.remove("enc-flash-wrong")
                 stage.classList.add("enc-flash-right")
             }
+            renderTricksterStep()
+            saveGameData()
         } else {
             tricksterState.answeredCorrect = false
             tricksterState.penalty = declineRealmByOne()
             tricksterState.step = "wrong"
+            setTricksterMood("laugh", "tr-react-laugh")
             if (stage) {
                 stage.classList.remove("enc-flash-right")
                 stage.classList.add("enc-flash-wrong")
@@ -1445,9 +2486,9 @@
             const res = tricksterState.penalty
             addStoryEntry(`Failed the Trickster Cultivator's riddle and fell from ${res.beforeRealm} (Stage ${res.beforeStage}) to ${res.afterRealm} (Stage ${res.afterStage}).`, "event")
             showToast(`Wrong answer! Realm fell to ${res.afterRealm}.`, true)
+            renderTricksterStep()
             saveGameData()
         }
-        renderTricksterStep()
     }
 
     function claimTricksterHand(side) {
@@ -1483,6 +2524,18 @@
             tricksterState.rewardDetail = `+${format(r.attrStr)} STR &middot; +${format(r.attrVit)} VIT &middot; +2% DDG &middot; ${qiLabel}`
             addStoryEntry(`Claimed the Trickster's Right Hand: +${format(r.attrStr)} STR, +${format(r.attrVit)} VIT, +2% DDG, ${qiLabel}.`, "event")
             showToast(`Trickster Blessing: ${qiLabel}!`)
+        }
+        // Also grant a random unowned Trickster exclusive relic
+        const tricksterPool = huntItemData.filter(item => item.eventSource === "trickster")
+        const tricksterUnowned = tricksterPool.filter(item => !gameData.inventory.some(inv => inv.name === item.name))
+        if (tricksterUnowned.length > 0) {
+            const picked = tricksterUnowned[Math.floor(Math.random() * tricksterUnowned.length)]
+            addInventoryItem(picked, false)
+            tricksterState.rewardItem = picked
+            renderInventory()
+            addStoryEntry(`Received ${picked.name} (${picked.tier}) from the Trickster Cultivator.`, "event")
+        } else {
+            tricksterState.rewardItem = null
         }
         tricksterState.step = "rewarded"
         renderTricksterStep()
@@ -1643,7 +2696,7 @@
             pSprite.className = "battle-sprite-img"
         }
         if (eSprite) {
-            eSprite.src = SR_SPRITES.challenge
+            eSprite.src = SR_SPRITES.battleReady
             eSprite.className = "battle-sprite-img sr-duel-sprite"
         }
         ["srPlayerVfxOverlay", "srEnemyVfxOverlay"].forEach(id => {
@@ -1805,8 +2858,8 @@
             triggerSeniorBattleAnim(
                 "srEnemySprite",
                 "anim-hit-shake",
-                enemyDefeated ? SR_SPRITES.dying : SR_SPRITES.hurt,
-                enemyDefeated ? SR_SPRITES.dying : SR_SPRITES.challenge,
+                enemyDefeated ? SR_SPRITES.dying : SR_SPRITES.battleGuard,
+                enemyDefeated ? SR_SPRITES.dying : SR_SPRITES.battleReady,
                 enemyDefeated ? "battle-sprite-img sr-duel-sprite" : "battle-sprite-img sr-duel-sprite sr-hurt-tint"
             )
             triggerSeniorBattleVfx("srEnemyVfxOverlay", "srEnemyVfxFx", art)
@@ -1838,8 +2891,8 @@
             triggerSeniorBattleAnim(
                 "srEnemySprite",
                 "anim-guard-pulse",
-                SR_SPRITES.intent,
-                SR_SPRITES.challenge,
+                SR_SPRITES.battleCast,
+                SR_SPRITES.battleReady,
                 "battle-sprite-img sr-duel-sprite"
             )
             triggerSeniorBattleVfx("srEnemyVfxOverlay", "srEnemyVfxFx", { fx: "fx-chains" })
@@ -1883,8 +2936,8 @@
         triggerSeniorBattleAnim(
             "srEnemySprite",
             art.anim || (art.guardTurns ? "anim-guard-pulse" : "anim-enemy-lunge"),
-            art.poseSrc || SR_SPRITES.strike,
-            SR_SPRITES.challenge,
+            art.poseSrc || SR_SPRITES.battleLunge,
+            SR_SPRITES.battleReady,
             "battle-sprite-img sr-duel-sprite"
         )
         if (art.guardTurns) {
@@ -2020,7 +3073,7 @@
             const bonusCoins = Math.max(50000, Math.round((gameData.currentJob?.getIncome() || 50) * 120))
             gameData.coins += bonusCoins
             addLifetimeCoins(bonusCoins)
-            s.victoryItem = { name: `${format(bonusCoins)} Spirit Stones`, description: "You already hold all 3 Senior relics, so he rewards you in stones." }
+            s.victoryItem = { name: `${format(bonusCoins)} Spirit Stones`, description: `You already hold all ${seniorItems.length} Senior relics, so he rewards you in stones.` }
         }
         s.stageResult = adjustStages(2)
         renderInventory()
@@ -2135,11 +3188,22 @@
             `
             body.querySelector("#seniorDoneBtn")?.addEventListener("click", closeSeniorCultivator)
         } else if (s.phase === "win") {
+            const item = s.victoryItem
+            const itemHtml = item && item.tier ? `
+                <div class="enc-reward-item-chip tier-${(item.tier || "common").toLowerCase().replace(/[^a-z]/g, "")}">
+                    <span class="enc-reward-item-icon">${getRelicIconSvg(item.name, item.tier)}</span>
+                    <div class="enc-reward-item-meta">
+                        <strong>${item.name}</strong>
+                        <span>${item.tier} · Senior Relic</span>
+                    </div>
+                </div>
+            ` : (item ? `<div class="enc-float-result is-win"><strong>${item.name}</strong><span>${item.description || ""}</span></div>` : "")
             body.innerHTML = `
                 <div class="sr-calligraphy-center sr-cal-compact">
                     <span id="seniorTitle" class="sr-cal-sub">Senior Cultivator</span>
                 </div>
                 <p class="sr-whisper sr-dying-quote">"Ugh... sixty years of sword intent, shattered by a junior's palm... Take this relic... and go."</p>
+                ${itemHtml}
                 <div class="enc-actions">
                     <button type="button" class="enc-btn enc-btn-gold" id="seniorDoneBtn">Leave him</button>
                 </div>
@@ -2180,6 +3244,11 @@
     }
 
     function bindEncounterDialogGuards() {
+        // Warm sprite caches early so Trickster congratulations/bow and Dark Merchant battle poses never lag
+        preloadSprites(TR_SPRITES)
+        preloadSprites(DM_SPRITES)
+        preloadSprites(DM_BATTLE_SPRITES)
+
         const seniorDialog = document.getElementById("seniorDialog")
         if (seniorDialog) {
             seniorDialog.addEventListener("cancel", event => {
@@ -2192,12 +3261,27 @@
         document.getElementById("srBattleArtsBtn")?.addEventListener("click", () => toggleSeniorBattleSubpanel("arts"))
         document.getElementById("srBattleStatsBtn")?.addEventListener("click", () => toggleSeniorBattleSubpanel("stats"))
 
+        document.getElementById("dmBattleSpeedBtn")?.addEventListener("click", toggleDmBattleSpeed)
+        document.getElementById("dmBattleArtsBtn")?.addEventListener("click", () => toggleDmBattleSubpanel("arts"))
+        document.getElementById("dmBattleStatsBtn")?.addEventListener("click", () => toggleDmBattleSubpanel("stats"))
+        document.getElementById("dmEyesOverlay")?.addEventListener("click", closeDarkMerchantEyesOverlay)
+
         const dmDialog = document.getElementById("darkMerchantDialog")
         if (dmDialog) {
+            dmDialog.addEventListener("cancel", event => {
+                if (dmState?.phase === "battle" || dmEyesMode === "duel") {
+                    event.preventDefault()
+                }
+            })
             dmDialog.addEventListener("close", () => {
                 if (activeEncounter === "dark-merchant") activeEncounter = null
                 openPouchIndex = -1
-                document.getElementById("darkMerchantStage")?.classList.remove("dm-is-peeking")
+                dmEyesMode = null
+                dmState = null
+                document.getElementById("darkMerchantStage")?.classList.remove("dm-is-peeking", "hidden")
+                document.getElementById("dmEyesOverlay")?.classList.add("hidden")
+                document.getElementById("darkMerchantBattleShell")?.classList.add("hidden")
+                document.getElementById("dmDuelOutcome")?.classList.add("hidden")
                 clearEncounterTimers()
                 updateExtremeScheduleReadout()
             })
@@ -2232,6 +3316,7 @@
     window.advanceExtremeEvents = advanceExtremeEvents
     window.triggerExtremeEvent = triggerExtremeEvent
     window.closeDarkMerchant = closeDarkMerchant
+    window.closeDarkMerchantEyesOverlay = closeDarkMerchantEyesOverlay
     window.closeTricksterCultivator = closeTricksterCultivator
     window.closeSeniorCultivator = closeSeniorCultivator
     window.updateExtremeScheduleReadout = updateExtremeScheduleReadout

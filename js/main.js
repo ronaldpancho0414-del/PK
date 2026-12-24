@@ -70,6 +70,9 @@ var gameData = {
     tricksterStrengthBonus: 0,
     tricksterVitalityBonus: 0,
     tricksterDodgeBonus: 0,
+    tricksterAnsweredRiddles: [],
+    tricksterRiddleLoopCount: 0,
+    darkMerchantDeclineCount: 0,
 }
 
 function addLifetimeCoins(amount) {
@@ -2724,10 +2727,11 @@ function renderMarketItems() {
         const icon = document.createElement("span")
         icon.className = "market-item-icon"
         icon.setAttribute("aria-hidden", "true")
-        const glyph = document.createElement("i")
-        glyph.className = `fa-solid fa-${item.icon}`
-        glyph.setAttribute("aria-hidden", "true")
-        icon.appendChild(glyph)
+        if (typeof window.getUniqueItemIconSvg === "function") {
+            icon.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
+        } else if (typeof window.getEncounterRelicIconSvg === "function") {
+            icon.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
+        }
         const tier = document.createElement("span")
         tier.className = "item-tier"
         tier.textContent = item.tier
@@ -2781,9 +2785,11 @@ function openMarketItemDetails(itemName) {
     const icon = document.createElement("span")
     icon.className = "market-item-icon"
     icon.setAttribute("aria-hidden", "true")
-    const glyph = document.createElement("i")
-    glyph.className = `fa-solid fa-${item.icon}`
-    icon.appendChild(glyph)
+    if (typeof window.getUniqueItemIconSvg === "function") {
+        icon.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
+    } else if (typeof window.getEncounterRelicIconSvg === "function") {
+        icon.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
+    }
     const titleGroup = document.createElement("div")
     const tier = document.createElement("span")
     tier.className = "item-tier"
@@ -3217,13 +3223,10 @@ function toggleInventoryItemDetails(button, item) {
     const iconEl = document.getElementById("inventoryItemDetailsIcon")
     if (iconEl) {
         iconEl.className = `market-item-icon inventory-details-icon${tierClass}`
-        if ((definition?.eventExclusive || definition?.eventSource || item.eventSource) && typeof window.getEncounterRelicIconSvg === "function") {
-            iconEl.innerHTML = window.getEncounterRelicIconSvg(item.name)
-        } else {
-            const glyph = document.createElement("i")
-            glyph.className = `fa-solid fa-${iconName}`
-            glyph.setAttribute("aria-hidden", "true")
-            iconEl.replaceChildren(glyph)
+        if (typeof window.getUniqueItemIconSvg === "function") {
+            iconEl.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier || definition?.tier)
+        } else if (typeof window.getEncounterRelicIconSvg === "function") {
+            iconEl.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier || definition?.tier)
         }
     }
     document.getElementById("inventoryItemDetailsTitle").textContent = item.name
@@ -3479,14 +3482,10 @@ function renderInventory() {
         const iconBox = document.createElement("div")
         iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}`
         const definition = huntItemData.find(candidate => candidate.name === item.name)
-        const iconName = item.icon || definition?.icon || "gem"
-        if ((definition?.eventExclusive || definition?.eventSource || item.eventSource) && typeof window.getEncounterRelicIconSvg === "function") {
-            iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name)
-        } else {
-            const glyph = document.createElement("i")
-            glyph.className = `fa-solid fa-${iconName}`
-            glyph.setAttribute("aria-hidden", "true")
-            iconBox.appendChild(glyph)
+        if (typeof window.getUniqueItemIconSvg === "function") {
+            iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier || definition?.tier)
+        } else if (typeof window.getEncounterRelicIconSvg === "function") {
+            iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier || definition?.tier)
         }
         iconCol.appendChild(iconBox)
 
@@ -6027,6 +6026,21 @@ function normalizeGameSave(data) {
     for (const key of ["tricksterXpBonus", "tricksterStrengthBonus", "tricksterVitalityBonus", "tricksterDodgeBonus"]) {
         if (!Number.isFinite(data[key]) || data[key] < 0) normalized[key] = 0
     }
+    if (!Array.isArray(data.tricksterAnsweredRiddles)) {
+        normalized.tricksterAnsweredRiddles = []
+    } else {
+        const seen = new Set()
+        normalized.tricksterAnsweredRiddles = data.tricksterAnsweredRiddles
+            .filter(idx => Number.isInteger(idx) && idx >= 0 && idx < 5000 && !seen.has(idx) && seen.add(idx))
+    }
+    if (!Number.isInteger(data.tricksterRiddleLoopCount) || data.tricksterRiddleLoopCount < 0) {
+        normalized.tricksterRiddleLoopCount = 0
+    }
+    if (!Number.isInteger(data.darkMerchantDeclineCount) || data.darkMerchantDeclineCount < 0) {
+        normalized.darkMerchantDeclineCount = 0
+    } else if (data.darkMerchantDeclineCount > 7) {
+        normalized.darkMerchantDeclineCount = 7
+    }
     if (!isRecord(data.rebirthUpgrades)) {
         normalized.rebirthUpgrades = {...defaults.rebirthUpgrades}
         markRepaired()
@@ -8056,14 +8070,14 @@ function upgradeFoundationPart(partId) {
 // Ashen Sovereign Sanctum (2nd Map), Monk Duel Arena & Game Complete Modal
 // ============================================================================
 
-const MONK_READY_IMG = "assets/images/monk_player_ready.png"
-const MONK_STRIKE_IMG = "assets/images/monk_player_strike.png"
-const MONK_KICK_IMG = "assets/images/monk_player_kick.png"
-const MONK_MUDRA_IMG = "assets/images/monk_player_mudra.png"
-const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.png"
-const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.png"
-const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.png"
-const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.png"
+const MONK_READY_IMG = "assets/images/monk_player_ready.png?v=2"
+const MONK_STRIKE_IMG = "assets/images/monk_player_strike.png?v=2"
+const MONK_KICK_IMG = "assets/images/monk_player_kick.png?v=2"
+const MONK_MUDRA_IMG = "assets/images/monk_player_mudra.png?v=2"
+const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.png?v=2"
+const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.png?v=2"
+const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.png?v=2"
+const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.png?v=2"
 const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
 const BOSS_BASE_MAX_HP = 1125000
 const BOSS_BASE_ATTACK = 84000
@@ -8076,8 +8090,8 @@ const monkBattleArts = [
         tag: "Foundation Strike",
         description: "Body-hardened palm thrust granting 25% Qi Guard for the next blow.",
         poseSrc: MONK_STRIKE_IMG,
-        anim: "anim-player-lunge",
-        fx: "fx-shield",
+        anim: "anim-player-palm",
+        fx: "fx-palm-ring",
         multiplier: 1.0,
         guardBonus: 0.25,
     },
@@ -8087,8 +8101,8 @@ const monkBattleArts = [
         tag: "Aerial Combo",
         description: "Leaps diagonally for 2 sweeping kicks (0.62x each) and +10% extra Dao Momentum.",
         poseSrc: MONK_KICK_IMG,
-        anim: "anim-player-leap",
-        fx: "fx-slam",
+        anim: "anim-player-aerial-kick",
+        fx: "fx-arc-slash",
         hits: 2,
         multiplier: 0.62,
         bonusMomentum: 10,
@@ -8099,8 +8113,8 @@ const monkBattleArts = [
         tag: "Dao Breathing",
         description: "Forms a prayer mudra to build +30% Dao Momentum and +30% Qi Guard with a 0.65x palm pulse.",
         poseSrc: MONK_MUDRA_IMG,
-        anim: "anim-guard-pulse",
-        fx: "fx-shield",
+        anim: "anim-player-meditate",
+        fx: "fx-lotus-seal",
         multiplier: 0.65,
         bonusMomentum: 30,
         guardBonus: 0.30,
@@ -8111,8 +8125,9 @@ const monkBattleArts = [
         tag: "Dual-Qi Multi-Hit",
         description: "Unleashes 3 sweeping ink-and-demonic-Qi arcs (0.52x each).",
         poseSrc: MONK_STRIKE_IMG,
-        anim: "anim-player-lunge",
-        vfx: "vfx-burst-crimson",
+        anim: "anim-player-triple-dash",
+        vfx: "vfx-burst-obsidian",
+        fx: "fx-triple-stroke",
         hits: 3,
         multiplier: 0.52,
     },
@@ -8122,8 +8137,8 @@ const monkBattleArts = [
         tag: "4-Needle Barrage",
         description: "Sends 4 luminous Qi needles orbiting your rosary (+20% crit, 0.34x each).",
         poseSrc: MONK_MUDRA_IMG,
-        anim: "anim-guard-pulse",
-        fx: "fx-beads",
+        anim: "anim-player-mudra-cast",
+        fx: "fx-needle-volley",
         hits: 4,
         multiplier: 0.34,
         bonusCrit: 0.2,
@@ -8134,8 +8149,8 @@ const monkBattleArts = [
         tag: "Armor Shatter",
         description: "Vaulting stomp that pierces defense and shatters 15% guard for 2 turns (1.25x).",
         poseSrc: MONK_KICK_IMG,
-        anim: "anim-player-leap",
-        fx: "fx-slam",
+        anim: "anim-player-meteor-stomp",
+        fx: "fx-crater-shock",
         multiplier: 1.25,
         pierce: true,
         shatterTurns: 2,
@@ -8146,8 +8161,8 @@ const monkBattleArts = [
         tag: "Insight Precision",
         description: "Two-finger sword seal with elevated critical chance scaled from Insight (1.15x).",
         poseSrc: MONK_MUDRA_IMG,
-        anim: "anim-player-lunge",
-        fx: "fx-beads",
+        anim: "anim-player-blink-pierce",
+        fx: "fx-pinpoint-pierce",
         multiplier: 1.15,
         bonusCrit: 0.35,
     },
@@ -8157,8 +8172,8 @@ const monkBattleArts = [
         tag: "Meridian Breaker",
         description: "Channels Dantian heat into a heavy 1.28x palm strike (+18% crit chance).",
         poseSrc: MONK_STRIKE_IMG,
-        anim: "anim-player-lunge",
-        fx: "fx-cleave",
+        anim: "anim-player-parry-counter",
+        fx: "fx-cross-cleave",
         multiplier: 1.28,
         bonusCrit: 0.18,
     },
@@ -8168,8 +8183,8 @@ const monkBattleArts = [
         tag: "Qi Breakthrough",
         description: "High ink-wind kick piercing Patriarch armor (1.32x) with +15% Qi Guard.",
         poseSrc: MONK_KICK_IMG,
-        anim: "anim-player-leap",
-        vfx: "vfx-burst-obsidian",
+        anim: "anim-player-cyclone-spin",
+        fx: "fx-cyclone-lines",
         multiplier: 1.32,
         pierce: true,
         guardBonus: 0.15,
@@ -8178,11 +8193,11 @@ const monkBattleArts = [
         id: "nine-bead-severance",
         name: "Nine-Bead Dao Severance",
         tag: "100% Momentum Ultimate",
-        description: "Channels full Dao Momentum into a guaranteed-crit gold-ink slash (2.40x).",
+        description: "Channels full Dao Momentum into a guaranteed-crit ink slash (2.40x).",
         poseSrc: MONK_STRIKE_IMG,
-        anim: "anim-player-leap",
-        vfx: "vfx-burst-gold",
-        fx: "fx-cleave",
+        anim: "anim-player-ult-severance",
+        vfx: "vfx-burst-ink-ult",
+        fx: "fx-ult-severance",
         multiplier: 2.40,
         pierce: true,
         guaranteedCrit: true,
@@ -8197,8 +8212,8 @@ const patriarchBattleArts = [
         tag: "Monk Sleeve Wave",
         description: "Wide monastic sleeve strike rippling with ash-gray Qi (0.95x).",
         poseSrc: BOSS_STRIKE_IMG,
-        anim: "anim-enemy-lunge",
-        vfx: "vfx-burst-crimson",
+        anim: "anim-enemy-sleeve-sweep",
+        fx: "fx-sleeve-wave",
         multiplier: 0.95,
     },
     {
@@ -8207,8 +8222,8 @@ const patriarchBattleArts = [
         tag: "3-Bead Flurry",
         description: "Launches 3 orbiting obsidian prayer beads (0.38x each, dodged per bead).",
         poseSrc: BOSS_CHAINS_IMG,
-        anim: "anim-enemy-barrage",
-        fx: "fx-beads",
+        anim: "anim-enemy-bead-flurry",
+        fx: "fx-bead-scatter",
         hits: 3,
         multiplier: 0.38,
     },
@@ -8218,8 +8233,8 @@ const patriarchBattleArts = [
         tag: "Sealing Crush",
         description: "Descends from above with a heavy armor-piercing seal slam (1.24x).",
         poseSrc: BOSS_ULT_IMG,
-        anim: "anim-enemy-descend",
-        fx: "fx-slam",
+        anim: "anim-enemy-seal-drop",
+        fx: "fx-stamp-seal",
         multiplier: 1.24,
         pierce: true,
     },
@@ -8229,8 +8244,8 @@ const patriarchBattleArts = [
         tag: "Patriarch Guard",
         description: "Hardens ink aura (+18% defense for 1 turn) with a 0.65x shockwave.",
         poseSrc: BOSS_CHAINS_IMG,
-        anim: "anim-guard-pulse",
-        fx: "fx-shield",
+        anim: "anim-enemy-iron-stance",
+        fx: "fx-iron-ward",
         multiplier: 0.65,
         bossGuardTurns: 1,
     },
@@ -8240,8 +8255,8 @@ const patriarchBattleArts = [
         tag: "Qi Siphon",
         description: "Strikes player meridians (1.05x) and restores 25% of damage as Boss HP.",
         poseSrc: BOSS_STRIKE_IMG,
-        anim: "anim-enemy-lunge",
-        fx: "fx-siphon",
+        anim: "anim-enemy-siphon-pull",
+        fx: "fx-siphon-vortex",
         multiplier: 1.05,
         lifesteal: 0.25,
     },
@@ -8249,10 +8264,10 @@ const patriarchBattleArts = [
         id: "crimson-seal",
         name: "Crimson Seal Chains",
         tag: "Binding Pressure",
-        description: "Summons crimson seal rings (1.15x piercing) and empowers his next art +30%.",
+        description: "Summons binding seal rings (1.15x piercing) and empowers his next art +30%.",
         poseSrc: BOSS_CHAINS_IMG,
-        anim: "anim-enemy-chains",
-        fx: "fx-chains",
+        anim: "anim-enemy-chain-bind",
+        fx: "fx-binding-chains",
         multiplier: 1.15,
         pierce: true,
         empowerNext: true,
@@ -8263,8 +8278,9 @@ const patriarchBattleArts = [
         tag: "Twin Afterimages",
         description: "Two rapid ink-palm afterimages striking consecutively (0.64x each).",
         poseSrc: BOSS_STRIKE_IMG,
-        anim: "anim-enemy-echo",
+        anim: "anim-enemy-afterimage",
         vfx: "vfx-burst-obsidian",
+        fx: "fx-twin-echo",
         hits: 2,
         multiplier: 0.64,
     },
@@ -8274,8 +8290,8 @@ const patriarchBattleArts = [
         tag: "4-Bead Tempest",
         description: "Spins black rosary beads outward in a 4-strike whirlwind (0.31x each).",
         poseSrc: BOSS_CHAINS_IMG,
-        anim: "anim-enemy-barrage",
-        fx: "fx-beads",
+        anim: "anim-enemy-orbit-spin",
+        fx: "fx-orbit-tempest",
         hits: 4,
         multiplier: 0.31,
     },
@@ -8285,8 +8301,8 @@ const patriarchBattleArts = [
         tag: "Momentum Drain",
         description: "Pressures your Dantian (1.08x) and scatters 20% of your Dao Momentum.",
         poseSrc: BOSS_ULT_IMG,
-        anim: "anim-enemy-descend",
-        fx: "fx-siphon",
+        anim: "anim-enemy-gaze-loom",
+        fx: "fx-gaze-ripple",
         multiplier: 1.08,
         drainMomentum: 20,
     },
@@ -8296,8 +8312,9 @@ const patriarchBattleArts = [
         tag: "Phase II Telegraphed Ult",
         description: "Below 55% HP, pauses 1 turn to gather Heaven & Ash before a 2.10x vertical cleave.",
         poseSrc: BOSS_ULT_IMG,
-        anim: "anim-enemy-ult",
-        fx: "fx-cleave",
+        anim: "anim-enemy-ult-brush",
+        vfx: "vfx-burst-ink-ult",
+        fx: "fx-ult-monolith",
         multiplier: 2.10,
         pierce: true,
         ultimate: true,
@@ -8660,18 +8677,7 @@ function triggerBattleAnimation(spriteId, animClass, strikeSrc = null, readySrc 
         battlePoseTimeouts.delete(spriteId)
     }
     if (strikeSrc) el.src = strikeSrc
-    el.classList.remove(
-        "anim-player-lunge",
-        "anim-player-leap",
-        "anim-enemy-lunge",
-        "anim-enemy-descend",
-        "anim-enemy-barrage",
-        "anim-enemy-chains",
-        "anim-enemy-echo",
-        "anim-enemy-ult",
-        "anim-hit-shake",
-        "anim-guard-pulse",
-    )
+    el.className = "battle-sprite-img"
     void el.offsetWidth
     el.classList.add(animClass)
     if (readySrc) {

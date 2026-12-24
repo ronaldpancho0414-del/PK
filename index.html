@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=49">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=54">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,16 +15,20 @@
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=7">
-    <link rel="preload" as="script" href="js/items.js?v=6">
+    <link rel="preload" as="script" href="js/items.js?v=8">
+    <link rel="preload" as="script" href="js/item_icons.js?v=1">
     <link rel="preload" as="script" href="js/audio.js?v=6">
-    <link rel="preload" as="script" href="js/encounters.js?v=9">
-    <link rel="preload" as="script" href="js/main.js?v=54">
+    <link rel="preload" as="script" href="js/encounters.js?v=14">
+    <link rel="preload" as="script" href="js/main.js?v=58">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
         window.setTab = function setTab(element, selectedTab) {
             window.__pendingTab = selectedTab;
         };
+        window.handleChronicleOverlayClick = function handleChronicleOverlayClick() {};
+        window.dismissIntroScroll = function dismissIntroScroll() {};
+        window.toggleChronicleScroll = function toggleChronicleScroll() {};
     </script>
 </head>
 <body id="body" class="dark cultivation-app">
@@ -622,14 +626,14 @@
                                     <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% Demonic Qi/day</div>
                                 </div>
                                 <button id="sanctumBossNode" class="sanctum-boss-node" type="button" onclick="openBossDossier()">
-                                    <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.png" alt="" referrerPolicy="no-referrer"></span>
+                                    <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.png?v=2" alt="" referrerPolicy="no-referrer"></span>
                                     <span class="sanctum-boss-name">Ashen Dao Patriarch</span>
                                     <span id="sanctumBossStatus" class="sanctum-boss-status">Click to inspect</span>
                                 </button>
                                 <aside id="bossDossierPanel" class="boss-dossier-panel hidden" aria-label="Ashen Dao Patriarch dossier">
                                     <div id="bossDossierContent" class="boss-dossier-content">
                                         <div class="boss-dossier-header">
-                                            <img class="boss-dossier-portrait" src="assets/images/boss_patriarch_ready.png" alt="Ashen Dao Patriarch hand-inked monk portrait" referrerPolicy="no-referrer">
+                                            <img class="boss-dossier-portrait" src="assets/images/boss_patriarch_ready.png?v=2" alt="Ashen Dao Patriarch hand-inked monk portrait" referrerPolicy="no-referrer">
                                             <div class="boss-dossier-title-group">
                                                 <div class="boss-dossier-kicker">FINAL SANCTUM MONK</div>
                                                 <h3>Ashen Dao Patriarch</h3>
@@ -1131,16 +1135,16 @@
                 <!-- Top-right Boss Monk platform & sprite -->
                 <div id="bossSpriteStage" class="battle-sprite-stage battle-stage-enemy">
                     <div class="battle-platform"></div>
-                    <img id="bossBattleSprite" class="battle-sprite-img" src="assets/images/boss_patriarch_ready.png" alt="Ashen Dao Patriarch combatant" referrerPolicy="no-referrer">
-                    <img id="bossVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png" alt="" aria-hidden="true" referrerPolicy="no-referrer">
+                    <img id="bossBattleSprite" class="battle-sprite-img" src="assets/images/boss_patriarch_ready.png?v=2" alt="Ashen Dao Patriarch combatant" referrerPolicy="no-referrer">
+                    <img id="bossVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true" referrerPolicy="no-referrer">
                     <div id="bossVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                     <div id="bossDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                 </div>
                 <!-- Bottom-left Player Monk platform & sprite -->
                 <div id="playerSpriteStage" class="battle-sprite-stage battle-stage-player">
                     <div class="battle-platform"></div>
-                    <img id="playerBattleSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png" alt="Player cultivation monk" referrerPolicy="no-referrer">
-                    <img id="playerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png" alt="" aria-hidden="true" referrerPolicy="no-referrer">
+                    <img id="playerBattleSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png?v=2" alt="Player cultivation monk" referrerPolicy="no-referrer">
+                    <img id="playerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true" referrerPolicy="no-referrer">
                     <div id="playerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                     <div id="playerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                 </div>
@@ -1373,10 +1377,135 @@
             </div>
 
             <div id="darkMerchantShop" class="dm-hud-bar hidden">
-                <span class="dm-balance-readout">Spirit Stones: <strong id="darkMerchantBalance">0</strong></span>
+                <div class="dm-hud-balances">
+                    <span class="dm-balance-readout">Spirit Stones: <strong id="darkMerchantBalance">0</strong></span>
+                    <span class="dm-balance-readout dm-balance-dq">Demonic Qi: <strong id="darkMerchantDqBalance">0</strong></span>
+                </div>
+                <div class="dm-decline-meter" title="Leaving empty-handed angers the Dark Merchant">
+                    <span class="dm-decline-label">Declines <strong id="darkMerchantDeclineText">0 / 7</strong></span>
+                    <span class="dm-decline-track"><span id="darkMerchantDeclineFill" class="dm-decline-fill"></span></span>
+                </div>
                 <button type="button" class="enc-btn enc-btn-shadow enc-btn-compact" onClick="closeDarkMerchant()">Dismiss</button>
             </div>
         </div>
+
+        <!-- Pitch-black Two-Eyes "I'm watching you" screen shown when leaving empty-handed -->
+        <div id="dmEyesOverlay" class="dm-eyes-overlay hidden" role="alertdialog" aria-live="assertive" aria-label="Dark Merchant watching">
+            <div class="dm-eyes-pair" aria-hidden="true">
+                <svg viewBox="0 0 180 90" class="dm-eye-svg dm-eye-left">
+                    <defs>
+                        <radialGradient id="dmEyeGlowL" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff8d6"/>
+                            <stop offset="55%" stop-color="#f7c85c"/>
+                            <stop offset="100%" stop-color="#d44d3e" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <path class="dm-eye-shape" d="M12 52 Q88 -4 168 48 Q96 86 12 52 Z" fill="url(#dmEyeGlowL)" stroke="#fff0b8" stroke-width="2.5"/>
+                    <ellipse class="dm-eye-pupil" cx="102" cy="46" rx="11" ry="22" fill="#0d060a"/>
+                    <circle cx="108" cy="36" r="4" fill="#ffffff" opacity="0.88"/>
+                </svg>
+                <svg viewBox="0 0 180 90" class="dm-eye-svg dm-eye-right">
+                    <defs>
+                        <radialGradient id="dmEyeGlowR" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff8d6"/>
+                            <stop offset="55%" stop-color="#f7c85c"/>
+                            <stop offset="100%" stop-color="#d44d3e" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <path class="dm-eye-shape" d="M12 48 Q92 -4 168 52 Q84 86 12 48 Z" fill="url(#dmEyeGlowR)" stroke="#fff0b8" stroke-width="2.5"/>
+                    <ellipse class="dm-eye-pupil" cx="78" cy="46" rx="11" ry="22" fill="#0d060a"/>
+                    <circle cx="84" cy="36" r="4" fill="#ffffff" opacity="0.88"/>
+                </svg>
+            </div>
+            <p id="dmEyesPhrase" class="dm-eyes-phrase">I'm watching you</p>
+            <div class="dm-eyes-progress-wrap">
+                <span id="dmEyesCountLabel" class="dm-eyes-count-label">1 / 7</span>
+                <div class="dm-eyes-progress-track">
+                    <span id="dmEyesProgressFill" class="dm-eyes-progress-fill"></span>
+                </div>
+            </div>
+            <p id="dmEyesHint" class="dm-eyes-hint">Tap to slip back into the light</p>
+        </div>
+
+        <!-- Dark Merchant 7-Decline Duel Arena (10 unique attack patterns) -->
+        <div id="darkMerchantBattleShell" class="boss-battle-dialog dm-battle-wrap hidden">
+            <div class="boss-battle-shell">
+                <div class="boss-battle-topbar">
+                    <span class="boss-battle-stage-title">Midnight Reckoning · Dark Merchant Duel</span>
+                    <span id="dmBattleTurnBadge" class="boss-battle-turn-badge">Turn 1</span>
+                </div>
+                <div id="dmBattleArena" class="boss-battle-arena">
+                    <div class="battle-hud-plate battle-hud-enemy">
+                        <div class="battle-hud-row">
+                            <strong class="battle-hud-name">Dark Merchant</strong>
+                            <span id="dmPhaseTag" class="battle-hud-phase">Night Peddler</span>
+                        </div>
+                        <div class="battle-hp-track">
+                            <span id="dmEnemyHpFill" class="battle-hp-fill battle-hp-boss"></span>
+                        </div>
+                        <div class="battle-hud-subrow">
+                            <span id="dmEnemyHpText" class="battle-hp-text">HP 0 / 0</span>
+                            <span id="dmEnemyStatusTag" class="battle-status-tag">Watching</span>
+                        </div>
+                    </div>
+
+                    <div id="dmEnemyStage" class="battle-sprite-stage battle-stage-enemy">
+                        <div class="battle-platform"></div>
+                        <img id="dmEnemySprite" src="assets/images/dm_battle_ready.png?v=2" alt="Dark Merchant" class="battle-sprite-img dm-duel-sprite" draggable="false">
+                        <img id="dmEnemyVfxOverlay" src="assets/images/ink_slash_fx.png?v=2" alt="" class="battle-vfx-img" aria-hidden="true">
+                        <div id="dmEnemyVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
+                        <div id="dmEnemyDamagePopup" class="battle-damage-popup" aria-live="off"></div>
+                    </div>
+
+                    <div id="dmPlayerStage" class="battle-sprite-stage battle-stage-player">
+                        <div class="battle-platform"></div>
+                        <img id="dmPlayerSprite" src="assets/images/monk_player_ready.png?v=2" alt="Player cultivation monk" class="battle-sprite-img" draggable="false">
+                        <img id="dmPlayerVfxOverlay" src="assets/images/ink_slash_fx.png?v=2" alt="" class="battle-vfx-img" aria-hidden="true">
+                        <div id="dmPlayerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
+                        <div id="dmPlayerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
+                    </div>
+
+                    <div class="battle-hud-plate battle-hud-player">
+                        <div class="battle-hud-row">
+                            <strong class="battle-hud-name">Disciple Monk</strong>
+                            <span id="dmPlayerRealmTag" class="battle-hud-phase">Qi Gathering</span>
+                        </div>
+                        <div class="battle-hp-track">
+                            <span id="dmPlayerHpFill" class="battle-hp-fill battle-hp-player"></span>
+                        </div>
+                        <div class="battle-hud-subrow">
+                            <span id="dmPlayerHpText" class="battle-hp-text">HP 0 / 0</span>
+                            <span id="dmPlayerStatusTag" class="battle-status-tag">Focused</span>
+                        </div>
+                        <div class="battle-momentum-row">
+                            <span class="battle-momentum-label">Dao Momentum</span>
+                            <div class="battle-momentum-track"><span id="dmPlayerMomentumFill" class="battle-momentum-fill"></span></div>
+                            <span id="dmPlayerMomentumText" class="battle-momentum-pct">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="boss-battle-console">
+                    <div class="boss-battle-dialogue">
+                        <p id="dmBattleLogText" class="boss-battle-log-main">The Dark Merchant unwraps his shadow sleeves. Defend yourself!</p>
+                        <p id="dmBattleNextText" class="boss-battle-log-next">Next Art: Quiet Mountain Palm</p>
+                        <div id="dmBattleSubPanel" class="boss-battle-subpanel hidden"></div>
+                    </div>
+                    <div class="boss-battle-menu dm-battle-menu" role="group" aria-label="Merchant duel controls">
+                        <button id="dmBattleSpeedBtn" class="w3-button battle-menu-btn battle-btn-speed" type="button">Speed: 1x</button>
+                        <button id="dmBattleArtsBtn" class="w3-button battle-menu-btn battle-btn-arts" type="button">Arts</button>
+                        <button id="dmBattleStatsBtn" class="w3-button battle-menu-btn battle-btn-stats" type="button">Stats</button>
+                        <button class="w3-button battle-menu-btn battle-btn-locked" type="button" disabled title="No escape from the collector">No Flee</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dark Merchant Duel Outcome Overlay (Victory: 4 bag items / Defeat: toll settled) -->
+        <div id="dmDuelOutcome" class="dm-duel-outcome hidden" role="dialog" aria-live="polite"></div>
+
+        <!-- Inline warning confirmation when buying without enough Demonic Qi (2x-3x SS surcharge) -->
+        <div id="dmSurchargeConfirm" class="dm-surcharge-overlay hidden" role="alertdialog" aria-modal="true" aria-live="assertive"></div>
     </dialog>
 
     <!-- Extreme Major Event 2: Trickster Cultivator (Hand-drawn Sumi-e + Right-Side Calligraphy + Live Reactions) -->
@@ -1450,16 +1579,16 @@
 
                     <div id="srEnemyStage" class="battle-sprite-stage battle-stage-enemy">
                         <div class="battle-platform"></div>
-                        <img id="srEnemySprite" class="battle-sprite-img sr-duel-sprite" src="assets/images/sr_challenge_v2.png?v=2" alt="Senior Cultivator combatant" draggable="false">
-                        <img id="srEnemyVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png" alt="" aria-hidden="true">
+                        <img id="srEnemySprite" class="battle-sprite-img sr-duel-sprite" src="assets/images/sr_battle_ready.png?v=1" alt="Senior Cultivator combatant" draggable="false">
+                        <img id="srEnemyVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true">
                         <div id="srEnemyVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                         <div id="srEnemyDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                     </div>
 
                     <div id="srPlayerStage" class="battle-sprite-stage battle-stage-player">
                         <div class="battle-platform"></div>
-                        <img id="srPlayerSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png" alt="Player cultivation monk" draggable="false">
-                        <img id="srPlayerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png" alt="" aria-hidden="true">
+                        <img id="srPlayerSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png?v=2" alt="Player cultivation monk" draggable="false">
+                        <img id="srPlayerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true">
                         <div id="srPlayerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                         <div id="srPlayerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                     </div>
@@ -1503,10 +1632,11 @@
 
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=7"></script>
-    <script type="text/javascript" src="js/items.js?v=6"></script>
+    <script type="text/javascript" src="js/items.js?v=8"></script>
+    <script type="text/javascript" src="js/item_icons.js?v=1"></script>
     <script type="text/javascript" src="js/audio.js?v=6"></script>
-    <script type="text/javascript" src="js/encounters.js?v=9"></script>
-    <script type="text/javascript" src="js/main.js?v=54"></script>
+    <script type="text/javascript" src="js/encounters.js?v=14"></script>
+    <script type="text/javascript" src="js/main.js?v=58"></script>
 </body>
 
 </html>
