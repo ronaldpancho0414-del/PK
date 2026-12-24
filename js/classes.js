@@ -1,3 +1,10 @@
+function getDiminishingBonusUnits(level) {
+    const lvl = Math.max(0, Number(level) || 0)
+    if (lvl <= 10) return lvl
+    // Past stage 10: derivative is 10 / lvl, so at stage 50 it takes 5 stages per +1 unit, at 100 it takes 10 stages, etc.
+    return 10 + 10 * Math.log(lvl / 10)
+}
+
 class Task {
     constructor(baseData) {
         this.baseData = baseData
@@ -14,8 +21,8 @@ class Task {
     getMaxXp() {
         const level = Math.max(0, this.level || 0)
         const scale = level <= 60
-            ? Math.pow(1.018, level)
-            : Math.pow(1.018, 60) * Math.pow(1.016, Math.min(level - 60, 40000))
+            ? Math.pow(1.015, level)
+            : Math.pow(1.015, 60) * Math.pow(1.010, Math.min(level - 60, 40000))
         const maxXp = Math.round(this.baseData.maxXp * (level + 1) * scale)
         if (!Number.isFinite(maxXp) || maxXp <= 0) return 1e300
         return Math.min(1e300, maxXp)
@@ -90,30 +97,39 @@ class Skill extends Task {
     }
 
     getEffect() {
-        var effect = 1 + this.baseData.effect * this.level
-        if (this.baseData.effect < 0 && effect < 0.55) return 0.55
-        return effect
+        const units = getDiminishingBonusUnits(this.level)
+        if (this.baseData.qiBonus) {
+            return 1 + this.baseData.qiBonus + 0.01 * units
+        }
+        if (this.baseData.effect < 0) {
+            return 1 / (1 + Math.abs(this.baseData.effect) * 3 * units)
+        }
+        return 1 + this.baseData.effect * units
     }
 
     getEffectDescription() {
         const fmt = val => (typeof format === "function" ? format(val) : val)
-        if (this.baseData.qiBonus) {
-            return `Qi +${fmt(Math.round(this.baseData.qiBonus * 100))}%`
-        }
-        if (this.baseData.regionalPassiveText) {
-            const pct = Math.round((this.getEffect() - 1) * 100)
-            return this.baseData.regionalPassiveText(this.level, pct)
+        const fmtPct = pct => {
+            if (pct >= 1000) return fmt(pct)
+            if (this.level >= 150) return pct.toFixed(2)
+            return pct.toFixed(1)
         }
         const effect = this.getEffect()
-        const percent = Math.round(Math.abs(effect - 1) * 100)
+        const percent = Math.abs(effect - 1) * 100
+        if (this.baseData.qiBonus) {
+            return `Qi +${fmtPct(percent)}%`
+        }
+        if (this.baseData.regionalPassiveText) {
+            return this.baseData.regionalPassiveText(this.level, percent, fmtPct)
+        }
         if (this.name === "Strength") {
-            return `Strength +${fmt(this.level)} · Sect-job income +${fmt(this.level)}%`
+            return `Strength +${fmt(this.level)} · Sect-job income +${fmtPct(percent)}%`
         }
         if (this.name === "Time warping") {
             return `Time Array ×${effect >= 1000 ? fmt(effect) : effect.toFixed(2)}`
         }
         if (this.baseData.description === "Expenses" || ["Bargaining", "Intimidation"].includes(this.name)) {
-            return `Upkeep −${fmt(percent)}%`
+            return `Upkeep −${fmtPct(percent)}%`
         }
         if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(this.name)) {
             return `Max Age ×${effect >= 1000 ? fmt(effect) : effect.toFixed(2)}`
@@ -122,10 +138,9 @@ class Skill extends Task {
             return `Demonic Qi ×${effect >= 1000 ? fmt(effect) : effect.toFixed(2)}`
         }
         if (this.name === "Demon's wealth") {
-            const pct = this.level * 0.2
-            return `Job income +${pct >= 1000 ? fmt(pct) : pct.toFixed(1)}%`
+            return `Job income +${fmtPct(percent)}%`
         }
-        return `${this.baseData.description}: +${fmt(percent)}%`
+        return `${this.baseData.description}: +${fmtPct(percent)}%`
     }
 }
 

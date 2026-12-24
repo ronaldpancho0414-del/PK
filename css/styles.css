@@ -246,10 +246,13 @@ button {
 
 .realm-progress span {
     display: block;
-    width: 0;
+    width: 100%;
     height: 100%;
     border-radius: inherit;
     background: #6da87f;
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
 }
 
 .realm-stats {
@@ -564,9 +567,17 @@ input[type="checkbox"] {
 }
 
 .progress-fill {
+    width: 100%;
     height: 26px;
     background: var(--jade-deep) !important;
     opacity: 0.78;
+    transform-origin: left center;
+    transform: scaleX(0);
+}
+
+.progress-fill.current,
+#quickTaskDisplay .progress-fill {
+    will-change: transform;
 }
 
 .progress-fill.current {
@@ -677,19 +688,23 @@ input[type="checkbox"] {
     font-weight: 700;
 }
 
-.attr-name-short {
+.attr-name-short,
+.dq-label-short {
     display: none;
 }
 
-.attr-name-full {
+.attr-name-full,
+.dq-label-full {
     display: inline;
 }
 
-body.is-mobile-layout .attr-name-short {
+body.is-mobile-layout .attr-name-short,
+body.is-mobile-layout .dq-label-short {
     display: inline !important;
 }
 
-body.is-mobile-layout .attr-name-full {
+body.is-mobile-layout .attr-name-full,
+body.is-mobile-layout .dq-label-full {
     display: none !important;
 }
 
@@ -707,10 +722,12 @@ body.is-mobile-layout .desktop-only-heading {
 }
 
 @media (max-width: 1100px), (orientation: landscape) and (max-height: 600px) {
-    .attr-name-short {
+    .attr-name-short,
+    .dq-label-short {
         display: inline !important;
     }
-    .attr-name-full {
+    .attr-name-full,
+    .dq-label-full {
         display: none !important;
     }
     .attribute-summary {
@@ -2103,6 +2120,7 @@ body.is-mobile-layout .array-label-desktop {
     white-space: normal;
     visibility: hidden;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.15s ease;
 }
 

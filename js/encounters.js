@@ -1,4 +1,4 @@
-// Three Extreme Major Events (randomly triggered twice every 20 years starting at age 15)
+// Three Extreme Major Events (randomly triggered twice every 10 years starting at age 15)
 // 1. Dark Merchant: True living-shadow sumi-e sprite + right-side Chinese calligraphy + live mood reactions + floating openable pouches
 // 2. Trickster Cultivator: Monochrome sumi-e sprite + right-side Chinese calligraphy + 3 rotating VFX entrances + live face swaps + "to" stage text
 // 3. Senior Cultivator: Stretched full-height challenge intro (no stats, Decline reaction, Accept -> automatic Boss-style duel)
@@ -6,12 +6,12 @@
     "use strict"
 
     const START_AGE = 15
-    const WINDOW_YEARS = 20
+    const WINDOW_YEARS = 10
     const WINDOW_DAYS = WINDOW_YEARS * 365
     const EVENTS_PER_WINDOW = 2
-    const EVENT_GAP_YEARS = 5
+    const EVENT_GAP_YEARS = 3
     const EVENT_GAP_DAYS = EVENT_GAP_YEARS * 365
-    const PER_TYPE_GAP_YEARS = 10
+    const PER_TYPE_GAP_YEARS = 6
     const PER_TYPE_GAP_DAYS = PER_TYPE_GAP_YEARS * 365
     const EXTREME_TYPES = ["dark-merchant", "trickster-cultivator", "senior-cultivator"]
 
@@ -999,6 +999,8 @@
         if (typeof gameData === "undefined") return
         if (!Number.isFinite(gameData.extremeGapDaysRemaining) || gameData.extremeGapDaysRemaining < 0) {
             gameData.extremeGapDaysRemaining = 0
+        } else if (gameData.extremeGapDaysRemaining > EVENT_GAP_DAYS) {
+            gameData.extremeGapDaysRemaining = EVENT_GAP_DAYS
         }
         if (!gameData.extremeEventCooldowns || typeof gameData.extremeEventCooldowns !== "object") {
             gameData.extremeEventCooldowns = {}
@@ -1006,6 +1008,7 @@
         for (const t of EXTREME_TYPES) {
             const val = gameData.extremeEventCooldowns[t]
             if (!Number.isFinite(val) || val < 0) gameData.extremeEventCooldowns[t] = 0
+            else if (val > PER_TYPE_GAP_DAYS) gameData.extremeEventCooldowns[t] = PER_TYPE_GAP_DAYS
         }
     }
 
@@ -1096,7 +1099,7 @@
         const typeNote = onTypeCd.length ? ` Event cooldowns [${onTypeCd.join(", ")}].` : ""
 
         if (!Array.isArray(gameData.extremeEventQueue)) {
-            el.textContent = `Starts randomly between age 15 and 35 (2 per 20 years, ${EVENT_GAP_YEARS}y min gap).${gapNote}${typeNote}`
+            el.textContent = `Starts randomly between age 15 and 25 (2 per 10 years, ${EVENT_GAP_YEARS}y min gap).${gapNote}${typeNote}`
             return
         }
         const upcoming = gameData.extremeEventQueue.find(e => !e.fired)
@@ -1104,13 +1107,13 @@
             const effectiveDay = Math.max(upcoming.day, gameData.days + gapDays)
             const yr = Math.floor(effectiveDay / 365)
             const day = Math.floor(effectiveDay - yr * 365)
-            el.textContent = `Next encounter window: ~Age ${yr}, Day ${day} (2 per 20 yrs, ${EVENT_GAP_YEARS}y gap).${gapNote}${typeNote}`
+            el.textContent = `Next encounter window: ~Age ${yr}, Day ${day} (2 per 10 yrs, ${EVENT_GAP_YEARS}y gap).${gapNote}${typeNote}`
         } else {
             const startDay = START_AGE * 365
             const nextWin = Math.max(0, gameData.extremeEventWindow) + 1
             const nextAge = START_AGE + nextWin * WINDOW_YEARS
             if (gameData.days < startDay) {
-                el.textContent = `First 20-year window opens at Age 15 (${EVENT_GAP_YEARS}y gap between events).`
+                el.textContent = `First 10-year window opens at Age 15 (${EVENT_GAP_YEARS}y gap between events).`
             } else {
                 el.textContent = `Window complete. Next random encounters in Ages ${nextAge} to ${nextAge + WINDOW_YEARS - 1}.${gapNote}${typeNote}`
             }

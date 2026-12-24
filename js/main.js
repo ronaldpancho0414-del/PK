@@ -136,7 +136,6 @@ let lastMarketUiUpdate = 0
 let lastRenderedHuntStrength = null
 let lastHuntingUnlocked = null
 let activeInfoPanel = null
-
 const majorEventData = [
     {
         id: "rice-shortage",
@@ -472,100 +471,100 @@ const majorRebirthTiers = [
 ]
 
 const jobBaseData = {
-    "Beggar": {name: "Beggar", maxXp: 50, income: 5},
-    "Farmer": {name: "Farmer", maxXp: 100, income: 9},
-    "Fisherman": {name: "Fisherman", maxXp: 200, income: 15},
-    "Miner": {name: "Miner", maxXp: 400, income: 40},
-    "Blacksmith": {name: "Blacksmith", maxXp: 800, income: 80},
-    "Merchant": {name: "Merchant", maxXp: 1600, income: 150},
+    "Beggar": {name: "Beggar", maxXp: 45, income: 5},
+    "Farmer": {name: "Farmer", maxXp: 90, income: 9},
+    "Fisherman": {name: "Fisherman", maxXp: 180, income: 15},
+    "Miner": {name: "Miner", maxXp: 360, income: 40},
+    "Blacksmith": {name: "Blacksmith", maxXp: 700, income: 80},
+    "Merchant": {name: "Merchant", maxXp: 1300, income: 150},
 
     "Squire": {name: "Squire", maxXp: 100, income: 5},
-    "Footman": {name: "Footman", maxXp: 1000, income: 50},
-    "Veteran footman": {name: "Veteran footman", maxXp: 10000, income: 120},
-    "Knight": {name: "Knight", maxXp: 100000, income: 300},
-    "Veteran knight": {name: "Veteran knight", maxXp: 1000000, income: 1000},
-    "Elite knight": {name: "Elite knight", maxXp: 7500000, income: 3000},
-    "Holy knight": {name: "Holy knight", maxXp: 40000000, income: 15000},
-    "Legendary knight": {name: "Legendary knight", maxXp: 150000000, income: 50000},
+    "Footman": {name: "Footman", maxXp: 400, income: 50},
+    "Veteran footman": {name: "Veteran footman", maxXp: 900, income: 120},
+    "Knight": {name: "Knight", maxXp: 1600, income: 300},
+    "Veteran knight": {name: "Veteran knight", maxXp: 2800, income: 1000},
+    "Elite knight": {name: "Elite knight", maxXp: 4800, income: 3000},
+    "Holy knight": {name: "Holy knight", maxXp: 8200, income: 15000},
+    "Legendary knight": {name: "Legendary knight", maxXp: 14000, income: 50000},
 
-    "Student": {name: "Student", maxXp: 100000, income: 100},
-    "Apprentice mage": {name: "Apprentice mage", maxXp: 1000000, income: 1000},
-    "Mage": {name: "Mage", maxXp: 10000000, income: 7500},
-    "Wizard": {name: "Wizard", maxXp: 100000000, income: 50000},
-    "Master wizard": {name: "Master wizard", maxXp: 10000000000, income: 250000},
-    "Chairman": {name: "Chairman", maxXp: 1000000000000, income: 1000000},
+    "Student": {name: "Student", maxXp: 1500, income: 100},
+    "Apprentice mage": {name: "Apprentice mage", maxXp: 3000, income: 1000},
+    "Mage": {name: "Mage", maxXp: 5600, income: 7500},
+    "Wizard": {name: "Wizard", maxXp: 10000, income: 50000},
+    "Master wizard": {name: "Master wizard", maxXp: 18000, income: 250000},
+    "Chairman": {name: "Chairman", maxXp: 32000, income: 1000000},
 
     // Normal expansion sets
-    "Herb Appraiser": {name: "Herb Appraiser", maxXp: 1200000, income: 1800},
-    "Pill Apprentice": {name: "Pill Apprentice", maxXp: 15000000, income: 12000},
-    "Alchemy Master": {name: "Alchemy Master", maxXp: 200000000, income: 90000},
-    "Grand Alchemist": {name: "Grand Alchemist", maxXp: 3000000000, income: 550000},
+    "Herb Appraiser": {name: "Herb Appraiser", maxXp: 1600, income: 1800},
+    "Pill Apprentice": {name: "Pill Apprentice", maxXp: 3400, income: 12000},
+    "Alchemy Master": {name: "Alchemy Master", maxXp: 7200, income: 90000},
+    "Grand Alchemist": {name: "Grand Alchemist", maxXp: 15000, income: 550000},
 
-    "Spirit Courier": {name: "Spirit Courier", maxXp: 80000000, income: 28000},
-    "Auction Broker": {name: "Auction Broker", maxXp: 1200000000, income: 180000},
-    "Caravan Overseer": {name: "Caravan Overseer", maxXp: 18000000000, income: 1100000},
-    "Vault Archon": {name: "Vault Archon", maxXp: 250000000000, income: 5500000},
+    "Spirit Courier": {name: "Spirit Courier", maxXp: 5200, income: 28000},
+    "Auction Broker": {name: "Auction Broker", maxXp: 10500, income: 180000},
+    "Caravan Overseer": {name: "Caravan Overseer", maxXp: 21000, income: 1100000},
+    "Vault Archon": {name: "Vault Archon", maxXp: 40000, income: 5500000},
 
     // Rebirth-unlocked sets
-    "Token Initiate": {name: "Token Initiate", maxXp: 5000000, income: 5000},
-    "Spirit Seer": {name: "Spirit Seer", maxXp: 40000000, income: 30000},
-    "Vein Warden": {name: "Vein Warden", maxXp: 320000000, income: 180000},
-    "Jade Magistrate": {name: "Jade Magistrate", maxXp: 2500000000, income: 900000},
+    "Token Initiate": {name: "Token Initiate", maxXp: 3500, income: 5000},
+    "Spirit Seer": {name: "Spirit Seer", maxXp: 6200, income: 30000},
+    "Vein Warden": {name: "Vein Warden", maxXp: 11000, income: 180000},
+    "Jade Magistrate": {name: "Jade Magistrate", maxXp: 18000, income: 900000},
 
-    "Seal Breaker": {name: "Seal Breaker", maxXp: 25000000, income: 25000},
-    "Rift Scout": {name: "Rift Scout", maxXp: 220000000, income: 140000},
-    "Gate Keeper": {name: "Gate Keeper", maxXp: 2000000000, income: 850000},
-    "Seal Sovereign": {name: "Seal Sovereign", maxXp: 16000000000, income: 4200000},
+    "Seal Breaker": {name: "Seal Breaker", maxXp: 7500, income: 25000},
+    "Rift Scout": {name: "Rift Scout", maxXp: 12500, income: 140000},
+    "Gate Keeper": {name: "Gate Keeper", maxXp: 20000, income: 850000},
+    "Seal Sovereign": {name: "Seal Sovereign", maxXp: 32000, income: 4200000},
 
-    "Lightning Herald": {name: "Lightning Herald", maxXp: 180000000, income: 120000},
-    "Sky Warden": {name: "Sky Warden", maxXp: 1600000000, income: 750000},
-    "Storm Arbiter": {name: "Storm Arbiter", maxXp: 15000000000, income: 4000000},
-    "Tribulation Lord": {name: "Tribulation Lord", maxXp: 120000000000, income: 20000000},
+    "Lightning Herald": {name: "Lightning Herald", maxXp: 14000, income: 120000},
+    "Sky Warden": {name: "Sky Warden", maxXp: 23000, income: 750000},
+    "Storm Arbiter": {name: "Storm Arbiter", maxXp: 36000, income: 4000000},
+    "Tribulation Lord": {name: "Tribulation Lord", maxXp: 55000, income: 20000000},
 
-    "Cloud Emissary": {name: "Cloud Emissary", maxXp: 1200000000, income: 600000},
-    "Star Steward": {name: "Star Steward", maxXp: 12000000000, income: 3600000},
-    "Astral Chancellor": {name: "Astral Chancellor", maxXp: 110000000000, income: 18000000},
-    "Immortal Regent": {name: "Immortal Regent", maxXp: 900000000000, income: 95000000},
+    "Cloud Emissary": {name: "Cloud Emissary", maxXp: 25000, income: 600000},
+    "Star Steward": {name: "Star Steward", maxXp: 40000, income: 3600000},
+    "Astral Chancellor": {name: "Astral Chancellor", maxXp: 60000, income: 18000000},
+    "Immortal Regent": {name: "Immortal Regent", maxXp: 85000, income: 95000000},
 
-    "Void Walker": {name: "Void Walker", maxXp: 9000000000, income: 3500000},
-    "Samsara Scribe": {name: "Samsara Scribe", maxXp: 85000000000, income: 18000000},
-    "Karma Weaver": {name: "Karma Weaver", maxXp: 750000000000, income: 90000000},
-    "Nirvana Paragon": {name: "Nirvana Paragon", maxXp: 5000000000000, income: 450000000},
+    "Void Walker": {name: "Void Walker", maxXp: 45000, income: 3500000},
+    "Samsara Scribe": {name: "Samsara Scribe", maxXp: 70000, income: 18000000},
+    "Karma Weaver": {name: "Karma Weaver", maxXp: 100000, income: 90000000},
+    "Nirvana Paragon": {name: "Nirvana Paragon", maxXp: 140000, income: 450000000},
 
-    // Regional Jobs (high income, high XP per stage, region-locked to work)
-    "Village Bailiff": {name: "Village Bailiff", maxXp: 1200, income: 65},
-    "Ancestor Shrine Keeper": {name: "Ancestor Shrine Keeper", maxXp: 18000, income: 420},
-    "Spirit-Timber Ranger": {name: "Spirit-Timber Ranger", maxXp: 350000, income: 3200},
-    "Ancient Grove Warden": {name: "Ancient Grove Warden", maxXp: 4500000, income: 22000},
-    "Tide-Lock Harbormaster": {name: "Tide-Lock Harbormaster", maxXp: 45000000, income: 160000},
-    "Grand Canal Guildmaster": {name: "Grand Canal Guildmaster", maxXp: 550000000, income: 1100000},
-    "Mist-Peak Pill Gatherer": {name: "Mist-Peak Pill Gatherer", maxXp: 4500000000, income: 7500000},
-    "Cloudsea Envoy": {name: "Cloudsea Envoy", maxXp: 55000000000, income: 48000000},
-    "Imperial Decree Scribe": {name: "Imperial Decree Scribe", maxXp: 420000000000, income: 280000000},
-    "Celestial Court Chancellor": {name: "Celestial Court Chancellor", maxXp: 4500000000000, income: 1600000000},
+    // Regional Jobs (high income, moderately higher stage XP needs, region-locked to work)
+    "Village Bailiff": {name: "Village Bailiff", maxXp: 500, income: 65},
+    "Ancestor Shrine Keeper": {name: "Ancestor Shrine Keeper", maxXp: 1100, income: 420},
+    "Spirit-Timber Ranger": {name: "Spirit-Timber Ranger", maxXp: 2400, income: 3200},
+    "Ancient Grove Warden": {name: "Ancient Grove Warden", maxXp: 5200, income: 22000},
+    "Tide-Lock Harbormaster": {name: "Tide-Lock Harbormaster", maxXp: 10500, income: 160000},
+    "Grand Canal Guildmaster": {name: "Grand Canal Guildmaster", maxXp: 21000, income: 1100000},
+    "Mist-Peak Pill Gatherer": {name: "Mist-Peak Pill Gatherer", maxXp: 40000, income: 7500000},
+    "Cloudsea Envoy": {name: "Cloudsea Envoy", maxXp: 75000, income: 48000000},
+    "Imperial Decree Scribe": {name: "Imperial Decree Scribe", maxXp: 120000, income: 280000000},
+    "Celestial Court Chancellor": {name: "Celestial Court Chancellor", maxXp: 200000, income: 1600000000},
 }
 
 const skillBaseData = {
-    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.005, description: "Skill XP"},
-    "Productivity": {name: "Productivity", maxXp: 100, effect: 0.005, description: "Job XP"},
+    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.008, description: "Skill XP"},
+    "Productivity": {name: "Productivity", maxXp: 100, effect: 0.009, description: "Job XP"},
     "Bargaining": {name: "Bargaining", maxXp: 100, effect: -0.01, description: "Expenses"},
-    "Meditation": {name: "Meditation", maxXp: 100, effect: 0.005, description: "All XP"},
+    "Meditation": {name: "Meditation", maxXp: 100, effect: 0.012, description: "All XP"},
 
     "Strength": {name: "Strength", maxXp: 100, effect: 0.01, description: "Sect-job income"},
-    "Battle tactics": {name: "Battle tactics", maxXp: 100, effect: 0.005, description: "Sect-job XP"},
-    "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.005, description: "Strength XP"},
+    "Battle tactics": {name: "Battle tactics", maxXp: 100, effect: 0.008, description: "Sect-job XP"},
+    "Muscle memory": {name: "Muscle memory", maxXp: 100, effect: 0.008, description: "Strength XP"},
 
-    "Mana control": {name: "Mana control", maxXp: 100, effect: 0.005, description: "Formation-job XP"},
-    "Immortality": {name: "Immortality", maxXp: 100, effect: 0.01, description: "Max Age"},
-    "Time warping": {name: "Time warping", maxXp: 100, effect: 0.01, description: "Time Array"},
-    "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.01, description: "Max Age"},
+    "Mana control": {name: "Mana control", maxXp: 100, effect: 0.008, description: "Formation-job XP"},
+    "Immortality": {name: "Immortality", maxXp: 100, effect: 0.015, description: "Max Age"},
+    "Time warping": {name: "Time warping", maxXp: 100, effect: 0.12, description: "Time Array"},
+    "Super immortality": {name: "Super immortality", maxXp: 100, effect: 0.02, description: "Max Age"},
 
-    "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.005, description: "All XP"},
+    "Dark influence": {name: "Dark influence", maxXp: 100, effect: 0.008, description: "All XP"},
     "Evil control": {name: "Evil control", maxXp: 100, effect: 0.01, description: "Evil gain"},
     "Intimidation": {name: "Intimidation", maxXp: 100, effect: -0.01, description: "Expenses"},
-    "Demon training": {name: "Demon training", maxXp: 100, effect: 0.005, description: "All XP"},
+    "Demon training": {name: "Demon training", maxXp: 100, effect: 0.009, description: "All XP"},
     "Blood meditation": {name: "Blood meditation", maxXp: 100, effect: 0.01, description: "Evil gain"},
-    "Demon's wealth": {name: "Demon's wealth", maxXp: 100, effect: 0.002, description: "Job income"},
+    "Demon's wealth": {name: "Demon's wealth", maxXp: 100, effect: 0.004, description: "Job income"},
 
     "Mortal Meridian": {name: "Mortal Meridian", maxXp: 100, effect: 0.01, description: "Qi generation", qiBonus: 0.02},
     "Foundation Meridian": {name: "Foundation Meridian", maxXp: 100, effect: 0.01, description: "Qi generation", qiBonus: 0.07},
@@ -592,112 +591,115 @@ const skillBaseData = {
     "Immortal Breath Path": {name: "Immortal Breath Path", maxXp: 100, effect: 0.01, description: "Qi generation", qiBonus: 0.43},
 
     // Normal expansion sets
-    "Herb Affinity": {name: "Herb Affinity", maxXp: 180, effect: 0.01, description: "Job income"},
-    "Flame Control": {name: "Flame Control", maxXp: 240, effect: 0.005, description: "All XP"},
-    "Pill Refinement": {name: "Pill Refinement", maxXp: 320, effect: 0.01, description: "Qi generation", qiBonus: 0.12},
-    "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 420, effect: 0.01, description: "Max Age"},
+    "Herb Affinity": {name: "Herb Affinity", maxXp: 140, effect: 0.01, description: "Job income"},
+    "Flame Control": {name: "Flame Control", maxXp: 180, effect: 0.008, description: "All XP"},
+    "Pill Refinement": {name: "Pill Refinement", maxXp: 240, effect: 0.01, description: "Qi generation", qiBonus: 0.12},
+    "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 320, effect: 0.012, description: "Max Age"},
 
-    "Rune Etching": {name: "Rune Etching", maxXp: 300, effect: 0.005, description: "Skill XP"},
-    "Spirit Grid": {name: "Spirit Grid", maxXp: 420, effect: 0.01, description: "Qi generation", qiBonus: 0.16},
-    "Formation Lore": {name: "Formation Lore", maxXp: 560, effect: 0.005, description: "Formation-job XP"},
-    "Heavenly Barrier": {name: "Heavenly Barrier", maxXp: 700, effect: -0.008, description: "Expenses"},
+    "Rune Etching": {name: "Rune Etching", maxXp: 220, effect: 0.008, description: "Skill XP"},
+    "Spirit Grid": {name: "Spirit Grid", maxXp: 280, effect: 0.01, description: "Qi generation", qiBonus: 0.16},
+    "Formation Lore": {name: "Formation Lore", maxXp: 360, effect: 0.008, description: "Formation-job XP"},
+    "Heavenly Barrier": {name: "Heavenly Barrier", maxXp: 450, effect: -0.008, description: "Expenses"},
 
     // Rebirth-unlocked sets
-    "Awakened Sense": {name: "Awakened Sense", maxXp: 260, effect: 0.006, description: "All XP"},
-    "Jade Pulse": {name: "Jade Pulse", maxXp: 340, effect: 0.01, description: "Qi generation", qiBonus: 0.18},
-    "Spirit Anchor": {name: "Spirit Anchor", maxXp: 420, effect: 0.006, description: "Job XP"},
-    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 520, effect: 0.006, description: "Skill XP"},
+    "Awakened Sense": {name: "Awakened Sense", maxXp: 180, effect: 0.01, description: "All XP"},
+    "Jade Pulse": {name: "Jade Pulse", maxXp: 240, effect: 0.01, description: "Qi generation", qiBonus: 0.18},
+    "Spirit Anchor": {name: "Spirit Anchor", maxXp: 300, effect: 0.009, description: "Job XP"},
+    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 380, effect: 0.009, description: "Skill XP"},
 
-    "Seal Shackle Art": {name: "Seal Shackle Art", maxXp: 500, effect: 0.012, description: "Job income"},
-    "Fractured Meridian": {name: "Fractured Meridian", maxXp: 680, effect: 0.01, description: "Qi generation", qiBonus: 0.24},
-    "Rift Breathing": {name: "Rift Breathing", maxXp: 880, effect: 0.007, description: "All XP"},
-    "Core Resonance": {name: "Core Resonance", maxXp: 1100, effect: 0.007, description: "Sect-job XP"},
+    "Seal Shackle Art": {name: "Seal Shackle Art", maxXp: 320, effect: 0.012, description: "Job income"},
+    "Fractured Meridian": {name: "Fractured Meridian", maxXp: 420, effect: 0.01, description: "Qi generation", qiBonus: 0.24},
+    "Rift Breathing": {name: "Rift Breathing", maxXp: 540, effect: 0.011, description: "All XP"},
+    "Core Resonance": {name: "Core Resonance", maxXp: 680, effect: 0.01, description: "Sect-job XP"},
 
-    "Thunder Tempering": {name: "Thunder Tempering", maxXp: 1000, effect: 0.0075, description: "Strength XP"},
-    "Sky Temper Body": {name: "Sky Temper Body", maxXp: 1350, effect: 0.008, description: "All XP"},
-    "Heavenly Lightning": {name: "Heavenly Lightning", maxXp: 1800, effect: 0.01, description: "Qi generation", qiBonus: 0.30},
-    "Calm Storm Mind": {name: "Calm Storm Mind", maxXp: 2200, effect: 0.008, description: "Formation-job XP"},
+    "Thunder Tempering": {name: "Thunder Tempering", maxXp: 580, effect: 0.01, description: "Strength XP"},
+    "Sky Temper Body": {name: "Sky Temper Body", maxXp: 760, effect: 0.012, description: "All XP"},
+    "Heavenly Lightning": {name: "Heavenly Lightning", maxXp: 980, effect: 0.01, description: "Qi generation", qiBonus: 0.30},
+    "Calm Storm Mind": {name: "Calm Storm Mind", maxXp: 1250, effect: 0.011, description: "Formation-job XP"},
 
-    "Starlight Marrow": {name: "Starlight Marrow", maxXp: 2000, effect: 0.015, description: "Max Age"},
-    "Astral Step": {name: "Astral Step", maxXp: 2800, effect: 0.009, description: "All XP"},
-    "Cloud Sovereignty": {name: "Cloud Sovereignty", maxXp: 3600, effect: 0.016, description: "Job income"},
-    "Immortal Spark": {name: "Immortal Spark", maxXp: 4600, effect: 0.01, description: "Qi generation", qiBonus: 0.38},
+    "Starlight Marrow": {name: "Starlight Marrow", maxXp: 1000, effect: 0.015, description: "Max Age"},
+    "Astral Step": {name: "Astral Step", maxXp: 1350, effect: 0.013, description: "All XP"},
+    "Cloud Sovereignty": {name: "Cloud Sovereignty", maxXp: 1750, effect: 0.016, description: "Job income"},
+    "Immortal Spark": {name: "Immortal Spark", maxXp: 2200, effect: 0.01, description: "Qi generation", qiBonus: 0.38},
 
-    "Empty Vessel": {name: "Empty Vessel", maxXp: 4000, effect: 0.01, description: "Skill XP"},
-    "Cycle Shattering": {name: "Cycle Shattering", maxXp: 5500, effect: 0.011, description: "All XP"},
-    "Boundless Mind": {name: "Boundless Mind", maxXp: 7200, effect: 0.02, description: "Job income"},
-    "True Nirvana": {name: "True Nirvana", maxXp: 9500, effect: 0.01, description: "Qi generation", qiBonus: 0.50},
+    "Empty Vessel": {name: "Empty Vessel", maxXp: 1800, effect: 0.013, description: "Skill XP"},
+    "Cycle Shattering": {name: "Cycle Shattering", maxXp: 2300, effect: 0.015, description: "All XP"},
+    "Boundless Mind": {name: "Boundless Mind", maxXp: 2900, effect: 0.02, description: "Job income"},
+    "True Nirvana": {name: "True Nirvana", maxXp: 3600, effect: 0.01, description: "Qi generation", qiBonus: 0.50},
 
-    // Regional Paths (stronger permanent passives, high stage XP cost, region-locked to train)
+    // Regional Paths (stronger permanent passives, balanced stage XP cost, region-locked to train)
     "Hearthstone Breathing": {
         name: "Hearthstone Breathing",
-        maxXp: 350,
+        maxXp: 220,
         effect: 0.012,
         description: "All XP",
-        regionalPassiveText: (_lvl, pct) => `All XP +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `All XP +${fmtPct(pct)}%`,
     },
     "Village Craft Mastery": {
         name: "Village Craft Mastery",
-        maxXp: 650,
+        maxXp: 380,
         effect: 0.03,
         description: "Job income",
-        regionalPassiveText: (_lvl, pct) => `Job income +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Job income +${fmtPct(pct)}%`,
     },
     "Verdant Vitality Sutra": {
         name: "Verdant Vitality Sutra",
-        maxXp: 1400,
+        maxXp: 650,
         effect: 0.025,
         description: "Vitality & Max Age",
-        regionalPassiveText: (_lvl, pct) => `Vitality +${format(pct)}% & Max Age +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Vitality +${fmtPct(pct)}% & Max Age +${fmtPct(pct)}%`,
     },
     "Ancient Bark Body": {
         name: "Ancient Bark Body",
-        maxXp: 2400,
+        maxXp: 1000,
         effect: 0.014,
         description: "Strength & Sect-job XP",
-        regionalPassiveText: (_lvl, pct) => `Strength +${format(pct)}% & Sect-job XP +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Strength +${fmtPct(pct)}% & Sect-job XP +${fmtPct(pct)}%`,
     },
     "River-Tide Commerce": {
         name: "River-Tide Commerce",
-        maxXp: 3800,
+        maxXp: 1500,
         effect: 0.02,
         description: "Job XP & Income",
-        regionalPassiveText: (_lvl, pct) => `Job XP +${format(pct)}% & Job income +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Job XP +${fmtPct(pct)}% & Job income +${fmtPct(pct)}%`,
     },
     "Confluence Vein Flow": {
         name: "Confluence Vein Flow",
-        maxXp: 5800,
+        maxXp: 2200,
         effect: 0.025,
         description: "Qi/day",
-        regionalPassiveText: (_lvl, pct) => `Qi/day +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Qi/day +${fmtPct(pct)}%`,
     },
     "Cloudsea Array Resonance": {
         name: "Cloudsea Array Resonance",
-        maxXp: 8500,
-        effect: 0.015,
+        maxXp: 3000,
+        effect: 0.03,
         description: "Time Array & Formation XP",
-        regionalPassiveText: (_lvl, pct) => `Time Array +${format(pct)}% & Formation-job XP +${format(pct)}% (10x array cap)`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Time Array +${fmtPct(pct)}% & Formation-job XP +${fmtPct(pct)}%`,
     },
     "Gale-Step Mirage": {
         name: "Gale-Step Mirage",
-        maxXp: 12000,
+        maxXp: 4000,
         effect: 0.016,
         description: "Path XP & Dodge",
-        regionalPassiveText: (lvl, pct) => `Path XP +${format(pct)}% & Dodge +${(Math.min(10, lvl * 0.2)).toFixed(1)}%`,
+        regionalPassiveText: (lvl, pct, fmtPct) => {
+            const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(lvl) : lvl
+            return `Path XP +${fmtPct(pct)}% & Dodge +${(0.3 * units).toFixed(1)}%`
+        },
     },
     "Imperial Sovereign Aura": {
         name: "Imperial Sovereign Aura",
-        maxXp: 18000,
+        maxXp: 5200,
         effect: 0.017,
         description: "All XP & Qi/day",
-        regionalPassiveText: (_lvl, pct) => `All XP +${format(pct)}% & Qi/day +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `All XP +${fmtPct(pct)}% & Qi/day +${fmtPct(pct)}%`,
     },
     "Upper-Realm Longevity": {
         name: "Upper-Realm Longevity",
-        maxXp: 26000,
+        maxXp: 6800,
         effect: 0.04,
         description: "Strength & Max Age",
-        regionalPassiveText: (_lvl, pct) => `Strength +${format(pct)}% & Max Age +${format(pct)}%`,
+        regionalPassiveText: (_lvl, pct, fmtPct) => `Strength +${fmtPct(pct)}% & Max Age +${fmtPct(pct)}%`,
     },
 }
 
@@ -1317,7 +1319,9 @@ function getItemStatObject(itemDefinition) {
 function getQiPerDay() {
     const meditation = gameData.taskData["Meditation"]?.level || 0
     const currentArtLevel = gameData.currentSkill?.level || 0
-    const pathBonus = gameData.currentSkill?.baseData.qiBonus || 0
+    const pathBonus = gameData.currentSkill?.baseData.qiBonus
+        ? Math.max(0, gameData.currentSkill.getEffect() - 1)
+        : 0
     const city = worldCityData.find(candidate => candidate.id === gameData.currentCity)
     const localRichness = isInSanctumMap()
         ? 1.5
@@ -1353,8 +1357,8 @@ function getMajorEventEffectSummary(event = getCurrentMajorEvent()) {
     return event?.summary || "No active event"
 }
 
-const MIN_UPKEEP_MULTIPLIER = 0.45 // max 55% combined upkeep reduction from skills
-const MAX_TIME_ARRAY_SPEED = 10
+const MIN_UPKEEP_MULTIPLIER = 0.15 // combined upkeep floor so skills keep reducing without hitting zero
+const MAX_TIME_ARRAY_SPEED = 20
 
 function getCombinedUpkeepMultiplier(includeEvents = true) {
     const bargaining = gameData?.taskData?.["Bargaining"]?.getEffect?.() ?? 1
@@ -1734,43 +1738,42 @@ function addMultipliers() {
 function setCustomEffects() {
     var bargaining = gameData.taskData["Bargaining"]
     bargaining.getEffect = function() {
-        var multiplier = 1 - getBaseLog(10, bargaining.level + 1) / 10
-        if (multiplier < 0.55) {multiplier = 0.55}
-        return multiplier
+        const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(bargaining.level) : bargaining.level
+        return 1 / (1 + 0.032 * units)
     }
 
     var intimidation = gameData.taskData["Intimidation"]
     intimidation.getEffect = function() {
-        var multiplier = 1 - getBaseLog(10, intimidation.level + 1) / 12
-        if (multiplier < 0.60) {multiplier = 0.60}
-        return multiplier
+        const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(intimidation.level) : intimidation.level
+        return 1 / (1 + 0.028 * units)
     }
 
     var heavenlyBarrier = gameData.taskData["Heavenly Barrier"]
     if (heavenlyBarrier) {
         heavenlyBarrier.getEffect = function() {
-            const multiplier = 0.60 + 0.40 / (1 + 0.008 * heavenlyBarrier.level)
-            return Math.max(0.60, multiplier)
+            const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(heavenlyBarrier.level) : heavenlyBarrier.level
+            return 1 / (1 + 0.024 * units)
         }
     }
 
     var timeWarping = gameData.taskData["Time warping"]
     timeWarping.getEffect = function() {
-        var multiplier = 1 + getBaseLog(9, timeWarping.level + 1) * 1.15
-        return Math.min(5.0, multiplier)
+        const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(timeWarping.level) : timeWarping.level
+        return 1 + 0.12 * units
     }
 
     var cloudseaResonance = gameData.taskData["Cloudsea Array Resonance"]
     if (cloudseaResonance) {
         cloudseaResonance.getEffect = function() {
-            return Math.min(2.2, 1 + getBaseLog(15, cloudseaResonance.level + 1) * 0.45)
+            const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(cloudseaResonance.level) : cloudseaResonance.level
+            return 1 + 0.03 * units
         }
     }
 
     var immortality = gameData.taskData["Immortality"]
     immortality.getEffect = function() {
-        var multiplier = 1 + getBaseLog(33, immortality.level + 1)
-        return multiplier
+        const units = typeof getDiminishingBonusUnits === "function" ? getDiminishingBonusUnits(immortality.level) : immortality.level
+        return 1 + 0.015 * units
     }
 }
 
@@ -1863,6 +1866,7 @@ function setTab(element, selectedTab) {
     }
     document.getElementById("inventoryButton").classList.remove("w3-blue-gray")
     if (activeButton) activeButton.classList.add("w3-blue-gray")
+
 }
 window.setTab = setTab
 
@@ -2408,7 +2412,10 @@ function getAttributes() {
     const barkStrength = gameData.taskData["Ancient Bark Body"]?.getEffect() || 1
     const upperStrength = gameData.taskData["Upper-Realm Longevity"]?.getEffect() || 1
     const verdantVitality = gameData.taskData["Verdant Vitality Sutra"]?.getEffect() || 1
-    const mirageDodge = Math.min(0.10, (gameData.taskData["Gale-Step Mirage"]?.level || 0) * 0.002)
+    const mirageUnits = typeof getDiminishingBonusUnits === "function"
+        ? getDiminishingBonusUnits(gameData.taskData["Gale-Step Mirage"]?.level || 0)
+        : (gameData.taskData["Gale-Step Mirage"]?.level || 0)
+    const mirageDodge = mirageUnits * 0.003
     const tStr = Number.isFinite(gameData.tricksterStrengthBonus) ? gameData.tricksterStrengthBonus : 0
     const tVit = Number.isFinite(gameData.tricksterVitalityBonus) ? gameData.tricksterVitalityBonus : 0
     const tDodge = Number.isFinite(gameData.tricksterDodgeBonus) ? gameData.tricksterDodgeBonus : 0
@@ -4705,29 +4712,30 @@ function updateItemRows() {
 }
 
 function getMobileTaskEffectLabel(task) {
+    const fmtPct = pct => {
+        if (pct >= 1000) return format(pct)
+        if ((task.level || 0) >= 150) return pct.toFixed(2)
+        return pct.toFixed(1)
+    }
+    const effect = task.getEffect()
+    const percent = Math.abs(effect - 1) * 100
     if (task.baseData.regionalPassiveText) {
-        const pct = Math.round((task.getEffect() - 1) * 100)
-        return task.baseData.regionalPassiveText(task.level, pct)
+        return task.baseData.regionalPassiveText(task.level, percent, fmtPct)
     }
-    const percent = Math.round(Math.abs(task.getEffect() - 1) * 100)
-    if (task.baseData.qiBonus) return `Qi +${format(Math.round(task.baseData.qiBonus * 100))}%`
-    if (task.name === "Strength") return `Strength +${format(task.level)} · Sect-job income +${format(task.level)}%`
+    if (task.baseData.qiBonus) return `Qi +${fmtPct(percent)}%`
+    if (task.name === "Strength") return `Strength +${format(task.level)} · Sect-job income +${fmtPct(percent)}%`
     if (task.name === "Time warping") {
-        const eff = task.getEffect()
-        return `Time Array ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+        return `Time Array ×${effect >= 1000 ? format(effect) : effect.toFixed(2)}`
     }
-    if (task.baseData.description === "Expenses" || ["Bargaining", "Intimidation", "Heavenly Barrier"].includes(task.name)) return `Upkeep −${format(percent)}%`
+    if (task.baseData.description === "Expenses" || ["Bargaining", "Intimidation", "Heavenly Barrier"].includes(task.name)) return `Upkeep −${fmtPct(percent)}%`
     if (["Immortality", "Super immortality", "Golden Elixir Craft", "Starlight Marrow"].includes(task.name)) {
-        const eff = task.getEffect()
-        return `Max Age ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+        return `Max Age ×${effect >= 1000 ? format(effect) : effect.toFixed(2)}`
     }
     if (["Evil control", "Blood meditation"].includes(task.name)) {
-        const eff = task.getEffect()
-        return `Demonic Qi ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+        return `Dem Qi ×${effect >= 1000 ? format(effect) : effect.toFixed(2)}`
     }
     if (task.name === "Demon's wealth") {
-        const pct = task.level * 0.2
-        return `Job income +${pct >= 1000 ? format(pct) : pct.toFixed(1)}%`
+        return `Job income +${fmtPct(percent)}%`
     }
     const labels = {
         "Concentration": "Skill XP",
@@ -4740,7 +4748,7 @@ function getMobileTaskEffectLabel(task) {
         "Demon training": "All XP",
         "Demon's wealth": "Job income",
     }
-    return `${labels[task.name] || task.baseData.description} +${format(percent)}%`
+    return `${labels[task.name] || task.baseData.description} +${fmtPct(percent)}%`
 }
 
 function getMobileItemEffectLabel(item) {
@@ -8049,14 +8057,14 @@ function populateFoundationDialog(partId) {
     const showWarning = partId === "dantian" && !isBreaksealUnlocked()
     const warningText = "Warning: Demonic Qi/day is postponed until Breakseal Rebirth is completed."
 
-    const fillList = el => {
+    const fillList = (el, mobile = false) => {
         if (!el) return
         el.replaceChildren()
         effectLines.forEach(({label, value}) => {
             const li = document.createElement("li")
             const labelSpan = document.createElement("span")
             labelSpan.className = "foundation-effect-label"
-            labelSpan.textContent = label
+            labelSpan.textContent = mobile ? label.replace("Demonic Qi", "Dem Qi") : label
             const valueSpan = document.createElement("span")
             valueSpan.className = "foundation-effect-value"
             valueSpan.textContent = value
@@ -8064,19 +8072,23 @@ function populateFoundationDialog(partId) {
             el.appendChild(li)
         })
     }
-    fillList(document.getElementById("foundationPartEffects"))
-    fillList(document.getElementById("foundationDetailsEffects"))
+    fillList(document.getElementById("foundationPartEffects"), false)
+    fillList(document.getElementById("foundationDetailsEffects"), true)
 
-    for (const id of ["foundationPartCost", "foundationDetailsCost"]) {
-        const el = document.getElementById(id)
-        if (el) el.textContent = costText
+    const partCostEl = document.getElementById("foundationPartCost")
+    if (partCostEl) partCostEl.textContent = costText
+    const detailsCostEl = document.getElementById("foundationDetailsCost")
+    if (detailsCostEl) detailsCostEl.textContent = costText.replace("Demonic Qi", "Dem Qi")
+
+    const partWarnEl = document.getElementById("foundationPartWarning")
+    if (partWarnEl) {
+        partWarnEl.textContent = warningText
+        partWarnEl.classList.toggle("hidden", !showWarning)
     }
-    for (const id of ["foundationPartWarning", "foundationDetailsWarning"]) {
-        const el = document.getElementById(id)
-        if (el) {
-            el.textContent = warningText
-            el.classList.toggle("hidden", !showWarning)
-        }
+    const detailsWarnEl = document.getElementById("foundationDetailsWarning")
+    if (detailsWarnEl) {
+        detailsWarnEl.textContent = warningText.replace("Demonic Qi", "Dem Qi")
+        detailsWarnEl.classList.toggle("hidden", !showWarning)
     }
 
     const upgradeBtn = document.getElementById("foundationUpgradeButton")

@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=57">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=59">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,8 +48,8 @@
             <div class="realm-card" aria-live="polite">
                 <div class="realm-card-top"><span id="realmName">Qi Gathering</span><span id="realmLandscapeProgress" class="realm-landscape-progress">1%</span><span class="realm-seal">REALM</span></div>
                 <div class="realm-progress"><span id="realmProgress"></span></div>
-                <div class="realm-stats realm-stage-stats"><span>Stage <b id="stageDisplay">1</b> / 12</span><span class="realm-qi-group"><span><b id="qiDisplay">0</b> Qi</span><span id="evilStatGroup" class="realm-demonic-stat hidden"><b id="evilDisplay">0.0</b> Demonic Qi</span></span></div>
-                <div class="realm-stats realm-rate-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b> <button class="qi-richness-info-button" type="button" aria-label="About Insight" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Insight', 'Insight is the combined sum of your Concentration and Meditation stages. It mainly tracks your mental cultivation depth (and contributes to critical strike chance in the Patriarch duel), rather than acting as a separate global XP or Qi multiplier on top of those two paths.', this)">!</button></span><span class="realm-qi-group"><span>Qi/day <b id="qiRateDisplay">0</b></span><span id="evilRateStatGroup" class="realm-demonic-stat hidden"><b id="evilRateDisplay">+0.01/d</b> Demonic Qi</span></span></div>
+                <div class="realm-stats realm-stage-stats"><span>Stage <b id="stageDisplay">1</b> / 12</span><span class="realm-qi-group"><span><b id="qiDisplay">0</b> Qi</span><span id="evilStatGroup" class="realm-demonic-stat hidden"><b id="evilDisplay">0.0</b> <span class="dq-label-full">Demonic Qi</span><span class="dq-label-short">Dem Qi</span></span></span></div>
+                <div class="realm-stats realm-rate-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b> <button class="qi-richness-info-button" type="button" aria-label="About Insight" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Insight', 'Insight is the combined sum of your Concentration and Meditation stages. It mainly tracks your mental cultivation depth (and contributes to critical strike chance in the Patriarch duel), rather than acting as a separate global XP or Qi multiplier on top of those two paths.', this)">!</button></span><span class="realm-qi-group"><span>Qi/day <b id="qiRateDisplay">0</b></span><span id="evilRateStatGroup" class="realm-demonic-stat hidden"><b id="evilRateDisplay">+0.01/d</b> <span class="dq-label-full">Demonic Qi</span><span class="dq-label-short">Dem Qi</span></span></span></div>
             </div>
         </header>
         <div id="mobileStatus" class="mobile-status" aria-label="Cultivator status">
@@ -623,7 +623,7 @@
                                 </svg>
                                 <div class="sanctum-plaque">
                                     <div class="sanctum-plaque-title">Ashen Sovereign Sanctum</div>
-                                    <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% Demonic Qi/day</div>
+                                    <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% <span class="dq-label-full">Demonic Qi</span><span class="dq-label-short">Dem Qi</span>/day</div>
                                 </div>
                                 <button id="sanctumBossNode" class="sanctum-boss-node" type="button" onclick="openBossDossier()">
                                     <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.png?v=2" alt="" referrerPolicy="no-referrer"></span>
@@ -1369,7 +1369,7 @@
             <div id="darkMerchantShop" class="dm-hud-bar hidden">
                 <div class="dm-hud-balances">
                     <span class="dm-balance-readout">Spirit Stones: <strong id="darkMerchantBalance">0</strong></span>
-                    <span class="dm-balance-readout dm-balance-dq">Demonic Qi: <strong id="darkMerchantDqBalance">0</strong></span>
+                    <span class="dm-balance-readout dm-balance-dq"><span class="dq-label-full">Demonic Qi</span><span class="dq-label-short">Dem Qi</span>: <strong id="darkMerchantDqBalance">0</strong></span>
                 </div>
                 <div class="dm-decline-meter" title="Leaving empty-handed angers the Dark Merchant">
                     <span class="dm-decline-label">Declines <strong id="darkMerchantDeclineText">0 / 7</strong></span>
@@ -1621,12 +1621,12 @@
     </dialog>
 
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
-    <script type="text/javascript" src="js/classes.js?v=7"></script>
+    <script type="text/javascript" src="js/classes.js?v=8"></script>
     <script type="text/javascript" src="js/items.js?v=10"></script>
     <script type="text/javascript" src="js/item_icons.js?v=3"></script>
     <script type="text/javascript" src="js/audio.js?v=10"></script>
-    <script type="text/javascript" src="js/encounters.js?v=18"></script>
-    <script type="text/javascript" src="js/main.js?v=64"></script>
+    <script type="text/javascript" src="js/encounters.js?v=19"></script>
+    <script type="text/javascript" src="js/main.js?v=69"></script>
 </body>
 
 </html>
