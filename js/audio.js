@@ -816,6 +816,9 @@
     let reverbNode = null
     let masterFilter = null
     let noiseBuffer = null
+    let whiteNoiseBuffer = null
+    let sfxGain = null
+    let sfxReverbNode = null
     let ambienceNode = null
     let currentAmbienceType = null
 
@@ -962,6 +965,31 @@
         return buffer
     }
 
+    // Crisp full-spectrum white/pink noise buffer for tactile paper/parchment/blade SFX
+    function createWhiteNoiseBuffer(ctx) {
+        const sampleRate = ctx.sampleRate
+        const duration = 3
+        const length = sampleRate * duration
+        const fadeLen = Math.floor(sampleRate * 0.25)
+        const raw = new Float32Array(length + fadeLen)
+        let pink = 0
+        for (let i = 0; i < raw.length; i++) {
+            const white = Math.random() * 2 - 1
+            pink = 0.72 * pink + white * 0.28
+            raw[i] = white * 0.78 + pink * 0.22
+        }
+        const buffer = ctx.createBuffer(1, length, sampleRate)
+        const data = buffer.getChannelData(0)
+        for (let i = 0; i < length; i++) {
+            data[i] = raw[i]
+        }
+        for (let i = 0; i < fadeLen; i++) {
+            const t = i / fadeLen
+            data[i] = raw[length + i] * Math.cos(t * Math.PI * 0.5) + raw[i] * Math.sin(t * Math.PI * 0.5)
+        }
+        return buffer
+    }
+
     // Lightweight warm hall reverb impulse (2.2s, soft gentle tail, easy on mobile CPU)
     function createReverbImpulse(ctx, durationSec = 2.2, decay = 2.8) {
         const sampleRate = ctx.sampleRate
@@ -1013,6 +1041,7 @@
         reverbNode = audioCtx.createConvolver()
         reverbNode.buffer = createReverbImpulse(audioCtx, 2.2, 2.8)
         noiseBuffer = createNoiseBuffer(audioCtx)
+        whiteNoiseBuffer = createWhiteNoiseBuffer(audioCtx)
 
         dryGain.connect(masterFilter)
         wetGain.connect(reverbNode)
@@ -1021,6 +1050,26 @@
         limiter.connect(safetyCeiling)
         safetyCeiling.connect(masterGain)
         masterGain.connect(audioCtx.destination)
+
+        // Dedicated full-bandwidth SFX bus (bypasses ambient music lowpass & mute toggle)
+        sfxGain = audioCtx.createGain()
+        sfxGain.gain.value = musicVolume > 0.005 ? musicVolume : 0
+
+        const sfxLimiter = audioCtx.createDynamicsCompressor()
+        sfxLimiter.threshold.value = -8
+        sfxLimiter.knee.value = 10
+        sfxLimiter.ratio.value = 8
+        sfxLimiter.attack.value = 0.002
+        sfxLimiter.release.value = 0.12
+
+        sfxReverbNode = audioCtx.createConvolver()
+        sfxReverbNode.buffer = reverbNode.buffer
+
+        sfxReverbNode.connect(sfxLimiter)
+        sfxLimiter.connect(sfxGain)
+        sfxGain.connect(audioCtx.destination)
+        // Store sfxLimiter reference on sfxGain for direct dry routing into compressor
+        sfxGain._limiter = sfxLimiter
         return true
     }
 
@@ -1043,6 +1092,27 @@
                 target.connect(send)
                 send.connect(wetGain)
             }
+        }
+    }
+
+    function connectSfxVoice(node, panValue = 0, wetScale = 0.35) {
+        if (!sfxGain || !sfxGain._limiter) {
+            connectVoice(node, panValue, wetScale)
+            return
+        }
+        let target = node
+        if (typeof audioCtx.createStereoPanner === "function") {
+            const panner = audioCtx.createStereoPanner()
+            panner.pan.value = Math.max(-0.8, Math.min(0.8, panValue))
+            node.connect(panner)
+            target = panner
+        }
+        target.connect(sfxGain._limiter)
+        if (wetScale > 0 && sfxReverbNode) {
+            const send = audioCtx.createGain()
+            send.gain.value = wetScale * 0.28
+            target.connect(send)
+            send.connect(sfxReverbNode)
         }
     }
 
@@ -1941,8 +2011,12 @@
         musicVolume = clamp01(pct / 100)
         saveMusicSettings()
         updateMusicUI()
-        if (musicEnabled && isStarted && audioCtx && masterGain) {
-            applyMasterGain(musicVolume * 1.0, 0.12)
+        if (audioCtx) {
+            const now = audioCtx.currentTime
+            if (sfxGain) sfxGain.gain.setTargetAtTime(musicVolume > 0.005 ? musicVolume : 0, now, 0.04)
+            if (musicEnabled && isStarted && masterGain) {
+                applyMasterGain(musicVolume * 1.0, 0.12)
+            }
         }
     }
 
@@ -1960,15 +2034,16 @@
         g.gain.linearRampToValueAtTime(gainPeak, time + Math.min(0.022, dur * 0.25))
         g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
         osc.connect(g)
-        connectVoice(g, pan, wetScale)
+        connectSfxVoice(g, pan, wetScale)
         osc.start(time)
         osc.stop(time + dur + 0.06)
     }
 
-    function sfxNoiseBurst(time, filterType, freqStart, freqEnd, Q, dur, gainPeak, pan = 0, wetScale = 0.45) {
-        if (!audioCtx || !noiseBuffer) return
+    function sfxNoiseBurst(time, filterType, freqStart, freqEnd, Q, dur, gainPeak, pan = 0, wetScale = 0.45, useWhiteNoise = false) {
+        const chosenBuffer = useWhiteNoise && whiteNoiseBuffer ? whiteNoiseBuffer : noiseBuffer
+        if (!audioCtx || !chosenBuffer) return
         const src = audioCtx.createBufferSource()
-        src.buffer = noiseBuffer
+        src.buffer = chosenBuffer
         src.loop = true
         const bp = audioCtx.createBiquadFilter()
         bp.type = filterType
@@ -1982,14 +2057,16 @@
         g.gain.linearRampToValueAtTime(gainPeak, time + Math.min(0.03, dur * 0.25))
         g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
         src.connect(bp); bp.connect(g)
-        connectVoice(g, pan, wetScale)
+        connectSfxVoice(g, pan, wetScale)
         src.start(time)
         src.stop(time + dur + 0.06)
     }
 
     function dispatchEncounterSfx(type, opts = {}) {
-        if (!audioCtx || document.hidden || !musicEnabled || musicVolume <= 0.005) return
-        const t = audioCtx.currentTime + 0.014
+        const isScrollUiSfx = type === "scroll-open" || type === "scroll-close"
+        if (!audioCtx || document.hidden || musicVolume <= 0.005) return
+        if (!isScrollUiSfx && !musicEnabled) return
+        const t = audioCtx.currentTime + 0.012
 
         switch (type) {
             // ---- Dark Merchant SFX ----
@@ -2139,13 +2216,36 @@
                 sfxTone(t, 108, 38, 0.40, 0.23, "sine", 0, 0.4)
                 sfxTone(t + 0.08, NOTE.A2, NOTE.D2, 0.95, 0.13, "triangle", 0, 0.7)
                 break
+
+            // ---- Chronicle Scroll Open / Close SFX ----
+            case "scroll-open":
+                // Crisp wooden roller unlatch + full-spectrum parchment unfurl + gentle jade chime
+                sfxTone(t, 285, 132, 0.08, 0.36, "triangle", -0.08, 0.25)
+                sfxTone(t, 640, 340, 0.055, 0.22, "sine", 0.06, 0.3)
+                sfxNoiseBurst(t + 0.02, "bandpass", 750, 2400, 1.1, 0.42, 0.42, -0.14, 0.35, true)
+                sfxNoiseBurst(t + 0.09, "bandpass", 2600, 1350, 1.3, 0.28, 0.26, 0.14, 0.3, true)
+                sfxTone(t + 0.22, NOTE.D5, NOTE.D5, 0.46, 0.18, "sine", 0.1, 0.65)
+                sfxTone(t + 0.31, NOTE.A5, NOTE.A5, 0.44, 0.14, "sine", 0.18, 0.7)
+                break
+            case "scroll-close":
+                // Crisp inward parchment roll-up + solid wooden roller clasp thud
+                sfxNoiseBurst(t, "bandpass", 2300, 620, 1.15, 0.26, 0.42, 0.12, 0.28, true)
+                sfxNoiseBurst(t + 0.04, "bandpass", 1600, 480, 1.4, 0.17, 0.24, -0.1, 0.25, true)
+                sfxTone(t + 0.14, 230, 88, 0.11, 0.42, "triangle", 0, 0.25)
+                sfxTone(t + 0.145, 520, 240, 0.075, 0.24, "sine", 0, 0.3)
+                break
         }
     }
 
     function playEncounterSfx(type, opts = {}) {
-        if (!musicEnabled || document.hidden || musicVolume <= 0.005) return
+        const isScrollUiSfx = type === "scroll-open" || type === "scroll-close"
+        if (document.hidden || musicVolume <= 0.005) return
+        if (!isScrollUiSfx && !musicEnabled) return
         if (!ensureAudioGraph()) return
-        if (masterGain && masterGain.gain.value < musicVolume * 0.5) {
+        if (sfxGain) {
+            sfxGain.gain.setTargetAtTime(musicVolume > 0.005 ? musicVolume : 0, audioCtx.currentTime, 0.02)
+        }
+        if (musicEnabled && masterGain && masterGain.gain.value < musicVolume * 0.5) {
             applyMasterGain(musicVolume * 1.0, 0.15)
         }
         if (audioCtx.state === "suspended") {

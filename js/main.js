@@ -6194,10 +6194,10 @@ function normalizeGameSave(data) {
                 stats: {
                     strength: Number.isFinite(stats.strength) ? stats.strength : 0,
                     vitality: Number.isFinite(stats.vitality) ? stats.vitality : 0,
-                    dodge: Number.isFinite(stats.dodge) ? stats.dodge : 0,
+                    dodge: definition.dodge || 0,
                     maxAge: Number.isFinite(stats.maxAge) ? stats.maxAge : 0,
                     xpMultiplier: definition.xpMultiplier || 0,
-                    epiphany: Number.isFinite(stats.epiphany) ? stats.epiphany : 0,
+                    epiphany: definition.epiphany || 0,
                     flatQiPerSec: Number.isFinite(stats.flatQiPerSec) ? stats.flatQiPerSec : 0,
                     flatQiPerSecPerAge: Number.isFinite(stats.flatQiPerSecPerAge) ? stats.flatQiPerSecPerAge : 0,
                 },
@@ -6684,6 +6684,7 @@ function openChronicleScroll() {
     const content = overlay.querySelector(".chronicle-scroll-content")
     if (content) content.scrollTop = 0
     renderChronicleScrollStats()
+    if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("scroll-open")
 
     // Double RAF ensures the closed transform is painted first so the unroll animates smoothly left -> right.
     window.requestAnimationFrame(() => {
@@ -6752,8 +6753,9 @@ function configureInitialChronicleScroll() {
 
 function closeChronicleScroll() {
     const overlay = document.getElementById("chronicleScrollOverlay")
-    if (!overlay) return
+    if (!overlay || !chronicleScrollOpen || chronicleCloseTimer) return
     clearChronicleTimers()
+    if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("scroll-close")
     const closingIntro = chronicleScrollMode === "intro"
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     overlay.classList.remove("is-content-visible")
