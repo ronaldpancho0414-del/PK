@@ -1570,6 +1570,10 @@
 
         const img = document.getElementById("seniorChallengeImg")
         if (img) img.src = SR_SPRITES.challenge
+        Object.values(SR_SPRITES).forEach(src => {
+            const preload = new Image()
+            preload.src = src
+        })
 
         renderSeniorView()
         if (!dialog.open) dialog.showModal()
@@ -1797,12 +1801,13 @@
                 art.poseSrc || PLAYER_STRIKE_SRC,
                 PLAYER_READY_SRC
             )
+            const enemyDefeated = s.enemyHp <= 0
             triggerSeniorBattleAnim(
                 "srEnemySprite",
                 "anim-hit-shake",
-                SR_SPRITES.hurt,
-                s.enemyHp > 0 ? SR_SPRITES.challenge : SR_SPRITES.defeat,
-                "battle-sprite-img sr-duel-sprite sr-hurt-tint"
+                enemyDefeated ? SR_SPRITES.dying : SR_SPRITES.hurt,
+                enemyDefeated ? SR_SPRITES.dying : SR_SPRITES.challenge,
+                enemyDefeated ? "battle-sprite-img sr-duel-sprite" : "battle-sprite-img sr-duel-sprite sr-hurt-tint"
             )
             triggerSeniorBattleVfx("srEnemyVfxOverlay", "srEnemyVfxFx", art)
             showSeniorPopup(

@@ -6839,7 +6839,8 @@ function getDefaultUiZoom() {
     if (isMobileViewport()) return UI_ZOOM_DEFAULT_MOBILE
     const w = window.innerWidth
     const h = window.innerHeight
-    if (w >= 1920 && h >= 1200) return 1.1
+    if (w >= 1920 && h >= 1200) return 1.2
+    if (w >= 1920 && h >= 1080) return 1.1
     return 1.0
 }
 
