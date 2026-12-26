@@ -5263,8 +5263,8 @@ body.foundation-dragging .chakra-pulse-ring {
         grid-area: auto;
         align-content: center;
         gap: 0;
-        margin: 0 0 4px;
-        padding: 0 4px 5px;
+        margin: 0 0 3px;
+        padding: 0 3px 3px;
         border-bottom: 1px solid rgb(143 200 154 / 24%);
         font-family: system-ui, sans-serif;
         font-weight: 700;
@@ -5284,22 +5284,22 @@ body.foundation-dragging .chakra-pulse-ring {
         display: flex;
         min-width: 0;
         align-items: stretch;
-        gap: 8px;
-        margin: 0 0 10px;
+        gap: 6px;
+        margin: 0 0 4px;
     }
 
     .mobile-control-buttons {
         width: 100%;
         flex: 1;
-        gap: 6px;
+        gap: 5px;
     }
 
     .mobile-control-buttons .w3-button {
         width: calc(33.333% - 4px);
-        min-height: 32px;
+        min-height: 27px;
         flex: 1 1 0;
         min-width: 0;
-        padding: 3px 6px;
+        padding: 2px 5px;
     }
 
     .mobile-focus,
@@ -5307,23 +5307,19 @@ body.foundation-dragging .chakra-pulse-ring {
         display: none;
     }
 
-    .mobile-actions {
-        margin-bottom: 5px;
-    }
-
     .sidebar-panel > .realm-card {
         display: grid;
         min-width: 0;
-        gap: 4px;
-        margin: 0 0 4px;
-        padding: 8px;
+        gap: 2px;
+        margin: 0 0 3px;
+        padding: 5px 7px;
         border-color: rgb(158 213 165 / 34%);
         border-radius: 9px;
         background: rgb(8 17 13 / 34%);
     }
 
     .realm-card-top {
-        font-size: 14px;
+        font-size: 13px;
     }
 
     .sidebar-panel .realm-progress {
@@ -5341,7 +5337,7 @@ body.foundation-dragging .chakra-pulse-ring {
     .sidebar-panel .realm-stats {
         flex-wrap: wrap;
         justify-content: flex-start;
-        gap: 5px 12px;
+        gap: 3px 10px;
         font-size: 10px;
     }
 
@@ -5350,12 +5346,12 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .sidebar-panel .realm-stats b {
-        font-size: 11px;
+        font-size: 10.5px;
     }
 
     .realm-insight-note {
         display: block;
-        margin-top: 2px;
+        margin-top: 1px;
         color: var(--muted);
         font: 9px/1.2 system-ui, sans-serif;
     }
@@ -5371,16 +5367,16 @@ body.foundation-dragging .chakra-pulse-ring {
         min-height: 0;
         grid-column: 1;
         grid-row: 1;
-        grid-template-columns: minmax(208px, 30vw) minmax(0, 1fr);
+        grid-template-columns: minmax(185px, 28vw) minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
         grid-template-areas: "sidebar tabs" "sidebar content";
-        gap: 8px;
+        gap: 7px;
     }
 
     .sidebar-panel {
         display: block;
         min-width: 0;
-        padding: 9px;
+        padding: 6px 8px;
         border-left: 2px solid var(--gold);
         border-top-left-radius: 3px;
         border-bottom-left-radius: 3px;
@@ -5394,7 +5390,35 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .sidebar-panel .muted,
     .sidebar-panel .economy-list {
-        font: 700 11px/1.35 system-ui, sans-serif;
+        font: 700 10.5px/1.25 system-ui, sans-serif;
+    }
+
+    .sidebar-panel .economy-list {
+        gap: 2px;
+        margin: 3px 0 4px;
+    }
+
+    .sidebar-panel #quickTaskDisplay {
+        margin: 4px 0;
+        gap: 3px;
+    }
+
+    .sidebar-panel .attribute-summary {
+        gap: 3px 5px;
+        margin: 3px 0;
+    }
+
+    .sidebar-panel .attribute-summary .attr-item {
+        padding: 2px 5px;
+    }
+
+    .sidebar-panel .sidebar-multiplier-row,
+    .sidebar-panel .sidebar-qi-richness,
+    .sidebar-panel .sidebar-epiphany,
+    .sidebar-panel .sidebar-event-readout {
+        margin: 2.5px 0;
+        font-size: 10.5px;
+        line-height: 1.25;
     }
 
     .sidebar-panel .age-card,
@@ -5404,7 +5428,8 @@ body.foundation-dragging .chakra-pulse-ring {
 
     .treasury-title {
         margin-top: 0;
-        font-size: 13px;
+        padding-top: 3px;
+        font-size: 12px;
         text-align: center;
     }
 
@@ -5648,23 +5673,68 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     #settings > ul {
-        gap: 6px;
-        padding-bottom: 4px;
+        gap: 5px;
+        padding-bottom: 2px;
     }
 
     #settings > ul > li {
-        padding: 7px;
+        padding: 6px 8px;
     }
 
     #settings h2 {
-        margin-bottom: 3px;
-        font-size: 14px;
+        margin-bottom: 4px;
+        font-size: 13px;
     }
 
     #settings p {
-        margin: 3px 0;
+        margin: 2px 0;
         font-size: 10px;
-        line-height: 1.35;
+        line-height: 1.3;
+    }
+
+    #settings .w3-button {
+        min-height: 27px;
+        padding: 3px 8px;
+        font-size: 10.5px;
+    }
+
+    #settings .settings-actions,
+    #settings .settings-display-controls,
+    #settings .settings-sound-controls {
+        gap: 5px;
+    }
+
+    #settings .settings-zoom-control {
+        padding: 2px 6px;
+        gap: 4px;
+    }
+
+    #settings .zoom-step-btn,
+    #settings .zoom-reset-btn {
+        min-height: 22px;
+        min-width: 24px;
+        padding: 2px 6px;
+        font-size: 10.5px;
+    }
+
+    #settings .settings-music-control {
+        padding: 2px 7px;
+        gap: 6px;
+    }
+
+    #settings .settings-music-slider {
+        width: 72px;
+    }
+
+    #settings .settings-track-select {
+        min-height: 24px;
+        padding: 2px 6px;
+        font-size: 11px;
+    }
+
+    #settings .settings-now-playing {
+        margin-top: 1px;
+        font-size: 10.5px;
     }
 
     #chronicle.tab-active {
@@ -13190,7 +13260,7 @@ dialog.boss-battle-dialog {
     justify-content: flex-end;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 820px) and (orientation: portrait), (max-width: 600px) {
     .sect-detail-overlay {
         inset: 8px;
     }
@@ -13245,34 +13315,67 @@ dialog.boss-battle-dialog {
     }
 }
 
-body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) {
-    inset: 8px;
-}
-
-body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-detail-left {
-    gap: 7px;
-    padding: 10px 12px;
-}
-
-body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-banner-frame {
-    max-height: 110px;
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .sect-detail-overlay {
+        inset: 8px;
+    }
+    .sect-detail-shell {
+        grid-template-columns: minmax(195px, 236px) minmax(0, 1fr);
+        overflow: hidden;
+    }
+    .sect-detail-left {
+        gap: 6px;
+        padding: 9px 10px;
+    }
+    .sect-banner-frame {
+        max-width: 100%;
+        max-height: 108px;
+        aspect-ratio: 16 / 9;
+        margin: 0;
+    }
+    .sect-left-header h3 {
+        font-size: 16px;
+    }
+    .sect-meta-grid {
+        gap: 5px;
+    }
+    .sect-meta-cell {
+        padding: 4px 6px;
+    }
+    .sect-dropdown {
+        right: 106px;
+    }
+    .sect-node-thumb {
+        width: 38px;
+        height: 26px;
+    }
+    .sect-node-label {
+        font-size: 9.5px;
+    }
+    .sect-node-badge {
+        display: none;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-meta-grid {
+        display: none;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-left-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: auto;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-join-btn,
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-travel-btn {
+        padding: 7px 8px !important;
+        font-size: 11.5px !important;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-mobile-history-meta {
+        display: block;
+    }
 }
 
 body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-meta-grid {
     display: none;
-}
-
-body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-left-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: auto;
-}
-
-body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-join-btn,
-body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-travel-btn {
-    padding: 8px 6px !important;
-    font-size: 11.5px !important;
 }
 
 body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-mobile-history-meta {
