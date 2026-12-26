@@ -3762,7 +3762,9 @@ function renderMiscActiveQuests() {
     active.forEach(q => {
         const currentVal = q.type === "deliver_material"
             ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0)
-            : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0))
+            : (q.type === "deliver_item"
+                ? (gameData.inventory || []).filter(item => item.name === q.itemName && !item.equipped).length
+                : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0)))
         const target = Math.max(1, q.target || 1)
         const ready = currentVal >= target
         const tierSlug = tierClasses[Math.max(0, Math.min(tierClasses.length - 1, q.rankTier || 0))]

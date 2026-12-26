@@ -506,31 +506,34 @@
     }
 
     const UNIQUE_QUEST_TEMPLATES = [
-        { key: "hunt_border", type: "hunt", title: "Border Beast Clearing", desc: n => `Win ${n} hunts to clear beasts near the border.`, scale: r => 2 + r },
-        { key: "hunt_pack", type: "hunt", title: "Wild Pack Culling", desc: n => `Defeat ${n} spirit beasts on the World map.`, scale: r => 3 + r },
-        { key: "hunt_night", type: "hunt", title: "Nightfall Patrol Hunt", desc: n => `Claim victory in ${n} hunts after setting out.`, scale: r => 4 + r },
-        { key: "hunt_scout", type: "hunt", title: "Mountain Trail Sweep", desc: n => `Secure the trails by winning ${n} hunts.`, scale: r => 2 + Math.ceil(r * 1.4) },
-        { key: "hunt_trial", type: "hunt", title: "Disciple Trial Hunt", desc: n => `Prove your strength across ${n} hunt victories.`, scale: r => 5 + r },
-        { key: "hunt_target_a", type: "hunt", targeted: true, title: "Bounty Hunt Contract", desc: (n, b) => `Defeat ${n} ${b.name} on the World map.`, scale: r => 2 + Math.floor(r / 2) },
-        { key: "hunt_target_b", type: "hunt", targeted: true, title: "Regional Threat Subjugation", desc: (n, b) => `Cull ${n} ${b.name} threatening nearby roads.`, scale: r => 2 + Math.floor((r + 1) / 2) },
-        { key: "mat_order", type: "deliver_material", title: "Apothecary Supply Order", desc: (n, m) => `Deliver ${n}x ${m.name} from ${m.enemy}.`, scale: r => 1 + Math.floor(r / 2) },
-        { key: "mat_alchemy", type: "deliver_material", title: "Furnace Reagent Request", desc: (n, m) => `Bring ${n}x ${m.name} (${m.enemy}) to the hall.`, scale: r => 1 + Math.floor((r + 1) / 2) },
-        { key: "mat_armory", type: "deliver_material", title: "Armory Stocking Commission", desc: (n, m) => `Hand in ${n}x ${m.name} gathered from ${m.enemy}.`, scale: r => 2 + Math.floor(r / 2) },
-        { key: "mat_talisman", type: "deliver_material", title: "Talisman Ink Gathering", desc: (n, m) => `Collect and deliver ${n}x ${m.name} (${m.enemy}).`, scale: r => 1 + Math.floor(r / 2) },
-        { key: "mat_archive", type: "deliver_material", title: "Rare Specimen Archive", desc: (n, m) => `Present ${n}x ${m.name} dropped by ${m.enemy}.`, scale: r => 1 + Math.floor(r / 3) },
-        { key: "mat_shrine", type: "deliver_material", title: "Outer Shrine Offering", desc: (n, m) => `Offer ${n}x ${m.name} (${m.enemy}) at the gate.`, scale: r => 2 + Math.floor(r / 3) },
-        { key: "ss_tribute", type: "deliver_ss", title: "Lantern Fund Tribute", desc: n => `Contribute ${n} SS toward sect lantern upkeep.`, scale: r => 350 + r * 1400 },
-        { key: "ss_repair", type: "deliver_ss", title: "Courtyard Stone Repair", desc: n => `Donate ${n} SS to mend the hall stairs.`, scale: r => 600 + r * 1800 },
-        { key: "ss_incense", type: "deliver_ss", title: "Ancestral Incense Stipend", desc: n => `Provide ${n} SS for ceremonial incense.`, scale: r => 900 + r * 2200 },
-        { key: "ss_library", type: "deliver_ss", title: "Scripture Preservation Fund", desc: n => `Support the library with ${n} SS.`, scale: r => 500 + r * 1600 },
-        { key: "days_vigil", type: "days", title: "Quiet Pavilion Vigil", desc: n => `Cultivate steadily for ${n} in-game days.`, scale: r => 50 + r * 40 },
-        { key: "days_guard", type: "days", title: "Gatehouse Watch Duty", desc: n => `Serve watch while cultivating for ${n} days.`, scale: r => 75 + r * 55 },
-        { key: "days_study", type: "days", title: "Meridian Reflection", desc: n => `Remain in steady cultivation for ${n} days.`, scale: r => 95 + r * 65 },
+        { key: "hunt_border", type: "hunt", title: "Border Beast Clearing", desc: n => `Win ${n} hunts to clear beasts near the border.`, scale: r => Math.round(5 * Math.pow(2.8, r)) },
+        { key: "hunt_pack", type: "hunt", title: "Wild Pack Culling", desc: n => `Defeat ${n} spirit beasts on the World map.`, scale: r => Math.round(6 * Math.pow(2.8, r)) },
+        { key: "hunt_night", type: "hunt", title: "Nightfall Patrol Hunt", desc: n => `Claim victory in ${n} hunts after setting out.`, scale: r => Math.round(8 * Math.pow(2.8, r)) },
+        { key: "hunt_scout", type: "hunt", title: "Mountain Trail Sweep", desc: n => `Secure the trails by winning ${n} hunts.`, scale: r => Math.round(7 * Math.pow(2.8, r)) },
+        { key: "hunt_trial", type: "hunt", title: "Disciple Trial Hunt", desc: n => `Prove your strength across ${n} hunt victories.`, scale: r => Math.round(10 * Math.pow(2.8, r)) },
+        { key: "hunt_target_a", type: "hunt", targeted: true, title: "Bounty Hunt Contract", desc: (n, b) => `Defeat ${n} ${b.name} on the World map.`, scale: r => Math.round(4 * Math.pow(2.7, r)) },
+        { key: "hunt_target_b", type: "hunt", targeted: true, title: "Regional Threat Subjugation", desc: (n, b) => `Cull ${n} ${b.name} threatening nearby roads.`, scale: r => Math.round(5 * Math.pow(2.7, r)) },
+        { key: "mat_order", type: "deliver_material", title: "Apothecary Supply Order", desc: (n, m) => `Deliver ${n}x ${m.name} from ${m.enemy}.`, scale: r => Math.round(2 * Math.pow(2.6, r)) },
+        { key: "mat_alchemy", type: "deliver_material", title: "Furnace Reagent Request", desc: (n, m) => `Bring ${n}x ${m.name} (${m.enemy}) to the hall.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
+        { key: "mat_armory", type: "deliver_material", title: "Armory Stocking Commission", desc: (n, m) => `Hand in ${n}x ${m.name} gathered from ${m.enemy}.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
+        { key: "mat_talisman", type: "deliver_material", title: "Talisman Ink Gathering", desc: (n, m) => `Collect and deliver ${n}x ${m.name} (${m.enemy}).`, scale: r => Math.round(2 * Math.pow(2.6, r)) },
+        { key: "mat_archive", type: "deliver_material", title: "Rare Specimen Archive", desc: (n, m) => `Present ${n}x ${m.name} dropped by ${m.enemy}.`, scale: r => Math.round(2 * Math.pow(2.5, r)) },
+        { key: "mat_shrine", type: "deliver_material", title: "Outer Shrine Offering", desc: (n, m) => `Offer ${n}x ${m.name} (${m.enemy}) at the gate.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
+        { key: "ss_tribute", type: "deliver_ss", title: "Lantern Fund Tribute", desc: n => `Contribute ${n} SS toward sect lantern upkeep.`, scale: r => Math.round(500 * Math.pow(4.2, r)) },
+        { key: "ss_repair", type: "deliver_ss", title: "Courtyard Stone Repair", desc: n => `Donate ${n} SS to mend the hall stairs.`, scale: r => Math.round(800 * Math.pow(4.2, r)) },
+        { key: "ss_incense", type: "deliver_ss", title: "Ancestral Incense Stipend", desc: n => `Provide ${n} SS for ceremonial incense.`, scale: r => Math.round(1200 * Math.pow(4.2, r)) },
+        { key: "ss_library", type: "deliver_ss", title: "Scripture Preservation Fund", desc: n => `Support the library with ${n} SS.`, scale: r => Math.round(1000 * Math.pow(4.2, r)) },
+        { key: "days_vigil", type: "days", title: "Quiet Pavilion Vigil", desc: n => `Cultivate steadily for ${n} in-game days.`, scale: r => Math.round(30 * Math.pow(3.2, r)) },
+        { key: "days_guard", type: "days", title: "Gatehouse Watch Duty", desc: n => `Serve watch while cultivating for ${n} days.`, scale: r => Math.round(45 * Math.pow(3.2, r)) },
+        { key: "days_study", type: "days", title: "Meridian Reflection", desc: n => `Remain in steady cultivation for ${n} days.`, scale: r => Math.round(60 * Math.pow(3.2, r)) },
+        { key: "item_order", type: "deliver_item", title: "Armament Delivery Order", desc: (n, it) => `Deliver ${n}x ${it.name} (${it.tier}).`, scale: r => Math.round(1 + Math.floor(r / 2)) },
+        { key: "item_relic", type: "deliver_item", title: "Artifact Sourcing Commission", desc: (n, it) => `Provide ${n}x ${it.name} (${it.tier}) for the archive.`, scale: r => Math.round(1 + Math.floor(r / 3)) },
     ];
 
     function generateQuestBoard(sourceId, sourceName, isSect = true) {
         const win = getCurrentQuestWindow();
         const mats = Array.isArray(window.MATERIAL_DATA) ? window.MATERIAL_DATA : [];
+        const itemsPool = typeof huntItemData !== "undefined" && Array.isArray(huntItemData) ? huntItemData : [];
         const realmIdx = gameData.realmIndex || 0;
         const beasts = typeof enemyData !== "undefined" && Array.isArray(enemyData)
             ? enemyData.filter(b => b.realm <= Math.max(0, realmIdx + 1))
@@ -542,9 +545,15 @@
         });
         const matPool = eligibleMats.length >= 6 ? eligibleMats : mats;
         const usedMatIds = new Set();
+        const usedItemNames = new Set();
         const usedBeastNames = new Set();
         const usedTitles = new Set();
         const slots = new Array(QUESTS_PER_BOARD).fill(null);
+
+        const merit = isSect ? getMeritForSect(sourceId) : 0;
+        const playerRank = getSectRankForMerit(merit);
+        const rankTier = playerRank.tier;
+        const rankObj = playerRank;
 
         const activeForSource = gameData.activeQuests.filter(q => q.sourceId === sourceId);
         activeForSource.forEach(aq => {
@@ -552,26 +561,20 @@
             if (Number.isInteger(aq.slotIndex) && aq.slotIndex >= 0 && aq.slotIndex < QUESTS_PER_BOARD && !slots[aq.slotIndex]) {
                 targetSlot = aq.slotIndex;
             } else {
-                targetSlot = slots.findIndex((existing, idx) => {
-                    if (existing) return false;
-                    const slotRank = idx < 2 ? 0 : (idx < 4 ? 1 : (idx < 6 ? 2 : (idx < 7 ? 3 : (idx < 8 ? 4 : 5))));
-                    return slotRank === (aq.rankTier || 0);
-                });
-                if (targetSlot === -1) {
-                    targetSlot = slots.findIndex(existing => !existing);
-                }
+                targetSlot = slots.findIndex(existing => !existing);
             }
             if (targetSlot !== -1) {
-                slots[targetSlot] = { ...aq, slotIndex: targetSlot };
+                slots[targetSlot] = { ...aq, slotIndex: targetSlot, rankTier };
                 if (aq.title) usedTitles.add(aq.title);
                 if (aq.materialId) usedMatIds.add(aq.materialId);
+                if (aq.itemName) usedItemNames.add(aq.itemName);
                 if (aq.targetEnemy) usedBeastNames.add(aq.targetEnemy);
             }
         });
 
         // Deterministic Fisher-Yates shuffle so untaken quests on a board are unique
         const pool = [...UNIQUE_QUEST_TEMPLATES];
-        let s = hashSeed(`${sourceId}:${win}:board`);
+        let s = hashSeed(`${sourceId}:${win}:board:${rankTier}`);
         for (let i = pool.length - 1; i > 0; i--) {
             s = Math.imul(s ^ (s >>> 13), 16777619) >>> 0;
             const j = s % (i + 1);
@@ -585,14 +588,12 @@
             if (slots[i]) continue;
             const tpl = availableTemplates[nextTplIdx++] || pool[i % pool.length];
             usedTitles.add(tpl.title);
-            const rankTier = i < 2 ? 0 : (i < 4 ? 1 : (i < 6 ? 2 : (i < 7 ? 3 : (i < 8 ? 4 : 5))));
-            const rankObj = SECT_RANKS[rankTier] || SECT_RANKS[0];
-            const seed = hashSeed(`${sourceId}:${win}:${tpl.key}`);
-            const meritReward = Math.round(18 + rankTier * 20 + (seed % 14));
+            const seed = hashSeed(`${sourceId}:${win}:${tpl.key}:${rankTier}:${i}`);
+            const meritReward = Math.round(20 * Math.pow(2.2, rankTier) + (seed % 15));
             const stoneReward = tpl.type === "deliver_ss"
                 ? 0
-                : Math.round((300 + rankTier * 1050 + (seed % 420)) * (1 + realmIdx * 0.35));
-            const id = `${sourceId}:w${win}:${tpl.key}`;
+                : Math.round((400 * Math.pow(3.5, rankTier) + (seed % 300)) * (1 + realmIdx * 0.35));
+            const id = `${sourceId}:w${win}:${tpl.key}:${rankTier}:${i}`;
 
             if (tpl.targeted && beasts.length > 0) {
                 let beast = beasts[(seed + i * 5) % beasts.length];
@@ -610,8 +611,8 @@
                     progress: 0,
                     title: tpl.title,
                     desc: tpl.desc(target, beast),
-                    meritReward: meritReward + 12,
-                    stoneReward: Math.round(stoneReward * 1.15),
+                    meritReward: Math.round(meritReward * 1.2),
+                    stoneReward: Math.round(stoneReward * 1.2),
                 };
                 continue;
             }
@@ -633,11 +634,35 @@
                     progress: 0,
                     title: tpl.title,
                     desc: tpl.desc(target, mat),
-                    meritReward: meritReward + 10,
+                    meritReward,
                     stoneReward,
                 };
                 continue;
             }
+
+            if (tpl.type === "deliver_item" && itemsPool.length > 0) {
+                let itm = itemsPool[(seed + i * 4) % itemsPool.length];
+                for (let tries = 0; tries < itemsPool.length && usedItemNames.has(itm.name); tries++) {
+                    itm = itemsPool[(seed + i * 4 + tries + 1) % itemsPool.length];
+                }
+                usedItemNames.add(itm.name);
+                const target = tpl.scale(rankTier);
+                slots[i] = {
+                    id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
+                    meritReq: isSect ? rankObj.meritReq : 0,
+                    type: "deliver_item",
+                    itemName: itm.name,
+                    itemTier: itm.tier,
+                    target,
+                    progress: 0,
+                    title: tpl.title,
+                    desc: tpl.desc(target, itm),
+                    meritReward: Math.round(meritReward * 1.1),
+                    stoneReward: Math.round(stoneReward * 1.1),
+                };
+                continue;
+            }
+
             if (tpl.type === "deliver_ss") {
                 const target = Math.round(tpl.scale(rankTier) * (1 + realmIdx * 0.4));
                 const formatted = typeof format === "function" ? format(target) : String(target);
@@ -649,7 +674,7 @@
                     progress: 0,
                     title: tpl.title,
                     desc: tpl.desc(formatted),
-                    meritReward: meritReward + 8,
+                    meritReward: Math.round(meritReward * 0.9),
                     stoneReward: 0,
                 };
                 continue;
@@ -703,6 +728,9 @@
         if (q.type === "deliver_material") {
             return (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0) >= q.target;
         }
+        if (q.type === "deliver_item") {
+            return (gameData.inventory || []).filter(item => item.name === q.itemName && !item.equipped).length >= q.target;
+        }
         if (q.type === "deliver_ss") {
             return (gameData.coins || 0) >= q.target;
         }
@@ -720,6 +748,16 @@
         }
         if (q.type === "deliver_material") {
             if (typeof window.consumeMaterial !== "function" || !window.consumeMaterial(q.materialId, q.target)) return;
+        } else if (q.type === "deliver_item") {
+            let removed = 0;
+            gameData.inventory = (gameData.inventory || []).filter(item => {
+                if (removed < q.target && item.name === q.itemName && !item.equipped) {
+                    removed++;
+                    return false;
+                }
+                return true;
+            });
+            if (removed < q.target) return;
         } else if (q.type === "deliver_ss") {
             if ((gameData.coins || 0) < q.target) return;
             gameData.coins -= q.target;
@@ -766,6 +804,10 @@
         }
         if (q.materialId && typeof window.getMaterialIconSvg === "function") {
             return window.getMaterialIconSvg(q.materialId);
+        }
+        if (q.itemName && typeof window.getUniqueItemIconSvg === "function") {
+            const itemDef = typeof huntItemData !== "undefined" ? huntItemData.find(it => it.name === q.itemName) : null;
+            return window.getUniqueItemIconSvg(q.itemName, itemDef?.tier || q.itemTier || "Common");
         }
         if (q.type === "deliver_ss") {
             return `<svg viewBox="0 0 64 64" class="relic-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -844,9 +886,11 @@
             const curProg = active
                 ? (active.type === "deliver_material"
                     ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(active.materialId) : 0)
-                    : active.type === "deliver_ss"
-                        ? Math.floor(gameData.coins || 0)
-                        : Math.floor(active.progress || 0))
+                    : active.type === "deliver_item"
+                        ? (gameData.inventory || []).filter(item => item.name === active.itemName && !item.equipped).length
+                        : active.type === "deliver_ss"
+                            ? Math.floor(gameData.coins || 0)
+                            : Math.floor(active.progress || 0))
                 : 0;
             const ready = active && isQuestReady(active);
             if (ready) card.classList.add("is-ready");
