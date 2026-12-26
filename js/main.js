@@ -7894,11 +7894,11 @@ async function exportGameData() {
 }
 
 const UI_ZOOM_KEY_DESKTOP = "cultivationRebirthUiZoomDesktop"
-const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobileV3"
+const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobileV4"
 const UI_ZOOM_MIN = 0.5
 const UI_ZOOM_MAX = 1.5
 const UI_ZOOM_DEFAULT_DESKTOP = 1.2
-const UI_ZOOM_DEFAULT_MOBILE = 0.75
+const UI_ZOOM_DEFAULT_MOBILE = 0.7
 let currentUiZoom = UI_ZOOM_DEFAULT_DESKTOP
 let hasCustomUiZoom = false
 

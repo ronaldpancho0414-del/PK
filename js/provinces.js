@@ -19,7 +19,11 @@
             climate: "Mild Plains",
             travelDays: 3,
             enemies: ["Duskfang Hare", "Cinderstep Fox", "Lantern Beetle", "Ironback Boar", "Meadow Viper", "Whispering Crow"],
-            history: "A warm market settlement ringed by smithing chimneys and lantern alleys where young cultivators first gather herbs, sell pelts, and take their first steps onto the mortal path.",
+            historyParagraphs: [
+                "Nestled quietly within the rolling green expanses of the West Hearthlands, Mortal Village serves as the peaceful threshold where every aspiring cultivator takes their very first steps toward enlightenment. Low clay rooftops and sturdy timber frames line dusty merchant lanes scented with drying medicinal herbs and charcoal smoke from the village smithy.",
+                "Elder Zhou and local elders maintain an orderly community watch, guiding young mortals through basic breathing exercises and teaching them how to harvest wild meadow grasses and tender forest shoots. Lanterns glow softly every evening along the main track, welcoming weary wanderers who seek shelter before braving the untamed wilderness beyond the palisade.",
+                "Though humble in appearance, the settlement rests atop a gentle convergence of fertile earth veins that nurture steady physical vitality. Cultivators often spend their formative years here gathering foundational spirit stones, trading surplus pelts with traveling merchants, and preparing their meridians for the arduous journey ahead."
+            ],
             villagers: [
                 { name: "Elder Zhou", role: "Village Chief", greeting: "Welcome back, traveler. Rest by the lanterns before stepping out into the wild plains.", reply: "Every grand immortal began by protecting humble lanes like these. Keep your foundation steady before chasing high peaks." },
                 { name: "Blacksmith Wu", role: "Armorer", greeting: "Bring sturdy tusks and hides when you hunt. Strong beast parts fetch fair coin at any stall.", reply: "Ironback Boars near the south meadow carry the thickest plating for novice armor." },
@@ -41,7 +45,11 @@
             climate: "Dense Woods",
             travelDays: 5,
             enemies: ["Mossback Elk", "Hollowbark Wolf", "Stormhorn Stag", "Mistwing Moth", "Verdant Coil Serpent", "Jade Marsh Serpent"],
-            history: "Towering bark trails painted by ancient beast marks and spirit sap. Hunters track mossback elks, mistwing moths, and prowling serpents beneath the deep emerald canopy.",
+            historyParagraphs: [
+                "Towering ancient pines and giant emerald ferns blanket the misty slopes of Northern Timber, casting cool jade shadows over winding game trails and moss-covered stone markers. Spirit sap weeps slowly from thick bark crevices, filling the damp air with a crisp resinous fragrance that nourishes wood-path practitioners.",
+                "Hunters and herbalists tread carefully beneath the emerald canopy, tracking swift mossback elks, stealthy hollowbark wolves, and iridescent mistwing moths that dart between low branches. Warden Lin and the ranger guard maintain several safe watch stations along the ridge to protect foragers from sudden predatory ambushes.",
+                "Deep within the secluded gulleys and fern-choked hollows, rare serpent scales and spirit herbs draw ambitious wanderers seeking advanced refinement materials. The serene stillness of the woodland encourages deep meditation, allowing cultivators to attune their senses to the subtle pulse of natural growth."
+            ],
             villagers: [
                 { name: "Warden Lin", role: "Ranger Captain", greeting: "Stay on the lantern markers after dusk. Eyes watch between the old pines.", reply: "Verdant serpents shed bright scales near the damp gullies right after rainfall." },
                 { name: "Herbalist Mei", role: "Forager", greeting: "Need drying racks for your beast pelts or green fangs? The forest gives generously to patient hands.", reply: "Mistwing Moth dust calms restless thoughts during late-night breakthroughs." },
@@ -65,7 +73,11 @@
             unlockRealm: 1,
             unlockStage: 1,
             enemies: ["Glacier Wolf", "Rimewing Owl", "Icicle Golem", "Permafrost Stag", "Frostveil Spider", "Snowcrest Yeti"],
-            history: "A snow-capped stone sanctuary leaning against icy jagged slopes, guarding ancient frozen meditation caves prized by hardy northern wanderers.",
+            historyParagraphs: [
+                "Perched high upon treacherous glacial ridges where freezing gales howl year-round, Frostpeak Outpost stands as an unyielding fortress of gray stone against the bitter northern void. Massive icicles hang from jagged cliff edges while swirling snow squalls obscure the narrow stone stairways leading up to hidden mountain shrines.",
+                "Prior Kang and hardy ice monks lead the outpost inhabitants through rigorous endurance trials, steeling their physical constitutions against biting frost and relentless blizzards. Hardy traders and ridge trackers brave the freezing slopes to harvest glacier wolf pelts and rare icicle cores from deep cavern recesses.",
+                "Cultivators who venture into these frozen heights must possess formidable vitality and unshakable willpower to endure the biting cold. Those who master the glacial aura discover profound clarity and resilience, transforming bitter gales into a catalyst for inner breakthrough."
+            ],
             villagers: [
                 { name: "Prior Kang", role: "Ice Monk", greeting: "Warm tea awaits inside, though the northern wind rarely rests along these cliffs.", reply: "Yeti hides keep every watchman alive through winter. Never underestimate the chill above the timberline." },
                 { name: "Scout Nuo", role: "Ridge Tracker", greeting: "Webs glisten like glass across the eastern pass. Watch your footing.", reply: "Frostveil silk stays cold even beneath summer noon sun." },
@@ -89,7 +101,11 @@
             unlockRealm: 0,
             unlockStage: 5,
             enemies: ["Cinderstep Fox", "Ashdune Scorpion", "Molten Hound", "Emberfeather Hawk", "Obsidian Golem", "Crimson Cliff Drake"],
-            history: "A scorching desert caldera surrounded by golden sand dunes and molten fissures where fire-natured beasts temper their claws and wandering smiths stoke open kilns.",
+            historyParagraphs: [
+                "A vast and scorching volcanic caldera defined by undulating golden sand dunes, jagged basalt pillars, and glowing thermal fissures that vent acrid sulfur into the copper sky. Wandering smiths and furnace masters gather here to stoke open kilns fueled by intense subterranean heat that tempers legendary blades.",
+                "Cinderstep foxes and armored ashdune scorpions skitter swiftly across the burning dunes, while molten hounds patrol the sulfur-rich perimeter at dawn and dusk. Smith Huan and local caldera wardens maintain rigorous water rations and heat-resistant shelters to protect travelers from the blistering desert sun.",
+                "The brutal thermal environment tests the absolute limits of a cultivator's fire resistance and inner stamina. Surviving the searing heat of the Emberlands grants practitioners unmatched physical strength and raw elemental vigor essential for upper realm mastery."
+            ],
             villagers: [
                 { name: "Smith Huan", role: "Furnace Master", greeting: "Heat keeps weak travelers away and turns strong bones into bronze.", reply: "Obsidian Cores line our best crucible walls against roaring lava drafts." },
                 { name: "Ash Keeper Lu", role: "Caldera Watch", greeting: "Mind the glowing fissures whenever smoke turns dark amber.", reply: "Crimson Cliff Drakes only glide low when storms push them off the ridge." },
@@ -111,7 +127,11 @@
             climate: "River Port",
             travelDays: 6,
             enemies: ["Rivermist Fox", "Tideclaw Crab", "Spirit-current Turtle", "Crimson Cliff Drake", "Riverbank Wyvern", "Azure Drake"],
-            history: "Bustling wooden piers anchored over crossing spirit veins where barges haul drake scales, river pearls, and crates of jade tea across the delta.",
+            historyParagraphs: [
+                "Sprawling across broad wooden piers and stone quays anchored above crossing spirit veins in the Eastern Delta, Azure River City is a bustling aquatic metropolis alive with the constant chatter of merchants and sailors. Painted barges laden with delta tea, river pearls, and glistening drake scales navigate the shimmering emerald waterways.",
+                "Magistrate Shen and port guards maintain strict maritime order along the busy wharves, ensuring safe passage for trading vessels arriving from distant mountain ranges. Dockhands and shipwrights mend sturdy sails and reinforce wooden bulkheads against seasonal flood tides that sweep down from the high northern plateaus.",
+                "The vibrant river port serves as a vital trade hub where cultivators acquire precious aquatic treasures and rare spirit materials. Listening to the gentle lapping of river waves beneath starlit night skies offers a tranquil respite before embarking on arduous journeys toward central highlands."
+            ],
             villagers: [
                 { name: "Magistrate Shen", role: "Port Governor", greeting: "Boats leave with every tide. Keep your goods tied tight and your spirit calm.", reply: "Cultivators bound for Cloudveil Summit often stop here to gather pearls and turtle plates first." },
                 { name: "Captain Tao", role: "Barge Master", greeting: "Smooth current today. Good weather for tracking rivermist foxes along the reeds.", reply: "Spirit Turtle plates hold up even against drake fire." },
@@ -133,7 +153,11 @@
             climate: "Snowy Ridge",
             travelDays: 7,
             enemies: ["Cloudpiercer Eagle", "Galehorn Ram", "Frostveil Spider", "Snowcrest Yeti", "Skyveil Crane", "Thunder Roc"],
-            history: "High above shifting fog banks, twin golden qi streams coil over terraced stone shrines where bold cultivators test their resolve against sky beasts.",
+            historyParagraphs: [
+                "Towering majestically high above shifting sea mists, Cloudveil Summit pierces the upper sky with twin golden qi streams that coil gracefully around terraced stone courtyards and ancient meditation pavilions. Freezing mountain winds carry the resonant chime of bronze bells across steep valleys and cloud-swept precipices.",
+                "Keeper Bai and devoted shrine stewards welcome weary pilgrims who climb the thousands of hand-carved stone steps to test their resolve against fierce gale winds and rare sky beasts. Cloudpiercer eagles and majestic skyveil cranes soar effortlessly above the highest ridges, symbolizing supreme freedom and spiritual ascension.",
+                "Cultivators who reach the summit experience an extraordinary surge of ambient qi purity that accelerates breakthrough progress. The rarefied air clears all earthly distractions, inspiring profound epiphanies and cementing an unbreakable connection to the higher heavens."
+            ],
             villagers: [
                 { name: "Keeper Bai", role: "Shrine Steward", greeting: "Thin air clears cluttered thoughts. Catch your breath beside the courtyard brazier.", reply: "Frostveil silk and roc feathers are prized across all eight great sects." },
                 { name: "Guide Chen", role: "Peak Scout", greeting: "Watch for sudden gale gusts near the upper stone stair.", reply: "Cloudpiercer Eagles nest just east of the twin shrine beacons." },
@@ -155,7 +179,11 @@
             climate: "Imperial Clouds",
             travelDays: 8,
             enemies: ["Sunflare Phoenix", "Jade Cloud Dragon", "Abyssal Kirin", "Celestial Lion", "Astral Sentinel", "World-Eater Wyrm"],
-            history: "Gilded tiled walls rising out of rolling white seas, housing the grand archives, celestial decrees, and strongest upper-realm beasts in the mortal world.",
+            historyParagraphs: [
+                "Gilded ceramic tile roofs and towering white marble gateways rise majestically out of rolling banks of white clouds, forming the legendary heart of the upper mortal domain. Grand imperial archives, celestial decree halls, and magnificent pavilion gardens reflect centuries of supreme imperial glory and immortal heritage.",
+                "Chancellor Yu and elite golden guard captains patrol the sprawling courtyards, maintaining absolute dignity and order among visiting cultivators and sect emissaries. Rare celestial beasts such as sunflare phoenixes and jade cloud dragons watch over sacred star terraces from high heavenly perches.",
+                "The capital represents the absolute pinnacle of mortal cultivation achievement, housing the most prestigious merit exchanges and profound secret records in the realm. Striving within these sacred golden halls rewards dedicated cultivators with supreme honor and legendary power."
+            ],
             villagers: [
                 { name: "Chancellor Yu", role: "Court Scribe", greeting: "The imperial court records every rising name that passes beneath these gates.", reply: "Rare upper-realm materials fetch handsome coin at the capital exchange." },
                 { name: "Quartermaster Jin", role: "Armory Clerk", greeting: "Even emperors keep steady stocks of Spirit Stones and beast cores.", reply: "Join a great sect if you seek Merit commissions and lasting passive blessings." },
@@ -598,6 +626,7 @@
         if (!body) return;
         body.replaceChildren();
 
+        const isMobile = document.body.classList.contains("is-mobile-layout") || window.matchMedia("(max-width: 760px)").matches;
         const coreCity = prov.core && typeof getCity === "function" ? getCity(prov.id) : null;
         const unlocked = isProvinceUnlocked(prov);
         const enemyNames = prov.enemies && prov.enemies.length === 6
@@ -608,36 +637,46 @@
             const box = document.createElement("div");
             box.className = "sect-history-view";
 
-            const summary = document.createElement("p");
-            summary.className = "sect-history-summary";
-            summary.textContent = prov.history;
+            const paragraphs = Array.isArray(prov.historyParagraphs) && prov.historyParagraphs.length
+                ? prov.historyParagraphs
+                : String(prov.history || "").split(/\n\s*\n/).filter(Boolean);
+            paragraphs.forEach(text => {
+                const p = document.createElement("p");
+                p.className = "sect-history-para";
+                p.textContent = text;
+                box.appendChild(p);
+            });
 
-            const reqHeading = document.createElement("h4");
-            reqHeading.className = "sect-subheading";
-            reqHeading.textContent = unlocked ? "Travel Status" : "Unlock Requirements";
+            if (!isMobile) {
+                const reqHeading = document.createElement("h4");
+                reqHeading.className = "sect-subheading";
+                reqHeading.textContent = unlocked ? "Travel Status" : "Unlock Requirements";
 
-            const reqList = document.createElement("ul");
-            reqList.className = "city-req-list province-req-inline";
-            const reqs = getProvinceRequirements(prov);
-            if (!reqs.length) {
-                reqList.appendChild(buildReqListItem({ met: true, label: "Open to all cultivators." }));
-            } else {
-                reqs.forEach(r => reqList.appendChild(buildReqListItem(r)));
+                const reqList = document.createElement("ul");
+                reqList.className = "city-req-list province-req-inline";
+                const reqs = getProvinceRequirements(prov);
+                if (!reqs.length) {
+                    reqList.appendChild(buildReqListItem({ met: true, label: "Open to all cultivators." }));
+                } else {
+                    reqs.forEach(r => reqList.appendChild(buildReqListItem(r)));
+                }
+                box.append(reqHeading, reqList);
+
+                const h = document.createElement("h4");
+                h.className = "sect-subheading";
+                h.textContent = "Local Beasts & Drops";
+                const list = document.createElement("div");
+                list.className = "sect-card-grid";
+                enemyNames.forEach(en => {
+                    const mat = typeof window.getEnemyMaterial === "function" ? window.getEnemyMaterial(en) : null;
+                    const card = document.createElement("div");
+                    card.className = "sect-sub-card";
+                    card.innerHTML = `<strong>${en}</strong><span class="sect-sub-card-desc">Material: ${mat ? mat.name : "None"}</span>`;
+                    list.appendChild(card);
+                });
+                box.append(h, list);
             }
 
-            const h = document.createElement("h4");
-            h.className = "sect-subheading";
-            h.textContent = "Local Beasts & Drops";
-            const list = document.createElement("div");
-            list.className = "sect-card-grid";
-            enemyNames.forEach(en => {
-                const mat = typeof window.getEnemyMaterial === "function" ? window.getEnemyMaterial(en) : null;
-                const card = document.createElement("div");
-                card.className = "sect-sub-card";
-                card.innerHTML = `<strong>${en}</strong><span class="sect-sub-card-desc">Material: ${mat ? mat.name : "None"}</span>`;
-                list.appendChild(card);
-            });
-            box.append(summary, reqHeading, reqList, h, list);
             body.appendChild(box);
             return;
         }
@@ -872,6 +911,11 @@
                 travelBtn.disabled = false;
             }
             travelBtn.onclick = () => travelToProvince(prov);
+        }
+
+        const reqBtn = document.getElementById("provinceReqButton");
+        if (reqBtn) {
+            reqBtn.onclick = () => showProvinceReqDialog(reqBtn, prov);
         }
 
         ov.querySelectorAll(".prov-tab-btn").forEach(b => {

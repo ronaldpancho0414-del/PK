@@ -12650,9 +12650,9 @@ dialog.boss-battle-dialog {
 }
 
 .sect-node-thumb {
-    width: clamp(46px, 5.2vw, 68px);
-    height: clamp(32px, 3.6vw, 46px);
-    border-radius: 6px;
+    width: clamp(96px, 11vw, 136px);
+    height: clamp(68px, 7.5vw, 98px);
+    border-radius: 10px;
     overflow: hidden;
     display: block;
     background: #101614;
@@ -12666,14 +12666,14 @@ dialog.boss-battle-dialog {
 }
 
 .sect-node-label {
-    font: 700 11px/1.15 "Cormorant Garamond", Georgia, serif;
-    color: #f3e8cb;
+    font: 700 15px/1.25 "Cormorant Garamond", Georgia, serif;
+    color: #f7ebd0;
     white-space: nowrap;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
 }
 
 .sect-node-badge {
-    font: 600 9.5px/1 system-ui, sans-serif;
+    font: 600 10.5px/1 system-ui, sans-serif;
     color: var(--sect-accent, #d8b96a);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -14120,9 +14120,9 @@ body:not(.is-mobile-layout) .province-req-btn {
 }
 
 .province-node-thumb {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
+    width: 82px;
+    height: 82px;
+    border-radius: 14px;
     overflow: hidden;
     border: 2.5px solid rgba(232, 200, 122, 0.88);
     background: #1d2621;
@@ -14138,12 +14138,12 @@ body:not(.is-mobile-layout) .province-req-btn {
 }
 
 .province-node-name {
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 6px;
     background: rgba(13, 20, 17, 0.9);
     border: 1px solid rgba(214, 186, 122, 0.5);
     color: #f6e7be;
-    font: 700 11.5px/1.25 system-ui, sans-serif;
+    font: 700 13.5px/1.25 system-ui, sans-serif;
     white-space: nowrap;
 }
 
