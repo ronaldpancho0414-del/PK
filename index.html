@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=64">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=71">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,11 +15,15 @@
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=9">
-    <link rel="preload" as="script" href="js/items.js?v=10">
+    <link rel="preload" as="script" href="js/items.js?v=11">
     <link rel="preload" as="script" href="js/item_icons.js?v=5">
+    <link rel="preload" as="script" href="js/custom_icons.js?v=2">
     <link rel="preload" as="script" href="js/audio.js?v=12">
-    <link rel="preload" as="script" href="js/encounters.js?v=21">
-    <link rel="preload" as="script" href="js/main.js?v=78">
+    <link rel="preload" as="script" href="js/encounters.js?v=22">
+    <link rel="preload" as="script" href="js/materials.js?v=3">
+    <link rel="preload" as="script" href="js/sects.js?v=5">
+    <link rel="preload" as="script" href="js/provinces.js?v=4">
+    <link rel="preload" as="script" href="js/main.js?v=83">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -73,7 +77,7 @@
             <div class="mobile-actions">
                 <div class="mobile-control-buttons">
                     <button id="mobilePauseButton" class="w3-button button" type="button" onClick="setPause()">Pause</button>
-                    <button id="mobileInventoryButton" class="w3-button button" type="button" onClick="openPanel('inventory')">Invt</button>
+                    <button id="mobileInventoryButton" class="w3-button button" type="button" onClick="openPanel('inventory')">MISC</button>
                     <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
                 </div>
                 <div class="mobile-focus">
@@ -99,14 +103,17 @@
 
                 <div class="sidebar-actions">
                     <button id="pauseButton" class="w3-button button" onClick="setPause()">Pause</button>
-                    <button id="inventoryButton" class="w3-button button" onClick="openPanel('inventory')">Invt</button>
+                    <button id="inventoryButton" class="w3-button button" onClick="openPanel('inventory')">MISC</button>
                     <button id="ascensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
                 </div>
 
-                <div class="treasury-title"><span class="ss-label-full">SPIRIT STONE</span><span class="ss-label-short">SS</span> TREASURY</div>
+                <div class="treasury-title">PLAYER CURRENCY</div>
 
                 <ul class="economy-list sidebar-element">
-                    <li><span class="stone-label"><span class="ss-label-full">Spirit Stone</span><span class="ss-label-short">SS</span>: </span><strong class="treasury-amount" id="coinDisplay">0</strong></li>
+                    <li class="currency-top-pair">
+                        <span class="currency-pair-item"><span class="stone-label">Spiritual Stone: </span><strong class="treasury-amount" id="coinDisplay">0</strong></span>
+                        <span class="currency-pair-item currency-merit-item"><span class="merit-label">Merit: </span><strong class="sect-merit-amount" id="sectMeritDisplay">0</strong> <button class="qi-richness-info-button merit-info-btn" type="button" aria-label="View merit across all sects" aria-haspopup="dialog" aria-expanded="false" onclick="toggleSectMeritInfo(this)">!</button></span>
+                    </li>
                     <li><span class="net-label">Flow / Daily: </span><b id="signDisplay"></b><span id="netDisplay">
                         <span></span>
                         <span></span>
@@ -543,61 +550,9 @@
 
                 <div class="tab" id="hunting">
                     <section id="huntingGrounds" class="world-panel" aria-label="World map and hunting">
-                        <div id="cityRoute" class="world-map" aria-label="Clickable map of the five regions">
-                            <svg class="world-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Illustrated cultivation realm map">
-                                <defs>
-                                    <linearGradient id="mapSea" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0" stop-color="#b8c5b7"/>
-                                        <stop offset="0.52" stop-color="#d8d0b7"/>
-                                        <stop offset="1" stop-color="#abbcaf"/>
-                                    </linearGradient>
-                                    <linearGradient id="mapLand" x1="0" y1="0" x2="0.8" y2="1">
-                                        <stop offset="0" stop-color="#e7d9b8"/>
-                                        <stop offset="1" stop-color="#c9bb98"/>
-                                    </linearGradient>
-                                    <pattern id="mapPaper" width="38" height="38" patternUnits="userSpaceOnUse">
-                                        <circle cx="4" cy="8" r="1" fill="#806b4e" opacity=".12"/>
-                                        <circle cx="28" cy="24" r=".8" fill="#806b4e" opacity=".1"/>
-                                        <path d="M8 32q7-3 13 0" fill="none" stroke="#fff4d8" stroke-width="1" opacity=".25"/>
-                                    </pattern>
-                                    <g id="mapMountain">
-                                        <path d="M0 50 34 0 68 50Z" fill="#8a8877" stroke="#665f50" stroke-width="3"/>
-                                        <path d="m22 18 12-18 15 22-12-5-7 8Z" fill="#eee5cd" stroke="#746d5c" stroke-width="2"/>
-                                        <path d="M9 50 42 17 72 50Z" fill="#a5a08c" stroke="#665f50" stroke-width="3"/>
-                                    </g>
-                                    <g id="mapPines" fill="#63745d" stroke="#4f5c4a" stroke-width="2">
-                                        <path d="M0 28 13 4l13 24h-8v13h-9V28Z"/>
-                                        <path d="M22 34 34 11l13 23h-8v12h-9V34Z"/>
-                                    </g>
-                                </defs>
-                                <rect width="1000" height="560" fill="url(#mapSea)"/>
-                                <rect width="1000" height="560" fill="url(#mapPaper)"/>
-                                <path d="M72 138 119 83 200 68 253 97 319 75 387 94 445 80 509 113 573 93 648 108 715 87 790 115 870 99 932 145 916 205 948 253 909 312 927 369 882 417 858 482 801 503 739 488 679 521 601 498 540 523 462 493 397 520 331 486 262 501 220 470 163 462 126 415 85 380 98 324 61 272 90 221Z" fill="url(#mapLand)" stroke="#75664f" stroke-width="7"/>
-                                <path d="M72 138 119 83 200 68 253 97 319 75 387 94 445 80 509 113 573 93 648 108 715 87 790 115 870 99 932 145 916 205 948 253 909 312 927 369 882 417 858 482 801 503 739 488 679 521 601 498 540 523 462 493 397 520 331 486 262 501 220 470 163 462 126 415 85 380 98 324 61 272 90 221Z" fill="url(#mapPaper)" opacity=".8"/>
-                                <path d="M145 350q100-130 202-48t198 24q94-87 171-1t147 58" fill="none" stroke="#86a4a0" stroke-width="30" opacity=".34"/>
-                                <path d="M145 350q100-130 202-48t198 24q94-87 171-1t147 58" fill="none" stroke="#edf0d9" stroke-width="8" opacity=".8"/>
-                                <path class="map-contour" d="M125 131q38-55 106-39t74 57q12 42-35 60t-55 49q-8 32 43 40m164-176q40-43 92-17t47 53q-5 37-54 42t-55 41m165 101q24-48 83-47t70 34q11 31-31 50t-46 39"/>
-                                <path class="map-contour" d="M117 153q28-42 76-32t55 44q6 28-29 43t-41 41m353-117q31-31 71-12t35 41q-2 28-41 32t-40 31m207 102q19-35 63-34t51 25q8 22-24 37t-33 30"/>
-                                <path d="M235 170q34-30 70-3t64 2m116-57q39-28 76 0t67-1m83 194q38-27 79-2t65-1" fill="none" stroke="#fff8e4" stroke-width="3" opacity=".65"/>
-                                <g opacity=".8">
-                                    <use href="#mapMountain" transform="translate(98 185) scale(1.05)"/>
-                                    <use href="#mapMountain" transform="translate(344 295) scale(.8)"/>
-                                    <use href="#mapMountain" transform="translate(706 166) scale(1.15)"/>
-                                    <use href="#mapMountain" transform="translate(760 347) scale(.7)"/>
-                                </g>
-                                <g opacity=".85">
-                                    <use href="#mapPines" transform="translate(280 142) scale(.8)"/>
-                                    <use href="#mapPines" transform="translate(586 203) scale(1.1)"/>
-                                    <use href="#mapPines" transform="translate(455 405) scale(.9)"/>
-                                    <use href="#mapPines" transform="translate(820 290) scale(.8)"/>
-                                </g>
-                                <path d="M190 145C280 100 336 111 438 190S607 251 735 230 803 330 500 390 670 431 820 416" fill="none" stroke="#80684b" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 13" opacity=".72"/>
-                                <g fill="#f3e7cb" stroke="#83735b" stroke-width="2" opacity=".8">
-                                    <path d="M68 188q12-22 26 0 14-22 27 0 14-22 28 0v12H68Z"/>
-                                    <path d="M545 131q12-20 25 0 14-20 28 0 13-20 27 0v12h-80Z"/>
-                                    <path d="M856 355q13-20 26 0 14-20 28 0 14-20 27 0v12h-81Z"/>
-                                </g>
-                            </svg>
+                        <div id="cityRoute" class="world-map" aria-label="Clickable map of the seven mortal realm villages">
+                            <img class="world-map-art world-map-biome-img" src="assets/maps/mortal-realm-map.jpg" alt="Illustrated Mortal Realm biome map" draggable="false">
+                            <div id="mortalProvincePins" class="mortal-province-pins" role="group" aria-label="Seven Mortal Realm villages"></div>
                             <div id="sanctumMapLayer" class="sanctum-map-layer hidden" aria-label="Ashen Sovereign Sanctum second map">
                                 <svg class="sanctum-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Dark Elden-inspired sanctum realm map">
                                     <defs>
@@ -672,6 +627,51 @@
                                     </div>
                                 </aside>
                             </div>
+                            <div id="sectMapLayer" class="sect-map-layer hidden" aria-label="Sect Domain map of the eight great sects">
+                                <svg class="sect-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Illustrated sect domain mountain realm">
+                                    <defs>
+                                        <linearGradient id="sectSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0" stop-color="#192522"/>
+                                            <stop offset="0.52" stop-color="#22312a"/>
+                                            <stop offset="1" stop-color="#141e1b"/>
+                                        </linearGradient>
+                                        <radialGradient id="sectMistGlow" cx="50%" cy="46%" r="58%">
+                                            <stop offset="0" stop-color="#d8c38a" stop-opacity="0.16"/>
+                                            <stop offset="0.6" stop-color="#4e7a67" stop-opacity="0.08"/>
+                                            <stop offset="1" stop-color="#101815" stop-opacity="0"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <rect width="1000" height="560" fill="url(#sectSkyGrad)"/>
+                                    <rect width="1000" height="560" fill="url(#sectMistGlow)"/>
+                                    <path d="M85 160 L195 92 L310 116 L435 66 L560 98 L685 68 L820 108 L925 170 L900 285 L940 390 L865 480 L710 495 L540 468 L395 505 L215 478 L100 412 L68 295Z" fill="#182420" stroke="#6f6443" stroke-width="4" opacity="0.92"/>
+                                    <path d="M135 280 Q320 205 500 278 T865 270" fill="none" stroke="#85a69b" stroke-width="16" opacity="0.14"/>
+                                    <path d="M180 190 L370 123 L610 128 L830 190 M220 370 L430 414 L640 404 L800 358 M370 123 L430 414 M610 128 L640 404" fill="none" stroke="#b99c62" stroke-width="2.2" stroke-dasharray="6 10" opacity="0.34"/>
+                                    <g fill="#26362f" stroke="#5c563f" stroke-width="1.6" opacity="0.8">
+                                        <polygon points="105,305 142,240 182,305"/>
+                                        <polygon points="455,215 498,136 544,215"/>
+                                        <polygon points="735,280 778,204 824,280"/>
+                                        <polygon points="278,448 318,382 362,448"/>
+                                        <polygon points="665,452 708,384 752,452"/>
+                                    </g>
+                                    <g fill="#dce6dd" opacity="0.08">
+                                        <ellipse cx="260" cy="240" rx="125" ry="22"/>
+                                        <ellipse cx="720" cy="310" rx="140" ry="24"/>
+                                        <ellipse cx="500" cy="445" rx="185" ry="20"/>
+                                    </g>
+                                </svg>
+                                <div class="sect-map-plaque">
+                                    <div class="sect-map-plaque-title">Ten-Thousand Peaks</div>
+                                    <div class="sect-map-plaque-sub">Choose a sect on the map or from the dropdown</div>
+                                </div>
+                                <div id="sectMapPins" class="sect-map-pins" role="group" aria-label="Eight great sects"></div>
+                            </div>
+                            <details id="sectDropdownDetails" class="map-actions sect-dropdown hidden">
+                                <summary aria-label="Select a Sect">
+                                    <span>Sects</span>
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                </summary>
+                                <div id="sectDropdownMenu" class="map-action-menu sect-dropdown-menu"></div>
+                            </details>
                             <details id="cityActions" class="map-actions">
                                 <summary aria-label="Actions">
                                     <span>Action</span>
@@ -680,9 +680,68 @@
                                 <div class="map-action-menu">
                                     <button id="travelButton" class="w3-button" type="button">Hunt</button>
                                     <button id="openSanctumDossierButton" class="w3-button hidden" type="button" onclick="openBossDossier()">Inspect Patriarch</button>
-                                    <button id="switchWorldMapButton" class="w3-button hidden" type="button" onclick="toggleWorldMap()">Ashen Sanctum</button>
+                                    <button id="switchMortalMapButton" class="w3-button hidden" type="button" onclick="toggleWorldMap('mortal')">Mortal Realm</button>
+                                    <button id="switchSectMapButton" class="w3-button" type="button" onclick="toggleWorldMap('sects')">Sect Domain</button>
+                                    <button id="switchWorldMapButton" class="w3-button hidden" type="button" onclick="toggleWorldMap('sanctum')">Ashen Sanctum</button>
                                 </div>
                             </details>
+                            <section id="sectDetailOverlay" class="sect-detail-overlay hidden" aria-label="Sect details">
+                                <div class="sect-detail-shell">
+                                    <aside class="sect-detail-left">
+                                        <div class="sect-banner-frame">
+                                            <img id="sectDetailBanner" class="sect-detail-banner" src="assets/sects/lotus-pavilion.webp" alt="Sect emblem">
+                                        </div>
+                                        <div class="sect-left-header">
+                                            <h3 id="sectDetailName">Lotus Pavilion</h3>
+                                            <span id="sectDetailAlignment" class="sect-alignment-pill">Righteous · Spirit Qi</span>
+                                        </div>
+                                        <div id="sectDetailMetaGrid" class="sect-meta-grid"></div>
+                                        <div class="sect-left-actions">
+                                            <button id="sectJoinLeaveButton" class="w3-button sect-join-btn" type="button">Join Sect</button>
+                                            <button id="sectTravelButton" class="w3-button sect-travel-btn" type="button">Travel Here</button>
+                                        </div>
+                                    </aside>
+                                    <div class="sect-detail-right">
+                                        <div class="sect-right-topbar">
+                                            <div class="sect-tab-bar" role="tablist" aria-label="Sect sections">
+                                                <button type="button" class="w3-button sect-tab-btn is-active" data-sect-tab="history" onclick="switchSectTab('history')">History</button>
+                                                <button type="button" class="w3-button sect-tab-btn" data-sect-tab="quests" onclick="switchSectTab('quests')">Quests</button>
+                                                <button type="button" class="w3-button sect-tab-btn" data-sect-tab="dialogue" onclick="switchSectTab('dialogue')">Dialogue</button>
+                                            </div>
+                                            <button type="button" class="w3-button sect-close-btn" aria-label="Close sect panel" onclick="closeSectPanel()">×</button>
+                                        </div>
+                                        <div id="sectRightBody" class="sect-right-body"></div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section id="provinceDetailOverlay" class="sect-detail-overlay province-detail-overlay hidden" aria-label="Village and province details">
+                                <div class="sect-detail-shell">
+                                    <aside class="sect-detail-left">
+                                        <div class="sect-banner-frame province-banner-frame">
+                                            <img id="provinceDetailBanner" class="sect-detail-banner" src="assets/provinces/berwick.webp" alt="Province emblem">
+                                        </div>
+                                        <div class="sect-left-header">
+                                            <h3 id="provinceDetailName">Mortal Village</h3>
+                                            <span id="provinceDetailRegion" class="sect-alignment-pill">Central Plains</span>
+                                        </div>
+                                        <div id="provinceDetailMetaGrid" class="sect-meta-grid"></div>
+                                        <div class="sect-left-actions">
+                                            <button id="provinceTravelButton" class="w3-button sect-travel-btn" type="button">Travel Here</button>
+                                        </div>
+                                    </aside>
+                                    <div class="sect-detail-right">
+                                        <div class="sect-right-topbar">
+                                            <div class="sect-tab-bar" role="tablist" aria-label="Village sections">
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn is-active" data-prov-tab="history" onclick="switchProvinceTab('history')">History</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="hunt" onclick="switchProvinceTab('hunt')">Hunt</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="villagers" onclick="switchProvinceTab('villagers')">Villagers</button>
+                                            </div>
+                                            <button type="button" class="w3-button sect-close-btn" aria-label="Close province panel" onclick="closeProvincePanel()">×</button>
+                                        </div>
+                                        <div id="provinceRightBody" class="sect-right-body"></div>
+                                    </div>
+                                </div>
+                            </section>
                             <section id="huntOverlay" class="hunt-overlay hidden" aria-labelledby="huntCityName">
                                 <div class="hunt-overlay-heading">
                                     <h3 id="huntCityName">Mortal Village</h3>
@@ -698,28 +757,53 @@
                 </div>
 
                 <div class="tab" id="inventory">
-                    <div class="inventory-heading">
-                        <div class="inventory-title-group">
-                            <h2>Inventory</h2>
-                            <span id="equippedItemCount" class="muted">Equipped 0 / 10</span>
-                        </div>
-                        <div class="inventory-toolbar-actions">
-                            <button id="autoSellDuplicatesButton" class="w3-button inventory-tool-btn auto-sell-btn active" type="button" onclick="toggleAutoSellDuplicates()" title="Automatically sell duplicate items received from hunts">
-                                <span class="auto-indicator"></span>
-                                <span id="autoSellDuplicatesLabel">Auto-Sell: ON</span>
-                            </button>
-                            <button id="manualSellDuplicatesButton" class="w3-button inventory-tool-btn manual-sell-btn" type="button" onclick="sellDuplicateItems()" title="Sell duplicate items currently in inventory">
-                                <span>🪙 Sell Duplicates</span>
-                            </button>
-                            <button id="inventorySortButton" class="w3-button inventory-tool-btn sort-btn" type="button" onclick="toggleInventorySortPanel(this)" aria-haspopup="dialog" aria-expanded="false" title="Sort inventory items">
-                                <span>⇅</span>
-                                <span id="currentSortLabel">Sort: Rarity</span>
-                                <span class="sort-caret">▾</span>
-                            </button>
-                            <input id="autoSellDuplicates" type="checkbox" checked style="display:none" aria-hidden="true">
-                        </div>
+                    <div class="misc-subtab-bar" role="tablist" aria-label="Misc sections">
+                        <button type="button" class="w3-button misc-subtab-btn is-active" data-misc-tab="inventory" onclick="switchMiscSubTab('inventory')">Inventory</button>
+                        <button type="button" class="w3-button misc-subtab-btn" data-misc-tab="materials" onclick="switchMiscSubTab('materials')">Materials</button>
+                        <button type="button" class="w3-button misc-subtab-btn" data-misc-tab="quests" onclick="switchMiscSubTab('quests')">Quests</button>
                     </div>
-                    <div id="inventoryList" class="inventory-list"></div>
+                    <section id="miscInventorySection" class="misc-subtab-pane" aria-label="Main equipment inventory">
+                        <div class="inventory-heading">
+                            <div class="inventory-title-group">
+                                <h2>Inventory</h2>
+                                <span id="equippedItemCount" class="muted">Equipped 0 / 10</span>
+                            </div>
+                            <div class="inventory-toolbar-actions">
+                                <button id="autoSellDuplicatesButton" class="w3-button inventory-tool-btn auto-sell-btn active" type="button" onclick="toggleAutoSellDuplicates()" title="Automatically sell duplicate items received from hunts">
+                                    <span class="auto-indicator"></span>
+                                    <span id="autoSellDuplicatesLabel">Auto-Sell: ON</span>
+                                </button>
+                                <button id="manualSellDuplicatesButton" class="w3-button inventory-tool-btn manual-sell-btn" type="button" onclick="sellDuplicateItems()" title="Sell duplicate items currently in inventory">
+                                    <span>🪙 Sell Duplicates</span>
+                                </button>
+                                <button id="inventorySortButton" class="w3-button inventory-tool-btn sort-btn" type="button" onclick="toggleInventorySortPanel(this)" aria-haspopup="dialog" aria-expanded="false" title="Sort inventory items">
+                                    <span>⇅</span>
+                                    <span id="currentSortLabel">Sort: Rarity</span>
+                                    <span class="sort-caret">▾</span>
+                                </button>
+                                <input id="autoSellDuplicates" type="checkbox" checked style="display:none" aria-hidden="true">
+                            </div>
+                        </div>
+                        <div id="inventoryList" class="inventory-list"></div>
+                    </section>
+                    <section id="miscMaterialsSection" class="misc-subtab-pane hidden" aria-label="Collected beast materials and drops">
+                        <div class="inventory-heading">
+                            <div class="inventory-title-group">
+                                <h2>Materials</h2>
+                                <span id="materialsInventoryCount" class="muted">0 types · 0 total</span>
+                            </div>
+                        </div>
+                        <div id="materialsInventoryGrid" class="inventory-list materials-item-list"></div>
+                    </section>
+                    <section id="miscQuestsSection" class="misc-subtab-pane hidden" aria-label="Active quests tracker">
+                        <div class="inventory-heading">
+                            <div class="inventory-title-group">
+                                <h2>Active Quests</h2>
+                                <span id="miscQuestsCount" class="muted">0 / 6 active</span>
+                            </div>
+                        </div>
+                        <div id="miscActiveQuestsGrid" class="misc-quests-grid"></div>
+                    </section>
                 </div>
 
                 <div class="tab" id="chronicle">
@@ -1643,13 +1727,66 @@
         </div>
     </dialog>
 
+    <dialog id="materialInfoDialog" class="qi-richness-dialog material-info-dialog" aria-labelledby="materialInfoTitle">
+        <div class="material-info-shell">
+            <div class="material-info-head">
+                <div id="materialInfoIcon" class="inventory-card-icon-box material-info-icon-box"></div>
+                <div class="material-info-titles">
+                    <h3 id="materialInfoTitle">Material</h3>
+                    <p id="materialInfoMeta" class="muted"></p>
+                </div>
+                <button type="button" class="dialog-close" aria-label="Close material info" onclick="document.getElementById('materialInfoDialog').close()">×</button>
+            </div>
+            <p id="materialInfoHistory" class="material-info-history"></p>
+            <div class="material-info-actions">
+                <button id="materialInfoSellAllBtn" type="button" class="w3-button sell-button hidden">Sell All</button>
+                <button type="button" class="w3-button equip-button" onclick="document.getElementById('materialInfoDialog').close()">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="huntMonsterInfoDialog" class="qi-richness-dialog hunt-monster-info-dialog" aria-label="Monster drops info">
+        <div class="hunt-monster-info-head">
+            <span class="hunt-monster-info-title">Beast Drops</span>
+            <button type="button" class="dialog-close" aria-label="Close beast info" onclick="document.getElementById('huntMonsterInfoDialog').close()">×</button>
+        </div>
+        <div id="huntMonsterInfoBody" class="hunt-monster-info-body"></div>
+    </dialog>
+
+    <dialog id="sectMeritInfoDialog" class="qi-richness-dialog sect-merit-info-dialog" aria-labelledby="sectMeritInfoTitle">
+        <div class="sect-merit-popover-head">
+            <h2 id="sectMeritInfoTitle">Sect Merit</h2>
+            <button type="button" class="dialog-close" aria-label="Close sect merit overview" onclick="document.getElementById('sectMeritInfoDialog').close()">×</button>
+        </div>
+        <p class="sect-merit-popover-sub">Merit is saved separately for each sect and kept if you leave.</p>
+        <div id="sectMeritInfoList" class="sect-merit-list"></div>
+    </dialog>
+
+    <dialog id="sectActionConfirmDialog" class="qi-richness-dialog sect-confirm-dialog" aria-labelledby="sectConfirmTitle">
+        <div class="sect-confirm-shell">
+            <div class="sect-confirm-head">
+                <span class="sect-confirm-warn-icon" aria-hidden="true">!</span>
+                <h3 id="sectConfirmTitle">Confirm Sect Action</h3>
+            </div>
+            <p id="sectConfirmBody" class="sect-confirm-body"></p>
+            <div class="sect-confirm-actions">
+                <button id="sectConfirmCancelBtn" type="button" class="w3-button sect-confirm-cancel-btn">Cancel</button>
+                <button id="sectConfirmOkBtn" type="button" class="w3-button sect-confirm-ok-btn">Confirm</button>
+            </div>
+        </div>
+    </dialog>
+
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=9"></script>
-    <script type="text/javascript" src="js/items.js?v=10"></script>
+    <script type="text/javascript" src="js/items.js?v=11"></script>
     <script type="text/javascript" src="js/item_icons.js?v=5"></script>
+    <script type="text/javascript" src="js/custom_icons.js?v=2"></script>
     <script type="text/javascript" src="js/audio.js?v=12"></script>
-    <script type="text/javascript" src="js/encounters.js?v=21"></script>
-    <script type="text/javascript" src="js/main.js?v=78"></script>
+    <script type="text/javascript" src="js/encounters.js?v=22"></script>
+    <script type="text/javascript" src="js/materials.js?v=3"></script>
+    <script type="text/javascript" src="js/sects.js?v=7"></script>
+    <script type="text/javascript" src="js/provinces.js?v=6"></script>
+    <script type="text/javascript" src="js/main.js?v=85"></script>
 </body>
 
 </html>

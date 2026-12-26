@@ -1045,24 +1045,55 @@ const huntItemData = [
 ];
 
 const enemyData = [
-    { name: "Duskfang Hare", realm: 0, stage: 3, strengthRequired: 12, hp: 70, damage: 14, reward: 25, durationSec: 5, icon: "paw", drops: ["Cloudstep Boots", "Jadeheart Pendant"] },
-    { name: "Cinderstep Fox", realm: 0, stage: 5, strengthRequired: 14, hp: 95, damage: 17, reward: 35, durationSec: 6, icon: "paw", drops: ["Cloudstep Boots", "Jadeheart Pendant"] },
-    { name: "Ironback Boar", realm: 0, stage: 7, strengthRequired: 16, hp: 135, damage: 22, reward: 55, durationSec: 7.5, icon: "piggy-bank", drops: ["Ironroot Bracers", "Moonlit Bead"] },
-    { name: "Whispering Crow", realm: 0, stage: 10, strengthRequired: 21, hp: 230, damage: 30, reward: 110, durationSec: 10, icon: "crow", drops: ["Moonlit Bead", "Stormscale Charm"] },
-    { name: "Mossback Elk", realm: 0, stage: 8, strengthRequired: 19, hp: 200, damage: 26, reward: 90, durationSec: 9, icon: "paw", drops: ["Ironroot Bracers", "Moonlit Bead"] },
-    { name: "Stormhorn Stag", realm: 1, stage: 1, strengthRequired: 28, hp: 350, damage: 39, reward: 240, durationSec: 12.5, icon: "horse-head", drops: ["Stormscale Charm", "Azure Crane Feather"] },
-    { name: "Jade Marsh Serpent", realm: 1, stage: 6, strengthRequired: 38, hp: 560, damage: 52, reward: 560, durationSec: 15, icon: "staff-snake", drops: ["Azure Crane Feather", "Void Silk Cloak"] },
-    { name: "Verdant Coil Serpent", realm: 1, stage: 3, strengthRequired: 33, hp: 450, damage: 46, reward: 390, durationSec: 13.5, icon: "staff-snake", drops: ["Azure Crane Feather", "Void Silk Cloak"] },
-    { name: "Rivermist Fox", realm: 1, stage: 5, strengthRequired: 36, hp: 500, damage: 49, reward: 470, durationSec: 14, icon: "paw", drops: ["Stormscale Charm", "Azure Crane Feather"] },
-    { name: "Spirit-current Turtle", realm: 1, stage: 8, strengthRequired: 40, hp: 720, damage: 58, reward: 760, durationSec: 16.5, icon: "shield-halved", drops: ["Azure Crane Feather", "Void Silk Cloak"] },
-    { name: "Crimson Cliff Drake", realm: 2, stage: 1, strengthRequired: 50, hp: 900, damage: 68, reward: 1300, durationSec: 17.5, icon: "dragon", drops: ["Void Silk Cloak", "Dragonbone Ring"] },
-    { name: "Azure Drake", realm: 2, stage: 4, strengthRequired: 55, hp: 1050, damage: 74, reward: 1750, durationSec: 18.5, icon: "dragon", drops: ["Void Silk Cloak", "Dragonbone Ring"] },
-    { name: "Cloudpiercer Eagle", realm: 2, stage: 4, strengthRequired: 58, hp: 1120, damage: 77, reward: 1950, durationSec: 19, icon: "kiwi-bird", drops: ["Dragonbone Ring", "Golden Core Gauntlet"] },
-    { name: "Frostveil Spider", realm: 3, stage: 1, strengthRequired: 66, hp: 1400, damage: 86, reward: 3100, durationSec: 20, icon: "spider", drops: ["Dragonbone Ring", "Golden Core Gauntlet"] },
-    { name: "Snowcrest Yeti", realm: 3, stage: 4, strengthRequired: 72, hp: 1680, damage: 96, reward: 4050, durationSec: 21, icon: "paw", drops: ["Dragonbone Ring", "Golden Core Gauntlet"] },
-    { name: "Thunder Roc", realm: 4, stage: 1, strengthRequired: 84, hp: 2200, damage: 108, reward: 7600, durationSec: 22.5, icon: "kiwi-bird", drops: ["Golden Core Gauntlet", "Celestial Lotus Robe"] },
-    { name: "Sunflare Phoenix", realm: 4, stage: 4, strengthRequired: 92, hp: 2580, damage: 118, reward: 9500, durationSec: 23.5, icon: "sun", drops: ["Golden Core Gauntlet", "Celestial Lotus Robe"] },
-    { name: "Abyssal Kirin", realm: 5, stage: 1, strengthRequired: 105, hp: 3400, damage: 135, reward: 18500, durationSec: 25, icon: "horse", drops: ["Celestial Lotus Robe", "Eternal Jade Seal"] },
-    { name: "Celestial Lion", realm: 5, stage: 4, strengthRequired: 116, hp: 3950, damage: 146, reward: 23500, durationSec: 26, icon: "paw", drops: ["Celestial Lotus Robe", "Eternal Jade Seal"] },
-    { name: "World-Eater Wyrm", realm: 6, stage: 1, strengthRequired: 135, hp: 5200, damage: 170, reward: 46000, durationSec: 27.5, icon: "dragon", drops: ["Eternal Jade Seal", "Heavenly Sword Fragment", "Worldroot Core"] }
+    // Mortal Village (6)
+    { name: "Duskfang Hare", realm: 0, stage: 3, strengthRequired: 12, hp: 70, damage: 14, reward: 25, durationSec: 5, icon: "paw", drops: ["Cloudstep Boots", "Jadeheart Pendant"], materialDrops: ["duskfang-tuft", "iron-tusk"] },
+    { name: "Cinderstep Fox", realm: 0, stage: 5, strengthRequired: 14, hp: 95, damage: 17, reward: 35, durationSec: 6, icon: "paw", drops: ["Morning Dew Vial", "Reedwoven Sandals"], materialDrops: ["cinder-tail", "duskfang-tuft"] },
+    { name: "Lantern Beetle", realm: 0, stage: 6, strengthRequired: 15, hp: 112, damage: 19, reward: 44, durationSec: 6.5, icon: "bug", drops: ["Stoneheart Pebble", "Pine Needle Charm"], materialDrops: ["lantern-shell", "duskfang-tuft"] },
+    { name: "Ironback Boar", realm: 0, stage: 7, strengthRequired: 16, hp: 135, damage: 22, reward: 55, durationSec: 7.5, icon: "piggy-bank", drops: ["Ironroot Bracers", "Moonlit Bead"], materialDrops: ["iron-tusk", "lantern-shell"] },
+    { name: "Meadow Viper", realm: 0, stage: 9, strengthRequired: 18, hp: 178, damage: 26, reward: 82, durationSec: 8.5, icon: "staff-snake", drops: ["Bamboo Slip Manual", "Hearthfire Ember"], materialDrops: ["meadow-venom", "crow-quill"] },
+    { name: "Whispering Crow", realm: 0, stage: 10, strengthRequired: 21, hp: 230, damage: 30, reward: 110, durationSec: 10, icon: "crow", drops: ["Moonlit Bead", "Stormscale Charm"], materialDrops: ["crow-quill", "meadow-venom"] },
+
+    // Jadewood Forest (6)
+    { name: "Mossback Elk", realm: 0, stage: 8, strengthRequired: 19, hp: 200, damage: 26, reward: 90, durationSec: 9, icon: "paw", drops: ["Ironroot Bracers", "Silverleaf Sutra"], materialDrops: ["moss-antler", "bark-fang"] },
+    { name: "Hollowbark Wolf", realm: 0, stage: 11, strengthRequired: 24, hp: 270, damage: 33, reward: 155, durationSec: 10.5, icon: "paw", drops: ["Ironwood Training Ring", "Nightwatch Mantle"], materialDrops: ["bark-fang", "moss-antler"] },
+    { name: "Stormhorn Stag", realm: 1, stage: 1, strengthRequired: 28, hp: 350, damage: 39, reward: 240, durationSec: 12.5, icon: "horse-head", drops: ["Stormscale Charm", "Sparkfang Charm"], materialDrops: ["storm-shard", "mist-wing"] },
+    { name: "Mistwing Moth", realm: 1, stage: 2, strengthRequired: 30, hp: 395, damage: 42, reward: 305, durationSec: 13, icon: "feather", drops: ["Galewing Anklets", "Amber Resin Bead"], materialDrops: ["mist-wing", "storm-shard"] },
+    { name: "Verdant Coil Serpent", realm: 1, stage: 3, strengthRequired: 33, hp: 450, damage: 46, reward: 390, durationSec: 13.5, icon: "staff-snake", drops: ["Serpent-Scale Wrap", "Mossjade Buckle"], materialDrops: ["verdant-fang", "marsh-scale"] },
+    { name: "Jade Marsh Serpent", realm: 1, stage: 6, strengthRequired: 38, hp: 560, damage: 52, reward: 560, durationSec: 15, icon: "staff-snake", drops: ["Azure Crane Feather", "Void Silk Cloak"], materialDrops: ["marsh-scale", "verdant-fang"] },
+
+    // Emberlands (6)
+    { name: "Ashdune Scorpion", realm: 0, stage: 6, strengthRequired: 17, hp: 155, damage: 24, reward: 68, durationSec: 7.5, icon: "spider", drops: ["Dustcloak Shawl", "Cinderhorn Talismans"], materialDrops: ["ashdune-stinger", "cinder-tail"] },
+    { name: "Molten Hound", realm: 1, stage: 1, strengthRequired: 26, hp: 320, damage: 36, reward: 215, durationSec: 11.5, icon: "paw", drops: ["Hearthfire Ember", "Redcliff Medallion"], materialDrops: ["molten-fang", "ashdune-stinger"] },
+    { name: "Emberfeather Hawk", realm: 1, stage: 4, strengthRequired: 34, hp: 470, damage: 48, reward: 430, durationSec: 13.5, icon: "crow", drops: ["Dawnmist Bell", "Swiftclaw Gloves"], materialDrops: ["ember-plume", "molten-fang"] },
+    { name: "Obsidian Golem", realm: 1, stage: 9, strengthRequired: 44, hp: 780, damage: 61, reward: 920, durationSec: 16.5, icon: "shield-halved", drops: ["Spiritcoil Bangle", "Drakescale Pauldrons"], materialDrops: ["obsidian-heart", "crimson-plate"] },
+    { name: "Crimson Cliff Drake", realm: 2, stage: 1, strengthRequired: 50, hp: 900, damage: 68, reward: 1300, durationSec: 17.5, icon: "dragon", drops: ["Void Silk Cloak", "Dragonbone Ring"], materialDrops: ["crimson-plate", "obsidian-heart"] },
+
+    // Azure River City (6)
+    { name: "Rivermist Fox", realm: 1, stage: 5, strengthRequired: 36, hp: 500, damage: 49, reward: 470, durationSec: 14, icon: "paw", drops: ["Clearstream Gourd", "Bluepool Spirit Pearl"], materialDrops: ["mist-orb", "tide-pincer"] },
+    { name: "Tideclaw Crab", realm: 1, stage: 7, strengthRequired: 38, hp: 610, damage: 53, reward: 610, durationSec: 15, icon: "shield-halved", drops: ["Mirrorlake Seal", "Thunderclap Bracers"], materialDrops: ["tide-pincer", "mist-orb"] },
+    { name: "Spirit-current Turtle", realm: 1, stage: 8, strengthRequired: 40, hp: 720, damage: 58, reward: 760, durationSec: 16.5, icon: "shield-halved", drops: ["Jade Canopy Scroll", "Abyssal Tide Vial"], materialDrops: ["current-shell", "wyvern-fin"] },
+    { name: "Riverbank Wyvern", realm: 2, stage: 2, strengthRequired: 52, hp: 960, damage: 70, reward: 1480, durationSec: 18, icon: "dragon", drops: ["Windstride Greaves", "Crimson Lotus Bead"], materialDrops: ["wyvern-fin", "azure-horn"] },
+    { name: "Azure Drake", realm: 2, stage: 4, strengthRequired: 55, hp: 1050, damage: 74, reward: 1750, durationSec: 18.5, icon: "dragon", drops: ["Void Silk Cloak", "Dragonbone Ring"], materialDrops: ["azure-horn", "current-shell"] },
+
+    // Frostpeak Outpost (6)
+    { name: "Glacier Wolf", realm: 1, stage: 4, strengthRequired: 35, hp: 485, damage: 47, reward: 455, durationSec: 13.5, icon: "paw", drops: ["Frostpetal Satchel", "Raveneye Pendant"], materialDrops: ["glacier-pelt", "frost-silk"] },
+    { name: "Rimewing Owl", realm: 2, stage: 1, strengthRequired: 49, hp: 870, damage: 66, reward: 1220, durationSec: 17, icon: "crow", drops: ["Shadowstep Scarf", "Starlight Gem Ring"], materialDrops: ["rime-feather", "glacier-pelt"] },
+    { name: "Icicle Golem", realm: 2, stage: 7, strengthRequired: 60, hp: 1180, damage: 79, reward: 2250, durationSec: 19, icon: "shield-halved", drops: ["Stormcrown Circlet", "Ghoststep Sandals"], materialDrops: ["icicle-core", "frost-silk"] },
+    { name: "Permafrost Stag", realm: 3, stage: 2, strengthRequired: 69, hp: 1520, damage: 90, reward: 3550, durationSec: 20.5, icon: "horse-head", drops: ["Cloudgate Talisman", "Violet Meridian Seal"], materialDrops: ["permafrost-horn", "yeti-core"] },
+    { name: "Frostveil Spider", realm: 3, stage: 1, strengthRequired: 66, hp: 1400, damage: 86, reward: 3100, durationSec: 20, icon: "spider", drops: ["Dragonbone Ring", "Golden Core Gauntlet"], materialDrops: ["frost-silk", "icicle-core"] },
+    { name: "Snowcrest Yeti", realm: 3, stage: 4, strengthRequired: 72, hp: 1680, damage: 96, reward: 4050, durationSec: 21, icon: "paw", drops: ["Phantom Mantle", "Kirin Signet Ring"], materialDrops: ["yeti-core", "permafrost-horn"] },
+
+    // Cloudveil Summit (6)
+    { name: "Cloudpiercer Eagle", realm: 2, stage: 4, strengthRequired: 58, hp: 1120, damage: 77, reward: 1950, durationSec: 19, icon: "kiwi-bird", drops: ["Dragonbone Ring", "Golden Core Gauntlet"], materialDrops: ["cloud-plume", "crane-jade"] },
+    { name: "Galehorn Ram", realm: 2, stage: 8, strengthRequired: 63, hp: 1290, damage: 82, reward: 2650, durationSec: 19.5, icon: "horse-head", drops: ["Solar Core Bead", "Skygate Jade Key"], materialDrops: ["gale-horn", "cloud-plume"] },
+    { name: "Skyveil Crane", realm: 3, stage: 6, strengthRequired: 77, hp: 1890, damage: 101, reward: 5300, durationSec: 21.5, icon: "feather", drops: ["Astral Crane Wings", "Celestial Lotus Robe"], materialDrops: ["crane-jade", "thunder-quill"] },
+    { name: "Thunder Roc", realm: 4, stage: 1, strengthRequired: 84, hp: 2200, damage: 108, reward: 7600, durationSec: 22.5, icon: "kiwi-bird", drops: ["Nine-Heaven Lightning Orb", "Celestial Lotus Robe"], materialDrops: ["thunder-quill", "gale-horn"] },
+
+    // Heavenly Capital (6)
+    { name: "Sunflare Phoenix", realm: 4, stage: 4, strengthRequired: 92, hp: 2580, damage: 118, reward: 9500, durationSec: 23.5, icon: "sun", drops: ["Phoenix Rebirth Mantle", "Golden Aegis Plate"], materialDrops: ["solar-ember", "jade-dragon-scale"] },
+    { name: "Jade Cloud Dragon", realm: 4, stage: 8, strengthRequired: 99, hp: 2980, damage: 126, reward: 13200, durationSec: 24.5, icon: "dragon", drops: ["Celestial Dragon Crest", "Immortal Spring Chalice"], materialDrops: ["jade-dragon-scale", "solar-ember"] },
+    { name: "Abyssal Kirin", realm: 5, stage: 1, strengthRequired: 105, hp: 3400, damage: 135, reward: 18500, durationSec: 25, icon: "horse", drops: ["Void Sovereign Ring", "Shadow Emperor Cloak"], materialDrops: ["kirin-mane", "astral-sigil"] },
+    { name: "Celestial Lion", realm: 5, stage: 4, strengthRequired: 116, hp: 3950, damage: 146, reward: 23500, durationSec: 26, icon: "paw", drops: ["Sunpeak Imperial Gate", "Eternal Jade Seal"], materialDrops: ["lion-crest", "kirin-mane"] },
+    { name: "Astral Sentinel", realm: 5, stage: 8, strengthRequired: 124, hp: 4520, damage: 158, reward: 32000, durationSec: 26.8, icon: "shield-halved", drops: ["Astral Zenith Crown", "Chronos Jade Tablet"], materialDrops: ["astral-sigil", "wyrm-heart"] },
+    { name: "World-Eater Wyrm", realm: 6, stage: 1, strengthRequired: 135, hp: 5200, damage: 170, reward: 46000, durationSec: 27.5, icon: "dragon", drops: ["Heavenly Sword Fragment", "Worldroot Core"], materialDrops: ["wyrm-heart", "lion-crest"] }
 ];

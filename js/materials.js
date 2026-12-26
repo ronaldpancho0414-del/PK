@@ -1,0 +1,436 @@
+/* Unique monster drop materials with infinite stacking, Equipment-matching card layout,
+   Sell / Sell All controls, and Info lore history dialog. Zero em-dashes. */
+(function () {
+    "use strict";
+
+    const MATERIAL_DATA = [
+        {
+            id: "duskfang-tuft", name: "Duskfang Pelt", enemy: "Duskfang Hare", tier: "Common", sellPrice: 18, dropChance: 0.85,
+            color: "#9a8cab", rim: "#e4d2f5", bg: "#221b2c", shape: "pelt",
+            history: "Harvested from hares that graze along village lanes once the evening lanterns flare. Their silver-violet coats drink faint moon dew, keeping merchants warm through early autumn chill. Novice cultivators prize small tufts as reliable talisman backing.",
+        },
+        {
+            id: "cinder-tail", name: "Cinder Tail Tuft", enemy: "Cinderstep Fox", tier: "Common", sellPrice: 28, dropChance: 0.82,
+            color: "#e86528", rim: "#ffd278", bg: "#2d1812", shape: "flame",
+            history: "Warm bristles shed by foxes that burrow near sun-baked embers and ash pits. Blacksmiths rub a single tuft across flint to rouse stubborn furnaces without wasting spirit coal. Travelers sew them into boot linings when crossing windy western passes.",
+        },
+        {
+            id: "iron-tusk", name: "Ironback Tusk", enemy: "Ironback Boar", tier: "Uncommon", sellPrice: 52, dropChance: 0.8,
+            color: "#8c96a6", rim: "#e3eaf5", bg: "#1e2228", shape: "horn",
+            history: "Dense ivory hardened by years of rooting through iron-rich clay beneath old pine roots. Village smiths grind chipped tusks into sharpening powder for iron halberds and hunting knives. A pair of matched tusks marks a hunter ready for deeper forests.",
+        },
+        {
+            id: "crow-quill", name: "Whispering Quill", enemy: "Whispering Crow", tier: "Uncommon", sellPrice: 68, dropChance: 0.78,
+            color: "#685c94", rim: "#96f2de", bg: "#181526", shape: "feather",
+            history: "Plucked from crows that mimic footsteps and muffled voices between shadowed eaves. Scribes claim ink held in a Whispering Quill flows straighter when inscribing simple sealing charms. Sect elders collect tidy bundles each season for outer-hall ledgers.",
+        },
+        {
+            id: "moss-antler", name: "Mossback Antler", enemy: "Mossback Elk", tier: "Uncommon", sellPrice: 120, dropChance: 0.76,
+            color: "#63b36d", rim: "#d4f7b5", bg: "#152419", shape: "horn",
+            history: "Weathered antlers veiled in velvety jade moss that stays damp even during dry summers. Apothecaries steep thin shavings in spring water to soothe strained meridians after long forest treks. Ancient rangers hung fallen branches over trail shrines for safe passage.",
+        },
+        {
+            id: "storm-shard", name: "Stormhorn Shard", enemy: "Stormhorn Stag", tier: "Rare", sellPrice: 210, dropChance: 0.74,
+            color: "#5cb8e6", rim: "#ffe37a", bg: "#142230", shape: "crystal",
+            history: "A crackling sliver snapped from antlers that gather static whenever dark clouds roll over Jadewood Forest. When tapped gently, it hums like distant rain across a bronze bell. Disciples use small shards to test whether a charm resists storm qi.",
+        },
+        {
+            id: "marsh-scale", name: "Jade Marsh Scale", enemy: "Jade Marsh Serpent", tier: "Rare", sellPrice: 310, dropChance: 0.72,
+            color: "#3cb37c", rim: "#b5f7d3", bg: "#11241c", shape: "scale",
+            history: "Cool emerald plates shed along reed banks where mist rarely lifts before midday. Weavers overlap dozens of scales to build supple rain cloaks that shrug off thorns and swamp venom. Old river songs warn travelers never to step barefoot on fresh sheddings.",
+        },
+        {
+            id: "verdant-fang", name: "Verdant Fang", enemy: "Verdant Coil Serpent", tier: "Rare", sellPrice: 440, dropChance: 0.7,
+            color: "#72c94d", rim: "#e4ffba", bg: "#162617", shape: "horn",
+            history: "Curved hollow teeth glowing faintly with concentrated wood qi after years of feeding on forest herbs. Alchemists neutralize the bite inside clay jars to draw out brisk vitality tonics. Because serpents regrow fangs yearly, collectors prize unbroken tips.",
+        },
+        {
+            id: "mist-orb", name: "Rivermist Pearl", enemy: "Rivermist Fox", tier: "Rare", sellPrice: 720, dropChance: 0.68,
+            color: "#52bed6", rim: "#dcf7ff", bg: "#10232e", shape: "orb",
+            history: "A translucent droplet formed when river foxes condense morning fog along their whiskers during quiet tides. Harbor traders drop pearls into water jugs to keep drinking supplies fresh across long voyages. In moonlight, tiny pale ripples drift beneath its surface.",
+        },
+        {
+            id: "current-shell", name: "Spirit Turtle Plate", enemy: "Spirit-current Turtle", tier: "Epic", sellPrice: 1150, dropChance: 0.66,
+            color: "#3ea69c", rim: "#c4f7f2", bg: "#102424", shape: "scale",
+            history: "Heavy hex plates etched with smooth grooves carved by decades of swimming against intersecting spirit veins. Master artisans lash them onto barge prows and gate shields to blunt violent rapids. No ordinary chisel leaves even a shallow scratch upon its rim.",
+        },
+        {
+            id: "crimson-plate", name: "Crimson Drake Scale", enemy: "Crimson Cliff Drake", tier: "Epic", sellPrice: 1650, dropChance: 0.64,
+            color: "#cf4638", rim: "#ffbe80", bg: "#291312", shape: "scale",
+            history: "Thick iron-red armor prized from cliffs and ash ridges where young drakes bask inside scorching drafts. Forgemasters crush brittle edges into furnace flux to keep forged steel bright under high heat. Holding one close still radiates the faint warmth of noon stone.",
+        },
+        {
+            id: "azure-horn", name: "Azure Drake Horn", enemy: "Azure Drake", tier: "Epic", sellPrice: 2400, dropChance: 0.62,
+            color: "#3e92de", rim: "#bdf0ff", bg: "#101f33", shape: "horn",
+            history: "A spiral ridge horn harvested above roaring river deltas where azure drakes summon sudden squalls. Sect craftsmen carve hollow horns into signal trumpets whose call echoes across three valleys at once. Merchants bid fiercely whenever an unscarred crown arrives at port.",
+        },
+        {
+            id: "cloud-plume", name: "Cloudpiercer Plume", enemy: "Cloudpiercer Eagle", tier: "Epic", sellPrice: 3600, dropChance: 0.6,
+            color: "#b6c7d9", rim: "#fff3cc", bg: "#1a232e", shape: "feather",
+            history: "Razor-light wing feathers dropped near high shrine beacons where mountain eagles slice straight through gale walls. Wind-path adepts weave single plumes into flying talismans to steady sudden turns. Its barb gleams silver when angled toward dawn clouds.",
+        },
+        {
+            id: "frost-silk", name: "Frostveil Silk", enemy: "Frostveil Spider", tier: "Legendary", sellPrice: 5200, dropChance: 0.58,
+            color: "#7fd6f0", rim: "#f0fcff", bg: "#112230", shape: "crystal",
+            history: "Glittering white threads spun across glacial cave arches that bend wind without snapping. Tailors prize frost silk for cool summer robes that resist scorching sparks from volcanic beasts. Even a spool the width of a thumb demands patient northern hands to wind.",
+        },
+        {
+            id: "yeti-core", name: "Snowcrest Hide", enemy: "Snowcrest Yeti", tier: "Legendary", sellPrice: 7800, dropChance: 0.56,
+            color: "#cbd9e6", rim: "#8ce8ff", bg: "#1a2530", shape: "pelt",
+            history: "Layered ivory fur thick enough to turn aside howling blizzards across the tallest mountain ridges. Watchmen stationed at Frostpeak Outpost trade seasons of pay for a single uncut cape. Faint blue frost crystals cling naturally to its outer tips without melting.",
+        },
+        {
+            id: "thunder-quill", name: "Thunder Roc Feather", enemy: "Thunder Roc", tier: "Legendary", sellPrice: 11500, dropChance: 0.54,
+            color: "#7b89e0", rim: "#ffe66b", bg: "#171b36", shape: "feather",
+            history: "A towering primary plume charged by tempest updrafts high above Cloudveil Summit. Legends say ancient sword masters tipped their training banners with roc feathers to read shifting storm fronts. Small arcs of gold flicker down its shaft whenever thunder rolls near.",
+        },
+        {
+            id: "solar-ember", name: "Sunflare Feather", enemy: "Sunflare Phoenix", tier: "Mythic", sellPrice: 18500, dropChance: 0.52,
+            color: "#f5882a", rim: "#fff29e", bg: "#2e160d", shape: "flame",
+            history: "Radiant plumage drifted from phoenixes that trace sunlit arcs above the capital clouds. Unlike common fire, its gentle heat warms frozen spirits without singeing parchment or silk. Royal treasuries seal pristine feathers inside jade tubes to preserve their dawn glow.",
+        },
+        {
+            id: "kirin-mane", name: "Abyssal Kirin Core", enemy: "Abyssal Kirin", tier: "Mythic", sellPrice: 28000, dropChance: 0.5,
+            color: "#a45be0", rim: "#ff9ce0", bg: "#1d122e", shape: "orb",
+            history: "A serene violet gem formed within noble kirins that tread silent starlit clouds far beyond mortal reach. Scholars believe each core stores decades of pure harmony between shadow and heavenly lightning. Only cultivators standing near the apex ever lay eyes upon one.",
+        },
+        {
+            id: "lion-crest", name: "Celestial Mane", enemy: "Celestial Lion", tier: "Mythic", sellPrice: 41000, dropChance: 0.48,
+            color: "#f0b943", rim: "#fff1ba", bg: "#291e0b", shape: "flame",
+            history: "Golden locks shed by radiant guardians patrolling the upper gateways of Heavenly Capital. Even a quiet strand hums with dignified pressure that scatters restless low-tier beasts. Imperial envoys wear braided crests as emblems of unbroken courage.",
+        },
+        {
+            id: "wyrm-heart", name: "World-Eater Heart", enemy: "World-Eater Wyrm", tier: "Mythic", sellPrice: 65000, dropChance: 0.45,
+            color: "#c93b55", rim: "#ffd97d", bg: "#210e1c", shape: "orb",
+            history: "A mythic scarlet crystal beating once every hour inside the deep coils of colossal sky wyrms. Chroniclers record that whole dynasties formed empires solely to claim a single heart. Holding it brings a heavy stillness, as if listening to the turning of the heavens themselves.",
+        },
+        {
+            id: "lantern-shell", name: "Lantern Carapace", enemy: "Lantern Beetle", tier: "Common", sellPrice: 22, dropChance: 0.84,
+            color: "#d49b38", rim: "#ffe79e", bg: "#261d0f", shape: "scale",
+            history: "Glossy amber wing-covers shed along damp courtyard walls where Lantern Beetles gather beneath oil lamps. Village craftsmen bind pairs together into windproof trail lanterns that glow dimly until midnight. Young initiates trade spare shells for clean ink cakes.",
+        },
+        {
+            id: "meadow-venom", name: "Meadow Viper Gland", enemy: "Meadow Viper", tier: "Uncommon", sellPrice: 60, dropChance: 0.79,
+            color: "#5fa845", rim: "#c4f28d", bg: "#152414", shape: "orb",
+            history: "Small jade sacs prized from nimble grass snakes haunting tall wheat edges around Mortal Village. Apothecaries dilute a single drop inside warm vinegar to brew bitter numbing poultices. Only seasoned hunters handle fresh glands without gloved fingers.",
+        },
+        {
+            id: "bark-fang", name: "Hollowbark Fang", enemy: "Hollowbark Wolf", tier: "Uncommon", sellPrice: 145, dropChance: 0.76,
+            color: "#7a5e48", rim: "#c9e0b4", bg: "#1f1914", shape: "horn",
+            history: "Splinter-dark incisors flecked with lichen, left behind when forest wolves gnaw ancient spirit trunks. Wardens carve them into sturdy toggle pins for rain cloaks and hunting packs. Faint earthy wood qi lingers inside the hollow core.",
+        },
+        {
+            id: "mist-wing", name: "Mistwing Dust", enemy: "Mistwing Moth", tier: "Rare", sellPrice: 255, dropChance: 0.73,
+            color: "#89c2d9", rim: "#e8fbff", bg: "#152229", shape: "feather",
+            history: "Silvery pollen dusted from giant moth wings fluttering between Jadewood fog banks before dawn. Alchemists seal pinches inside dry bamboo vials to stabilize calming sleep incense. A single breath near loose dust feels like cool mountain rain.",
+        },
+        {
+            id: "ashdune-stinger", name: "Ashdune Stinger", enemy: "Ashdune Scorpion", tier: "Common", sellPrice: 38, dropChance: 0.81,
+            color: "#c96f32", rim: "#ffd29d", bg: "#2b1910", shape: "horn",
+            history: "Curved desert barbs tempered beneath scorching ochre sand beside the Emberlands caldera. Caravan scouts attach hollow tips to signal whistles because dry wind whistles sharply through them. Smoldering warmth clings faintly to the dark ridge.",
+        },
+        {
+            id: "molten-fang", name: "Molten Hound Fang", enemy: "Molten Hound", tier: "Uncommon", sellPrice: 180, dropChance: 0.75,
+            color: "#e64a27", rim: "#ffcb6b", bg: "#2d120e", shape: "flame",
+            history: "Soot-streaked teeth lined with faint glowing veins forged near open magma fissures. Furnace masters drop crushed fangs into crucible coal to sustain even heat overnight. Travelers keep wrapped pieces in bedrolls during freezing mountain crossings.",
+        },
+        {
+            id: "ember-plume", name: "Emberhawk Plume", enemy: "Emberfeather Hawk", tier: "Rare", sellPrice: 350, dropChance: 0.72,
+            color: "#f07b32", rim: "#fff09e", bg: "#2b170e", shape: "feather",
+            history: "Stiff copper feathers molted above swirling volcano updrafts where fiery hawks hunt thermal prey. Fletchers bind three plumes to heavy iron arrows that whistle dryly through storm gusts. Its tip softly scorches damp tinder on a quick brush.",
+        },
+        {
+            id: "obsidian-heart", name: "Obsidian Core", enemy: "Obsidian Golem", tier: "Epic", sellPrice: 1280, dropChance: 0.65,
+            color: "#5c4d73", rim: "#ff9966", bg: "#1c1521", shape: "crystal",
+            history: "Heavy volcanic glass veined with stubborn orange embers taken from animated stone guardians. Sect smiths chip thin shards to forge heat-resistant mortar linings and furnace doors. Even after cooling for years, its center stays pleasantly warm to touch.",
+        },
+        {
+            id: "tide-pincer", name: "Tideclaw Shell", enemy: "Tideclaw Crab", tier: "Rare", sellPrice: 540, dropChance: 0.69,
+            color: "#2e8fa6", rim: "#b5f2ff", bg: "#102129", shape: "scale",
+            history: "Thick blue-slate armor swept up along the stone breakwaters of Azure River City during high tide. Dockhands strap overlapping plates onto river poles to stop snapping reeds from dulling blades. Its glossy lip rings softly like porcelain when struck.",
+        },
+        {
+            id: "wyvern-fin", name: "Riverbank Wyvern Fin", enemy: "Riverbank Wyvern", tier: "Epic", sellPrice: 1920, dropChance: 0.63,
+            color: "#389e9c", rim: "#c7fffa", bg: "#102424", shape: "feather",
+            history: "Translucent webbed fins sliced by rushing delta currents beneath wooden barge piers. Tailors dry wide strips to reinforce swift river sails against squalling monsoons. Holding one toward sunlight reveals faint shifting emerald ripples.",
+        },
+        {
+            id: "glacier-pelt", name: "Glacier Wolf Pelt", enemy: "Glacier Wolf", tier: "Rare", sellPrice: 480, dropChance: 0.7,
+            color: "#7ea8c4", rim: "#edf7ff", bg: "#14212b", shape: "pelt",
+            history: "Dense frost-blue fur grown by pack hunters roaming barren slopes below Frostpeak Outpost. Northern couriers stitch wide collars from winter pelts so biting winds never numb their breath. Light frost shakes off cleanly with a single snap.",
+        },
+        {
+            id: "rime-feather", name: "Rimewing Feather", enemy: "Rimewing Owl", tier: "Epic", sellPrice: 1520, dropChance: 0.65,
+            color: "#a8c9de", rim: "#f5fcff", bg: "#162430", shape: "feather",
+            history: "Soundless white feathers rimmed in delicate ice-glass barbs from owls patrolling glacial ridges. Assassins and scouts value them for quiet signaling fans during foggy night watches. Each shaft remains startlingly crisp even beside a hearth fire.",
+        },
+        {
+            id: "icicle-core", name: "Icicle Core", enemy: "Icicle Golem", tier: "Epic", sellPrice: 2850, dropChance: 0.61,
+            color: "#6ad1ed", rim: "#ffffff", bg: "#102533", shape: "crystal",
+            history: "A crystal prism frozen under decades of mountain pressure inside towering frost sentinels. Ice-path disciples tuck small cores beneath meditation cushions to quiet restless summer heat. Its sharp facets bend torchlight into crisp pale cyan arcs.",
+        },
+        {
+            id: "permafrost-horn", name: "Permafrost Antler", enemy: "Permafrost Stag", tier: "Legendary", sellPrice: 6400, dropChance: 0.57,
+            color: "#8ed4eb", rim: "#e0f7ff", bg: "#132633", shape: "horn",
+            history: "Translucent sapphire antlers etched by relentless blizzards across the tallest northern crags. Master physicians shave fine powder into cooling balms prized by sword sects after fiery breakthroughs. Even a single splinter chills a clay bowl of tea in seconds.",
+        },
+        {
+            id: "gale-horn", name: "Galehorn Spiral", enemy: "Galehorn Ram", tier: "Epic", sellPrice: 3950, dropChance: 0.6,
+            color: "#9aa8b8", rim: "#ffeec2", bg: "#1b2229", shape: "horn",
+            history: "Curved stone-grey horns tempered by constant ridge winds slamming across Cloudveil Summit. Mountain guides blow hollowed tips to warn distant shrines when sudden fog walls roll upward. Touching the grooves reveals smooth wind-carved spirals.",
+        },
+        {
+            id: "crane-jade", name: "Skyveil Crane Plume", enemy: "Skyveil Crane", tier: "Legendary", sellPrice: 8800, dropChance: 0.55,
+            color: "#c7e6de", rim: "#ffffff", bg: "#162624", shape: "feather",
+            history: "Graceful pale-jade feathers floated down from solitary cranes riding high cloud currents. Elder painters prize them as ceremonial brushes capable of holding pure spirit ink evenly. Their delicate shimmer catches dawn mist from afar.",
+        },
+        {
+            id: "jade-dragon-scale", name: "Jade Cloud Scale", enemy: "Jade Cloud Dragon", tier: "Mythic", sellPrice: 22500, dropChance: 0.51,
+            color: "#4ac28b", rim: "#eaffd0", bg: "#11261e", shape: "scale",
+            history: "Radiant emerald armor shed sparingly by imperial dragons gliding beyond the capital gates. Royal armorers weave single plates into ceremonial pauldrons symbolizing unbroken peace. Its calm luster softens harsh light inside shadowy halls.",
+        },
+        {
+            id: "astral-sigil", name: "Astral Sentinel Core", enemy: "Astral Sentinel", tier: "Mythic", sellPrice: 51000, dropChance: 0.47,
+            color: "#9d88f2", rim: "#fff3b8", bg: "#1c1730", shape: "crystal",
+            history: "A geometric starlit relic forged from fallen heavenly metal powering the silent guardians of Heavenly Capital. Scholars whisper its steady hum matches the slow turning of distant constellations. Holding it quiets racing thoughts almost instantly.",
+        },
+    ];
+
+    const BY_ENEMY = new Map(MATERIAL_DATA.map(m => [m.enemy, m]));
+    const BY_ID = new Map(MATERIAL_DATA.map(m => [m.id, m]));
+    const SVG_CACHE = new Map();
+
+    function buildShape(mat) {
+        const c = mat.color;
+        const r = mat.rim;
+        switch (mat.shape) {
+            case "pelt":
+                return `<path d="M16 18 C22 14 42 14 48 18 L45 48 C36 52 28 52 19 48Z" fill="${c}" stroke="#16141a" stroke-width="2" stroke-linejoin="round"/>`
+                    + `<path d="M23 24 Q32 29 41 24 M23 34 Q32 39 41 34" fill="none" stroke="${r}" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>`;
+            case "flame":
+                return `<path d="M32 10 C42 22 48 30 46 42 C44 50 38 54 32 54 C26 54 20 50 18 42 C16 30 22 22 32 10Z" fill="${c}" stroke="#241008" stroke-width="2"/>`
+                    + `<path d="M32 23 C37 31 39 36 38 44 C36 48 28 48 26 44 C25 36 27 31 32 23Z" fill="${r}" opacity="0.9"/>`;
+            case "horn":
+                return `<path d="M20 50 C18 32 28 18 48 12 C42 26 38 36 34 50 C29 53 24 53 20 50Z" fill="${c}" stroke="#14171c" stroke-width="2" stroke-linejoin="round"/>`
+                    + `<path d="M26 42 C30 33 34 26 40 20" fill="none" stroke="${r}" stroke-width="2" stroke-linecap="round"/>`;
+            case "feather":
+                return `<path d="M48 12 C30 14 16 28 16 46 L22 50 C38 46 48 32 48 12Z" fill="${c}" stroke="#131620" stroke-width="2" stroke-linejoin="round"/>`
+                    + `<path d="M14 52 L44 18" fill="none" stroke="${r}" stroke-width="2" stroke-linecap="round"/>`;
+            case "crystal":
+                return `<polygon points="32,9 46,24 41,51 23,51 18,24" fill="${c}" stroke="#0f1b24" stroke-width="2" stroke-linejoin="round"/>`
+                    + `<polygon points="32,12 39,25 32,46 25,25" fill="${r}" opacity="0.52"/>`;
+            case "scale":
+                return `<path d="M14 22 C24 14 40 14 50 22 C48 40 40 50 32 54 C24 50 16 40 14 22Z" fill="${c}" stroke="#121a17" stroke-width="2" stroke-linejoin="round"/>`
+                    + `<path d="M20 26 C28 21 36 21 44 26 M23 36 C29 33 35 33 41 36" fill="none" stroke="${r}" stroke-width="1.8" stroke-linecap="round"/>`;
+            default:
+                return `<circle cx="32" cy="33" r="17" fill="${c}" stroke="#14111c" stroke-width="2"/>`
+                    + `<circle cx="32" cy="33" r="11" fill="${r}" opacity="0.45"/>`
+                    + `<ellipse cx="26" cy="26" rx="4" ry="6" transform="rotate(24 26 26)" fill="#fff" opacity="0.72"/>`;
+        }
+    }
+
+    function getMaterialIconSvg(idOrName) {
+        const key = String(idOrName || "").toLowerCase().trim();
+        if (SVG_CACHE.has(key)) return SVG_CACHE.get(key);
+        const mat = BY_ID.get(idOrName) || MATERIAL_DATA.find(m => m.name.toLowerCase() === key) || MATERIAL_DATA[0];
+        const svg = `<svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" class="custom-material-svg" aria-hidden="true">`
+            + `<rect x="2" y="2" width="60" height="60" rx="14" fill="${mat.bg}" stroke="${mat.rim}" stroke-width="2"/>`
+            + `<circle cx="32" cy="32" r="20" fill="${mat.color}" opacity="0.22"/>`
+            + buildShape(mat)
+            + `</svg>`;
+        SVG_CACHE.set(key, svg);
+        return svg;
+    }
+
+    function ensureMaterialsMap() {
+        if (typeof gameData === "undefined") return {};
+        if (!gameData.materials || typeof gameData.materials !== "object") {
+            gameData.materials = {};
+        }
+        return gameData.materials;
+    }
+
+    function getEnemyMaterial(enemyName) {
+        return BY_ENEMY.get(enemyName) || null;
+    }
+
+    function getMaterialById(id) {
+        return BY_ID.get(id) || null;
+    }
+
+    function getMaterialCount(id) {
+        const map = ensureMaterialsMap();
+        return Math.max(0, Math.floor(Number(map[id]) || 0));
+    }
+
+    function getMaterialSellPrice(mat) {
+        if (!mat) return 1;
+        const mult = typeof spiritStoneEarningsMultiplier === "number" ? spiritStoneEarningsMultiplier : 1;
+        return Math.max(1, Math.floor((mat.sellPrice || 10) * mult));
+    }
+
+    // Infinite stacking: no maximum limit
+    function addMaterial(id, amount = 1) {
+        if (!BY_ID.has(id) || !Number.isFinite(amount) || amount <= 0) return 0;
+        const map = ensureMaterialsMap();
+        map[id] = Math.max(0, Math.floor((map[id] || 0) + amount));
+        return map[id];
+    }
+
+    function consumeMaterial(id, amount = 1) {
+        const current = getMaterialCount(id);
+        if (current < amount) return false;
+        const map = ensureMaterialsMap();
+        map[id] = current - amount;
+        return true;
+    }
+
+    function sellMaterial(id, qty = 1) {
+        const mat = BY_ID.get(id);
+        if (!mat) return;
+        const owned = getMaterialCount(id);
+        const amount = Math.min(owned, Math.max(1, Math.floor(qty)));
+        if (amount <= 0) return;
+        if (!consumeMaterial(id, amount)) return;
+        const price = getMaterialSellPrice(mat) * amount;
+        gameData.coins += price;
+        if (typeof addLifetimeCoins === "function") addLifetimeCoins(price);
+        if (typeof window.playUiSfx === "function") window.playUiSfx("sell");
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        if (typeof showToast === "function") showToast(`Sold ${amount}x ${mat.name} for ${fmt(price)} SS.`);
+        renderInventoryMaterials();
+        if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
+        if (typeof updateUI === "function") updateUI();
+        if (typeof saveGameData === "function") saveGameData();
+    }
+
+    function openMaterialInfoDialog(id, triggerBtn) {
+        const mat = BY_ID.get(id);
+        if (!mat) return;
+        const dialog = document.getElementById("materialInfoDialog");
+        if (!dialog) return;
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        const owned = getMaterialCount(mat.id);
+        const unitPrice = getMaterialSellPrice(mat);
+        const iconEl = document.getElementById("materialInfoIcon");
+        if (iconEl) iconEl.innerHTML = getMaterialIconSvg(mat.id);
+        const titleEl = document.getElementById("materialInfoTitle");
+        if (titleEl) titleEl.textContent = mat.name;
+        const metaEl = document.getElementById("materialInfoMeta");
+        if (metaEl) metaEl.textContent = `${mat.tier} · From ${mat.enemy} · Owned: x${fmt(owned)} · Value: ${fmt(unitPrice)} SS each`;
+        const loreEl = document.getElementById("materialInfoHistory");
+        if (loreEl) loreEl.textContent = mat.history;
+        const sellAllBtn = document.getElementById("materialInfoSellAllBtn");
+        if (sellAllBtn) {
+            if (owned > 0) {
+                sellAllBtn.classList.remove("hidden");
+                sellAllBtn.textContent = `Sell All (x${fmt(owned)} · ${fmt(unitPrice * owned)} SS)`;
+                sellAllBtn.onclick = () => {
+                    sellMaterial(mat.id, owned);
+                    if (dialog.open) dialog.close();
+                };
+            } else {
+                sellAllBtn.classList.add("hidden");
+            }
+        }
+        if (typeof window.playUiSfx === "function") window.playUiSfx("details");
+        if (typeof toggleAnchoredInfo === "function" && triggerBtn) {
+            toggleAnchoredInfo(triggerBtn, dialog, "right");
+        } else if (!dialog.open) {
+            dialog.show();
+        }
+    }
+
+    function renderInventoryMaterials() {
+        const grid = document.getElementById("materialsInventoryGrid");
+        if (!grid) return;
+        const map = ensureMaterialsMap();
+        const owned = MATERIAL_DATA.filter(m => (map[m.id] || 0) > 0);
+        const totalQty = owned.reduce((sum, m) => sum + Math.floor(map[m.id] || 0), 0);
+        grid.replaceChildren();
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        const heading = document.getElementById("materialsInventoryCount");
+        if (heading) heading.textContent = `${owned.length} types · ${fmt(totalQty)} total`;
+        if (!owned.length) {
+            const empty = document.createElement("div");
+            empty.className = "inventory-empty-notice materials-empty-note";
+            empty.textContent = "No materials collected yet. Hunt beasts on the World map to gather infinite stacking drops.";
+            grid.appendChild(empty);
+            return;
+        }
+        owned.forEach(mat => {
+            const qty = Math.floor(map[mat.id] || 0);
+            const tierSlug = (mat.tier || "common").toLowerCase();
+            const unitPrice = getMaterialSellPrice(mat);
+
+            const card = document.createElement("article");
+            card.className = `inventory-card tier-${tierSlug}`;
+
+            const header = document.createElement("div");
+            header.className = "inventory-card-header";
+            const title = document.createElement("h4");
+            title.className = "inventory-card-title";
+            title.textContent = qty > 1 ? `${mat.name} x${fmt(qty)}` : mat.name;
+            title.title = `${mat.name} (x${qty})`;
+            const headerMeta = document.createElement("div");
+            headerMeta.className = "inventory-card-header-meta";
+            const rarity = document.createElement("span");
+            rarity.className = "item-tier inventory-card-tier";
+            rarity.textContent = mat.tier || "Common";
+            headerMeta.appendChild(rarity);
+            header.append(title, headerMeta);
+
+            const body = document.createElement("div");
+            body.className = "inventory-card-body";
+            const iconCol = document.createElement("div");
+            iconCol.className = "inventory-card-icon-col";
+            const iconBox = document.createElement("div");
+            iconBox.className = `inventory-card-icon-box tier-${tierSlug}`;
+            iconBox.innerHTML = getMaterialIconSvg(mat.id);
+            iconCol.appendChild(iconBox);
+
+            const infoCol = document.createElement("div");
+            infoCol.className = "inventory-card-info-col";
+            const desc = document.createElement("p");
+            desc.className = "inventory-card-description";
+            desc.textContent = `Dropped by ${mat.enemy}. Used for sect commissions and trading.`;
+            const tags = document.createElement("div");
+            tags.className = "inventory-card-effects";
+            const qtyTag = document.createElement("span");
+            qtyTag.className = "effect-tag effect-qi";
+            qtyTag.textContent = `Owned: x${fmt(qty)}`;
+            tags.appendChild(qtyTag);
+            infoCol.append(desc, tags);
+            body.append(iconCol, infoCol);
+
+            const actions = document.createElement("div");
+            actions.className = "inventory-card-actions";
+            const infoBtn = document.createElement("button");
+            infoBtn.type = "button";
+            infoBtn.className = "w3-button equip-button material-info-btn";
+            infoBtn.textContent = "Info";
+            infoBtn.onclick = () => openMaterialInfoDialog(mat.id, infoBtn);
+
+            const sellBtn = document.createElement("button");
+            sellBtn.type = "button";
+            sellBtn.className = "w3-button sell-button";
+            sellBtn.textContent = `Sell: ${fmt(unitPrice)}`;
+            sellBtn.onclick = () => sellMaterial(mat.id, 1);
+
+            actions.append(infoBtn, sellBtn);
+            card.append(header, body, actions);
+            grid.appendChild(card);
+        });
+    }
+
+    window.MATERIAL_DATA = MATERIAL_DATA;
+    window.getMaterialIconSvg = getMaterialIconSvg;
+    window.getEnemyMaterial = getEnemyMaterial;
+    window.getMaterialById = getMaterialById;
+    window.getMaterialCount = getMaterialCount;
+    window.addMaterial = addMaterial;
+    window.consumeMaterial = consumeMaterial;
+    window.sellMaterial = sellMaterial;
+    window.openMaterialInfoDialog = openMaterialInfoDialog;
+    window.renderInventoryMaterials = renderInventoryMaterials;
+})();

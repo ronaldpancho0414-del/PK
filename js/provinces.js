@@ -1,0 +1,905 @@
+/* Fixed Mortal Realm Map with 7 biome-aligned villages, animated traveling cultivator marker,
+   6 monsters per village with fixed 4-drop breakdowns (2 equipment + 2 materials),
+   6 villagers per village, horizontal req display, and right-side Req popover. Zero em-dashes. */
+(function () {
+    "use strict";
+
+    // 5 core progression cities + 2 distinct side villages = 7 total
+    // Coordinates aligned to assets/maps/mortal-realm-map.jpg
+    const PROVINCE_META = [
+        {
+            id: "mortal-village",
+            name: "Mortal Village",
+            icon: "assets/provinces/berwick.webp",
+            x: 24, y: 27,
+            core: true,
+            region: "West Hearthlands",
+            established: "Year 312",
+            leader: "Elder Zhou",
+            climate: "Mild Plains",
+            travelDays: 3,
+            enemies: ["Duskfang Hare", "Cinderstep Fox", "Lantern Beetle", "Ironback Boar", "Meadow Viper", "Whispering Crow"],
+            history: "A warm market settlement ringed by smithing chimneys and lantern alleys where young cultivators first gather herbs, sell pelts, and take their first steps onto the mortal path.",
+            villagers: [
+                { name: "Elder Zhou", role: "Village Chief", greeting: "Welcome back, traveler. Rest by the lanterns before stepping out into the wild plains.", reply: "Every grand immortal began by protecting humble lanes like these. Keep your foundation steady before chasing high peaks." },
+                { name: "Blacksmith Wu", role: "Armorer", greeting: "Bring sturdy tusks and hides when you hunt. Strong beast parts fetch fair coin at any stall.", reply: "Ironback Boars near the south meadow carry the thickest plating for novice armor." },
+                { name: "Herbalist Su", role: "Lantern Apothecary", greeting: "Fresh meadow viper glands soothe bruised meridians when prepared properly.", reply: "Stop by the tall grass east of the mill if you want quiet foraging before dusk." },
+                { name: "Baker Ming", role: "Tea & Buns Stall", greeting: "Warm sesame buns keep your spirit steady for long hours of Qi Gathering.", reply: "Lantern Beetles love crawling near our warm chimney stones after nightfall." },
+                { name: "Scout Fen", role: "Gate Watchman", greeting: "Road patrols are calm today, though Whispering Crows keep circling the outer fence.", reply: "Check the Requirements button whenever a farther village remains sealed to you." },
+                { name: "Peddler Qiao", role: "Traveling Merchant", greeting: "Pelts, shells, tusks, quills. Every beast drop finds a buyer somewhere in the seven lands.", reply: "Sell excess duplicates or stack your materials indefinitely until sect commissions call for them." },
+            ],
+        },
+        {
+            id: "jadewood-forest",
+            name: "Jadewood Forest",
+            icon: "assets/provinces/crimsonforest.webp",
+            x: 49, y: 22,
+            core: true,
+            region: "Northern Timber",
+            established: "Year 408",
+            leader: "Warden Lin",
+            climate: "Dense Woods",
+            travelDays: 5,
+            enemies: ["Mossback Elk", "Hollowbark Wolf", "Stormhorn Stag", "Mistwing Moth", "Verdant Coil Serpent", "Jade Marsh Serpent"],
+            history: "Towering bark trails painted by ancient beast marks and spirit sap. Hunters track mossback elks, mistwing moths, and prowling serpents beneath the deep emerald canopy.",
+            villagers: [
+                { name: "Warden Lin", role: "Ranger Captain", greeting: "Stay on the lantern markers after dusk. Eyes watch between the old pines.", reply: "Verdant serpents shed bright scales near the damp gullies right after rainfall." },
+                { name: "Herbalist Mei", role: "Forager", greeting: "Need drying racks for your beast pelts or green fangs? The forest gives generously to patient hands.", reply: "Mistwing Moth dust calms restless thoughts during late-night breakthroughs." },
+                { name: "Woodcutter Bo", role: "Timber Guard", greeting: "Watch your axe swing around Hollowbark Wolves. Their hide hides real wood qi.", reply: "Mossback Elks never stray far from the clear mossy springs to the north." },
+                { name: "Tracker Lan", role: "Trail Guide", greeting: "Storm clouds roll quickly above the canopy. Listen for crackling antlers.", reply: "Stormhorn Stags gather on high knolls whenever summer thunder echoes overhead." },
+                { name: "Scribe Yan", role: "Shrine Keeper", greeting: "Ancient hunters left carved notches across every cedar to mark safe clearings.", reply: "Respect the deep marshes and always carry extra recovery time in mind." },
+                { name: "Weaver Qiu", role: "Cloak Maker", greeting: "Jade Marsh Scales overlap like smooth leaves. Best rain cloaks in the realm.", reply: "Drop by any sect hall once you stockpile rare wood-path materials." },
+            ],
+        },
+        {
+            id: "frostpeak",
+            name: "Frostpeak Outpost",
+            icon: "assets/provinces/frostpeak.webp",
+            x: 74, y: 19,
+            core: false,
+            region: "Far North",
+            established: "Year 715",
+            leader: "Prior Kang",
+            climate: "Glacial Ridge",
+            travelDays: 6,
+            unlockRealm: 1,
+            unlockStage: 1,
+            enemies: ["Glacier Wolf", "Rimewing Owl", "Icicle Golem", "Permafrost Stag", "Frostveil Spider", "Snowcrest Yeti"],
+            history: "A snow-capped stone sanctuary leaning against icy jagged slopes, guarding ancient frozen meditation caves prized by hardy northern wanderers.",
+            villagers: [
+                { name: "Prior Kang", role: "Ice Monk", greeting: "Warm tea awaits inside, though the northern wind rarely rests along these cliffs.", reply: "Yeti hides keep every watchman alive through winter. Never underestimate the chill above the timberline." },
+                { name: "Scout Nuo", role: "Ridge Tracker", greeting: "Webs glisten like glass across the eastern pass. Watch your footing.", reply: "Frostveil silk stays cold even beneath summer noon sun." },
+                { name: "Furrier Han", role: "Winter Tailor", greeting: "Glacier Wolf pelts turn away biting sleet better than plain woolen cloaks.", reply: "Double-stitch your collar before climbing toward the Permafrost Stags." },
+                { name: "Mason Pei", role: "Gate Keeper", greeting: "We chip fallen Icicle Golem cores into clear lantern prisms for the watchtower.", reply: "Clear ice refracts storm warnings across half the northern ridge." },
+                { name: "Observer Wen", role: "Owl Handler", greeting: "Rimewing Owls glide without a single whisper in thick snow fog.", reply: "Never let silence fool you into lowering your guard on high ledges." },
+                { name: "Novice Ru", role: "Brazier Tender", greeting: "Keep one hand close to the hearth before stepping back out onto the cliff stairs.", reply: "Northern cultivators steel their vitality against frost before challenging upper peaks." },
+            ],
+        },
+        {
+            id: "emberlands",
+            name: "Emberlands",
+            icon: "assets/provinces/emberlands.webp",
+            x: 22, y: 69,
+            core: false,
+            region: "Far West",
+            established: "Year 740",
+            leader: "Smith Huan",
+            climate: "Volcanic Desert",
+            travelDays: 5,
+            unlockRealm: 0,
+            unlockStage: 5,
+            enemies: ["Cinderstep Fox", "Ashdune Scorpion", "Molten Hound", "Emberfeather Hawk", "Obsidian Golem", "Crimson Cliff Drake"],
+            history: "A scorching desert caldera surrounded by golden sand dunes and molten fissures where fire-natured beasts temper their claws and wandering smiths stoke open kilns.",
+            villagers: [
+                { name: "Smith Huan", role: "Furnace Master", greeting: "Heat keeps weak travelers away and turns strong bones into bronze.", reply: "Obsidian Cores line our best crucible walls against roaring lava drafts." },
+                { name: "Ash Keeper Lu", role: "Caldera Watch", greeting: "Mind the glowing fissures whenever smoke turns dark amber.", reply: "Crimson Cliff Drakes only glide low when storms push them off the ridge." },
+                { name: "Caravaner Di", role: "Dune Guide", greeting: "Keep your boots sealed tight across the dunes. Ashdune Scorpions hide beneath cool shadows.", reply: "Follow the basalt marker stones if blowing sand swallows the wagon track." },
+                { name: "Fletcher Rao", role: "Arrow Maker", greeting: "Emberhawk Plumes fly straight through dry desert crosswinds.", reply: "Keep feathers wrapped in oilcloth so they do not dry brittle." },
+                { name: "Kennelmaster Jin", role: "Hound Spotter", greeting: "Molten Hounds hunt near sulfur vents at dawn. Never let them flank you.", reply: "Their glowing fangs fetch strong prices from northern furnace halls." },
+                { name: "Water-Bearer An", role: "Oasis Steward", greeting: "Drink slowly at the cistern. Rushing drains more energy under this sun.", reply: "Even veteran cultivators pause beneath shade cloth between desert hunts." },
+            ],
+        },
+        {
+            id: "azure-river-city",
+            name: "Azure River City",
+            icon: "assets/provinces/port-bayside.webp",
+            x: 70, y: 45,
+            core: true,
+            region: "Eastern Delta",
+            established: "Year 520",
+            leader: "Magistrate Shen",
+            climate: "River Port",
+            travelDays: 6,
+            enemies: ["Rivermist Fox", "Tideclaw Crab", "Spirit-current Turtle", "Crimson Cliff Drake", "Riverbank Wyvern", "Azure Drake"],
+            history: "Bustling wooden piers anchored over crossing spirit veins where barges haul drake scales, river pearls, and crates of jade tea across the delta.",
+            villagers: [
+                { name: "Magistrate Shen", role: "Port Governor", greeting: "Boats leave with every tide. Keep your goods tied tight and your spirit calm.", reply: "Cultivators bound for Cloudveil Summit often stop here to gather pearls and turtle plates first." },
+                { name: "Captain Tao", role: "Barge Master", greeting: "Smooth current today. Good weather for tracking rivermist foxes along the reeds.", reply: "Spirit Turtle plates hold up even against drake fire." },
+                { name: "Dockhand Gu", role: "Pier Foreman", greeting: "Watch your ankles near the low stone wall. Tideclaw Crabs pinch straight through leather.", reply: "Their slate shells strengthen river poles against rushing spring floods." },
+                { name: "Shipwright Lian", role: "Sail Maker", greeting: "Riverbank Wyvern fins make swift, waterproof sails for open bay crossings.", reply: "Azure Drakes nest above the outer reef whenever fog blankets the harbor." },
+                { name: "Broker Song", role: "Pearl Appraiser", greeting: "Hold a Rivermist Pearl beneath lantern light to check its inner swirl.", reply: "Clean water drops always earn steady coin on the eastern docks." },
+                { name: "Tea Lady Yin", role: "Harbor Teahouse", greeting: "Sit by the water rail and listen to the gulls before your next voyage.", reply: "Steady pacing carries travelers farther than frantic leaps." },
+            ],
+        },
+        {
+            id: "cloudveil-summit",
+            name: "Cloudveil Summit",
+            icon: "assets/provinces/xinsummit.webp",
+            x: 50, y: 68,
+            core: true,
+            region: "Central Highlands",
+            established: "Year 610",
+            leader: "Keeper Bai",
+            climate: "Snowy Ridge",
+            travelDays: 7,
+            enemies: ["Cloudpiercer Eagle", "Galehorn Ram", "Frostveil Spider", "Snowcrest Yeti", "Skyveil Crane", "Thunder Roc"],
+            history: "High above shifting fog banks, twin golden qi streams coil over terraced stone shrines where bold cultivators test their resolve against sky beasts.",
+            villagers: [
+                { name: "Keeper Bai", role: "Shrine Steward", greeting: "Thin air clears cluttered thoughts. Catch your breath beside the courtyard brazier.", reply: "Frostveil silk and roc feathers are prized across all eight great sects." },
+                { name: "Guide Chen", role: "Peak Scout", greeting: "Watch for sudden gale gusts near the upper stone stair.", reply: "Cloudpiercer Eagles nest just east of the twin shrine beacons." },
+                { name: "Bellringer He", role: "Beacon Watch", greeting: "We blow Galehorn Spirals whenever thick mist rolls across the cliff bridges.", reply: "The curved ridges carry a clear call across three steep valleys." },
+                { name: "Painter Xu", role: "Cloud Artist", greeting: "Skyveil Crane plumes hold spirit ink smoother than any mortal brush.", reply: "Stand still at sunrise and you can watch golden clouds part around the summit." },
+                { name: "Disciple Tang", role: "Courier", greeting: "Thunder Rocs gather above storm clouds long before thunder strikes below.", reply: "Build steady vitality before challenging the apex birds of this peak." },
+                { name: "Mason Wei", role: "Stair Keeper", greeting: "Every stone step up this ridge was hauled by hand over two hundred winters.", reply: "Patience turns steep mountains into flat paths beneath your sandals." },
+            ],
+        },
+        {
+            id: "heavenly-capital",
+            name: "Heavenly Capital",
+            icon: "assets/provinces/heavenlypalace.webp",
+            x: 79, y: 74,
+            core: true,
+            region: "Upper Domain",
+            established: "Year 180",
+            leader: "Chancellor Yu",
+            climate: "Imperial Clouds",
+            travelDays: 8,
+            enemies: ["Sunflare Phoenix", "Jade Cloud Dragon", "Abyssal Kirin", "Celestial Lion", "Astral Sentinel", "World-Eater Wyrm"],
+            history: "Gilded tiled walls rising out of rolling white seas, housing the grand archives, celestial decrees, and strongest upper-realm beasts in the mortal world.",
+            villagers: [
+                { name: "Chancellor Yu", role: "Court Scribe", greeting: "The imperial court records every rising name that passes beneath these gates.", reply: "Rare upper-realm materials fetch handsome coin at the capital exchange." },
+                { name: "Quartermaster Jin", role: "Armory Clerk", greeting: "Even emperors keep steady stocks of Spirit Stones and beast cores.", reply: "Join a great sect if you seek Merit commissions and lasting passive blessings." },
+                { name: "Archivist Mo", role: "Celestial Records", greeting: "Astral Sentinels still pace the upper star terraces as they did centuries ago.", reply: "Scholars trace faint constellations etched across every fallen core." },
+                { name: "Guard Captain Zhao", role: "Golden Gate", greeting: "Celestial Lions stand silent by dawn and scatter restless spirits with one roar.", reply: "Only disciplined cultivators walk past the outer marble courtyard unshaken." },
+                { name: "Artisan Qin", role: "Royal Weaver", greeting: "Jade Cloud Dragon scales lend soft emerald sheen to ceremonial pauldrons.", reply: "True craftsmanship honors the harmony between strength and calm." },
+                { name: "Astrologer Ling", role: "Cloud Terrace", greeting: "The World-Eater Wyrm only crosses the upper horizon once in a long age.", reply: "Keep watching the quiet heavens while strengthening every realm foundation." },
+            ],
+        },
+    ];
+
+    let selectedProvinceId = "mortal-village";
+    let activeProvinceTab = "history";
+    let provincePanelOpen = false;
+    let activeVillagerIdx = -1; // -1 = vertical contact list, >=0 = messenger dialogue view
+    let activeVillagerReply = "";
+    let tempTravelAnim = null;
+
+    function getProvinceMeta(id) {
+        return PROVINCE_META.find(p => p.id === id) || PROVINCE_META[0];
+    }
+
+    function getSideProvinceRequirements(prov) {
+        if (!prov || prov.core) return [];
+        const reqs = [];
+        if (Number.isFinite(prov.unlockRealm)) {
+            const reqRealm = prov.unlockRealm;
+            const reqStage = prov.unlockStage || 1;
+            const met = (gameData.realmIndex > reqRealm)
+                || (gameData.realmIndex === reqRealm && gameData.stage >= reqStage);
+            const rName = typeof realmData !== "undefined" && realmData[reqRealm] ? realmData[reqRealm].name : `Realm ${reqRealm + 1}`;
+            reqs.push({ label: `${rName} Stage ${reqStage}`, met });
+        }
+        return reqs;
+    }
+
+    function isProvinceUnlocked(prov) {
+        if (!prov) return false;
+        if (prov.core && typeof getCity === "function" && typeof isCityUnlocked === "function") {
+            const city = getCity(prov.id);
+            return city ? isCityUnlocked(city) : true;
+        }
+        const reqs = getSideProvinceRequirements(prov);
+        return reqs.every(r => r.met);
+    }
+
+    function getProvinceRequirements(prov) {
+        if (!prov) return [];
+        if (prov.core && typeof getCity === "function" && typeof getCityUnlockRequirements === "function") {
+            const city = getCity(prov.id);
+            return city ? getCityUnlockRequirements(city) : [];
+        }
+        return getSideProvinceRequirements(prov);
+    }
+
+    function getCurrentLocationProvince() {
+        const curProv = gameData.currentProvinceId ? PROVINCE_META.find(p => p.id === gameData.currentProvinceId) : null;
+        if (curProv && !curProv.core) return curProv;
+        return getProvinceMeta(gameData.currentCity || "mortal-village");
+    }
+
+    function isCurrentProvince(prov) {
+        if (!prov) return false;
+        if (gameData.travelDestination) return false;
+        if (prov.core) {
+            return gameData.currentCity === prov.id && (!gameData.currentProvinceId || gameData.currentProvinceId === prov.id || PROVINCE_META.find(p => p.id === gameData.currentProvinceId)?.core);
+        }
+        return gameData.currentProvinceId === prov.id;
+    }
+
+    function getPlayerMapCoords() {
+        if (tempTravelAnim && tempTravelAnim.from && tempTravelAnim.to) {
+            return {
+                x: tempTravelAnim.x,
+                y: tempTravelAnim.y,
+                traveling: true,
+                from: tempTravelAnim.from,
+                to: tempTravelAnim.to,
+                progress: tempTravelAnim.progress,
+            };
+        }
+        const origin = getCurrentLocationProvince();
+        if (gameData.travelDestination && (gameData.travelDaysTotal || 0) > 0) {
+            const dest = getProvinceMeta(gameData.travelDestination);
+            const total = Math.max(0.01, gameData.travelDaysTotal || 1);
+            const rem = Math.max(0, Math.min(total, gameData.travelDaysRemaining || 0));
+            const t = Math.max(0, Math.min(1, 1 - rem / total));
+            return {
+                x: origin.x + (dest.x - origin.x) * t,
+                y: origin.y + (dest.y - origin.y) * t,
+                traveling: true,
+                from: origin,
+                to: dest,
+                progress: t,
+            };
+        }
+        return { x: origin.x, y: origin.y, traveling: false, from: origin, to: null, progress: 0 };
+    }
+
+    function playMapTravelAnimation(fromProv, toProv) {
+        if (!fromProv || !toProv) return;
+        const start = performance.now();
+        const dur = 1200;
+        const step = now => {
+            const t = Math.min(1, (now - start) / dur);
+            tempTravelAnim = {
+                from: fromProv,
+                to: toProv,
+                x: fromProv.x + (toProv.x - fromProv.x) * t,
+                y: fromProv.y + (toProv.y - fromProv.y) * t,
+                progress: t,
+            };
+            updateMapTravelAvatar();
+            if (t < 1) {
+                requestAnimationFrame(step);
+            } else {
+                tempTravelAnim = null;
+                updateMapTravelAvatar();
+            }
+        };
+        requestAnimationFrame(step);
+    }
+
+    function updateMapTravelAvatar() {
+        const layer = document.getElementById("mortalProvincePins");
+        if (!layer) return;
+        const pos = getPlayerMapCoords();
+
+        let routeSvg = document.getElementById("mortalTravelRouteSvg");
+        if (pos.traveling && pos.from && pos.to) {
+            if (!routeSvg) {
+                routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                routeSvg.id = "mortalTravelRouteSvg";
+                routeSvg.setAttribute("viewBox", "0 0 100 100");
+                routeSvg.setAttribute("preserveAspectRatio", "none");
+                routeSvg.setAttribute("class", "mortal-travel-route-svg");
+                layer.appendChild(routeSvg);
+            }
+            routeSvg.innerHTML = `<line x1="${pos.from.x}" y1="${pos.from.y}" x2="${pos.to.x}" y2="${pos.to.y}" class="mortal-travel-route-line" />`;
+        } else if (routeSvg) {
+            routeSvg.remove();
+        }
+
+        let marker = document.getElementById("mortalPlayerMarker");
+        if (!marker) {
+            marker = document.createElement("div");
+            marker.id = "mortalPlayerMarker";
+            marker.className = "mortal-player-marker";
+            marker.setAttribute("aria-label", "Your cultivator location");
+            marker.innerHTML = `<span class="mortal-player-token"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#102920" stroke="#75f5b0" stroke-width="2.4"/><circle cx="18" cy="13" r="5.5" fill="#f7e4c6"/><path d="M12 11 C13 6 23 6 24 11 C21 9 15 9 12 11Z" fill="#20292b"/><circle cx="18" cy="6.2" r="2.1" fill="#e8c87b"/><path d="M8.5 29 C10 21 26 21 27.5 29Z" fill="#2a9c6d" stroke="#d8ffea" stroke-width="1.2"/></svg></span><span class="mortal-player-tag">You</span>`;
+            layer.appendChild(marker);
+        }
+        marker.style.left = `${pos.x}%`;
+        marker.style.top = `${pos.y}%`;
+        marker.classList.toggle("is-traveling", pos.traveling);
+    }
+
+    function renderProvincePins() {
+        const container = document.getElementById("mortalProvincePins");
+        if (!container) return;
+        container.replaceChildren();
+
+        PROVINCE_META.forEach(prov => {
+            const unlocked = isProvinceUnlocked(prov);
+            const isCurrent = isCurrentProvince(prov);
+            const isSelected = selectedProvinceId === prov.id;
+            const isTraveling = gameData.travelDestination === prov.id;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `province-map-node${unlocked ? "" : " is-locked"}${isCurrent ? " is-current" : ""}${isSelected ? " is-selected" : ""}${isTraveling ? " is-traveling" : ""}`;
+            btn.style.left = `${prov.x}%`;
+            btn.style.top = `${prov.y}%`;
+            btn.setAttribute("aria-label", `${prov.name}${unlocked ? "" : " (Locked)"}`);
+            btn.onclick = () => {
+                selectedProvinceId = prov.id;
+                if (prov.core && typeof selectedWorldCityId !== "undefined") {
+                    selectedWorldCityId = prov.id;
+                }
+                if (typeof updateTravelReadout === "function") updateTravelReadout();
+                openProvincePanel(prov.id, "history");
+            };
+
+            const thumb = document.createElement("span");
+            thumb.className = "province-node-thumb";
+            const img = document.createElement("img");
+            img.src = prov.icon;
+            img.alt = "";
+            img.loading = "eager";
+            thumb.appendChild(img);
+
+            const label = document.createElement("span");
+            label.className = "province-node-name";
+            label.textContent = prov.name;
+
+            btn.append(thumb, label);
+            if (isTraveling) {
+                const tr = document.createElement("span");
+                tr.className = "province-node-here";
+                tr.textContent = "Going";
+                btn.appendChild(tr);
+            } else if (!unlocked) {
+                const lock = document.createElement("span");
+                lock.className = "province-node-lock";
+                lock.textContent = "Locked";
+                btn.appendChild(lock);
+            } else if (isCurrent) {
+                const here = document.createElement("span");
+                here.className = "province-node-here";
+                here.textContent = "Here";
+                btn.appendChild(here);
+            }
+            container.appendChild(btn);
+        });
+
+        updateMapTravelAvatar();
+    }
+
+    function openProvincePanel(provId, tab = "history") {
+        selectedProvinceId = PROVINCE_META.some(p => p.id === provId) ? provId : "mortal-village";
+        const prov = getProvinceMeta(selectedProvinceId);
+        activeProvinceTab = (tab === "hunt" || tab === "villagers") ? tab : "history";
+        activeVillagerIdx = -1;
+        activeVillagerReply = "";
+        provincePanelOpen = true;
+        if (prov.core && typeof selectedWorldCityId !== "undefined") {
+            selectedWorldCityId = prov.id;
+        }
+        if (typeof window.playUiSfx === "function") window.playUiSfx("details");
+        if (typeof updateTravelReadout === "function") updateTravelReadout();
+        renderProvincePins();
+        renderProvincePanel();
+    }
+
+    function closeProvincePanel() {
+        provincePanelOpen = false;
+        activeVillagerIdx = -1;
+        const ov = document.getElementById("provinceDetailOverlay");
+        if (ov) ov.classList.add("hidden");
+        const mInfo = document.getElementById("huntMonsterInfoDialog");
+        if (mInfo?.open) mInfo.close();
+        renderProvincePins();
+    }
+
+    function switchProvinceTab(tab) {
+        if (!["history", "hunt", "villagers"].includes(tab)) return;
+        activeProvinceTab = tab;
+        activeVillagerIdx = -1;
+        activeVillagerReply = "";
+        const mInfo = document.getElementById("huntMonsterInfoDialog");
+        if (mInfo?.open) mInfo.close();
+        if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+        renderProvincePanel();
+    }
+
+    function buildReqListItem(req) {
+        const li = document.createElement("li");
+        li.className = req.met ? "req-met" : "req-unmet";
+        const status = document.createElement("span");
+        status.className = "city-req-status";
+        status.textContent = req.met ? "✓" : "✕";
+        status.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "city-req-text";
+        label.textContent = req.label;
+        li.append(status, label);
+        return li;
+    }
+
+    function showProvinceReqDialog(buttonEl, prov) {
+        const reqs = getProvinceRequirements(prov);
+        const dialog = document.getElementById("cityReqDialog");
+        const title = document.getElementById("cityReqDialogTitle");
+        const list = document.getElementById("cityReqList");
+        if (!dialog || !list) {
+            const msg = reqs.length
+                ? reqs.map(r => `${r.met ? "[Done]" : "[Need]"} ${r.label}`).join(" · ")
+                : "No special requirements.";
+            if (typeof showToast === "function") showToast(`${prov.name}: ${msg}`);
+            return;
+        }
+        if (title) title.textContent = `${prov.name} Requirements`;
+        list.replaceChildren();
+        if (!reqs.length) {
+            list.appendChild(buildReqListItem({ met: true, label: "Open to all cultivators." }));
+        } else {
+            reqs.forEach(r => list.appendChild(buildReqListItem(r)));
+        }
+        if (typeof toggleAnchoredInfo === "function" && buttonEl) {
+            // Open toward the right inside the village panel area instead of over the left stats sidebar
+            toggleAnchoredInfo(buttonEl, dialog, "right");
+        } else if (!dialog.open) {
+            dialog.show();
+        }
+    }
+
+    function getProvinceTravelDays(prov) {
+        const origin = getCurrentLocationProvince();
+        const dist = Math.hypot((prov.x || 50) - (origin.x || 50), (prov.y || 50) - (origin.y || 50));
+        const norm = Math.max(0, Math.min(1, dist / 85));
+        const rawDays = Math.round(120 + norm * 500);
+        return Math.max(120, Math.min(620, rawDays));
+    }
+
+    function travelToProvince(prov) {
+        if (!isProvinceUnlocked(prov)) {
+            if (typeof showToast === "function") showToast(`Requirements not yet met for ${prov.name}. Check Travel Status inside History.`, true);
+            return;
+        }
+        if (isCurrentProvince(prov)) {
+            if (typeof showToast === "function") showToast(`Already at ${prov.name}.`);
+            return;
+        }
+        const fromProv = getCurrentLocationProvince();
+        const travelDays = getProvinceTravelDays(prov);
+        // Consume travel days immediately on Mortal Age
+        gameData.days = (gameData.days || 0) + travelDays;
+        gameData.lifetimeDays = (gameData.lifetimeDays || 0) + travelDays;
+        gameData.selectedEnemy = null;
+        gameData.travelDestination = null;
+        gameData.travelDaysRemaining = 0;
+        gameData.travelDaysTotal = 0;
+        if (prov.core) {
+            gameData.currentCity = prov.id;
+            gameData.currentProvinceId = prov.id;
+            if (typeof selectedWorldCityId !== "undefined") selectedWorldCityId = prov.id;
+        } else {
+            gameData.currentProvinceId = prov.id;
+        }
+        if (typeof enforceRegionalTaskConstraints === "function") enforceRegionalTaskConstraints(true);
+        if (typeof resolveTravelEncounter === "function") resolveTravelEncounter(prov);
+        if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", travelDays);
+        if (typeof window.playUiSfx === "function") window.playUiSfx("travel");
+        if (typeof addStoryEntry === "function") addStoryEntry(`Traveled from ${fromProv.name} to ${prov.name} (${travelDays} days passed).`);
+        if (typeof showToast === "function") showToast(`Arrived at ${prov.name} (+${travelDays} days aged).`);
+        if (typeof renderHunting === "function") renderHunting();
+        if (typeof updateTravelReadout === "function") updateTravelReadout();
+        if (typeof updateUI === "function") updateUI();
+        if (typeof saveGameData === "function") saveGameData();
+        renderProvincePins();
+        renderProvincePanel();
+        playMapTravelAnimation(fromProv, prov);
+    }
+
+    function getEnemyFixedDrops(enemy) {
+        const equipNames = (enemy.drops || []).slice(0, 2);
+        const equipment = equipNames.map(name => {
+            const def = typeof huntItemData !== "undefined" ? huntItemData.find(it => it.name === name) : null;
+            const tier = def?.tier || "Common";
+            const iconSvg = typeof window.getUniqueItemIconSvg === "function"
+                ? window.getUniqueItemIconSvg(name, tier)
+                : "";
+            return { name, tier, iconSvg };
+        });
+        let matIds = (enemy.materialDrops || []).slice(0, 2);
+        if (!matIds.length && typeof window.getEnemyMaterial === "function") {
+            const primary = window.getEnemyMaterial(enemy.name);
+            if (primary) matIds = [primary.id];
+        }
+        const materials = matIds.map(id => {
+            const mat = typeof window.getMaterialById === "function" ? window.getMaterialById(id) : null;
+            return mat ? {
+                id: mat.id,
+                name: mat.name,
+                tier: mat.tier || "Common",
+                iconSvg: typeof window.getMaterialIconSvg === "function" ? window.getMaterialIconSvg(mat.id) : "",
+            } : null;
+        }).filter(Boolean);
+        return { equipment, materials };
+    }
+
+    function buildDropColumnsEl(enemy) {
+        const { equipment, materials } = getEnemyFixedDrops(enemy);
+        const wrap = document.createElement("div");
+        wrap.className = "hunt-drops-split";
+
+        const leftCol = document.createElement("div");
+        leftCol.className = "hunt-drop-col";
+        const lHead = document.createElement("span");
+        lHead.className = "hunt-drop-col-label";
+        lHead.textContent = "Equipment";
+        leftCol.appendChild(lHead);
+        equipment.forEach(eq => {
+            const chip = document.createElement("div");
+            const tSlug = (eq.tier || "common").toLowerCase();
+            chip.className = `hunt-drop-chip tier-${tSlug}`;
+            chip.innerHTML = `<span class="hunt-drop-icon">${eq.iconSvg}</span><span class="hunt-drop-name">${eq.name}</span>`;
+            leftCol.appendChild(chip);
+        });
+
+        const rightCol = document.createElement("div");
+        rightCol.className = "hunt-drop-col";
+        const rHead = document.createElement("span");
+        rHead.className = "hunt-drop-col-label";
+        rHead.textContent = "Materials";
+        rightCol.appendChild(rHead);
+        materials.forEach(mat => {
+            const chip = document.createElement("div");
+            const tSlug = (mat.tier || "common").toLowerCase();
+            chip.className = `hunt-drop-chip tier-${tSlug}`;
+            chip.innerHTML = `<span class="hunt-drop-icon">${mat.iconSvg}</span><span class="hunt-drop-name">${mat.name}</span>`;
+            rightCol.appendChild(chip);
+        });
+
+        wrap.append(leftCol, rightCol);
+        return wrap;
+    }
+
+    function openMonsterInfoPopover(enemy, triggerBtn) {
+        const dialog = document.getElementById("huntMonsterInfoDialog");
+        const body = document.getElementById("huntMonsterInfoBody");
+        if (!dialog || !body || !enemy) return;
+        body.replaceChildren();
+
+        const head = document.createElement("div");
+        head.className = "sect-member-head";
+        const icon = document.createElement("span");
+        icon.className = "hunt-icon";
+        icon.innerHTML = typeof window.getBeastIconSvg === "function" ? window.getBeastIconSvg(enemy.name) : "";
+        const meta = document.createElement("div");
+        meta.className = "sect-member-meta";
+        meta.innerHTML = `
+            <strong class="sect-sub-card-title">${enemy.name}</strong>
+            <span class="sect-member-statline">HP ${format(enemy.hp)} · DMG ${format(enemy.damage)} · ${enemy.durationSec}s</span>
+            <span class="sect-member-statline">Reward: ${format(enemy.reward)} SS</span>
+        `;
+        head.append(icon, meta);
+
+        body.append(head, buildDropColumnsEl(enemy));
+        if (typeof window.playUiSfx === "function") window.playUiSfx("details");
+        if (typeof toggleAnchoredInfo === "function" && triggerBtn) {
+            toggleAnchoredInfo(triggerBtn, dialog, "right");
+        } else if (!dialog.open) {
+            dialog.show();
+        }
+    }
+
+    function renderProvinceRightBody(prov) {
+        const body = document.getElementById("provinceRightBody");
+        if (!body) return;
+        body.replaceChildren();
+
+        const coreCity = prov.core && typeof getCity === "function" ? getCity(prov.id) : null;
+        const unlocked = isProvinceUnlocked(prov);
+        const enemyNames = prov.enemies && prov.enemies.length === 6
+            ? prov.enemies
+            : (coreCity ? coreCity.enemies : (prov.enemies || []));
+
+        if (activeProvinceTab === "history") {
+            const box = document.createElement("div");
+            box.className = "sect-history-view";
+
+            const summary = document.createElement("p");
+            summary.className = "sect-history-summary";
+            summary.textContent = prov.history;
+
+            const reqHeading = document.createElement("h4");
+            reqHeading.className = "sect-subheading";
+            reqHeading.textContent = unlocked ? "Travel Status" : "Unlock Requirements";
+
+            const reqList = document.createElement("ul");
+            reqList.className = "city-req-list province-req-inline";
+            const reqs = getProvinceRequirements(prov);
+            if (!reqs.length) {
+                reqList.appendChild(buildReqListItem({ met: true, label: "Open to all cultivators." }));
+            } else {
+                reqs.forEach(r => reqList.appendChild(buildReqListItem(r)));
+            }
+
+            const h = document.createElement("h4");
+            h.className = "sect-subheading";
+            h.textContent = "Local Beasts & Drops";
+            const list = document.createElement("div");
+            list.className = "sect-card-grid";
+            enemyNames.forEach(en => {
+                const mat = typeof window.getEnemyMaterial === "function" ? window.getEnemyMaterial(en) : null;
+                const card = document.createElement("div");
+                card.className = "sect-sub-card";
+                card.innerHTML = `<strong>${en}</strong><span class="sect-sub-card-desc">Material: ${mat ? mat.name : "None"}</span>`;
+                list.appendChild(card);
+            });
+            box.append(summary, reqHeading, reqList, h, list);
+            body.appendChild(box);
+            return;
+        }
+
+        if (activeProvinceTab === "hunt") {
+            if (!unlocked) {
+                const p = document.createElement("p");
+                p.className = "sect-layout-note";
+                const unmet = getProvinceRequirements(prov).filter(r => !r.met).map(r => r.label).join(", ");
+                p.textContent = `Locked. Remaining: ${unmet || "Meet realm requirements."}`;
+                body.appendChild(p);
+                return;
+            }
+            const grid = document.createElement("div");
+            grid.className = "sect-card-grid hunt-panel-grid";
+            const hereNow = isCurrentProvince(prov);
+            enemyNames.forEach(name => {
+                const enemy = typeof enemyData !== "undefined" ? enemyData.find(e => e.name === name) : null;
+                if (!enemy) return;
+                const hunting = gameData.selectedEnemy === enemy.name;
+                const canHunt = isEnemyUnlocked(enemy) && hereNow && !gameData.travelDestination && gameData.playerHp > 0;
+
+                const card = document.createElement("article");
+                card.className = `sect-sub-card sect-member-card hunt-monster-card${hunting ? " is-hunting-active" : ""}`;
+                const head = document.createElement("div");
+                head.className = "sect-member-head";
+                const icon = document.createElement("span");
+                icon.className = "hunt-icon";
+                icon.innerHTML = typeof window.getBeastIconSvg === "function" ? window.getBeastIconSvg(enemy.name) : "";
+                const meta = document.createElement("div");
+                meta.className = "sect-member-meta";
+                meta.innerHTML = `
+                    <strong class="sect-sub-card-title">${enemy.name}</strong>
+                    <span class="sect-member-statline">HP ${format(enemy.hp)} · DMG ${format(enemy.damage)} · ${enemy.durationSec}s</span>
+                `;
+                head.append(icon, meta);
+
+                const rewardLine = document.createElement("p");
+                rewardLine.className = "sect-sub-card-desc hunt-reward-line";
+                rewardLine.textContent = `Reward: ${format(enemy.reward)} SS`;
+
+                // Desktop inline 4-drop preview (2 equipment left, 2 materials right)
+                const desktopDrops = buildDropColumnsEl(enemy);
+                desktopDrops.classList.add("hunt-drops-desktop");
+
+                const btnRow = document.createElement("div");
+                btnRow.className = "hunt-card-btn-row";
+                const btn = document.createElement("button");
+                btn.type = "button";
+                if (hunting) {
+                    const initPct = typeof window.getActiveHuntProgressPct === "function"
+                        ? window.getActiveHuntProgressPct()
+                        : 0;
+                    btn.className = "w3-button sect-mini-btn hunt-progress-btn";
+                    btn.innerHTML = `<span class="hunt-progress-fill" data-hunt-progress-fill style="width:${initPct}%"></span><span class="hunt-progress-label">Cancel Hunt</span>`;
+                    btn.disabled = false;
+                } else {
+                    btn.className = `w3-button sect-mini-btn${canHunt ? " is-primary" : ""}`;
+                    if (!hereNow) {
+                        btn.textContent = "Travel First";
+                        btn.disabled = true;
+                    } else if (gameData.playerHp <= 0) {
+                        btn.textContent = "Recovering";
+                        btn.disabled = true;
+                    } else if (!isEnemyUnlocked(enemy)) {
+                        btn.textContent = `Req STR ${format(enemy.strengthRequired)}`;
+                        btn.disabled = true;
+                    } else {
+                        btn.textContent = "Hunt";
+                        btn.disabled = false;
+                    }
+                }
+                btn.onclick = () => {
+                    if (typeof selectHuntEnemy === "function") selectHuntEnemy(enemy.name);
+                    renderProvincePanel();
+                };
+
+                // Mobile compact Info button beside Hunt
+                const infoBtn = document.createElement("button");
+                infoBtn.type = "button";
+                infoBtn.className = "w3-button sect-mini-btn hunt-mobile-info-btn";
+                infoBtn.textContent = "Info";
+                infoBtn.onclick = () => openMonsterInfoPopover(enemy, infoBtn);
+
+                btnRow.append(btn, infoBtn);
+                card.append(head, rewardLine, desktopDrops, btnRow);
+                grid.appendChild(card);
+            });
+            body.appendChild(grid);
+            return;
+        }
+
+        if (activeProvinceTab === "villagers") {
+            const villagers = prov.villagers || [];
+            // Vertical messenger contact list view
+            if (activeVillagerIdx < 0 || !villagers[activeVillagerIdx]) {
+                const list = document.createElement("div");
+                list.className = "messenger-contact-list";
+                villagers.forEach((p, idx) => {
+                    const row = document.createElement("button");
+                    row.type = "button";
+                    row.className = "messenger-contact-row";
+                    const avatar = document.createElement("span");
+                    avatar.className = "messenger-contact-avatar";
+                    avatar.innerHTML = typeof window.getSectMemberIconSvg === "function"
+                        ? window.getSectMemberIconSvg("emerald-bamboo", p.name, idx % 6)
+                        : "";
+                    const info = document.createElement("span");
+                    info.className = "messenger-contact-info";
+                    info.innerHTML = `<strong class="messenger-contact-name">${p.name}</strong><span class="messenger-contact-desc">${p.role}: ${p.greeting}</span>`;
+                    const chev = document.createElement("span");
+                    chev.className = "messenger-contact-chevron";
+                    chev.textContent = ">";
+                    chev.setAttribute("aria-hidden", "true");
+                    row.append(avatar, info, chev);
+                    row.onclick = () => {
+                        activeVillagerIdx = idx;
+                        activeVillagerReply = "";
+                        if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                        renderProvinceRightBody(prov);
+                    };
+                    list.appendChild(row);
+                });
+                body.appendChild(list);
+                return;
+            }
+
+            // Messenger dialogue conversation view
+            const v = villagers[activeVillagerIdx];
+            const shell = document.createElement("div");
+            shell.className = "dlg-shell messenger-chat-view";
+
+            const topBar = document.createElement("div");
+            topBar.className = "messenger-chat-topbar";
+            const backBtn = document.createElement("button");
+            backBtn.type = "button";
+            backBtn.className = "w3-button messenger-back-btn";
+            backBtn.textContent = "< Back";
+            backBtn.onclick = () => {
+                activeVillagerIdx = -1;
+                activeVillagerReply = "";
+                if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                renderProvinceRightBody(prov);
+            };
+            const headInfo = document.createElement("div");
+            headInfo.className = "messenger-chat-head-info";
+            headInfo.innerHTML = `<strong>${v.name}</strong><span>${v.role} · ${prov.name}</span>`;
+            topBar.append(backBtn, headInfo);
+
+            const stage = document.createElement("div");
+            stage.className = "dlg-stage";
+            const portrait = document.createElement("div");
+            portrait.className = "dlg-portrait";
+            portrait.innerHTML = typeof window.getSectMemberIconSvg === "function"
+                ? window.getSectMemberIconSvg("emerald-bamboo", v.name, activeVillagerIdx % 6)
+                : "";
+            const speech = document.createElement("div");
+            speech.className = "dlg-speech-box";
+            speech.innerHTML = `
+                <div class="dlg-speaker-row">
+                    <strong class="dlg-speaker-name">${v.name}</strong>
+                    <span class="dlg-speaker-role">${v.role}</span>
+                </div>
+                <p class="dlg-speech-text">${activeVillagerReply || v.greeting}</p>
+            `;
+            stage.append(portrait, speech);
+
+            const topics = document.createElement("div");
+            topics.className = "dlg-topics-grid";
+            [
+                { label: "Ask for Local Advice", reply: v.reply },
+                { label: "About This Village", reply: prov.history },
+                { label: "Visit Hunting Grounds", goHunt: true },
+            ].forEach(t => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "w3-button dlg-topic-btn";
+                btn.textContent = t.label;
+                btn.onclick = () => {
+                    if (t.goHunt) { switchProvinceTab("hunt"); return; }
+                    activeVillagerReply = t.reply;
+                    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                    renderProvinceRightBody(prov);
+                };
+                topics.appendChild(btn);
+            });
+
+            shell.append(topBar, stage, topics);
+            body.appendChild(shell);
+        }
+    }
+
+    function renderProvincePanel() {
+        const ov = document.getElementById("provinceDetailOverlay");
+        if (!ov) return;
+        const inMortal = typeof gameData !== "undefined" && gameData.activeWorldMap === "mortal";
+        ov.classList.toggle("hidden", !provincePanelOpen || !inMortal);
+        if (!provincePanelOpen || !inMortal) return;
+
+        const prov = getProvinceMeta(selectedProvinceId);
+        const banner = document.getElementById("provinceDetailBanner");
+        if (banner) {
+            banner.src = prov.icon;
+            banner.alt = `${prov.name} illustration`;
+        }
+        const nameEl = document.getElementById("provinceDetailName");
+        if (nameEl) nameEl.textContent = prov.name;
+        const subEl = document.getElementById("provinceDetailRegion");
+        if (subEl) subEl.textContent = `${prov.region} · ${prov.climate}`;
+        const metaEl = document.getElementById("provinceDetailMetaGrid");
+        if (metaEl) {
+            metaEl.innerHTML = `
+                <div class="sect-meta-cell"><span>Established</span><strong>${prov.established}</strong></div>
+                <div class="sect-meta-cell"><span>Leader</span><strong>${prov.leader}</strong></div>
+                <div class="sect-meta-cell"><span>Region</span><strong>${prov.region}</strong></div>
+                <div class="sect-meta-cell"><span>Status</span><strong>${isProvinceUnlocked(prov) ? (isCurrentProvince(prov) ? "Current" : "Unlocked") : "Locked"}</strong></div>
+            `;
+        }
+
+        const unlocked = isProvinceUnlocked(prov);
+        const isHere = isCurrentProvince(prov);
+        const travelBtn = document.getElementById("provinceTravelButton");
+        if (travelBtn) {
+            if (!unlocked) {
+                travelBtn.textContent = "Locked";
+                travelBtn.disabled = true;
+            } else if (isHere) {
+                travelBtn.textContent = "Current Location";
+                travelBtn.disabled = true;
+            } else {
+                travelBtn.textContent = `Travel · ${getProvinceTravelDays(prov)}d`;
+                travelBtn.disabled = false;
+            }
+            travelBtn.onclick = () => travelToProvince(prov);
+        }
+
+        ov.querySelectorAll(".prov-tab-btn").forEach(b => {
+            b.classList.toggle("is-active", b.dataset.provTab === activeProvinceTab);
+        });
+        renderProvinceRightBody(prov);
+    }
+
+    function getSelectedProvinceName() {
+        return getProvinceMeta(selectedProvinceId || gameData.currentCity || "mortal-village").name;
+    }
+
+    function getSelectedProvinceMeta() {
+        return getProvinceMeta(selectedProvinceId || gameData.currentCity || "mortal-village");
+    }
+
+    window.PROVINCE_META = PROVINCE_META;
+    window.renderProvincePins = renderProvincePins;
+    window.updateMapTravelAvatar = updateMapTravelAvatar;
+    window.playMapTravelAnimation = playMapTravelAnimation;
+    window.openProvincePanel = openProvincePanel;
+    window.closeProvincePanel = closeProvincePanel;
+    window.switchProvinceTab = switchProvinceTab;
+    window.renderProvincePanel = renderProvincePanel;
+    window.getSelectedProvinceName = getSelectedProvinceName;
+    window.getSelectedProvinceMeta = getSelectedProvinceMeta;
+    window.isProvinceUnlocked = isProvinceUnlocked;
+    window.showProvinceReqDialog = showProvinceReqDialog;
+    window.getProvinceTravelDays = getProvinceTravelDays;
+    window.travelToProvinceById = id => travelToProvince(getProvinceMeta(id));
+})();

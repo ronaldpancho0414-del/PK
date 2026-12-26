@@ -55,6 +55,17 @@ var gameData = {
     majorRebirthsCompleted: [],
     foundation: {skin: 0, bone: 0, organs: 0, dantian: 0},
     activeWorldMap: "mortal",
+    sectMerit: 0,
+    sectMeritBySect: {},
+    sectLeaveCooldownUntilDay: 0,
+    sectRejoinCooldowns: {},
+    currentSectId: null,
+    currentSectLocationId: "lotus-pavilion",
+    materials: {},
+    activeQuests: [],
+    completedQuestIds: {},
+    dialogueTipsClaimed: {},
+    currentProvinceId: "mortal-village",
     bossDefeated: false,
     bossCooldownUntil: 0,
     gameCompleted: false,
@@ -65,6 +76,7 @@ var gameData = {
     lifetimePlaySeconds: 0,
     extremeEventWindow: -1,
     extremeEventQueue: [],
+    pendingExtremeEncounter: null,
     extremeGapDaysRemaining: 0,
     minorEventCooldownDays: 0,
     extremeEventCooldowns: {},
@@ -208,21 +220,21 @@ const worldCityData = [
         name: "Mortal Village",
         description: "A quiet settlement where a cultivator's journey begins.",
         icon: "house",
-        mapX: 19,
-        mapY: 28,
+        mapX: 24,
+        mapY: 27,
         realm: 0,
         stage: 1,
         baseQiRichness: 1,
         richnessOffset: 1,
-        enemies: ["Duskfang Hare", "Cinderstep Fox", "Ironback Boar", "Whispering Crow"],
+        enemies: ["Duskfang Hare", "Cinderstep Fox", "Lantern Beetle", "Ironback Boar", "Meadow Viper", "Whispering Crow"],
     },
     {
         id: "jadewood-forest",
         name: "Jadewood Forest",
         description: "Ancient woods where beasts absorb the forest's lively qi.",
         icon: "tree",
-        mapX: 43,
-        mapY: 24,
+        mapX: 49,
+        mapY: 22,
         realm: 0,
         stage: 8,
         unlockAge: 20,
@@ -232,15 +244,15 @@ const worldCityData = [
         ],
         baseQiRichness: 1.12,
         richnessOffset: 5,
-        enemies: ["Mossback Elk", "Stormhorn Stag", "Jade Marsh Serpent", "Verdant Coil Serpent"],
+        enemies: ["Mossback Elk", "Hollowbark Wolf", "Stormhorn Stag", "Mistwing Moth", "Verdant Coil Serpent", "Jade Marsh Serpent"],
     },
     {
         id: "azure-river-city",
         name: "Azure River City",
         description: "A bustling river port built over intersecting spirit veins.",
         icon: "water",
-        mapX: 75,
-        mapY: 40,
+        mapX: 70,
+        mapY: 45,
         realm: 1,
         stage: 5,
         unlockAge: 28,
@@ -250,14 +262,14 @@ const worldCityData = [
         ],
         baseQiRichness: 0.94,
         richnessOffset: 11,
-        enemies: ["Rivermist Fox", "Spirit-current Turtle", "Crimson Cliff Drake", "Azure Drake"],
+        enemies: ["Rivermist Fox", "Tideclaw Crab", "Spirit-current Turtle", "Crimson Cliff Drake", "Riverbank Wyvern", "Azure Drake"],
     },
     {
         id: "cloudveil-summit",
         name: "Cloudveil Summit",
         description: "A wind-scoured sanctuary where rare beasts nest above the clouds.",
         icon: "mountain-sun",
-        mapX: 49,
+        mapX: 50,
         mapY: 68,
         realm: 2,
         stage: 4,
@@ -268,15 +280,15 @@ const worldCityData = [
         ],
         baseQiRichness: 1.2,
         richnessOffset: 17,
-        enemies: ["Cloudpiercer Eagle", "Frostveil Spider", "Snowcrest Yeti", "Thunder Roc"],
+        enemies: ["Cloudpiercer Eagle", "Galehorn Ram", "Frostveil Spider", "Snowcrest Yeti", "Skyveil Crane", "Thunder Roc"],
     },
     {
         id: "heavenly-capital",
         name: "Heavenly Capital",
         description: "The last known city, guarded by creatures of the upper realms.",
         icon: "torii-gate",
-        mapX: 81,
-        mapY: 73,
+        mapX: 79,
+        mapY: 74,
         realm: 4,
         stage: 4,
         unlockAge: 50,
@@ -286,7 +298,7 @@ const worldCityData = [
         ],
         baseQiRichness: 1.05,
         richnessOffset: 23,
-        enemies: ["Sunflare Phoenix", "Abyssal Kirin", "Celestial Lion", "World-Eater Wyrm"],
+        enemies: ["Sunflare Phoenix", "Jade Cloud Dragon", "Abyssal Kirin", "Celestial Lion", "Astral Sentinel", "World-Eater Wyrm"],
     },
 ]
 
@@ -1239,7 +1251,9 @@ function getFoundationRarity() {
 
 function getFoundationUpgradeCost(currentTier) {
     const nextTier = currentTier + 1
-    const qiCost = Math.round(5000 * Math.pow(2.4, currentTier))
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const discount = sectP ? Math.max(0, Math.min(0.6, sectP.foundationDiscount || 0)) : 0
+    const qiCost = Math.max(1, Math.round(5000 * Math.pow(2.4, currentTier) * (1 - discount)))
     const demonicQiCost = foundationDemonicQiTiers[nextTier] || 0
     return {nextTier, qiCost, demonicQiCost}
 }
@@ -1279,7 +1293,9 @@ function getDemonicQiPerDay() {
     if (!isBreaksealUnlocked()) return 0
     const foundationBonus = isFoundationUnlocked() ? getFoundationEffects().dantianDemonicQiPerDay : 0
     const sanctumMult = isInSanctumMap() ? 1.5 : 1
-    return (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const sectMult = 1 + (sectP ? sectP.demonicMult || 0 : 0)
+    return (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult
 }
 
 function getFoundationMasteryProgress() {
@@ -1292,7 +1308,9 @@ function getFoundationMasteryProgress() {
 
 function getEpiphanyMultiplier() {
     const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
-    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany)
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const sectMult = 1 + (sectP ? sectP.epiphanyMult || 0 : 0)
+    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult
 }
 
 function getEquippedXpMultiplier() {
@@ -1344,9 +1362,11 @@ function getQiPerDay() {
     )
     const confluenceQiBonus = gameData.taskData["Confluence Vein Flow"]?.getEffect() || 1
     const sovereignQiBonus = gameData.taskData["Imperial Sovereign Aura"]?.getEffect() || 1
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const sectQiMult = 1 + (sectP ? sectP.qiMult || 0 : 0)
     return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
-        * confluenceQiBonus * sovereignQiBonus
+        * confluenceQiBonus * sovereignQiBonus * sectQiMult
         * getMajorEventMultiplier("qiMultiplier")
 }
 
@@ -1796,7 +1816,9 @@ function getCultivationFocus() {
     const skinXpBonus = foundationPractice ? foundationPractice.skinPractice : 0
     const dantianXpBonus = foundationPractice ? foundationPractice.dantianPractice : 0
     const tricksterXpBonus = Number.isFinite(gameData.tricksterXpBonus) ? gameData.tricksterXpBonus : 0
-    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const sectXpBonus = sectP ? sectP.xpMult || 0 : 0
+    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus
     return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
         * legacyStudyBonus * combinedXpPool
 }
@@ -2474,14 +2496,15 @@ function getAttributes() {
     const tStr = Number.isFinite(gameData.tricksterStrengthBonus) ? gameData.tricksterStrengthBonus : 0
     const tVit = Number.isFinite(gameData.tricksterVitalityBonus) ? gameData.tricksterVitalityBonus : 0
     const tDodge = Number.isFinite(gameData.tricksterDodgeBonus) ? gameData.tricksterDodgeBonus : 0
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
         + (f ? f.skinStrength + f.boneStrength : 0) + tStr)
-        * legacyHuntBonus * barkStrength * upperStrength
+        * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0))
     const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
         + (f ? f.boneVitality : 0) + tVit)
-        * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality
-    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge)
-    const maxHealth = Math.round(100 + vitality * 20)
+        * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0))
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge + (sectP ? sectP.dodgeAdd || 0 : 0))
+    const maxHealth = Math.round((100 + vitality * 20) * (1 + (sectP ? sectP.hpMult || 0 : 0)))
     return {strength, vitality, dodge, maxHealth}
 }
 
@@ -2613,7 +2636,13 @@ function selectHuntEnemy(enemyName) {
     } else {
         const enemy = enemyData.find(candidate => candidate.name === enemyName)
         const city = worldCityData.find(candidate => candidate.id === gameData.currentCity)
-        if (!enemy || !city?.enemies.includes(enemy.name) || !isEnemyUnlocked(enemy) || gameData.playerHp <= 0) return
+        const curProv = Array.isArray(window.PROVINCE_META)
+            ? window.PROVINCE_META.find(p => p.id === gameData.currentProvinceId)
+            : null
+        const allowedEnemies = curProv && !curProv.core
+            ? (curProv.enemies || [])
+            : (city?.enemies || [])
+        if (!enemy || !allowedEnemies.includes(enemy.name) || !isEnemyUnlocked(enemy) || gameData.playerHp <= 0) return
         gameData.selectedEnemy = enemyName
         activeHuntStartedAt = Date.now()
         huntPausedAt = null
@@ -2639,17 +2668,37 @@ function resolveHuntBattle(enemy) {
     gameData.huntCount += 1
     gameData.playerHp = Math.max(0, Math.min(stats.maxHealth, playerHealth))
     const victorious = enemyHealth <= 0 && gameData.playerHp > 0
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     if (victorious) {
         const stones = Math.max(1, Math.round(
             enemy.reward * (1 + gameData.realmIndex * 0.2)
             * spiritStoneEarningsMultiplier
-            * getMajorEventMultiplier("huntRewardMultiplier"),
+            * getMajorEventMultiplier("huntRewardMultiplier")
+            * (1 + (sectP ? sectP.huntRewardMult || 0 : 0)),
         ))
         gameData.coins += stones
         addLifetimeCoins(stones)
         if (!gameData.enemyDefeats) gameData.enemyDefeats = {}
         gameData.enemyDefeats[enemy.name] = (gameData.enemyDefeats[enemy.name] || 0) + 1
         awardCityProgress()
+        const matIds = Array.isArray(enemy.materialDrops) && enemy.materialDrops.length
+            ? enemy.materialDrops.slice(0, 2)
+            : []
+        const matPool = matIds.map(id => typeof window.getMaterialById === "function" ? window.getMaterialById(id) : null).filter(Boolean)
+        if (!matPool.length && typeof window.getEnemyMaterial === "function") {
+            const fallback = window.getEnemyMaterial(enemy.name)
+            if (fallback) matPool.push(fallback)
+        }
+        const droppedMats = []
+        matPool.forEach((mat, idx) => {
+            const chance = idx === 0 ? (mat.dropChance || 0.72) : Math.min(0.45, (mat.dropChance || 0.6) * 0.55)
+            if (typeof window.addMaterial === "function" && Math.random() < chance) {
+                window.addMaterial(mat.id, 1)
+                droppedMats.push(mat.name)
+            }
+        })
+        const matText = droppedMats.length ? ` Dropped ${droppedMats.join(", ")}.` : ""
+        if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("hunt", 1, enemy.name)
         const candidates = huntItemData.filter(item => enemy.drops.includes(item.name))
         const droppedItem = candidates[Math.floor(Math.random() * candidates.length)]
         const reward = droppedItem && Math.random() < droppedItem.dropChance
@@ -2662,12 +2711,13 @@ function resolveHuntBattle(enemy) {
             result: "victory",
             year: daysToYears(gameData.days),
             enemy: enemy.name,
-            message: `Victory against ${enemy.name} in ${rounds} rounds. Gained ${format(stones)} spirit stones, took ${format(startingPlayerHealth - gameData.playerHp)} damage, and have ${format(gameData.playerHp)} HP remaining.${rewardText}`,
+            message: `Victory against ${enemy.name} in ${rounds} rounds. Gained ${format(stones)} spirit stones, took ${format(startingPlayerHealth - gameData.playerHp)} damage, and have ${format(gameData.playerHp)} HP remaining.${rewardText}${matText}`,
             item: reward && !reward.sold ? reward.name : null,
         })
     } else {
+        const recMs = Math.max(3000, Math.round(huntRecoveryDurationMs * (1 - (sectP ? sectP.recoveryMult || 0 : 0))))
         gameData.playerHp = 0
-        gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
+        gameData.recoveryUntil = Date.now() + recMs
         gameData.selectedEnemy = null
         activeHuntStartedAt = 0
         huntPausedAt = null
@@ -2675,7 +2725,7 @@ function resolveHuntBattle(enemy) {
             result: "defeat",
             year: daysToYears(gameData.days),
             enemy: enemy.name,
-            message: `Defeat against ${enemy.name} after ${rounds} rounds. You lost your remaining ${format(startingPlayerHealth)} HP. Automatic revival begins and restores you in 15 seconds.`,
+            message: `Defeat against ${enemy.name} after ${rounds} rounds. You lost your remaining ${format(startingPlayerHealth)} HP. Automatic revival begins and restores you in ${Math.ceil(recMs / 1000)} seconds.`,
             item: null,
         })
     }
@@ -2730,7 +2780,9 @@ function updateHuntRecovery() {
         if (status.textContent !== "") status.textContent = ""
         return
     }
-    if (!gameData.recoveryUntil) gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const recMs = Math.max(3000, Math.round(huntRecoveryDurationMs * (1 - (sectP ? sectP.recoveryMult || 0 : 0))))
+    if (!gameData.recoveryUntil) gameData.recoveryUntil = Date.now() + recMs
     const remaining = gameData.recoveryUntil - Date.now()
     if (remaining <= 0) {
         recoverFromHunt()
@@ -2741,21 +2793,38 @@ function updateHuntRecovery() {
     if (status.classList.contains("hidden")) status.classList.remove("hidden")
 }
 
+function getActiveHuntProgressPct() {
+    if (!gameData.selectedEnemy || !activeHuntStartedAt) return 0
+    const enemy = enemyData.find(e => e.name === gameData.selectedEnemy)
+    if (!enemy || !enemy.durationSec) return 0
+    const effectiveNow = isEffectivelyPaused() && huntPausedAt !== null ? huntPausedAt : Date.now()
+    const fightElapsed = Math.max(0, (effectiveNow - activeHuntStartedAt) / 1000)
+    return Math.min(100, Math.max(0, (fightElapsed / enemy.durationSec) * 100))
+}
+window.getActiveHuntProgressPct = getActiveHuntProgressPct
+
 function updateHuntProgressLabel(enemy, elapsed) {
     const label = document.getElementById("cityProgressLabel")
-    if (!label) return
+    const fills = document.querySelectorAll("[data-hunt-progress-fill]")
     if (!enemy || !activeHuntStartedAt) {
-        if (label.textContent !== "0/100%") label.textContent = "0/100%"
-        if (label.title !== "") label.title = ""
+        if (label) {
+            if (label.textContent !== "0/100%") label.textContent = "0/100%"
+            if (label.title !== "") label.title = ""
+        }
+        fills.forEach(el => { el.style.width = "0%" })
         return
     }
     const effectiveNow = isEffectivelyPaused() && huntPausedAt !== null ? huntPausedAt : Date.now()
     const fightElapsed = elapsed ?? Math.max(0, (effectiveNow - activeHuntStartedAt) / 1000)
-    const progress = Math.min(100, Math.max(1, Math.ceil(fightElapsed / enemy.durationSec * 100)))
+    const exactPct = Math.min(100, Math.max(0, (fightElapsed / enemy.durationSec) * 100))
+    const progress = Math.min(100, Math.max(1, Math.ceil(exactPct)))
     const nextText = `${progress}/100%`
     const nextTitle = isEffectivelyPaused() ? "Hunt progress is paused with the game." : ""
-    if (label.textContent !== nextText) label.textContent = nextText
-    if (label.title !== nextTitle) label.title = nextTitle
+    if (label) {
+        if (label.textContent !== nextText) label.textContent = nextText
+        if (label.title !== nextTitle) label.title = nextTitle
+    }
+    fills.forEach(el => { el.style.width = `${exactPct.toFixed(1)}%` })
 }
 
 function recoverFromHunt() {
@@ -3042,11 +3111,14 @@ function getCity(cityId) {
 }
 
 function getTravelDays(fromCity, toCity) {
-    if (!fromCity || !toCity) return 100
-    const distance = Math.hypot(toCity.mapX - fromCity.mapX, toCity.mapY - fromCity.mapY)
-    const baseDays = 100 + Math.min(150, distance * 2.1)
-    const reduction = realmTravelReductions[Math.min(gameData.realmIndex, realmTravelReductions.length - 1)] || 0
-    return Math.max(1, Math.round(baseDays * (1 - reduction)))
+    if (!fromCity || !toCity) return 120
+    const fx = fromCity.mapX ?? fromCity.x ?? 50
+    const fy = fromCity.mapY ?? fromCity.y ?? 50
+    const tx = toCity.mapX ?? toCity.x ?? 50
+    const ty = toCity.mapY ?? toCity.y ?? 50
+    const distance = Math.hypot(tx - fx, ty - fy)
+    const norm = Math.max(0, Math.min(1, distance / 85))
+    return Math.max(120, Math.min(620, Math.round(120 + norm * 500)))
 }
 
 function getCityName(cityId) {
@@ -3070,6 +3142,12 @@ function awardCityProgress() {
 }
 
 function renderCityRoute() {
+    if (typeof window.renderProvincePins === "function") {
+        window.renderProvincePins()
+        const oldRoute = document.querySelector("#cityRoute .city-route")
+        if (oldRoute) oldRoute.classList.add("hidden")
+        return
+    }
     const route = document.querySelector("#cityRoute .city-route")
     route.replaceChildren()
     worldCityData.forEach((city, index) => {
@@ -3126,22 +3204,38 @@ function renderCityRoute() {
 function travelToCity(cityId) {
     const city = getCity(cityId)
     if (!city || !isCityUnlocked(city) || city.id === gameData.currentCity
-        || gameData.travelDestination || gameData.playerHp <= 0) return
+        || gameData.playerHp <= 0) return
+    const fromCity = getCity(gameData.currentCity)
+    const travelDays = getTravelDays(fromCity, city)
+    gameData.days = (gameData.days || 0) + travelDays
+    gameData.lifetimeDays = (gameData.lifetimeDays || 0) + travelDays
     gameData.selectedEnemy = null
     activeHuntStartedAt = 0
     huntPausedAt = null
-    gameData.travelDestination = city.id
-    gameData.travelDaysTotal = getTravelDays(getCity(gameData.currentCity), city)
-    gameData.travelDaysRemaining = gameData.travelDaysTotal
+    gameData.currentCity = city.id
+    gameData.currentProvinceId = city.id
+    gameData.travelDestination = null
+    gameData.travelDaysTotal = 0
+    gameData.travelDaysRemaining = 0
     huntPanelOpen = false
-    document.getElementById("cityActions").open = false
+    const cityActionsEl = document.getElementById("cityActions")
+    if (cityActionsEl) cityActionsEl.open = false
     selectedWorldCityId = city.id
     if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
     enforceRegionalTaskConstraints(true)
-    addStoryEntry(`You set out from ${getCityName(gameData.currentCity)} for ${city.name}. The journey should take ${gameData.travelDaysTotal} days.`)
+    resolveTravelEncounter(city)
+    if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", travelDays)
+    addStoryEntry(`Traveled from ${fromCity ? fromCity.name : "your camp"} to ${city.name} (${travelDays} days passed).`)
+    showToast(`Arrived at ${city.name} (+${travelDays} days aged).`)
     renderHunting()
     updateUI()
     saveGameData()
+    if (typeof window.playMapTravelAnimation === "function" && fromCity) {
+        window.playMapTravelAnimation(
+            { x: fromCity.mapX ?? 50, y: fromCity.mapY ?? 50 },
+            { x: city.mapX ?? 50, y: city.mapY ?? 50 }
+        )
+    }
 }
 
 function advanceTravel(gameDaysElapsed) {
@@ -3153,6 +3247,7 @@ function advanceTravel(gameDaysElapsed) {
     }
     if (gameDaysElapsed <= 0) return
     gameData.travelDaysRemaining = Math.max(0, gameData.travelDaysRemaining - gameDaysElapsed)
+    if (typeof window.updateMapTravelAvatar === "function") window.updateMapTravelAvatar()
     if (gameData.travelDaysRemaining > 0) return
 
     const destination = getCity(gameData.travelDestination)
@@ -3220,21 +3315,26 @@ function toggleCityReqInfo(button, city) {
         item.append(status, label)
         list.appendChild(item)
     })
-    toggleAnchoredInfo(button, dialog, "left")
+    toggleAnchoredInfo(button, dialog, "right")
 }
 
 function updateTravelReadout() {
     const selectedCity = getCity(selectedWorldCityId || gameData.travelDestination || gameData.currentCity)
     const currentCity = getCity(gameData.currentCity)
     const sanctum = isInSanctumMap()
+    const inSects = typeof window.isInSectMap === "function" && window.isInSectMap()
     const richness = sanctum ? 1.5 : (gameData.travelDestination ? 0.85 : getCityQiMultiplier(currentCity))
     const richnessText = `${format(Math.round(richness * 100))}%`
     document.getElementById("qiRichnessDisplay").textContent = richnessText
 
+    const selectedProv = typeof window.getSelectedProvinceMeta === "function" ? window.getSelectedProvinceMeta() : null
     const city = selectedCity || currentCity
-    const unlocked = isCityUnlocked(city)
+    const isSideProv = Boolean(selectedProv && !selectedProv.core)
+    const unlocked = isSideProv && typeof window.isProvinceUnlocked === "function"
+        ? window.isProvinceUnlocked(selectedProv)
+        : isCityUnlocked(city)
     const travelButton = document.getElementById("travelButton")
-    if (sanctum) {
+    if (sanctum || inSects) {
         travelButton.classList.add("hidden")
     } else {
         travelButton.classList.remove("hidden")
@@ -3244,26 +3344,41 @@ function updateTravelReadout() {
                 `Traveling to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days`
             travelButton.disabled = true
         } else if (!unlocked) {
-            travelButton.textContent = "Req"
+            travelButton.textContent = `Req · ${isSideProv ? selectedProv.name : city.name}`
             travelButton.disabled = false
-        } else if (city.id === gameData.currentCity) {
-            travelButton.textContent = "Hunt"
+        } else if (isSideProv) {
+            if (gameData.currentProvinceId === selectedProv.id) {
+                travelButton.textContent = selectedProv.name
+            } else {
+                travelButton.textContent = `Travel · ${selectedProv.travelDays || 5} days`
+            }
+            travelButton.disabled = false
+        } else if (city.id === gameData.currentCity && (!gameData.currentProvinceId || gameData.currentProvinceId === city.id || !Array.isArray(window.PROVINCE_META) || window.PROVINCE_META.find(p => p.id === gameData.currentProvinceId)?.core)) {
+            travelButton.textContent = city.name
             travelButton.disabled = false
         } else {
             travelButton.textContent = `Travel · ${getTravelDays(currentCity, city)} days`
             travelButton.disabled = false
         }
     }
+    const switchMortalButton = document.getElementById("switchMortalMapButton")
+    if (switchMortalButton) {
+        switchMortalButton.classList.toggle("hidden", !sanctum && !inSects)
+    }
+    const switchSectButton = document.getElementById("switchSectMapButton")
+    if (switchSectButton) {
+        switchSectButton.classList.toggle("hidden", inSects)
+    }
     const switchMapButton = document.getElementById("switchWorldMapButton")
     if (switchMapButton) {
-        switchMapButton.classList.toggle("hidden", !isBreaksealUnlocked())
-        switchMapButton.textContent = sanctum ? "Mortal Realm" : "Ashen Sanctum"
+        switchMapButton.classList.toggle("hidden", !isBreaksealUnlocked() || sanctum)
+        switchMapButton.textContent = "Ashen Sanctum"
     }
     const inspectButton = document.getElementById("openSanctumDossierButton")
     if (inspectButton) {
         inspectButton.classList.toggle("hidden", !sanctum)
     }
-    document.getElementById("huntOverlay").classList.toggle("hidden", sanctum || !huntPanelOpen)
+    document.getElementById("huntOverlay").classList.toggle("hidden", sanctum || inSects || !huntPanelOpen)
     document.getElementById("huntCityName").textContent = city.name
     updateHuntProgressLabel(enemyData.find(enemy => enemy.name === gameData.selectedEnemy))
 }
@@ -3280,19 +3395,39 @@ function renderCityDetails(cityId) {
     const travelButton = document.getElementById("travelButton")
     travelButton.onclick = () => {
         if (gameData.travelDestination) return
+        const selectedProv = typeof window.getSelectedProvinceMeta === "function" ? window.getSelectedProvinceMeta() : null
+        const isSideProv = Boolean(selectedProv && !selectedProv.core)
+        if (isSideProv) {
+            if (typeof window.isProvinceUnlocked === "function" && !window.isProvinceUnlocked(selectedProv)) {
+                if (typeof window.showProvinceReqDialog === "function") window.showProvinceReqDialog(travelButton, selectedProv)
+                return
+            }
+            cityActions.open = false
+            if (gameData.currentProvinceId === selectedProv.id) {
+                window.openProvincePanel(selectedProv.id, "hunt")
+            } else {
+                window.travelToProvinceById(selectedProv.id)
+            }
+            return
+        }
         if (!isCityUnlocked(city)) {
             toggleCityReqInfo(travelButton, city)
             return
         }
         cityActions.open = false
-        if (city.id === gameData.currentCity) {
-            huntPanelOpen = true
-            renderHunting()
+        if (city.id === gameData.currentCity && (!gameData.currentProvinceId || gameData.currentProvinceId === city.id || !Array.isArray(window.PROVINCE_META) || window.PROVINCE_META.find(p => p.id === gameData.currentProvinceId)?.core)) {
+            if (typeof window.openProvincePanel === "function") {
+                window.openProvincePanel(city.id, "hunt")
+            } else {
+                huntPanelOpen = true
+                renderHunting()
+            }
         } else if (gameData.playerHp <= 0) {
             huntPanelOpen = true
             renderHunting()
             showToast("You will recover automatically in 15 seconds.")
         } else {
+            gameData.currentProvinceId = city.id
             travelToCity(city.id)
         }
     }
@@ -3328,10 +3463,14 @@ function renderCityDetails(cityId) {
         const icon = document.createElement("span")
         icon.className = "hunt-icon"
         icon.setAttribute("aria-hidden", "true")
-        const glyph = document.createElement("i")
-        glyph.className = `fa-solid fa-${enemy.icon}`
-        glyph.setAttribute("aria-hidden", "true")
-        icon.appendChild(glyph)
+        if (typeof window.getBeastIconSvg === "function") {
+            icon.innerHTML = window.getBeastIconSvg(enemy.name)
+        } else {
+            const glyph = document.createElement("i")
+            glyph.className = `fa-solid fa-${enemy.icon}`
+            glyph.setAttribute("aria-hidden", "true")
+            icon.appendChild(glyph)
+        }
         const enemyName = document.createElement("span")
         enemyName.className = "hunt-enemy-name"
         enemyName.textContent = enemy.name
@@ -3575,7 +3714,131 @@ const rarityRankMap = {
     "Common": 0,
 }
 
+let activeMiscSubTab = "inventory"
+
+function switchMiscSubTab(tab) {
+    if (!["inventory", "materials", "quests"].includes(tab)) return
+    activeMiscSubTab = tab
+    document.querySelectorAll(".misc-subtab-btn").forEach(btn => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-misc-tab") === tab)
+    })
+    const invSec = document.getElementById("miscInventorySection")
+    const matSec = document.getElementById("miscMaterialsSection")
+    const qSec = document.getElementById("miscQuestsSection")
+    if (invSec) invSec.classList.toggle("hidden", tab !== "inventory")
+    if (matSec) matSec.classList.toggle("hidden", tab !== "materials")
+    if (qSec) qSec.classList.toggle("hidden", tab !== "quests")
+    if (typeof window.playUiSfx === "function") window.playUiSfx("tab")
+    if (tab === "materials" && typeof window.renderInventoryMaterials === "function") {
+        window.renderInventoryMaterials()
+    } else if (tab === "quests") {
+        renderMiscActiveQuests()
+    }
+}
+window.switchMiscSubTab = switchMiscSubTab
+
+function renderMiscActiveQuests() {
+    const grid = document.getElementById("miscActiveQuestsGrid")
+    const countEl = document.getElementById("miscQuestsCount")
+    if (!grid) return
+    const active = Array.isArray(gameData.activeQuests) ? gameData.activeQuests : []
+    if (countEl) countEl.textContent = `${active.length} / 6 active`
+    grid.replaceChildren()
+    if (!active.length) {
+        const empty = document.createElement("p")
+        empty.className = "muted misc-quests-empty"
+        empty.textContent = "No active quests yet. Visit any Sect Quests tab to accept up to 6 missions."
+        grid.appendChild(empty)
+        return
+    }
+    const tierClasses = ["common", "uncommon", "rare", "epic", "legendary", "mythical"]
+    active.forEach(q => {
+        const currentVal = q.type === "deliver_material"
+            ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0)
+            : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0))
+        const target = Math.max(1, q.target || 1)
+        const ready = currentVal >= target
+        const tierSlug = tierClasses[Math.max(0, Math.min(tierClasses.length - 1, q.rankTier || 0))]
+        const card = document.createElement("article")
+        card.className = `inventory-card quest-inv-card misc-quest-card tier-${tierSlug}${ready ? " is-ready" : " is-active"}`
+        const fmtVal = typeof format === "function" ? format(Math.min(currentVal, target)) : String(Math.min(currentVal, target))
+        const fmtTgt = typeof format === "function" ? format(target) : String(target)
+
+        const header = document.createElement("div")
+        header.className = "inventory-card-header"
+        const title = document.createElement("h4")
+        title.className = "inventory-card-title"
+        title.textContent = q.title || "Mission"
+        title.title = q.title || "Mission"
+        const meta = document.createElement("div")
+        meta.className = "inventory-card-header-meta"
+        const srcTag = document.createElement("span")
+        srcTag.className = "item-tier inventory-card-tier"
+        srcTag.textContent = q.sourceName || "Sect"
+        meta.appendChild(srcTag)
+        header.append(title, meta)
+
+        const bodyEl = document.createElement("div")
+        bodyEl.className = "inventory-card-body"
+        const iconCol = document.createElement("div")
+        iconCol.className = "inventory-card-icon-col"
+        const iconBox = document.createElement("div")
+        iconBox.className = `inventory-card-icon-box tier-${tierSlug}`
+        iconBox.innerHTML = typeof window.getQuestIconSvg === "function" ? window.getQuestIconSvg(q) : ""
+        iconCol.appendChild(iconBox)
+
+        const infoCol = document.createElement("div")
+        infoCol.className = "inventory-card-info-col"
+        const descEl = document.createElement("p")
+        descEl.className = "inventory-card-description"
+        descEl.textContent = q.desc || ""
+
+        const effectsEl = document.createElement("div")
+        effectsEl.className = "inventory-card-effects quest-inv-rewards"
+        const progPill = document.createElement("span")
+        progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`
+        progPill.textContent = `${fmtVal} / ${fmtTgt}`
+        effectsEl.appendChild(progPill)
+        if (q.meritReward > 0) {
+            const meritPill = document.createElement("span")
+            meritPill.className = "quest-reward-pill is-merit"
+            meritPill.textContent = `+${q.meritReward} Merit`
+            effectsEl.appendChild(meritPill)
+        }
+        if (q.stoneReward > 0) {
+            const ssPill = document.createElement("span")
+            ssPill.className = "quest-reward-pill is-ss"
+            ssPill.textContent = `+${format(q.stoneReward)} SS`
+            effectsEl.appendChild(ssPill)
+        }
+        infoCol.append(descEl, effectsEl)
+        bodyEl.append(iconCol, infoCol)
+
+        const actions = document.createElement("div")
+        actions.className = "inventory-card-actions quest-inv-actions"
+        const claimBtn = document.createElement("button")
+        claimBtn.type = "button"
+        claimBtn.className = `w3-button quest-tile-btn${ready ? " is-ready" : ""}`
+        claimBtn.textContent = ready ? (q.type.startsWith("deliver") ? "Deliver" : "Claim") : "Progress"
+        claimBtn.disabled = !ready
+        claimBtn.onclick = () => { if (typeof window.claimQuest === "function") window.claimQuest(q.id) }
+
+        const dropBtn = document.createElement("button")
+        dropBtn.type = "button"
+        dropBtn.className = "w3-button quest-tile-btn is-abandon"
+        dropBtn.textContent = "Drop"
+        dropBtn.onclick = () => { if (typeof window.abandonQuest === "function") window.abandonQuest(q.id) }
+
+        actions.append(claimBtn, dropBtn)
+        card.append(header, bodyEl, actions)
+        grid.appendChild(card)
+    })
+}
+window.renderMiscActiveQuests = renderMiscActiveQuests
+
 function renderInventory() {
+    if (typeof window.renderInventoryMaterials === "function") window.renderInventoryMaterials()
+    renderMiscActiveQuests()
     const inventoryList = document.getElementById("inventoryList")
     if (!inventoryList) return
     inventoryList.replaceChildren()
@@ -3588,11 +3851,24 @@ function renderInventory() {
     updateAutoSellDuplicatesUI()
 
     const nameCounts = new Map()
-    if (inventorySortOrder === "owned") {
-        gameData.inventory.forEach(i => nameCounts.set(i.name, (nameCounts.get(i.name) || 0) + 1))
-    }
+    gameData.inventory.forEach(i => nameCounts.set(i.name, (nameCounts.get(i.name) || 0) + 1))
 
-    const sortedInventory = [...gameData.inventory].sort((a, b) => {
+    // Group identical equipment by name so duplicates stack cleanly as x2, x3, etc.
+    const groupedMap = new Map()
+    gameData.inventory.forEach(item => {
+        const existing = groupedMap.get(item.name)
+        if (!existing) {
+            groupedMap.set(item.name, {lead: item, count: 1})
+        } else {
+            existing.count += 1
+            if (item.equipped && !existing.lead.equipped) {
+                existing.lead = item
+            }
+        }
+    })
+    const stackedEntries = [...groupedMap.values()].sort((ea, eb) => {
+        const a = ea.lead
+        const b = eb.lead
         if (inventorySortOrder === "equipped") {
             if (a.equipped !== b.equipped) return a.equipped ? -1 : 1
         } else if (inventorySortOrder === "name_asc") {
@@ -3621,18 +3897,20 @@ function renderInventory() {
         return a.name.localeCompare(b.name)
     })
 
-    sortedInventory.forEach(item => {
+    stackedEntries.forEach(entry => {
+        const item = entry.lead
+        const qty = entry.count
         const card = document.createElement("article")
         card.className = `inventory-card${item.tier ? ` tier-${item.tier.toLowerCase()}` : ""}${item.equipped ? " equipped" : ""}`
         
-        // 1. Top: Name on Left & Rarity (+ optional equipped badge) on Far Right
+        // 1. Top: Name (+ xN quantity if stacked) on Left & Rarity (+ optional equipped badge) on Far Right
         const header = document.createElement("div")
         header.className = "inventory-card-header"
 
         const title = document.createElement("h4")
         title.className = "inventory-card-title"
-        title.textContent = item.name
-        title.title = item.name
+        title.textContent = qty > 1 ? `${item.name} x${format(qty)}` : item.name
+        title.title = qty > 1 ? `${item.name} (x${qty})` : item.name
 
         const headerMeta = document.createElement("div")
         headerMeta.className = "inventory-card-header-meta"
@@ -3710,7 +3988,7 @@ function renderInventory() {
         inventoryList.appendChild(card)
     })
 
-    if (!sortedInventory.length) {
+    if (!stackedEntries.length) {
         const emptyNotice = document.createElement("div")
         emptyNotice.className = "inventory-empty-notice"
         emptyNotice.textContent = "Your inventory is currently empty. Hunt spirit beasts or trade at the market to acquire artifacts and talismans."
@@ -5044,6 +5322,13 @@ function updateText() {
     formatCoins(getNet(), document.getElementById("netDisplay"))
     formatCoins(getIncome(), document.getElementById("incomeDisplay"))
     formatCoins(getExpense(), document.getElementById("expenseDisplay"))
+    const sectMeritEl = document.getElementById("sectMeritDisplay")
+    if (sectMeritEl) {
+        const curMerit = (typeof window.getMeritForSect === "function" && gameData.currentSectId)
+            ? window.getMeritForSect(gameData.currentSectId)
+            : (gameData.currentSectId ? Math.floor(gameData.sectMerit || 0) : 0)
+        sectMeritEl.textContent = format(curMerit)
+    }
 
     const focus = getCultivationFocus()
     const focusText = "x" + (focus >= 1000 ? format(focus) : focus.toFixed(1))
@@ -5307,6 +5592,7 @@ function increaseDays() {
     gameData.days += increase
     if (Number.isFinite(increase) && increase > 0) {
         gameData.lifetimeDays = (gameData.lifetimeDays || 0) + increase
+        if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", increase)
     }
 }
 
@@ -5642,6 +5928,7 @@ function rebirthReset() {
     gameData.nextRewardEventDay = rollNextRewardEventDay(365 * 14)
     gameData.extremeEventWindow = -1
     gameData.extremeEventQueue = []
+    gameData.pendingExtremeEncounter = null
     gameData.extremeGapDaysRemaining = 0
     gameData.minorEventCooldownDays = 0
     gameData.extremeEventCooldowns = {}
@@ -5695,7 +5982,9 @@ function getLifespan() {
         * (verdantVitality ? verdantVitality.getEffect() : 1)
         * (upperLongevity ? upperLongevity.getEffect() : 1)
         + yearsToDays(ageBonus + gameData.lifespanBonus + ascendantBonus - gameData.lifespanPenalty)
-    return lifespan * (1 + organsBonus)
+    const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const sectLife = sectP ? sectP.lifespanPct || 0 : 0
+    return lifespan * (1 + organsBonus) * (1 + sectLife)
 }
 
 function isAlive() {
@@ -5963,7 +6252,7 @@ function validateGameSave(data) {
     }
     if ("travelDaysTotal" in data && (!Number.isFinite(data.travelDaysTotal)
         || data.travelDaysTotal < 0
-        || data.travelDaysTotal > 250
+        || data.travelDaysTotal > 1000
         || data.travelDestination === null && data.travelDaysTotal !== 0
         || data.travelDestination && data.travelDaysTotal < data.travelDaysRemaining)) {
         throw new Error("The save has an invalid total travel duration.")
@@ -5990,8 +6279,41 @@ function validateGameSave(data) {
             || data.foundation[part.id] > maxFoundationTier))) {
         throw new Error("The save has invalid Foundation records.")
     }
-    if ("activeWorldMap" in data && !["mortal", "sanctum"].includes(data.activeWorldMap)) {
+    if ("activeWorldMap" in data && !["mortal", "sects", "sanctum"].includes(data.activeWorldMap)) {
         throw new Error("The save has an invalid active world map.")
+    }
+    if ("sectMerit" in data && (!Number.isFinite(data.sectMerit) || data.sectMerit < 0)) {
+        throw new Error("The save has an invalid sect merit value.")
+    }
+    if ("sectMeritBySect" in data && !isRecord(data.sectMeritBySect)) {
+        throw new Error("The save has invalid per-sect merit records.")
+    }
+    if ("sectLeaveCooldownUntilDay" in data && (!Number.isFinite(data.sectLeaveCooldownUntilDay) || data.sectLeaveCooldownUntilDay < 0)) {
+        throw new Error("The save has an invalid sect leave cooldown.")
+    }
+    if ("sectRejoinCooldowns" in data && !isRecord(data.sectRejoinCooldowns)) {
+        throw new Error("The save has invalid sect rejoin cooldowns.")
+    }
+    if ("currentSectId" in data && data.currentSectId !== null && typeof data.currentSectId !== "string") {
+        throw new Error("The save has an invalid sect selection.")
+    }
+    if ("currentSectLocationId" in data && typeof data.currentSectLocationId !== "string") {
+        throw new Error("The save has an invalid sect location.")
+    }
+    if ("materials" in data && (!isRecord(data.materials))) {
+        throw new Error("The save has invalid material records.")
+    }
+    if ("activeQuests" in data && !Array.isArray(data.activeQuests)) {
+        throw new Error("The save has invalid active quests.")
+    }
+    if ("completedQuestIds" in data && !isRecord(data.completedQuestIds)) {
+        throw new Error("The save has invalid completed quest records.")
+    }
+    if ("dialogueTipsClaimed" in data && !isRecord(data.dialogueTipsClaimed)) {
+        throw new Error("The save has invalid dialogue tip records.")
+    }
+    if ("currentProvinceId" in data && typeof data.currentProvinceId !== "string") {
+        throw new Error("The save has an invalid current province.")
     }
     if ("bossDefeated" in data && typeof data.bossDefeated !== "boolean") {
         throw new Error("The save has an invalid boss defeat record.")
@@ -6203,7 +6525,7 @@ function normalizeGameSave(data) {
         if (normalized.travelDaysTotal !== 0) markRepaired()
         normalized.travelDaysTotal = 0
     } else {
-        if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 250) {
+        if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 1000) {
             const routeDuration = getTravelDays(
                 getCity(normalized.currentCity),
                 getCity(normalized.travelDestination),
@@ -6268,9 +6590,53 @@ function normalizeGameSave(data) {
             }
         })
     }
-    if (!["mortal", "sanctum"].includes(data.activeWorldMap)) {
+    if (!["mortal", "sects", "sanctum"].includes(data.activeWorldMap)) {
         normalized.activeWorldMap = "mortal"
         if ("activeWorldMap" in data) markRepaired()
+    }
+    if (!Number.isFinite(normalized.sectMerit) || normalized.sectMerit < 0) {
+        normalized.sectMerit = 0
+        if ("sectMerit" in data) markRepaired()
+    }
+    if (!isRecord(normalized.sectMeritBySect)) {
+        normalized.sectMeritBySect = {}
+        if ("sectMeritBySect" in data) markRepaired()
+    }
+    if (!Number.isFinite(normalized.sectLeaveCooldownUntilDay) || normalized.sectLeaveCooldownUntilDay < 0) {
+        normalized.sectLeaveCooldownUntilDay = 0
+        if ("sectLeaveCooldownUntilDay" in data) markRepaired()
+    }
+    if (!isRecord(normalized.sectRejoinCooldowns)) {
+        normalized.sectRejoinCooldowns = {}
+        if ("sectRejoinCooldowns" in data) markRepaired()
+    }
+    if (normalized.currentSectId !== null && typeof normalized.currentSectId !== "string") {
+        normalized.currentSectId = null
+        markRepaired()
+    }
+    if (typeof normalized.currentSectLocationId !== "string") {
+        normalized.currentSectLocationId = "lotus-pavilion"
+        if ("currentSectLocationId" in data) markRepaired()
+    }
+    if (!isRecord(normalized.materials)) {
+        normalized.materials = {}
+        if ("materials" in data) markRepaired()
+    }
+    if (!Array.isArray(normalized.activeQuests)) {
+        normalized.activeQuests = []
+        if ("activeQuests" in data) markRepaired()
+    }
+    if (!isRecord(normalized.completedQuestIds)) {
+        normalized.completedQuestIds = {}
+        if ("completedQuestIds" in data) markRepaired()
+    }
+    if (!isRecord(normalized.dialogueTipsClaimed)) {
+        normalized.dialogueTipsClaimed = {}
+        if ("dialogueTipsClaimed" in data) markRepaired()
+    }
+    if (typeof normalized.currentProvinceId !== "string") {
+        normalized.currentProvinceId = normalized.currentCity || "mortal-village"
+        if ("currentProvinceId" in data) markRepaired()
     }
     if (typeof data.bossDefeated !== "boolean") {
         normalized.bossDefeated = false
@@ -6293,6 +6659,11 @@ function normalizeGameSave(data) {
         normalized.extremeEventQueue = data.extremeEventQueue
             .filter(entry => isRecord(entry) && Number.isFinite(entry.day) && typeof entry.fired === "boolean")
             .slice(0, 4)
+    }
+    if (!["dark-merchant", "trickster-cultivator", "senior-cultivator"].includes(data.pendingExtremeEncounter)) {
+        normalized.pendingExtremeEncounter = null
+    } else {
+        normalized.pendingExtremeEncounter = data.pendingExtremeEncounter
     }
     if (!Number.isFinite(data.extremeGapDaysRemaining) || data.extremeGapDaysRemaining < 0) {
         normalized.extremeGapDaysRemaining = 0
@@ -7717,7 +8088,9 @@ freshGameData = JSON.parse(JSON.stringify(gameData))
 async function initializeGame() {
     await loadGameData()
     if (gameData.playerHp <= 0 && !gameData.recoveryUntil) {
-        gameData.recoveryUntil = Date.now() + huntRecoveryDurationMs
+        const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+        const recMs = Math.max(3000, Math.round(huntRecoveryDurationMs * (1 - (sectP ? sectP.recoveryMult || 0 : 0))))
+        gameData.recoveryUntil = Date.now() + recMs
     }
     setCustomEffects()
     addMultipliers()
@@ -7735,6 +8108,9 @@ async function initializeGame() {
     configureDialogBackdropClicks()
     configureFoundationDraggableDialogs()
     initializeMarket()
+    if (typeof window.resumePendingEncounter === "function") {
+        setTimeout(() => window.resumePendingEncounter(), 250)
+    }
     const initialTab = window.__pendingTab && document.getElementById(window.__pendingTab) ? window.__pendingTab : "jobs"
     window.__pendingTab = null
     setTab(document.getElementById("jobTabButton"), initialTab)
@@ -8824,19 +9200,20 @@ function canChallengeBoss() {
 }
 
 function toggleWorldMap(targetMap = null) {
-    if (!isBreaksealUnlocked()) {
+    const nextMap = targetMap || (isInSanctumMap() ? "mortal" : (typeof window.isInSectMap === "function" && window.isInSectMap() ? "mortal" : "sanctum"))
+    if (nextMap === "sanctum" && !isBreaksealUnlocked()) {
         showToast("Complete Breakseal Rebirth to enter the Ashen Sovereign Sanctum.", true)
         return
     }
-    const nextMap = targetMap || (isInSanctumMap() ? "mortal" : "sanctum")
-    if (nextMap === "sanctum") {
+    if (nextMap !== "mortal") {
         if (gameData.selectedEnemy !== null) {
             gameData.selectedEnemy = null
             activeHuntStartedAt = 0
             huntPausedAt = null
         }
         huntPanelOpen = false
-    } else {
+    }
+    if (nextMap !== "sanctum") {
         bossDossierOpen = false
         const mobileDossier = document.getElementById("bossDossierDialog")
         if (mobileDossier?.open) mobileDossier.close()
@@ -8845,9 +9222,13 @@ function toggleWorldMap(targetMap = null) {
     enforceRegionalTaskConstraints(nextMap === "sanctum")
     const cityActions = document.getElementById("cityActions")
     if (cityActions) cityActions.open = false
-    addStoryEntry(nextMap === "sanctum"
-        ? "Stepped into the Ashen Sovereign Sanctum (+50% Qi Richness, +50% Demonic Qi/day)."
-        : "Returned to the Mortal Realm map.")
+    if (nextMap === "sanctum") {
+        addStoryEntry("Stepped into the Ashen Sovereign Sanctum (+50% Qi Richness, +50% Demonic Qi/day).")
+    } else if (nextMap === "sects") {
+        addStoryEntry("Entered the Ten-Thousand Peaks Sect Domain.")
+    } else {
+        addStoryEntry("Returned to the Mortal Realm map.")
+    }
     renderHunting()
     updateUI()
     saveGameData()
@@ -8855,14 +9236,24 @@ function toggleWorldMap(targetMap = null) {
 
 function renderWorldMapMode() {
     const sanctum = isInSanctumMap()
+    const inSects = typeof window.isInSectMap === "function" && window.isInSectMap()
     const mapContainer = document.getElementById("cityRoute")
     const mortalArt = mapContainer?.querySelector(".world-map-art")
+    const mortalPins = document.getElementById("mortalProvincePins")
     const mortalRoute = mapContainer?.querySelector(".city-route")
     const sanctumLayer = document.getElementById("sanctumMapLayer")
-    if (mapContainer) mapContainer.classList.toggle("sanctum-active", sanctum)
-    if (mortalArt) mortalArt.classList.toggle("hidden", sanctum)
-    if (mortalRoute) mortalRoute.classList.toggle("hidden", sanctum)
+    const provOverlay = document.getElementById("provinceDetailOverlay")
+    if (mapContainer) {
+        mapContainer.classList.toggle("sanctum-active", sanctum)
+        mapContainer.classList.toggle("sects-active", inSects)
+    }
+    if (mortalArt) mortalArt.classList.toggle("hidden", sanctum || inSects)
+    if (mortalPins) mortalPins.classList.toggle("hidden", sanctum || inSects)
+    if (mortalRoute) mortalRoute.classList.add("hidden")
     if (sanctumLayer) sanctumLayer.classList.toggle("hidden", !sanctum)
+    if ((sanctum || inSects) && provOverlay) provOverlay.classList.add("hidden")
+    if (!sanctum && !inSects && typeof window.renderProvincePins === "function") window.renderProvincePins()
+    if (typeof window.renderSectMapLayer === "function") window.renderSectMapLayer()
     updateSanctumLiveStatus()
     syncBossDossierContainer()
 }

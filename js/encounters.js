@@ -1211,9 +1211,23 @@
             if (majorDialog?.open) majorDialog.close()
         }
         startExtremeCooldowns(type)
+        if (typeof gameData !== "undefined") {
+            gameData.pendingExtremeEncounter = type
+            if (typeof saveGameData === "function") saveGameData()
+        }
         if (type === "dark-merchant") openDarkMerchant()
         else if (type === "trickster-cultivator") openTricksterCultivator()
         else if (type === "senior-cultivator") openSeniorCultivator()
+    }
+
+    function resumePendingEncounter() {
+        if (typeof gameData === "undefined" || !gameData.pendingExtremeEncounter) return
+        if (isCurrentEncounterActive()) return
+        const type = gameData.pendingExtremeEncounter
+        if (type === "dark-merchant") openDarkMerchant()
+        else if (type === "trickster-cultivator") openTricksterCultivator()
+        else if (type === "senior-cultivator") openSeniorCultivator()
+        else gameData.pendingExtremeEncounter = null
     }
 
     // ---- Shared Realm / Stage Helpers ----
@@ -3467,6 +3481,10 @@
                 document.getElementById("dmDuelOutcome")?.classList.add("hidden")
                 clearEncounterTimers()
                 if (wasDm && typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+                if (typeof gameData !== "undefined" && gameData.pendingExtremeEncounter === "dark-merchant") {
+                    gameData.pendingExtremeEncounter = null
+                    if (typeof saveGameData === "function") saveGameData()
+                }
                 if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
                 updateExtremeScheduleReadout()
             })
@@ -3487,6 +3505,10 @@
                 if (wasTr) activeEncounter = null
                 clearEncounterTimers()
                 if (wasTr && typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+                if (typeof gameData !== "undefined" && gameData.pendingExtremeEncounter === "trickster-cultivator") {
+                    gameData.pendingExtremeEncounter = null
+                    if (typeof saveGameData === "function") saveGameData()
+                }
                 if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
                 updateExtremeScheduleReadout()
             })
@@ -3498,6 +3520,10 @@
                 if (wasSr) activeEncounter = null
                 clearEncounterTimers()
                 if (wasSr && typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
+                if (typeof gameData !== "undefined" && gameData.pendingExtremeEncounter === "senior-cultivator") {
+                    gameData.pendingExtremeEncounter = null
+                    if (typeof saveGameData === "function") saveGameData()
+                }
                 if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()
                 updateExtremeScheduleReadout()
             })
@@ -3507,6 +3533,7 @@
 
     window.advanceExtremeEvents = advanceExtremeEvents
     window.triggerExtremeEvent = triggerExtremeEvent
+    window.resumePendingEncounter = resumePendingEncounter
     window.isExtremeEncounterActive = isCurrentEncounterActive
     window.closeDarkMerchant = closeDarkMerchant
     window.closeDarkMerchantEyesOverlay = closeDarkMerchantEyesOverlay

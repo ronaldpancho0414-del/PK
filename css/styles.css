@@ -1346,13 +1346,20 @@ body.is-mobile-layout .array-label-desktop {
 
 .hunt-icon {
     display: grid;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
     place-items: center;
-    border: 1px solid var(--gold);
-    border-radius: 50%;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
     font-size: 19px;
+}
+
+.hunt-icon .custom-beast-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 
 .hunt-card p,
@@ -3978,7 +3985,7 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 /* Tier Colors */
-.tier-common .inventory-card-tier, .tier-common.inventory-card-icon-box { color: #a0aba5; border-color: rgba(160, 171, 165, 0.3); }
+.tier-common .inventory-card-tier, .tier-common.inventory-card-icon-box { color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
 .tier-uncommon .inventory-card-tier, .tier-uncommon.inventory-card-icon-box { color: #52c46a; border-color: rgba(82, 196, 106, 0.4); }
 .tier-rare .inventory-card-tier, .tier-rare.inventory-card-icon-box { color: #5ea4ff; border-color: rgba(94, 164, 255, 0.4); }
 .tier-epic .inventory-card-tier, .tier-epic.inventory-card-icon-box { color: #b388ff; border-color: rgba(179, 136, 255, 0.4); }
@@ -9641,23 +9648,23 @@ dialog.boss-battle-dialog {
     display: block;
     margin-top: 2px;
     font: 600 10.5px/1.2 system-ui, sans-serif;
-    color: #b7c3bd;
+    color: #ffffff;
 }
 
 .enc-pop-close {
     width: 26px;
     height: 26px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.06);
-    color: #d8d2c2;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
     font: 600 17px/1 system-ui, sans-serif;
     cursor: pointer;
     flex-shrink: 0;
 }
 
-.enc-pop-close:hover { background: rgba(255, 255, 255, 0.14); }
-.enc-pop-desc { margin: 0 0 6px; font: 400 11px/1.35 system-ui, sans-serif; color: #c7d1cc; }
+.enc-pop-close:hover { background: rgba(255, 255, 255, 0.16); }
+.enc-pop-desc { margin: 0 0 6px; font: 400 11px/1.35 system-ui, sans-serif; color: #ffffff; }
 
 .enc-pop-stats {
     display: grid;
@@ -9939,7 +9946,7 @@ dialog.boss-battle-dialog {
 }
 
 .dm-buy-chip:hover:not(:disabled) { background: rgba(68, 38, 108, 0.96); border-color: rgba(255, 224, 130, 0.9); transform: translateY(-1px); }
-.dm-buy-chip:disabled { opacity: 0.55; cursor: not-allowed; color: #bdb2cc; border-color: rgba(180, 160, 210, 0.28); }
+.dm-buy-chip:disabled { opacity: 0.55; cursor: not-allowed; color: #ffffff; border-color: rgba(180, 160, 210, 0.28); }
 .dm-pouch-slot.is-pricey .dm-buy-chip { color: #d8c2a6; border-color: rgba(210, 130, 130, 0.45); }
 .dm-buy-chip.is-owned { opacity: 0.85; color: #84ecc4; border-color: rgba(102, 218, 172, 0.45); background: rgba(14, 34, 28, 0.85); }
 
@@ -10906,7 +10913,7 @@ dialog.boss-battle-dialog {
    ============================================================ */
 
 /* Rarity palette shared across popover badge, pouch tier dot, and duel loot chips */
-.enc-pop-rarity.tier-common { background: rgba(154, 166, 160, 0.16); color: #cbd4cf; border: 1px solid rgba(176, 188, 182, 0.42); }
+.enc-pop-rarity.tier-common { background: rgba(154, 166, 160, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.42); }
 .enc-pop-rarity.tier-uncommon { background: rgba(74, 198, 132, 0.16); color: #84e6ae; border: 1px solid rgba(92, 214, 148, 0.46); }
 .enc-pop-rarity.tier-rare { background: rgba(72, 148, 240, 0.18); color: #8bc2ff; border: 1px solid rgba(98, 168, 248, 0.5); }
 .enc-pop-rarity.tier-epic { background: rgba(168, 92, 242, 0.2); color: #d5a6ff; border: 1px solid rgba(186, 118, 248, 0.55); }
@@ -11201,7 +11208,7 @@ dialog.boss-battle-dialog {
     font: 500 12px/1.3 system-ui, sans-serif;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.46);
+    color: rgba(255, 255, 255, 0.92);
     text-align: center;
 }
 
@@ -11931,5 +11938,2116 @@ dialog.boss-battle-dialog {
     color: #c2b8cf;
 }
 
+/* ========================================================
+   PLAYER CURRENCY — SECT MERIT
+   ======================================================== */
+.economy-list .merit-label {
+    color: #d6c38d;
+}
+.economy-list .sect-merit-amount {
+    color: #f4d27a;
+    font-weight: 700;
+}
+
+/* ========================================================
+   SECT DOMAIN MAP, DROPDOWN & DETAIL PANEL
+   ======================================================== */
+.world-map.sects-active::before {
+    opacity: 0.2;
+}
+
+.sect-map-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.sect-map-art {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.sect-map-plaque {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 4;
+    padding: 7px 12px;
+    border: 1px solid rgba(212, 181, 108, 0.45);
+    border-radius: 8px;
+    background: rgba(14, 24, 21, 0.84);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+}
+
+.sect-map-plaque-title {
+    font: 700 14px/1.2 "Cinzel", Georgia, serif;
+    color: #f0d797;
+    letter-spacing: 0.05em;
+}
+
+.sect-map-plaque-sub {
+    font: 500 11px/1.25 system-ui, sans-serif;
+    color: rgba(218, 224, 212, 0.82);
+    margin-top: 2px;
+}
+
+.sect-map-pins {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+}
+
+.sect-map-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px 5px;
+    background: rgba(14, 24, 21, 0.86);
+    border: 1.5px solid color-mix(in srgb, var(--sect-accent, #d8b96a) 68%, transparent);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.sect-map-node:hover,
+.sect-map-node.sect-selected {
+    transform: translate(-50%, -54%) scale(1.06);
+    border-color: var(--sect-accent, #f2d68b);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--sect-accent, #f2d68b) 42%, transparent);
+    z-index: 6;
+}
+
+.sect-map-node.sect-joined {
+    border-color: #f7d97b;
+    box-shadow: 0 0 0 2px rgba(247, 217, 123, 0.32), 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.sect-node-thumb {
+    width: clamp(46px, 5.2vw, 68px);
+    height: clamp(32px, 3.6vw, 46px);
+    border-radius: 6px;
+    overflow: hidden;
+    display: block;
+    background: #101614;
+}
+
+.sect-node-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sect-node-label {
+    font: 700 11px/1.15 "Cormorant Garamond", Georgia, serif;
+    color: #f3e8cb;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+}
+
+.sect-node-badge {
+    font: 600 9.5px/1 system-ui, sans-serif;
+    color: var(--sect-accent, #d8b96a);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Sects dropdown placed cleanly beside the Action dropdown */
+.sect-dropdown {
+    right: 112px;
+    z-index: 12;
+}
+
+.sect-dropdown-menu {
+    min-width: 210px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.sect-dropdown-item {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+}
+
+.sect-dropdown-item.is-joined {
+    border-color: rgba(244, 210, 122, 0.72) !important;
+    background: rgba(65, 58, 30, 0.48) !important;
+}
+
+.sect-dropdown-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.sect-dropdown-tag {
+    margin-left: auto;
+    font-size: 10px;
+    color: #c8be9f;
+    opacity: 0.85;
+}
+
+/* Sect Detail Panel overlay */
+.sect-detail-overlay {
+    position: absolute;
+    inset: 14px;
+    z-index: 15;
+    display: flex;
+    border: 1px solid color-mix(in srgb, var(--sect-accent, #c7a860) 65%, #3d4d42);
+    border-radius: 14px;
+    background: rgba(14, 24, 21, 0.96);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68);
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+}
+
+.sect-detail-shell {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.sect-detail-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(22, 34, 29, 0.95) 0%, rgba(12, 20, 18, 0.98) 100%);
+    border-right: 1px solid rgba(206, 178, 108, 0.25);
+    overflow-y: auto;
+}
+
+.sect-banner-frame {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--sect-accent, #c7a860) 65%, transparent);
+    background: #0d1412;
+    flex-shrink: 0;
+}
+
+.sect-detail-banner {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sect-left-header h3 {
+    margin: 0;
+    font: 700 19px/1.2 "Cinzel", Georgia, serif;
+    color: #f4df9e;
+}
+
+.sect-alignment-pill {
+    display: inline-block;
+    margin-top: 4px;
+    font: 600 11px/1.2 system-ui, sans-serif;
+    color: var(--sect-accent, #d8b96a);
+    letter-spacing: 0.04em;
+}
+
+.sect-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.sect-meta-cell {
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(202, 184, 130, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sect-meta-cell span {
+    font: 600 9.5px/1.15 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+}
+
+.sect-meta-cell strong {
+    font: 700 11.5px/1.25 system-ui, sans-serif;
+    color: #f0e8d0;
+    overflow-wrap: anywhere;
+}
+
+.sect-left-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: auto;
+}
+
+.sect-join-btn,
+.sect-travel-btn {
+    width: 100%;
+    padding: 9px 10px !important;
+    border-radius: 8px !important;
+    font: 700 12.5px/1.2 system-ui, sans-serif !important;
+    border: 1px solid color-mix(in srgb, var(--sect-accent, #d8b96a) 72%, transparent) !important;
+    background: color-mix(in srgb, var(--sect-accent, #d8b96a) 22%, #182922) !important;
+    color: #f7ebd0 !important;
+}
+
+.sect-join-btn.is-leave {
+    border-color: rgba(227, 114, 108, 0.68) !important;
+    background: rgba(120, 38, 36, 0.38) !important;
+    color: #ffd6d2 !important;
+}
+
+.sect-travel-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(176, 194, 179, 0.32) !important;
+}
+
+.sect-detail-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.sect-right-topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(206, 178, 108, 0.22);
+    background: rgba(17, 29, 25, 0.92);
+}
+
+.sect-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.sect-tab-btn {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    font: 600 12px/1.2 system-ui, sans-serif !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(190, 178, 138, 0.24) !important;
+    color: #ffffff !important;
+}
+
+.sect-tab-btn.is-active {
+    border-color: var(--sect-accent, #e4c675) !important;
+    background: color-mix(in srgb, var(--sect-accent, #e4c675) 22%, #1d2f28) !important;
+    color: #fff2cc !important;
+}
+
+.sect-close-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(206, 178, 108, 0.3) !important;
+    color: #efe3c2 !important;
+    flex-shrink: 0;
+}
+
+.sect-right-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    min-height: 0;
+}
+
+.sect-history-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sect-history-summary {
+    margin: 0;
+    font: 500 13.5px/1.5 system-ui, sans-serif;
+    color: #ebe6d5;
+}
+
+.sect-subheading {
+    margin: 4px 0 0;
+    font: 700 12.5px/1.2 "Cinzel", Georgia, serif;
+    color: #f0d797;
+    letter-spacing: 0.04em;
+}
+
+.sect-history-lore {
+    margin: 0;
+    font: 400 12.5px/1.55 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-tenet-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #dce3d5;
+    font: 500 12.5px/1.55 system-ui, sans-serif;
+}
+
+.sect-rank-ladder {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+}
+
+.sect-rank-chip {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(182, 196, 184, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sect-rank-chip.is-reached {
+    border-color: rgba(244, 210, 122, 0.6);
+    background: rgba(130, 108, 48, 0.22);
+}
+
+.sect-rank-chip strong {
+    font: 700 11px/1.2 system-ui, sans-serif;
+    color: #f2e8cd;
+}
+
+.sect-rank-chip span {
+    font: 600 10px/1.15 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-perk-preview,
+.sect-layout-note {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px dashed rgba(212, 186, 118, 0.34);
+    color: #d0c8ab;
+    font: 500 11.5px/1.4 system-ui, sans-serif;
+}
+
+.sect-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+}
+
+.sect-sub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(20, 34, 29, 0.84);
+    border: 1px solid rgba(196, 182, 134, 0.28);
+}
+
+.sect-sub-card.is-locked {
+    opacity: 0.72;
+}
+
+.sect-sub-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sect-rank-tag {
+    font: 700 10px/1.2 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sect-accent, #e2c478);
+}
+
+.sect-merit-reward {
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    color: #f4d27a;
+}
+
+.sect-sub-card-title {
+    margin: 0;
+    font: 700 13px/1.25 system-ui, sans-serif;
+    color: #f2ead2;
+}
+
+.sect-sub-card-desc {
+    margin: 0;
+    font: 400 11.5px/1.4 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-member-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sect-member-icon-wrap {
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.sect-member-icon-wrap .custom-member-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.sect-member-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sect-member-statline {
+    font: 600 10.5px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-mini-btn {
+    margin-top: auto;
+    padding: 6px 10px !important;
+    border-radius: 7px !important;
+    font: 700 11.5px/1.2 system-ui, sans-serif !important;
+    border: 1px solid rgba(196, 182, 134, 0.34) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #efe6cd !important;
+}
+
+.sect-mini-btn.is-primary {
+    border-color: var(--sect-accent, #e4c675) !important;
+    background: color-mix(in srgb, var(--sect-accent, #e4c675) 24%, #182b24) !important;
+    color: #fff3d1 !important;
+}
+
+/* Dialogue Layout Shell */
+.sect-dialogue-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+}
+
+.sect-dialogue-roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sect-dialogue-pill {
+    padding: 5px 10px !important;
+    border-radius: 8px !important;
+    font: 600 11px/1.2 system-ui, sans-serif !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(182, 196, 184, 0.24) !important;
+    color: #ffffff !important;
+}
+
+.sect-dialogue-pill.is-active {
+    border-color: var(--sect-accent, #e4c675) !important;
+    background: color-mix(in srgb, var(--sect-accent, #e4c675) 22%, #1d2f28) !important;
+    color: #fff2cc !important;
+}
+
+.sect-dialogue-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(196, 182, 134, 0.22);
+}
+
+.sect-dialogue-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sect-dialogue-header-info strong {
+    font: 700 13.5px/1.2 system-ui, sans-serif;
+    color: #f4e6c1;
+}
+
+.sect-dialogue-header-info span {
+    font: 500 11px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-dialogue-transcript {
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(10, 17, 15, 0.65);
+    border: 1px solid rgba(182, 196, 184, 0.16);
+}
+
+.sect-dialogue-bubble {
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: rgba(34, 52, 44, 0.72);
+    border: 1px solid color-mix(in srgb, var(--sect-accent, #d8b96a) 38%, transparent);
+}
+
+.sect-bubble-name {
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    color: var(--sect-accent, #e4c675);
+}
+
+.sect-dialogue-bubble p {
+    margin: 3px 0 0;
+    font: 500 12.5px/1.45 system-ui, sans-serif;
+    color: #efe9d8;
+}
+
+.sect-dialogue-placeholder-note {
+    font: 500 11px/1.35 system-ui, sans-serif;
+    color: #ffffff;
+    font-style: italic;
+}
+
+.sect-dialogue-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sect-topic-chip {
+    padding: 5px 9px !important;
+    border-radius: 7px !important;
+    font: 600 11px/1.2 system-ui, sans-serif !important;
+    border: 1px solid rgba(206, 178, 108, 0.34) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #e8dbb9 !important;
+}
+
+.sect-dialogue-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.sect-dialogue-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(196, 182, 134, 0.32);
+    background: rgba(11, 18, 16, 0.85);
+    color: #f2e8cd;
+    font: 500 12.5px/1.2 system-ui, sans-serif;
+}
+
+.sect-dialogue-input::placeholder {
+    color: #ffffff;
+}
+
+/* Sparring Preview Dialog */
+.sect-spar-dialog {
+    padding: 0;
+    border: 1px solid rgba(226, 194, 114, 0.55);
+    border-radius: 14px;
+    background: rgba(14, 24, 21, 0.97);
+    color: #f3ead0;
+    width: min(440px, 92vw);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+
+.sect-spar-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.sect-spar-dialog-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.sect-spar-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sect-spar-portrait {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.sect-spar-portrait .custom-member-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.sect-spar-titles {
+    flex: 1;
+    min-width: 0;
+}
+
+.sect-spar-titles h3 {
+    margin: 0;
+    font: 700 17px/1.2 "Cinzel", Georgia, serif;
+    color: #f4df9e;
+}
+
+.sect-spar-titles p {
+    margin: 2px 0 0;
+    font: 500 12px/1.25 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-spar-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 820px) {
+    .sect-detail-overlay {
+        inset: 8px;
+    }
+    .sect-detail-shell {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+    .sect-detail-left {
+        border-right: none;
+        border-bottom: 1px solid rgba(206, 178, 108, 0.25);
+        overflow-y: visible;
+    }
+    .sect-banner-frame {
+        max-width: 240px;
+        margin: 0 auto;
+    }
+    .sect-right-body {
+        overflow-y: visible;
+    }
+    .sect-dropdown {
+        right: 92px;
+    }
+    .sect-node-thumb {
+        width: 38px;
+        height: 26px;
+    }
+    .sect-node-label {
+        font-size: 9.5px;
+    }
+    .sect-node-badge {
+        display: none;
+    }
+}
 
 
+
+
+
+
+/* ========================================================
+   INLINE CURRENCY TOP ROW (SPIRITUAL STONE / SS + MERIT)
+   ======================================================== */
+.economy-list .currency-top-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+}
+
+.economy-list .currency-pair-item {
+    white-space: nowrap;
+}
+
+.economy-list .currency-merit-item {
+    margin-left: auto;
+}
+
+/* ========================================================
+   MISC SUB-TABS (INVENTORY / MATERIALS / QUESTS)
+   ======================================================== */
+.misc-subtab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.misc-subtab-btn {
+    padding: 9px 10px;
+    border: 1px solid rgba(196, 174, 114, 0.34);
+    border-radius: 8px;
+    background: rgba(20, 31, 27, 0.85);
+    color: #ffffff;
+    font: 700 13px/1.2 "Cinzel", Georgia, serif;
+    letter-spacing: 0.04em;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.misc-subtab-btn:hover {
+    border-color: rgba(230, 198, 120, 0.65);
+    color: #f6e6b8;
+}
+
+.misc-subtab-btn.is-active {
+    background: linear-gradient(180deg, rgba(64, 92, 73, 0.92), rgba(33, 52, 41, 0.95));
+    border-color: rgba(232, 198, 115, 0.82);
+    color: #f7e1a0;
+}
+
+.misc-subtab-pane.hidden {
+    display: none;
+}
+
+.custom-material-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.materials-empty-note,
+.misc-quests-empty {
+    grid-column: 1 / -1;
+}
+
+.material-info-btn {
+    background: linear-gradient(180deg, rgba(44, 74, 62, 0.95), rgba(26, 46, 38, 0.95));
+    border-color: rgba(132, 208, 172, 0.55);
+    color: #d6f5e5;
+}
+
+/* Material Info History Popover (anchored, non-dimming like ! info boxes) */
+.material-info-dialog {
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    margin: 0;
+    position: fixed;
+    border: 1px solid rgba(226, 198, 128, 0.62);
+    border-radius: 12px;
+    background: #121d19;
+    color: #eef2e8;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
+    z-index: 420;
+}
+
+.material-info-dialog::backdrop {
+    background: transparent;
+    pointer-events: none;
+}
+
+.material-info-shell {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.material-info-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.material-info-icon-box {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(226, 198, 128, 0.52);
+    background: #0b1411;
+}
+
+.material-info-titles {
+    flex: 1;
+    min-width: 0;
+}
+
+.material-info-titles h3 {
+    margin: 0;
+    font: 700 18px/1.2 "Cinzel", Georgia, serif;
+    color: #f4df9e;
+}
+
+.material-info-titles p {
+    margin: 4px 0 0;
+    font: 500 12px/1.3 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.material-info-history {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(206, 178, 108, 0.25);
+    background: rgba(20, 32, 27, 0.85);
+    font: 500 13.5px/1.55 "Cormorant Garamond", Georgia, serif;
+    font-size: 16px;
+    color: #e9eadb;
+}
+
+.material-info-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* Active Quests in MISC: 3 columns, Inventory-matching cards, balanced 50/50 footer */
+.misc-quests-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.quest-board-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.quest-inv-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 9px 10px;
+    gap: 7px;
+}
+
+.quest-inv-card.is-active {
+    border-color: rgba(114, 212, 160, 0.72);
+}
+
+.quest-inv-card.is-ready {
+    border-color: rgba(244, 210, 118, 0.92);
+    box-shadow: 0 0 0 1px rgba(244, 210, 118, 0.3);
+}
+
+.quest-inv-card.is-done {
+    opacity: 0.6;
+}
+
+.quest-inv-card.is-locked {
+    opacity: 0.78;
+}
+
+.quest-inv-card .inventory-card-header {
+    gap: 6px;
+    min-width: 0;
+}
+
+.quest-inv-card .inventory-card-title {
+    font-size: 12.5px;
+    line-height: 1.2;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.quest-inv-card .inventory-card-tier {
+    font-size: 9.5px;
+    padding: 2px 5px;
+    white-space: nowrap;
+}
+
+.quest-inv-card .inventory-card-body {
+    gap: 8px;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.quest-inv-card .inventory-card-icon-col {
+    flex: 0 0 46px;
+}
+
+.quest-inv-card .inventory-card-icon-box {
+    width: 46px;
+    height: 46px;
+    padding: 4px;
+    border-radius: 9px;
+}
+
+.quest-inv-card .inventory-card-info-col {
+    gap: 5px;
+    min-width: 0;
+}
+
+.quest-inv-card .inventory-card-description {
+    font-size: 11px;
+    line-height: 1.32;
+    color: #ffffff;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.quest-inv-rewards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.quest-reward-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font: 700 10px/1.2 system-ui, sans-serif;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 24, 20, 0.85);
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.quest-reward-pill.is-merit {
+    border-color: rgba(244, 210, 122, 0.55);
+    color: #f6d984;
+}
+
+.quest-reward-pill.is-ss {
+    border-color: rgba(114, 212, 160, 0.55);
+    color: #8df2b8;
+}
+
+.quest-reward-pill.is-prog {
+    border-color: rgba(124, 198, 255, 0.55);
+    color: #9ad4ff;
+}
+
+.quest-reward-pill.is-prog.is-done {
+    border-color: rgba(244, 210, 122, 0.85);
+    color: #ffe28a;
+}
+
+.quest-inv-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 2px;
+}
+
+.quest-inv-actions.is-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.quest-inv-actions .quest-tile-btn {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 4px;
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.quest-tile-btn {
+    border: 1px solid rgba(206, 178, 108, 0.45);
+    border-radius: 6px;
+    background: rgba(34, 54, 44, 0.92);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.quest-tile-btn.is-ready {
+    background: linear-gradient(180deg, #b88c38, #8c6622);
+    border-color: #f4d685;
+    color: #141c18;
+}
+
+.quest-tile-btn.is-abandon {
+    background: rgba(112, 40, 40, 0.72);
+    border-color: rgba(226, 118, 118, 0.6);
+    color: #ffe0e0;
+}
+
+.quest-tile-btn:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+}
+
+.quest-board-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(206, 178, 108, 0.28);
+    border-radius: 8px;
+    background: rgba(16, 27, 23, 0.78);
+    font: 500 12px/1.25 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.quest-board-timer {
+    color: #f1d484;
+    font-weight: 600;
+}
+
+.sect-perk-preview.is-active-perk {
+    border-color: rgba(124, 232, 166, 0.65);
+    background: rgba(24, 52, 39, 0.72);
+}
+
+/* ========================================================
+   MESSENGER CONTACT LIST & DIALOGUE VIEW (SECTS & VILLAGES)
+   ======================================================== */
+.messenger-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.messenger-contact-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 1px solid rgba(206, 178, 108, 0.34);
+    border-radius: 10px;
+    background: rgba(17, 28, 24, 0.92);
+    color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.messenger-contact-row:hover {
+    background: rgba(30, 48, 40, 0.96);
+    border-color: rgba(236, 204, 122, 0.78);
+    transform: translateX(2px);
+}
+
+.messenger-contact-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid rgba(226, 194, 116, 0.6);
+    background: #0f1915;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+}
+
+.messenger-contact-avatar svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.messenger-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.messenger-contact-name {
+    font: 700 13.5px/1.2 "Cinzel", Georgia, serif;
+    color: #f6e2a5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.messenger-contact-desc {
+    font: 500 11.5px/1.3 system-ui, sans-serif;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.messenger-contact-chevron {
+    font: 800 16px/1 system-ui, sans-serif;
+    color: #f4d27a;
+    text-align: right;
+}
+
+.messenger-chat-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(206, 178, 108, 0.3);
+    background: rgba(14, 24, 20, 0.9);
+}
+
+.messenger-back-btn {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(226, 194, 116, 0.55);
+    background: rgba(34, 54, 44, 0.95);
+    color: #ffffff;
+    font: 700 11.5px/1.2 system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.messenger-back-btn:hover {
+    background: rgba(48, 76, 62, 0.98);
+    border-color: rgba(244, 210, 122, 0.85);
+}
+
+.messenger-chat-head-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.messenger-chat-head-info strong {
+    font: 700 13.5px/1.2 "Cinzel", Georgia, serif;
+    color: #f6e2a5;
+}
+
+.messenger-chat-head-info span {
+    font: 500 11px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.dlg-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dlg-roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dlg-roster-btn {
+    padding: 6px 11px;
+    border: 1px solid rgba(206, 178, 108, 0.34);
+    border-radius: 8px;
+    background: rgba(18, 30, 26, 0.86);
+    color: #ffffff;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dlg-roster-btn:hover {
+    border-color: rgba(232, 198, 115, 0.7);
+    color: #f7e6b7;
+}
+
+.dlg-roster-btn.is-active {
+    background: linear-gradient(180deg, rgba(64, 92, 73, 0.96), rgba(31, 49, 39, 0.98));
+    border-color: rgba(236, 200, 112, 0.88);
+    color: #f8e2a0;
+}
+
+.dlg-stage {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1px solid rgba(212, 182, 112, 0.38);
+    background:
+        radial-gradient(circle at 0% 50%, rgba(214, 180, 102, 0.12), transparent 55%),
+        rgba(14, 24, 20, 0.94);
+}
+
+.dlg-portrait {
+    width: 76px;
+    height: 76px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(226, 194, 116, 0.65);
+    background: #101b17;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+}
+
+.dlg-portrait svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.dlg-speech-box {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dlg-speaker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.dlg-speaker-name {
+    font: 700 16px/1.2 "Cinzel", Georgia, serif;
+    color: #f5df9c;
+}
+
+.dlg-speaker-role {
+    font: 600 11.5px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.dlg-speech-text {
+    margin: 0;
+    font: 500 16.5px/1.48 "Cormorant Garamond", Georgia, serif;
+    color: #ffffff;
+}
+
+.dlg-topics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.dlg-topic-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    padding: 9px 12px;
+    border: 1px solid rgba(204, 178, 114, 0.38);
+    border-radius: 8px;
+    background: rgba(24, 39, 33, 0.9);
+    color: #ffffff;
+    font: 600 12.5px/1.25 system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.dlg-topic-btn:hover {
+    background: rgba(38, 60, 49, 0.95);
+    border-color: rgba(236, 204, 122, 0.78);
+    transform: translateY(-1px);
+}
+
+.dlg-topic-btn small {
+    font: 700 10px/1 system-ui, sans-serif;
+    color: #f4d27a;
+    background: rgba(244, 210, 122, 0.14);
+    border: 1px solid rgba(244, 210, 122, 0.38);
+    padding: 3px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+.dlg-hint {
+    margin: 8px 0 0;
+    font: 500 11.5px/1.3 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+/* ========================================================
+   FIXED 7-VILLAGE MORTAL REALM MAP (LARGE CLICKABLE PINS)
+   ======================================================== */
+.mortal-province-pins {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+}
+
+.province-map-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 3;
+    transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.province-map-node:hover {
+    transform: translate(-50%, -54%) scale(1.07);
+    z-index: 8;
+}
+
+.province-map-node.is-selected {
+    z-index: 7;
+    filter: drop-shadow(0 0 10px rgba(244, 210, 118, 0.88));
+}
+
+.province-map-node.is-current .province-node-thumb {
+    border-color: #6df2a7;
+    box-shadow: 0 0 0 3px rgba(109, 242, 167, 0.45), 0 6px 14px rgba(0, 0, 0, 0.52);
+}
+
+.province-map-node.is-locked {
+    filter: grayscale(0.5) brightness(0.86);
+}
+
+.province-node-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2.5px solid rgba(232, 200, 122, 0.88);
+    background: #1d2621;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.52);
+    display: block;
+}
+
+.province-node-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.province-node-name {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(13, 20, 17, 0.9);
+    border: 1px solid rgba(214, 186, 122, 0.5);
+    color: #f6e7be;
+    font: 700 11.5px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+.province-node-lock,
+.province-node-here {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    padding: 2px 6px;
+    border-radius: 99px;
+    font: 800 9px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+}
+
+.province-node-lock {
+    background: #3d1c1e;
+    color: #f7b6b6;
+    border: 1px solid rgba(240, 130, 130, 0.72);
+}
+
+.province-node-here {
+    background: #164b32;
+    color: #96f8c2;
+    border: 1px solid rgba(110, 240, 168, 0.88);
+}
+
+.world-map-biome-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Remove inner rounded border/padding gap on village & sect portrait frames */
+.province-banner-frame,
+.sect-banner-frame {
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--sect-accent, #c7a860) 55%, transparent);
+    background: transparent;
+}
+
+.province-banner-frame img,
+.sect-banner-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.07);
+    display: block;
+}
+
+/* Fix horizontal requirement rows inside Village History & Req popover */
+.city-req-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    line-height: 1.4;
+}
+
+.city-req-list .city-req-status {
+    flex: 0 0 14px;
+    text-align: center;
+    font-weight: 800;
+}
+
+.city-req-list .city-req-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+}
+
+.province-req-inline {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(206, 178, 108, 0.25);
+    background: rgba(16, 26, 22, 0.75);
+}
+
+/* Keep Spiritual Stone + Merit cleanly spaced on both desktop and mobile */
+.currency-top-pair {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+
+.currency-pair-item {
+    white-space: nowrap;
+}
+
+/* Animated player cultivator marker & travel route on Mortal Realm map */
+.mortal-travel-route-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.mortal-travel-route-line {
+    stroke: #75f5b0;
+    stroke-width: 0.7;
+    stroke-dasharray: 1.8 1.4;
+    stroke-linecap: round;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 1px rgba(10, 26, 20, 0.9));
+}
+
+.mortal-player-marker {
+    position: absolute;
+    transform: translate(-50%, -125%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    pointer-events: none;
+    z-index: 9;
+    transition: left 0.28s linear, top 0.28s linear;
+}
+
+.mortal-player-token {
+    width: 34px;
+    height: 34px;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+}
+
+.mortal-player-token svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.mortal-player-marker.is-traveling .mortal-player-token {
+    animation: cultivatorBob 0.9s ease-in-out infinite;
+}
+
+@keyframes cultivatorBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.mortal-player-tag {
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(11, 34, 24, 0.94);
+    border: 1px solid rgba(117, 245, 176, 0.85);
+    color: #9dfcc7;
+    font: 800 9.5px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.03em;
+}
+
+/* Hunt panel: 3x2 compact fixed grid on desktop, 2x3 on mobile */
+.hunt-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+}
+
+.hunt-panel-grid .sect-sub-card {
+    padding: 8px;
+    gap: 5px;
+    min-width: 0;
+    justify-content: space-between;
+}
+
+.hunt-panel-grid .sect-member-head {
+    gap: 8px;
+}
+
+.hunt-panel-grid .sect-member-icon-wrap {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+}
+
+.hunt-panel-grid .sect-sub-card-title {
+    font-size: 12px;
+    line-height: 1.18;
+    color: #ffffff;
+}
+
+.hunt-panel-grid .sect-member-statline {
+    font-size: 10px;
+    color: #ffffff;
+}
+
+.hunt-reward-line {
+    margin: 0;
+    font: 600 10.5px/1.2 system-ui, sans-serif;
+    color: #f3de9f;
+}
+
+.hunt-drops-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin: 2px 0;
+}
+
+.hunt-drop-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.hunt-drop-col-label {
+    font: 700 9px/1.15 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+}
+
+.hunt-drop-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: rgba(14, 22, 19, 0.9);
+    border: 1px solid rgba(180, 180, 180, 0.25);
+    min-width: 0;
+}
+
+.hunt-drop-icon {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hunt-drop-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.hunt-drop-name {
+    font: 600 9.5px/1.15 system-ui, sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Rarity colors for drop chips */
+.hunt-drop-chip.tier-common { border-color: rgba(255, 255, 255, 0.35); color: #ffffff; }
+.hunt-drop-chip.tier-uncommon { border-color: rgba(102, 217, 134, 0.5); color: #84eb9f; }
+.hunt-drop-chip.tier-rare { border-color: rgba(94, 184, 250, 0.55); color: #7cc9ff; }
+.hunt-drop-chip.tier-epic { border-color: rgba(190, 128, 255, 0.6); color: #d1a6ff; }
+.hunt-drop-chip.tier-legendary { border-color: rgba(247, 193, 84, 0.72); color: #ffd473; }
+.hunt-drop-chip.tier-mythic,
+.hunt-drop-chip.tier-mythical { border-color: rgba(245, 112, 132, 0.78); color: #ff99a8; }
+
+.hunt-card-btn-row {
+    display: flex;
+    gap: 5px;
+    margin-top: auto;
+}
+
+.hunt-card-btn-row .sect-mini-btn {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+}
+
+.hunt-card-btn-row .sect-mini-btn:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.hunt-mobile-info-btn {
+    display: none;
+    flex: 0 0 auto;
+    padding-inline: 10px !important;
+}
+
+/* Mobile monster info popover */
+.hunt-monster-info-dialog {
+    width: min(330px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+    margin: 0;
+    position: fixed;
+    border: 1px solid rgba(226, 198, 128, 0.62);
+    border-radius: 12px;
+    background: #121d19;
+    color: #ffffff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    z-index: 430;
+}
+
+.hunt-monster-info-dialog::backdrop {
+    background: transparent;
+    pointer-events: none;
+}
+
+.hunt-monster-info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.hunt-monster-info-title {
+    font: 700 13px/1.2 "Cinzel", Georgia, serif;
+    color: #f4df9e;
+}
+
+.hunt-monster-info-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Mobile Responsive Overrides */
+@media (max-width: 900px) {
+    .quest-board-grid,
+    .misc-quests-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .quest-inv-card {
+        padding: 6px;
+        gap: 5px;
+    }
+
+    .quest-inv-card .inventory-card-title {
+        font-size: 10.5px;
+    }
+
+    .quest-inv-card .inventory-card-icon-col {
+        flex: 0 0 34px;
+    }
+
+    .quest-inv-card .inventory-card-icon-box {
+        width: 34px;
+        height: 34px;
+        padding: 3px;
+    }
+
+    .quest-inv-card .inventory-card-description {
+        font-size: 9.5px;
+        -webkit-line-clamp: 2;
+    }
+
+    .quest-inv-actions .quest-tile-btn {
+        font-size: 9.5px;
+        padding: 4px 2px;
+    }
+
+    .dlg-stage {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 10px;
+        padding: 11px 12px;
+    }
+
+    .dlg-portrait {
+        width: 56px;
+        height: 56px;
+    }
+
+    .dlg-topics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .province-node-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+    }
+
+    .province-node-name {
+        font-size: 9.5px;
+        padding: 1px 5px;
+    }
+
+    .mortal-player-token {
+        width: 26px;
+        height: 26px;
+    }
+
+    .hunt-panel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .hunt-drops-desktop {
+        display: none;
+    }
+
+    .hunt-mobile-info-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+body.is-mobile-layout .hunt-panel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+body.is-mobile-layout .hunt-drops-desktop {
+    display: none;
+}
+
+body.is-mobile-layout .hunt-mobile-info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Global white text override for muted/caption gray copy */
+.muted,
+.sect-meta-cell span,
+.sect-sub-card-desc,
+.sect-member-statline,
+.quest-board-info,
+.dlg-hint,
+.dlg-speaker-role,
+.hunt-drop-col-label,
+.material-info-titles p {
+    color: #ffffff;
+}
+
+/* ========================================================
+   SECT MERIT INFO POPOVER & LEAVE/JOIN WARNING DIALOG
+   ======================================================== */
+.currency-merit-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.merit-info-btn {
+    margin-left: 1px;
+    flex-shrink: 0;
+}
+
+.sect-merit-info-dialog {
+    width: min(320px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    padding: 12px 14px;
+    margin: 0;
+    position: fixed;
+    border: 1px solid rgba(226, 198, 128, 0.65);
+    border-radius: 12px;
+    background: #121d19;
+    color: #ffffff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+    z-index: 440;
+}
+
+.sect-merit-info-dialog::backdrop {
+    background: transparent;
+    pointer-events: none;
+}
+
+.sect-merit-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sect-merit-popover-head h2 {
+    margin: 0;
+    font: 700 15px/1.2 "Cinzel", Georgia, serif;
+    color: #f4df9e;
+}
+
+.sect-merit-popover-sub {
+    margin: 4px 0 10px;
+    font: 500 11.5px/1.35 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-merit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sect-merit-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(206, 178, 108, 0.24);
+    background: rgba(18, 30, 26, 0.88);
+}
+
+.sect-merit-row.is-current {
+    border-color: rgba(114, 212, 160, 0.72);
+    background: rgba(22, 44, 34, 0.94);
+}
+
+.sect-merit-row-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sect-merit-row-status {
+    font: 700 9.5px/1.15 system-ui, sans-serif;
+    padding: 2px 6px;
+    border-radius: 99px;
+    white-space: nowrap;
+}
+
+.sect-merit-row-status.is-joined {
+    background: rgba(34, 102, 66, 0.78);
+    color: #96f8c2;
+    border: 1px solid rgba(114, 232, 164, 0.58);
+}
+
+.sect-merit-row-status.is-free {
+    background: rgba(40, 74, 98, 0.65);
+    color: #a9e0ff;
+    border: 1px solid rgba(126, 198, 240, 0.45);
+}
+
+.sect-merit-row-status.is-cooldown {
+    background: rgba(102, 42, 42, 0.72);
+    color: #ffc2c2;
+    border: 1px solid rgba(232, 126, 126, 0.55);
+}
+
+.sect-merit-row-val {
+    font: 700 12px/1.2 system-ui, sans-serif;
+    color: #f4d67c;
+    min-width: 28px;
+    text-align: right;
+}
+
+.sect-status-val.is-joined { color: #8df2b8; }
+.sect-status-val.is-free { color: #8cd4ff; }
+.sect-status-val.is-cooldown { color: #ff9c9c; }
+
+/* Warning Confirmation Popover (anchored beside Join/Leave/Switch button) */
+.sect-confirm-dialog {
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    margin: 0;
+    position: fixed;
+    border: 1px solid rgba(244, 194, 96, 0.78);
+    border-radius: 12px;
+    background: #141f1b;
+    color: #ffffff;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68);
+    z-index: 445;
+}
+
+.sect-confirm-dialog::backdrop {
+    background: transparent;
+    pointer-events: none;
+}
+
+.sect-confirm-shell {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sect-confirm-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sect-confirm-warn-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 900 17px/1 system-ui, sans-serif;
+    color: #1c1506;
+    background: linear-gradient(180deg, #ffdd80, #d99726);
+    box-shadow: 0 0 12px rgba(245, 190, 80, 0.45);
+}
+
+.sect-confirm-head h3 {
+    margin: 0;
+    font: 700 16px/1.25 "Cinzel", Georgia, serif;
+    color: #f6e2a5;
+}
+
+.sect-confirm-body {
+    margin: 0;
+    font: 500 13px/1.5 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.sect-confirm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sect-confirm-cancel-btn,
+.sect-confirm-ok-btn {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font: 700 12.5px/1.2 system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.sect-confirm-cancel-btn {
+    border: 1px solid rgba(206, 178, 108, 0.45);
+    background: rgba(28, 42, 36, 0.92);
+    color: #ffffff;
+}
+
+.sect-confirm-ok-btn {
+    border: 1px solid #f4d685;
+    background: linear-gradient(180deg, #b88c38, #8c6622);
+    color: #141c18;
+}
+
+.sect-confirm-ok-btn.is-danger {
+    border-color: rgba(255, 146, 146, 0.85);
+    background: linear-gradient(180deg, #9e3232, #701f1f);
+    color: #ffffff;
+}
+
+/* Hunt Progress Bar Button (matches Job/Path 0-100% fill while showing Cancel Hunt) */
+.hunt-progress-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 0 !important;
+    background: var(--panel-deep, #0d1612) !important;
+    border: 1px solid rgba(143, 200, 154, 0.55) !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+.hunt-progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--jade-deep, #2a6e4c);
+    opacity: 0.86;
+    pointer-events: none;
+    transition: width 0.08s linear;
+}
+
+.hunt-progress-label {
+    position: relative;
+    z-index: 1;
+    padding: 5px 8px;
+    color: #fff3d4;
+    font: 700 11px/1.2 system-ui, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
