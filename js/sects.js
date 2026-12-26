@@ -1189,6 +1189,13 @@
             desc.className = "sect-history-summary";
             desc.textContent = sect.summary;
 
+            const mobileMeta = document.createElement("p");
+            mobileMeta.className = "sect-mobile-history-meta";
+            const joinStatus = getSectJoinStatus(sect.id);
+            const currentRank = isMember ? getSectRankForMerit(merit).title : (merit > 0 ? `${getSectRankForMerit(merit).title} (Saved)` : "Outsider");
+            const fmt = typeof format === "function" ? format : (n => String(n));
+            mobileMeta.innerHTML = `Founded in <strong>${sect.established}</strong> by <strong>${sect.founder}</strong> · Current Leader: <strong>${sect.currentLeader}</strong><br>Rank: <strong>${currentRank}</strong> · Merit: <strong>${fmt(merit)}</strong> · Status: <strong class="sect-status-val is-${joinStatus.state}">${joinStatus.label}</strong>`;
+
             const perkBox = document.createElement("div");
             perkBox.className = `sect-perk-preview${isMember ? " is-active-perk" : ""}`;
             if (isMember) {
@@ -1230,7 +1237,7 @@
                 ladder.appendChild(chip);
             });
 
-            box.append(desc, perkBox, loreHeading, lore, tenetHeading, list, rankHeading, ladder);
+            box.append(desc, mobileMeta, perkBox, loreHeading, lore, tenetHeading, list, rankHeading, ladder);
             body.appendChild(box);
             return;
         }

@@ -12,6 +12,7 @@ class Task {
         this.level = 0
         this.maxLevel = 0
         this.xp = 0
+        this.isSkipped = false
 
         this.xpMultipliers = []
         this.xpSkillBonusFns = []

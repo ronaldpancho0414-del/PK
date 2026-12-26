@@ -2374,18 +2374,24 @@ function setTimeWarping() {
 }
 
 function getBestNormalJob() {
-    let best = gameData.taskData["Beggar"]
+    let best = null
+    let fallback = gameData.taskData["Beggar"]
     for (const [categoryName, names] of Object.entries(jobCategories)) {
         if (isRegionalCategory(categoryName)) continue
         for (const name of names) {
             const job = gameData.taskData[name]
             const req = gameData.requirements[name]
-            if (job && (!req || req.isCompleted()) && job.getIncome() >= best.getIncome()) {
-                best = job
+            if (job && (!req || req.isCompleted())) {
+                if (!fallback || job.getIncome() >= fallback.getIncome()) {
+                    fallback = job
+                }
+                if (!checkTaskSkipped(job) && (!best || job.getIncome() >= best.getIncome())) {
+                    best = job
+                }
             }
         }
     }
-    return best
+    return best || fallback
 }
 
 function getBestNormalSkill() {
@@ -4592,6 +4598,47 @@ function closeTipsDialog() {
     if (dialog?.open) dialog.close()
 }
 
+const INTRO_STORY_SEEN_KEY = "cultivationIntroStorySeen_v3"
+const ASHE_STORY_LINES = [
+    "Long ago, the Ashen Sect walked a forbidden path, devouring the Qi of countless realms until the eight great sects united to tear down their crimson halls and shatter their altars.",
+    "Driven to the brink, the elder Ashen Dao Patriarch unleashed a tempest of ink and blood that overpowered his foes, yet under their combined sword arrays he was grievously wounded.",
+    "Forced to retreat, he vanished beyond mortal maps into a hidden mountain cave to mend his shattered Dao. Cultivate across rebirths, find his sanctum, and strike him down before ash consumes the realm.",
+]
+
+function renderAshenStoryLines(containerId) {
+    const el = document.getElementById(containerId)
+    if (!el) return
+    el.replaceChildren()
+    if (containerId === "chronicleStoryLines") {
+        const p = document.createElement("p")
+        p.className = "story-prose-justified"
+        p.textContent = ASHE_STORY_LINES.join(" ")
+        el.appendChild(p)
+        return
+    }
+    ASHE_STORY_LINES.forEach((line, idx) => {
+        const p = document.createElement("p")
+        p.className = "story-line-item"
+        p.style.setProperty("--line-idx", String(idx))
+        p.textContent = line
+        el.appendChild(p)
+    })
+}
+
+function openStoryDialog() {
+    const dropdown = document.getElementById("rebirthMoreDropdown")
+    if (dropdown) dropdown.open = false
+    const dialog = document.getElementById("storyLinesDialog")
+    if (!dialog) return
+    renderAshenStoryLines("storyLinesDialogList")
+    if (!dialog.open) dialog.showModal()
+}
+
+function closeStoryDialog() {
+    const dialog = document.getElementById("storyLinesDialog")
+    if (dialog?.open) dialog.close()
+}
+
 function toggleBreakthroughFx() {
     breakthroughFxEnabled = !breakthroughFxEnabled
     try {
@@ -4788,6 +4835,32 @@ function createRow(templates, name, categoryName, categoryType) {
     if (categoryType != itemCategories) {
         const progressBar = row.getElementsByClassName("progressBar")[0]
         progressBar.onclick = function() {setTask(name)}
+        const skipCell = row.getElementsByClassName("skipSkill")[0]
+        const skipCheckbox = skipCell?.getElementsByClassName("checkbox")[0]
+        if (skipCheckbox) {
+            skipCheckbox.checked = Boolean(gameData.taskData[name]?.isSkipped)
+            skipCheckbox.setAttribute("aria-label", `Skip ${getCultivationName(name)} during automation`)
+            const applySkipChange = () => {
+                const task = gameData.taskData[name]
+                if (!task) return
+                task.isSkipped = Boolean(skipCheckbox.checked)
+                if (task instanceof Skill) {
+                    setSkillWithLowestMaxXp()
+                    if (!isEffectivelyPaused()) autoLearn()
+                } else if (task instanceof Job) {
+                    if (!isEffectivelyPaused()) autoPromote()
+                }
+                saveGameData()
+            }
+            skipCheckbox.addEventListener("click", event => event.stopPropagation())
+            skipCheckbox.addEventListener("change", applySkipChange)
+            skipCell.addEventListener("click", event => {
+                if (event.target === skipCheckbox) return
+                event.stopPropagation()
+                skipCheckbox.checked = !skipCheckbox.checked
+                applySkipChange()
+            })
+        }
         if (isRegionalTask(name)) {
             let lastTapAt = 0
             const openDetails = event => {
@@ -4797,7 +4870,7 @@ function createRow(templates, name, categoryName, categoryType) {
             }
             row.addEventListener("dblclick", openDetails)
             row.addEventListener("touchend", event => {
-                if (event.target.closest?.(".checkbox")) return
+                if (event.target.closest?.(".checkbox, .skipSkill")) return
                 const now = Date.now()
                 if (now - lastTapAt <= 320) {
                     lastTapAt = 0
@@ -5023,7 +5096,11 @@ function updateTaskRows() {
             : "Daily cultivation upkeep scales with path stage and your current job bracket."
 
         var skipSkillElement = row.getElementsByClassName("skipSkill")[0]
-        skipSkillElement.style.display = task instanceof Skill ? "table-cell" : "none"
+        if (skipSkillElement) {
+            skipSkillElement.style.display = "table-cell"
+            const skipCheckbox = skipSkillElement.getElementsByClassName("checkbox")[0]
+            if (skipCheckbox) skipCheckbox.checked = Boolean(task.isSkipped)
+        }
 
         if (task instanceof Job) {
             const incomeElement = valueElement.getElementsByClassName("income")[0]
@@ -5300,7 +5377,9 @@ function updateHeaderRows(categories) {
         var maxLevelElement = headerRow.getElementsByClassName("maxLevel")[0]
         gameData.rebirthOneCount > 0 ? maxLevelElement.classList.remove("hidden") : maxLevelElement.classList.add("hidden")
         var skipSkillElement = headerRow.getElementsByClassName("skipSkill")[0]
-        skipSkillElement.style.display = categories == skillCategories ? "table-cell" : "none"
+        if (skipSkillElement) {
+            skipSkillElement.style.display = "table-cell"
+        }
     }
 }
 
@@ -5313,7 +5392,7 @@ function updateText() {
     const lifespan = getLifespan()
     const lifespanText = Number.isFinite(lifespan) ? format(daysToYears(lifespan)) : "∞"
     document.getElementById("lifespanDisplay").textContent = lifespanText
-    const pauseLabel = gameData.paused ? "Play" : "Pause"
+    const pauseLabel = gameData.paused ? "PLAY" : "PAUSE"
     document.getElementById("pauseButton").textContent = pauseLabel
     document.getElementById("mobilePauseButton").textContent = pauseLabel
 
@@ -5522,37 +5601,50 @@ function getNextEntity(data, categoryType, entityName) {
     return nextEntity
 }
 
-function autoPromote() {
-    if (!autoPromoteElement.checked) return
-    var nextEntity = getNextEntity(gameData.taskData, jobCategories, gameData.currentJob.name)
-    if (nextEntity == null) return
-    if (isTaskTrainable(nextEntity.name)) gameData.currentJob = nextEntity
+function checkTaskSkipped(task) {
+    if (!task) return false
+    if (typeof task.isSkipped === "boolean") return task.isSkipped
+    var row = document.getElementById("row " + task.name)
+    return Boolean(row ? row.getElementsByClassName("checkbox")[0]?.checked : false)
 }
 
 function checkSkillSkipped(skill) {
-    var row = document.getElementById("row " + skill.name)
-    var isSkillSkipped = row ? row.getElementsByClassName("checkbox")[0]?.checked : false
-    return isSkillSkipped
+    return checkTaskSkipped(skill)
+}
+
+function autoPromote() {
+    if (!autoPromoteElement?.checked) return
+    const category = getCategoryFromEntityName(jobCategories, gameData.currentJob?.name)
+    if (!category) return
+    const currentIndex = category.indexOf(gameData.currentJob.name)
+    for (let i = currentIndex + 1; i < category.length; i++) {
+        const candidate = gameData.taskData[category[i]]
+        if (!candidate || checkTaskSkipped(candidate)) continue
+        if (isTaskTrainable(candidate.name)) {
+            gameData.currentJob = candidate
+        }
+        break
+    }
 }
 
 function setSkillWithLowestMaxXp() {
     var xpDict = {}
 
-    for (skillName in gameData.taskData) {
+    for (const skillName in gameData.taskData) {
         var skill = gameData.taskData[skillName]
-        var requirement = gameData.requirements[skillName]
-        if (skill instanceof Skill && requirement.isCompleted() && isTaskInRequiredCity(skill.name) && !checkSkillSkipped(skill)) {
+        if (skill instanceof Skill && isTaskTrainable(skill.name) && !checkTaskSkipped(skill)) {
             xpDict[skill.name] = skill.level //skill.getMaxXp() / skill.getXpGain()
         }
     }
 
     if (Object.keys(xpDict).length === 0) {
-        skillWithLowestMaxXp = gameData.taskData["Concentration"]
+        const fallbackSkill = gameData.taskData["Concentration"]
+        skillWithLowestMaxXp = (fallbackSkill && !checkTaskSkipped(fallbackSkill)) ? fallbackSkill : null
         return
     }
 
-    var skillName = getKeyOfLowestValueFromDict(xpDict)
-    skillWithLowestMaxXp = gameData.taskData[skillName]
+    var lowestSkillName = getKeyOfLowestValueFromDict(xpDict)
+    skillWithLowestMaxXp = gameData.taskData[lowestSkillName] || null
 }
 
 function getKeyOfLowestValueFromDict(dict) {
@@ -5573,7 +5665,9 @@ function getKeyOfLowestValueFromDict(dict) {
 }
 
 function autoLearn() {
-    if (!autoLearnElement.checked || !skillWithLowestMaxXp || !isTaskTrainable(skillWithLowestMaxXp.name)) return
+    if (!autoLearnElement?.checked) return
+    setSkillWithLowestMaxXp()
+    if (!skillWithLowestMaxXp || !isTaskTrainable(skillWithLowestMaxXp.name) || checkTaskSkipped(skillWithLowestMaxXp)) return
     gameData.currentSkill = skillWithLowestMaxXp
 }
 
@@ -6437,6 +6531,7 @@ function normalizeGameSave(data) {
                 markRepaired()
             }
         }
+        task.isSkipped = Boolean(task.isSkipped)
         normalized.taskData[name] = task
     }
 
@@ -7187,6 +7282,8 @@ let chronicleScrollMode = "intro"
 let chronicleContentTimer = null
 let chronicleCloseTimer = null
 let chronicleRefreshTimer = null
+let chronicleStoryTimer = null
+let chronicleStoryTransitionTimer = null
 let lastPlayTimeTickAt = Date.now()
 
 function formatPlayTimeHours(totalSeconds) {
@@ -7286,6 +7383,14 @@ function clearChronicleTimers() {
         window.clearInterval(chronicleRefreshTimer)
         chronicleRefreshTimer = null
     }
+    if (chronicleStoryTimer) {
+        window.clearTimeout(chronicleStoryTimer)
+        chronicleStoryTimer = null
+    }
+    if (chronicleStoryTransitionTimer) {
+        window.clearTimeout(chronicleStoryTransitionTimer)
+        chronicleStoryTransitionTimer = null
+    }
 }
 
 function openChronicleScroll() {
@@ -7324,10 +7429,35 @@ function toggleChronicleScroll() {
     }
 }
 
+function openStorySkipConfirm() {
+    const panel = document.getElementById("storySkipConfirmPanel")
+    if (panel) panel.classList.remove("hidden")
+}
+
+function dismissStorySkipConfirm() {
+    const panel = document.getElementById("storySkipConfirmPanel")
+    if (panel) panel.classList.add("hidden")
+}
+
+function handleStorySkipBackdropClick(event) {
+    if (!event) return
+    if (event.target && event.target.id === "storySkipConfirmPanel") {
+        dismissStorySkipConfirm()
+    }
+}
+
 function handleChronicleOverlayClick(event) {
-    if (!chronicleScrollOpen || chronicleScrollMode !== "stats") return
-    if (event && event.target && event.target.closest && event.target.closest("button, a")) return
-    closeChronicleScroll()
+    if (!chronicleScrollOpen) return
+    if (event && event.target && event.target.closest && event.target.closest("button, a, .cs-skip-confirm-overlay")) return
+    if (chronicleScrollMode === "stats") {
+        closeChronicleScroll()
+    } else if (chronicleScrollMode === "story") {
+        if (chronicleStoryReadyToAdvance) {
+            finishIntroStory()
+        } else {
+            openStorySkipConfirm()
+        }
+    }
 }
 
 function hasExistingProgress() {
@@ -7344,10 +7474,112 @@ function hasExistingProgress() {
     )
 }
 
+let chronicleStoryReadyToAdvance = false
+let chronicleStoryVisibilityHandler = null
+
+function detachStoryVisibilityHandler() {
+    if (chronicleStoryVisibilityHandler) {
+        document.removeEventListener("visibilitychange", chronicleStoryVisibilityHandler)
+        chronicleStoryVisibilityHandler = null
+    }
+}
+
+function replayStoryStageAnimation(overlay) {
+    const stage = overlay.querySelector(".cs-story-stage")
+    if (!stage) return
+    overlay.classList.remove("is-story-playing")
+    void stage.offsetWidth
+    overlay.classList.add("is-story-playing")
+}
+
+function startStoryPlaybackTimers(overlay) {
+    clearChronicleTimers()
+    detachStoryVisibilityHandler()
+    dismissStorySkipConfirm()
+    chronicleStoryReadyToAdvance = false
+    const hint = document.getElementById("chronicleStoryHint")
+    if (hint) hint.textContent = ""
+
+    const beginCountdown = () => {
+        if (chronicleScrollMode !== "story") return
+        replayStoryStageAnimation(overlay)
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        chronicleStoryTimer = window.setTimeout(() => {
+            chronicleStoryTimer = null
+            chronicleStoryReadyToAdvance = true
+            if (hint) hint.textContent = "Click anywhere to continue"
+        }, reducedMotion ? 600 : 15000)
+    }
+
+    if (document.visibilityState === "hidden") {
+        chronicleStoryVisibilityHandler = () => {
+            if (document.visibilityState === "visible") {
+                detachStoryVisibilityHandler()
+                beginCountdown()
+            }
+        }
+        document.addEventListener("visibilitychange", chronicleStoryVisibilityHandler)
+    } else {
+        beginCountdown()
+    }
+}
+
+function finishIntroStory() {
+    const overlay = document.getElementById("chronicleScrollOverlay")
+    if (!overlay || chronicleScrollMode !== "story") return
+    clearChronicleTimers()
+    detachStoryVisibilityHandler()
+    dismissStorySkipConfirm()
+    chronicleStoryReadyToAdvance = false
+    overlay.classList.remove("is-story-playing")
+    try {
+        window.localStorage.setItem(INTRO_STORY_SEEN_KEY, "1")
+    } catch (e) {
+        // ignore storage restrictions
+    }
+    if (typeof window.unlockAmbientMusic === "function") window.unlockAmbientMusic()
+    const existingAccount = hasExistingProgress()
+    const nextMode = existingAccount ? "stats" : "intro"
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    overlay.classList.remove("is-content-visible")
+    chronicleStoryTransitionTimer = window.setTimeout(() => {
+        chronicleStoryTransitionTimer = null
+        chronicleScrollMode = nextMode
+        chronicleScrollOpen = true
+        overlay.setAttribute("data-mode", nextMode)
+        if (existingAccount) {
+            introScrollActive = false
+            lastPlayTimeTickAt = Date.now()
+            renderChronicleScrollStats()
+            chronicleRefreshTimer = window.setInterval(renderChronicleScrollStats, 1000)
+        } else {
+            introScrollActive = true
+        }
+        overlay.classList.add("is-open", "is-content-visible")
+    }, reducedMotion ? 10 : 220)
+}
+
 function configureInitialChronicleScroll() {
     const overlay = document.getElementById("chronicleScrollOverlay")
     if (!overlay) return
     clearChronicleTimers()
+    detachStoryVisibilityHandler()
+    let storySeen = false
+    try {
+        storySeen = window.localStorage.getItem(INTRO_STORY_SEEN_KEY) === "1"
+    } catch (e) {
+        storySeen = false
+    }
+    if (!storySeen) {
+        introScrollActive = true
+        chronicleScrollMode = "story"
+        chronicleScrollOpen = true
+        overlay.setAttribute("data-mode", "story")
+        renderAshenStoryLines("chronicleStoryLines")
+        overlay.classList.add("is-open", "is-content-visible")
+        startStoryPlaybackTimers(overlay)
+        return
+    }
     if (hasExistingProgress()) {
         introScrollActive = false
         chronicleScrollMode = "stats"
@@ -7438,12 +7670,86 @@ function update() {
     }
 }
 
+function applyFreshResetInPlace() {
+    if (typeof cleanupBossBattleLoop === "function") cleanupBossBattleLoop()
+    if (typeof clearChronicleTimers === "function") clearChronicleTimers()
+    detachStoryVisibilityHandler()
+    if (rewardBannerTimeout) {
+        clearTimeout(rewardBannerTimeout)
+        rewardBannerTimeout = null
+    }
+    const rewardBanner = document.getElementById("rewardEventBanner")
+    if (rewardBanner) {
+        rewardBanner.classList.remove("visible")
+        rewardBanner.setAttribute("aria-hidden", "true")
+    }
+    if (typeof stopBreakthroughFx === "function") stopBreakthroughFx()
+    document.querySelectorAll("dialog[open]").forEach(dialog => {
+        try {
+            dialog.close()
+        } catch (e) {
+            // ignore
+        }
+    })
+    if (typeof window.closeSectPanel === "function") window.closeSectPanel()
+    if (typeof window.closeProvincePanel === "function") window.closeProvincePanel()
+    const cityActions = document.getElementById("cityActions")
+    if (cityActions) cityActions.open = false
+    const rebirthMore = document.getElementById("rebirthMoreDropdown")
+    if (rebirthMore) rebirthMore.open = false
+
+    activeHuntStartedAt = 0
+    huntPausedAt = null
+    lastRenderedHuntStrength = null
+    lastHuntingUnlocked = null
+    bossDossierOpen = false
+    lastSanctumUiKey = ""
+    lastFoundationRenderKey = ""
+    lastFoundationDialogKey = ""
+    selectedRebirthMode = "normal"
+    selectedAscensionView = "tier"
+    selectedInventoryIndex = 0
+    selectedAchievementFilter = "all"
+    activeMiscSubTab = "inventory"
+    wasEncounterBlockingMinorEvents = false
+
+    if (freshGameData) {
+        const cleanData = JSON.parse(JSON.stringify(freshGameData))
+        restoreGameData(cleanData)
+    }
+    setCustomEffects()
+    addMultipliers()
+    if (autoPromoteElement) autoPromoteElement.checked = false
+    if (autoLearnElement) autoLearnElement.checked = false
+    const autoSellEl = document.getElementById("autoSellDuplicates")
+    if (autoSellEl) autoSellEl.checked = Boolean(gameData.autoSellDuplicates)
+    updateAutoSellDuplicatesUI()
+    setTab(document.getElementById("jobTabButton"), "jobs")
+    initializeMarket()
+    renderFoundation()
+    renderHunting()
+    renderInventory()
+    renderMarketItems()
+    renderLogs()
+    saveBlocked = false
+    setSaveStatus("New game. Progress autosaves in this browser.")
+    updateUI()
+    configureInitialChronicleScroll()
+    updateFullscreenButtonLabel()
+}
+
 async function resetGameData() {
     const previousSaveBlocked = saveBlocked
     saveBlocked = true
     try {
         await deleteSavedGameData()
-        location.reload()
+        try {
+            window.localStorage.removeItem(INTRO_STORY_SEEN_KEY)
+            window.localStorage.removeItem("cultivationIntroStorySeen_v1")
+        } catch (e) {
+            // ignore storage restrictions
+        }
+        applyFreshResetInPlace()
     } catch (error) {
         saveBlocked = previousSaveBlocked
         reportSaveError("reset your game", error)
@@ -8368,7 +8674,7 @@ function checkAchievements() {
                 if (ach.check()) {
                     gameData.achievements.push(ach.id)
                     newlyUnlocked = true
-                    addStoryEntry(`Achievement Unlocked: ${ach.title} — ${getAchievementDesc(ach)}`, true, "event")
+                    addStoryEntry(`Achievement Unlocked: ${ach.title} - ${getAchievementDesc(ach)}`, true, "event")
                     showToast(`Achievement Unlocked: ${ach.title}`)
                 }
             } catch (e) {
@@ -9726,7 +10032,7 @@ function stepBossBattleTurn() {
     }
 
     if (landedHits === 0) {
-        s.lastLog = `Turn ${s.turn} · Patriarch unleashes ${art.name} — you evaded cleanly!`
+        s.lastLog = `Turn ${s.turn} · Patriarch unleashes ${art.name}, yet you evaded cleanly!`
     } else {
         const evadePart = dodgedHits > 0 ? ` (${dodgedHits} evaded)` : ""
         s.lastLog = `Turn ${s.turn} · Patriarch casts ${art.name}! Took ${format(totalDamage)} damage${evadePart}.${siphonNote}`
@@ -9795,7 +10101,7 @@ function toggleBossBattleSubpanel(mode) {
         panel.appendChild(heading)
         monkBattleArts.forEach(art => {
             const line = document.createElement("div")
-            line.textContent = `• ${art.name} (${art.tag}) — ${art.description}`
+            line.textContent = `• ${art.name} (${art.tag}): ${art.description}`
             panel.appendChild(line)
         })
     } else if (bossBattleState) {

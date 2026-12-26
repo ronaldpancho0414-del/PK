@@ -2160,9 +2160,16 @@ body.is-mobile-layout .array-label-desktop {
     vertical-align: middle;
 }
 
+.w3-table td.skipSkill {
+    cursor: pointer;
+}
+
 .w3-table td.skipSkill .checkbox {
+    width: 16px;
+    height: 16px;
     margin: 0 auto;
     vertical-align: middle;
+    cursor: pointer;
 }
 
 .w3-table .headerRow th {
@@ -6238,21 +6245,25 @@ body.foundation-dragging .chakra-pulse-ring {
 .boss-dossier-panel {
     position: absolute;
     z-index: 8;
-    top: 58px;
+    top: 52px;
     right: 12px;
     bottom: 12px;
-    width: min(390px, 46%);
+    width: min(560px, 58%);
     overflow-y: auto;
-    padding: 12px 14px;
+    padding: 10px 14px;
     border: 2px solid #8a7246;
     border-radius: 9px;
     background: rgb(17 24 21 / 97%);
 }
 
 .boss-dossier-dialog {
-    width: min(440px, calc(100vw - 20px));
-    max-height: 90dvh;
-    padding: 12px 14px;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(700px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+    max-height: 94dvh;
+    padding: 10px 14px;
     border: 2px solid var(--gold);
     border-radius: 10px;
     background: var(--panel);
@@ -6261,7 +6272,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .boss-dossier-content {
     display: grid;
-    gap: 10px;
+    gap: 6px;
 }
 
 .boss-dossier-header {
@@ -6271,9 +6282,9 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 .boss-dossier-portrait {
-    width: 68px;
-    height: 68px;
-    flex: 0 0 68px;
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
     border: 1px solid var(--gold);
     border-radius: 8px;
     object-fit: cover;
@@ -6287,44 +6298,50 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .boss-dossier-kicker {
     color: var(--gold);
-    font: 700 9px/1.2 system-ui, sans-serif;
+    font: 700 9px/1.15 system-ui, sans-serif;
     letter-spacing: 0.12em;
 }
 
 .boss-dossier-title-group h3 {
-    margin: 2px 0 3px;
+    margin: 1px 0 2px;
     color: #f0dfb1;
-    font-size: 16px;
-    line-height: 1.2;
+    font-size: 15px;
+    line-height: 1.15;
 }
 
 .boss-dossier-lore {
     margin: 0;
-    color: var(--muted);
-    font: 11px/1.35 system-ui, sans-serif;
+    color: #ffffff;
+    font: 11px/1.28 system-ui, sans-serif;
 }
 
 .boss-dossier-close {
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 30px;
+    min-height: 30px;
     padding: 2px 8px;
     font-size: 16px;
 }
 
 .boss-dossier-stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 10px;
+    padding: 6px 8px;
     border: 1px solid rgb(115 133 116 / 28%);
     border-radius: 7px;
     background: var(--panel-deep);
-    font: 11px/1.3 system-ui, sans-serif;
+    font: 11px/1.25 system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 480px) {
+    .boss-dossier-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .boss-dossier-stats span {
-    color: var(--muted);
+    color: #ffffff;
 }
 
 .boss-dossier-stats b {
@@ -6332,45 +6349,62 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 .boss-dossier-section h4 {
-    margin: 0 0 5px;
+    margin: 0 0 3px;
     color: #e8d59f;
-    font-size: 12px;
+    font-size: 11.5px;
+}
+
+#bossReqList.city-req-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 14px;
+    font-size: 11px;
+    line-height: 1.25;
 }
 
 .boss-moves-preview-list {
     display: grid;
-    gap: 4px;
-    max-height: 132px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 14px;
+    max-height: 72px;
     margin: 0;
-    padding: 6px 8px;
+    padding: 5px 8px;
     overflow-y: auto;
     list-style: none;
     border: 1px solid rgb(115 133 116 / 24%);
     border-radius: 6px;
     background: var(--panel-deep);
-    font: 10px/1.35 system-ui, sans-serif;
+    font: 10px/1.3 system-ui, sans-serif;
 }
 
 .boss-moves-preview-list li {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    color: var(--muted);
+    gap: 6px;
+    min-width: 0;
+    color: #ffffff;
+}
+
+.boss-moves-preview-list li span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .boss-moves-preview-list b {
     color: var(--ink);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .boss-cooldown-banner {
     margin: 0;
-    padding: 7px 10px;
+    padding: 5px 9px;
     border: 1px solid rgb(239 111 102 / 55%);
     border-radius: 6px;
     background: rgb(239 111 102 / 14%);
     color: #f6aba5;
-    font: 700 11px/1.3 system-ui, sans-serif;
+    font: 700 10.5px/1.25 system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
 }
 
@@ -6381,7 +6415,7 @@ body.foundation-dragging .chakra-pulse-ring {
 
 .boss-challenge-btn {
     flex: 1;
-    min-height: 40px;
+    min-height: 36px;
     border: 1px solid var(--gold);
     color: #f0dfb1;
     background: #2b382f;
@@ -6389,7 +6423,7 @@ body.foundation-dragging .chakra-pulse-ring {
 }
 
 .boss-victory-review-btn {
-    min-height: 40px;
+    min-height: 36px;
     border: 1px solid var(--jade);
     color: var(--jade);
     background: var(--panel-deep);
@@ -8935,12 +8969,488 @@ dialog.boss-battle-dialog {
 }
 
 /* Mode visibility */
-.chronicle-scroll-overlay[data-mode="intro"] .cs-stats-body {
+.chronicle-scroll-overlay[data-mode="intro"] .cs-stats-body,
+.chronicle-scroll-overlay[data-mode="intro"] .cs-story-body {
     display: none;
 }
 
-.chronicle-scroll-overlay[data-mode="stats"] .cs-intro-body {
+.chronicle-scroll-overlay[data-mode="stats"] .cs-intro-body,
+.chronicle-scroll-overlay[data-mode="stats"] .cs-story-body {
     display: none;
+}
+
+.chronicle-scroll-overlay[data-mode="story"] .cs-header,
+.chronicle-scroll-overlay[data-mode="story"] .cs-intro-body,
+.chronicle-scroll-overlay[data-mode="story"] .cs-stats-body {
+    display: none;
+}
+
+.chronicle-scroll-overlay[data-mode="story"] .chronicle-scroll-content {
+    justify-content: stretch;
+    align-items: stretch;
+    padding: clamp(10px, 1.8vh, 18px) clamp(12px, 2.2vw, 28px);
+    overflow: hidden;
+}
+
+/* Full-scroll Kung-Fu-Panda-inspired animated ink calligraphy stage */
+.cs-story-body {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.cs-story-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.cs-story-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-ink-stroke {
+    stroke-dasharray: 1500;
+    stroke-dashoffset: 1500;
+    animation: csInkReveal 2.8s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-svg-fallen-sect {
+    opacity: 0;
+    animation: csPagodaCollapse 14.5s ease forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-crumble-crack {
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    animation: csInkReveal 1.2s ease 2.1s forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-svg-sects {
+    opacity: 0;
+    animation: csFadeIn 0.8s ease 0.8s forwards;
+}
+
+/* Sects attack forward (1-4s), get blasted back (4.8-6.4s), then surge back together (7-9.2s) */
+.chronicle-scroll-overlay.is-story-playing .cs-sect-group-left {
+    animation: csSectBattleLeft 14.5s ease-in-out forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-sect-group-right {
+    animation: csSectBattleRight 14.5s ease-in-out forwards;
+}
+
+.cs-strike-beam {
+    stroke-dasharray: 380;
+    stroke-dashoffset: 380;
+    opacity: 0;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-beam-pagoda {
+    animation: csBeamFire 2.1s ease 1.4s forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-beam-1,
+.chronicle-scroll-overlay.is-story-playing .cs-beam-3 {
+    animation: csBeamFireTwice 6.2s ease 1.8s forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-beam-2,
+.chronicle-scroll-overlay.is-story-playing .cs-beam-4 {
+    animation: csBeamFireTwice 6.2s ease 2.3s forwards;
+}
+
+.cs-svg-counter-seal {
+    opacity: 0;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-svg-counter-seal {
+    animation: csSealRain 4.2s ease 6.2s forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-seal-ring {
+    transform-origin: center;
+    animation: csWaveSpin 6s linear 6.2s infinite;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-svg-patriarch {
+    opacity: 0;
+    animation: csPatriarchBattle 14.5s ease forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-patriarch-aura {
+    animation: csAuraPulse 3.6s ease-in-out infinite;
+}
+
+.cs-wave-ring {
+    transform-origin: 0 -10px;
+    opacity: 0.65;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-wave-1 {
+    animation: csWavePulse 3s ease-out 3.2s infinite;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-wave-2 {
+    animation: csWaveSpin 16s linear infinite;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-wave-3 {
+    animation: csWaveSpinReverse 22s linear infinite;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-brush-sweep,
+.chronicle-scroll-overlay.is-story-playing .cs-brush-sweep-crimson {
+    stroke-dasharray: 560;
+    stroke-dashoffset: 560;
+    animation: csInkReveal 1.8s ease 3.6s forwards;
+}
+
+/* Wounded Patriarch streaking from center into the right mountain cave (9.2s -> 12.6s) */
+.cs-fleeing-patriarch {
+    opacity: 0;
+    transform: translate(595px, 232px);
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-fleeing-patriarch {
+    animation: csPatriarchIntoCave 4s cubic-bezier(0.35, 0.1, 0.25, 1) 8.8s forwards;
+}
+
+.cs-retreat-trail {
+    stroke-dashoffset: 620;
+    opacity: 0;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-retreat-trail {
+    animation: csTrailAdvance 3.4s ease 8.6s forwards;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-cave-regen-glow {
+    opacity: 0.22;
+    animation: csCaveRegenPulse 3s ease-in-out 11.4s infinite;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-svg-embers {
+    animation: csEmberDrift 8s ease-in-out infinite alternate;
+}
+
+@keyframes csInkReveal {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes csFadeIn {
+    to { opacity: 1; }
+}
+
+@keyframes csPagodaCollapse {
+    0% { opacity: 0; transform: translate(155px, 290px); }
+    8% { opacity: 1; transform: translate(155px, 290px); }
+    24% { opacity: 1; transform: translate(155px, 290px); }
+    32% { opacity: 0.72; transform: translate(155px, 298px) rotate(-4deg); }
+    100% { opacity: 0.45; transform: translate(155px, 304px) rotate(-6deg); }
+}
+
+@keyframes csSectBattleLeft {
+    0% { transform: translateX(-30px); }
+    20% { transform: translateX(48px); }
+    36% { transform: translateX(52px); }
+    46% { transform: translateX(-28px); }
+    60% { transform: translateX(42px); }
+    100% { transform: translateX(42px); }
+}
+
+@keyframes csSectBattleRight {
+    0% { transform: translateX(30px); }
+    20% { transform: translateX(-48px); }
+    36% { transform: translateX(-52px); }
+    46% { transform: translateX(28px); }
+    60% { transform: translateX(-42px); }
+    100% { transform: translateX(-42px); }
+}
+
+@keyframes csBeamFire {
+    0% { opacity: 0; stroke-dashoffset: 380; }
+    25% { opacity: 1; stroke-dashoffset: 0; }
+    75% { opacity: 0.9; stroke-dashoffset: -120; }
+    100% { opacity: 0; stroke-dashoffset: -380; }
+}
+
+@keyframes csBeamFireTwice {
+    0% { opacity: 0; stroke-dashoffset: 380; }
+    12% { opacity: 0.95; stroke-dashoffset: 0; }
+    32% { opacity: 0; stroke-dashoffset: -360; }
+    68% { opacity: 0; stroke-dashoffset: 380; }
+    82% { opacity: 1; stroke-dashoffset: 0; }
+    100% { opacity: 0; stroke-dashoffset: -360; }
+}
+
+@keyframes csSealRain {
+    0% { opacity: 0; transform: translate(595px, 224px) scale(0.8); }
+    22% { opacity: 1; transform: translate(595px, 224px) scale(1); }
+    80% { opacity: 0.95; transform: translate(595px, 224px) scale(1.04); }
+    100% { opacity: 0; transform: translate(595px, 224px) scale(1.1); }
+}
+
+@keyframes csPatriarchBattle {
+    0% { opacity: 0; transform: translate(595px, 240px) scale(0.92); }
+    18% { opacity: 0.96; transform: translate(595px, 240px) scale(1); }
+    38% { opacity: 1; transform: translate(595px, 232px) scale(1.08); }
+    56% { opacity: 0.95; transform: translate(595px, 246px) scale(0.96); }
+    64% { opacity: 0.4; transform: translate(605px, 248px) scale(0.9); }
+    70%, 100% { opacity: 0; transform: translate(615px, 250px) scale(0.84); }
+}
+
+@keyframes csPatriarchIntoCave {
+    0% { opacity: 0; transform: translate(605px, 232px) scale(1.05); }
+    12% { opacity: 1; transform: translate(665px, 208px) scale(1); }
+    52% { opacity: 1; transform: translate(845px, 228px) scale(0.9); }
+    86% { opacity: 0.92; transform: translate(1028px, 368px) scale(0.68); }
+    100% { opacity: 0; transform: translate(1048px, 386px) scale(0.45); }
+}
+
+@keyframes csAuraPulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.96); }
+    50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes csWavePulse {
+    0% { opacity: 0.85; transform: scale(0.86); }
+    100% { opacity: 0; transform: scale(1.72); }
+}
+
+@keyframes csWaveSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes csWaveSpinReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+@keyframes csTrailAdvance {
+    0% { opacity: 0; stroke-dashoffset: 620; }
+    15% { opacity: 0.88; }
+    82% { opacity: 0.82; stroke-dashoffset: 0; }
+    100% { opacity: 0.36; stroke-dashoffset: 0; }
+}
+
+@keyframes csCaveRegenPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes csEmberDrift {
+    0% { transform: translate3d(0, 8px, 0); opacity: 0.4; }
+    100% { transform: translate3d(14px, -16px, 0); opacity: 0.85; }
+}
+
+.cs-story-lines-viewport {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, rgba(244, 229, 193, 0.92) 0%, rgba(244, 229, 193, 0.80) 46%, rgba(244, 229, 193, 0) 78%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.cs-story-lines-track {
+    width: min(640px, 84%);
+    margin: 0 auto;
+    padding: 18px 14px;
+    transform: translate3d(0, 74%, 0);
+    will-change: transform;
+}
+
+.chronicle-scroll-overlay.is-story-playing .cs-story-lines-track {
+    animation: csCalligraphyRise 14.5s cubic-bezier(0.22, 0.65, 0.35, 1) forwards;
+}
+
+@keyframes csCalligraphyRise {
+    0% {
+        transform: translate3d(0, 76%, 0);
+        opacity: 0.25;
+    }
+    12% {
+        opacity: 1;
+    }
+    76% {
+        transform: translate3d(0, 0%, 0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(0, 0%, 0);
+        opacity: 1;
+    }
+}
+
+.story-prose-justified {
+    margin: 0;
+    color: #160c06;
+    font-family: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: clamp(16px, 2.25vw, 22px);
+    font-weight: 700;
+    line-height: 1.55;
+    letter-spacing: 0.015em;
+    text-align: justify;
+    text-align-last: center;
+    hyphens: none;
+    text-shadow: 0 0 12px rgba(247, 235, 204, 0.98), 0 1px 2px rgba(247, 235, 204, 0.95);
+}
+
+.cs-story-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 4;
+    color: rgba(65, 36, 15, 0.88);
+    font-family: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(12px, 1.4vw, 15px);
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.chronicle-scroll-overlay[data-mode="story"].is-open {
+    cursor: pointer;
+}
+
+.cs-skip-confirm-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(24, 15, 8, 0.56);
+    backdrop-filter: blur(2px);
+}
+
+.cs-skip-confirm-overlay.hidden {
+    display: none;
+}
+
+.cs-skip-confirm-card {
+    width: min(380px, 100%);
+    padding: 18px 20px;
+    border: 2px solid #8f2a20;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f6e7c4 0%, #e7cfa0 100%);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(138, 94, 41, 0.35);
+    color: #24150b;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: default;
+}
+
+.cs-skip-warn-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #8f2a20;
+    background: rgba(143, 42, 32, 0.14);
+    color: #8f2a20;
+    font: 800 17px/26px system-ui, sans-serif;
+}
+
+.cs-skip-confirm-title {
+    margin: 0;
+    color: #2a160b;
+    font-family: "Cinzel Decorative", "Cormorant Garamond", Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.cs-skip-confirm-desc {
+    margin: 0;
+    color: #3f2818;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.cs-skip-confirm-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.cs-skip-cancel-btn {
+    padding: 8px 12px;
+    background: rgba(122, 84, 41, 0.16);
+    border-color: #6b411e;
+    color: #2c1a0e;
+    font-size: 12px;
+}
+
+.cs-skip-confirm-btn {
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #9b2e22 0%, #751f16 100%);
+    border-color: #4f1610;
+    color: #f8e8c3;
+    font-size: 12px;
+}
+
+/* Lines-only Story Dialog accessible via ASC -> Menu -> Story */
+.story-lines-dialog {
+    width: min(580px, calc(100vw - 24px));
+    max-width: min(580px, calc(100vw - 24px));
+}
+
+.story-lines-header {
+    justify-content: space-between;
+}
+
+.story-lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    padding: 6px 4px;
+}
+
+.story-lines-list .story-line-item {
+    margin: 0;
+    padding: 8px 12px;
+    border-left: 2px solid var(--gold);
+    background: rgba(255, 255, 255, 0.03);
+    color: #ffffff;
+    font-family: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.story-lines-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
 }
 
 /* Intro mode: centered title, description, Play Game */
@@ -9170,7 +9680,7 @@ dialog.boss-battle-dialog {
 }
 
 @media (max-width: 640px) {
-    .chronicle-scroll-content {
+    .chronicle-scroll-overlay:not([data-mode="story"]) .chronicle-scroll-content {
         padding: 16px 14px;
     }
 
@@ -9225,6 +9735,20 @@ dialog.boss-battle-dialog {
     .cs-stat-card-split .cs-stat-value {
         font-size: clamp(14px, 2vw, 20px);
     }
+
+    .cs-story-stage {
+        min-height: 0;
+    }
+
+    .cs-story-lines-track {
+        width: min(580px, 88%);
+        padding: 10px 12px;
+    }
+
+    .story-prose-justified {
+        font-size: clamp(14px, 2vw, 18px);
+        line-height: 1.42;
+    }
 }
 
 @media (max-height: 390px) {
@@ -9253,6 +9777,17 @@ dialog.boss-battle-dialog {
     .chronicle-scroll-content {
         transition-duration: 0.01ms !important;
         transition-delay: 0ms !important;
+    }
+
+    .cs-story-lines-track,
+    .cs-story-svg * {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+    }
+
+    .cs-story-lines-track {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
     }
 }
 
@@ -12293,6 +12828,18 @@ dialog.boss-battle-dialog {
     color: #ebe6d5;
 }
 
+.sect-mobile-history-meta {
+    display: none;
+    margin: 0;
+    font: 500 12px/1.45 system-ui, sans-serif;
+    color: #dce3d5;
+}
+
+.sect-mobile-history-meta strong {
+    color: #f4df9e;
+    font-weight: 700;
+}
+
 .sect-subheading {
     margin: 4px 0 0;
     font: 700 12.5px/1.2 "Cinzel", Georgia, serif;
@@ -12660,6 +13207,26 @@ dialog.boss-battle-dialog {
         max-width: 240px;
         margin: 0 auto;
     }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-detail-left {
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-banner-frame {
+        max-width: 200px;
+        max-height: 112px;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-meta-grid {
+        display: none;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-left-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 2px;
+    }
+    #sectDetailOverlay:not(.province-detail-overlay) .sect-mobile-history-meta {
+        display: block;
+    }
     .sect-right-body {
         overflow-y: visible;
     }
@@ -12676,6 +13243,40 @@ dialog.boss-battle-dialog {
     .sect-node-badge {
         display: none;
     }
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) {
+    inset: 8px;
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-detail-left {
+    gap: 7px;
+    padding: 10px 12px;
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-banner-frame {
+    max-height: 110px;
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-meta-grid {
+    display: none;
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-left-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: auto;
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-join-btn,
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-travel-btn {
+    padding: 8px 6px !important;
+    font-size: 11.5px !important;
+}
+
+body.is-mobile-layout #sectDetailOverlay:not(.province-detail-overlay) .sect-mobile-history-meta {
+    display: block;
 }
 
 

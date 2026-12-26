@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=71">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=77">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,16 +14,16 @@
     <meta property="og:title" content="Cultivation Rebirth">
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
-    <link rel="preload" as="script" href="js/classes.js?v=9">
+    <link rel="preload" as="script" href="js/classes.js?v=10">
     <link rel="preload" as="script" href="js/items.js?v=11">
     <link rel="preload" as="script" href="js/item_icons.js?v=5">
     <link rel="preload" as="script" href="js/custom_icons.js?v=2">
     <link rel="preload" as="script" href="js/audio.js?v=12">
     <link rel="preload" as="script" href="js/encounters.js?v=22">
     <link rel="preload" as="script" href="js/materials.js?v=3">
-    <link rel="preload" as="script" href="js/sects.js?v=5">
+    <link rel="preload" as="script" href="js/sects.js?v=8">
     <link rel="preload" as="script" href="js/provinces.js?v=4">
-    <link rel="preload" as="script" href="js/main.js?v=83">
+    <link rel="preload" as="script" href="js/main.js?v=90">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -32,6 +32,9 @@
         };
         window.handleChronicleOverlayClick = function handleChronicleOverlayClick() {};
         window.dismissIntroScroll = function dismissIntroScroll() {};
+        window.finishIntroStory = function finishIntroStory() {};
+        window.dismissStorySkipConfirm = function dismissStorySkipConfirm() {};
+        window.handleStorySkipBackdropClick = function handleStorySkipBackdropClick() {};
         window.toggleChronicleScroll = function toggleChronicleScroll() {};
     </script>
 </head>
@@ -76,9 +79,9 @@
             </div>
             <div class="mobile-actions">
                 <div class="mobile-control-buttons">
-                    <button id="mobilePauseButton" class="w3-button button" type="button" onClick="setPause()">Pause</button>
+                    <button id="mobilePauseButton" class="w3-button button" type="button" onClick="setPause()">PAUSE</button>
                     <button id="mobileInventoryButton" class="w3-button button" type="button" onClick="openPanel('inventory')">MISC</button>
-                    <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
+                    <button id="mobileAscensionButton" class="w3-button button" type="button" onClick="openAscension()">ASC</button>
                 </div>
                 <div class="mobile-focus">
                     <span>XP multi <b id="mobileFocusDisplay">x1.0</b></span>
@@ -102,9 +105,9 @@
                 <div class="age-card"><span class="eyebrow">MORTAL AGE</span><strong><span id="ageDisplay">14</span><small> years</small></strong><span class="muted">Day <b id="dayDisplay">0</b> · Max Age <b id="lifespanDisplay">70</b> years</span></div>
 
                 <div class="sidebar-actions">
-                    <button id="pauseButton" class="w3-button button" onClick="setPause()">Pause</button>
+                    <button id="pauseButton" class="w3-button button" onClick="setPause()">PAUSE</button>
                     <button id="inventoryButton" class="w3-button button" onClick="openPanel('inventory')">MISC</button>
-                    <button id="ascensionButton" class="w3-button button" type="button" onClick="openAscension()">Asc</button>
+                    <button id="ascensionButton" class="w3-button button" type="button" onClick="openAscension()">ASC</button>
                 </div>
 
                 <div class="treasury-title">PLAYER CURRENCY</div>
@@ -226,7 +229,7 @@
                         <th data-desktop-label="XP gained / day" data-mobile-label="XP Gain" title="Experience earned per game day; this advances the task's level.">XP gained / day</th>
                         <th data-desktop-label="XP needed for next level" data-mobile-label="Needed" title="Additional experience needed to reach the next level.">XP needed for next level</th>
                         <th class="maxLevel">Peak</th>
-                        <th class="skipSkill">Skip</th>
+                        <th class="skipSkill" title="Skip this task during Auto-promote or Auto-train lowest path.">Skip</th>
                     </tr>
                 </template>
 
@@ -261,7 +264,7 @@
                         <td class="xpLeft">Practice needed for next level</td>
                         <td class="maxLevel">Max level</td>
                         <td class="skipSkill">
-                            <input class="checkbox" type="checkbox"></input>
+                            <input class="checkbox" type="checkbox" aria-label="Skip task">
                         </td>
                     </tr>
                 </template>
@@ -836,6 +839,7 @@
                                 <button id="rebirthMenuInfo" type="button" class="w3-button" onClick="setAscensionView('info')">Info</button>
                                 <button id="rebirthMenuUpgrades" type="button" class="w3-button" onClick="setAscensionView('upgrades')">Upgrades</button>
                                 <button id="rebirthMenuAchievements" type="button" class="w3-button" onClick="setAscensionView('achievements')">Achievements</button>
+                                <button id="rebirthMenuStory" type="button" class="w3-button" onClick="openStoryDialog()">Story</button>
                                 <button id="rebirthMenuTips" type="button" class="w3-button" onClick="openTipsDialog()">Tips</button>
                             </div>
                         </details>
@@ -1154,6 +1158,16 @@
         </div>
         <div id="tipsList" class="tips-list"></div>
     </dialog>
+    <dialog id="storyLinesDialog" class="tips-dialog story-lines-dialog" aria-labelledby="storyLinesDialogTitle">
+        <div class="tips-header story-lines-header">
+            <h2 id="storyLinesDialogTitle" class="tips-title">The Ashen Dao Patriarch</h2>
+            <button class="dialog-close" type="button" aria-label="Close story dialog" onClick="closeStoryDialog()">×</button>
+        </div>
+        <div id="storyLinesDialogList" class="story-lines-list"></div>
+        <div class="story-lines-footer">
+            <button type="button" class="w3-button button" onClick="closeStoryDialog()">Close</button>
+        </div>
+    </dialog>
     <dialog id="majorEventDialog" class="major-event-dialog" aria-labelledby="majorEventDialogTitle">
         <h2 id="majorEventDialogTitle"></h2>
         <p id="majorEventDialogDescription"></p>
@@ -1379,9 +1393,171 @@
                         <div class="cs-ornament" aria-hidden="true"></div>
                     </div>
 
+                    <div id="chronicleStoryBody" class="cs-story-body">
+                        <div class="cs-story-stage">
+                            <svg class="cs-story-svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Animated ink scroll showing all sects attacking the Ashen Dao Patriarch and his wounded retreat into a hidden mountain cave">
+                                <defs>
+                                    <radialGradient id="csPatriarchAuraGrad" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#8f2119" stop-opacity="0.46"/>
+                                        <stop offset="55%" stop-color="#2a1a12" stop-opacity="0.22"/>
+                                        <stop offset="100%" stop-color="#2a1a12" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <radialGradient id="csCaveGlowGrad" cx="50%" cy="58%" r="52%">
+                                        <stop offset="0%" stop-color="#c93628" stop-opacity="0.88"/>
+                                        <stop offset="52%" stop-color="#7a1b14" stop-opacity="0.38"/>
+                                        <stop offset="100%" stop-color="#1a0f0a" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <linearGradient id="csInkMountGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#3c2a1b" stop-opacity="0.26"/>
+                                        <stop offset="100%" stop-color="#2b1d12" stop-opacity="0.06"/>
+                                    </linearGradient>
+                                    <linearGradient id="csJadeBeamGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#3a8a63" stop-opacity="0"/>
+                                        <stop offset="50%" stop-color="#2c7a56" stop-opacity="0.9"/>
+                                        <stop offset="100%" stop-color="#c8a454" stop-opacity="0.95"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Ink-wash mountain range spanning full scroll -->
+                                <g class="cs-svg-mountains">
+                                    <path d="M-30 560 L-30 430 L120 278 L250 355 L420 206 L585 316 L760 218 L920 330 L1080 158 L1230 296 L1230 560 Z" fill="url(#csInkMountGrad)"/>
+                                    <path class="cs-ink-stroke cs-ink-mount-line" d="M-20 426 Q135 262 260 348 T565 304 T885 316 Q1040 144 1220 290" fill="none" stroke="#3c2818" stroke-width="2.8" stroke-linecap="round" opacity="0.45"/>
+                                    <path class="cs-ink-stroke cs-ink-mist-1" d="M20 442 Q280 398 560 444 T1180 412" fill="none" stroke="#7d5d39" stroke-width="18" stroke-linecap="round" opacity="0.14"/>
+                                    <path class="cs-ink-stroke cs-ink-mist-2" d="M90 154 Q390 112 690 158 T1150 120" fill="none" stroke="#8b6b43" stroke-width="12" stroke-linecap="round" opacity="0.12"/>
+                                </g>
+
+                                <!-- Left: Wicked Ashen Sect Citadel demolished by united sects -->
+                                <g class="cs-svg-fallen-sect" transform="translate(155, 290)">
+                                    <g class="cs-pagoda-structure">
+                                        <path class="cs-ink-stroke" d="M-64 106 L64 106 M-48 106 L-36 52 L36 52 L48 106 M-58 52 L0 20 L58 52 M-32 24 L-22 -18 L22 -18 L32 24 M-42 -18 L0 -52 L42 -18" fill="none" stroke="#421c15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+                                        <rect x="-18" y="-94" width="36" height="34" rx="3" fill="rgba(143, 36, 28, 0.1)" stroke="#8f241c" stroke-width="1.8" opacity="0.82"/>
+                                        <text x="0" y="-71" text-anchor="middle" fill="#8f241c" font-family="Ma Shan Zheng, Cormorant Garamond, serif" font-size="22" font-weight="700">滅</text>
+                                    </g>
+                                    <path class="cs-crumble-crack" d="M-10 -46 L8 -12 L-16 26 L14 68 L-6 106" fill="none" stroke="#9e261c" stroke-width="3" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- Attacking Sects Warriors (rush inward, fire sword-beams, get blasted back, press victory) -->
+                                <g class="cs-svg-sects">
+                                    <g class="cs-sect-group-left">
+                                        <g class="cs-sect-fighter" transform="translate(260, 412)">
+                                            <path d="M-14 44 L-6 4 L0 -16 L8 4 L16 44 Z" fill="#243028"/>
+                                            <circle cx="1" cy="-24" r="8" fill="#243028"/>
+                                            <path d="M8 -6 L38 -26" stroke="#2f7050" stroke-width="2.8" stroke-linecap="round"/>
+                                        </g>
+                                        <g class="cs-sect-fighter" transform="translate(328, 444)">
+                                            <path d="M-15 42 L-7 4 L1 -18 L10 4 L17 42 Z" fill="#1e2923"/>
+                                            <circle cx="1" cy="-26" r="8" fill="#1e2923"/>
+                                            <path d="M10 -8 L42 -24" stroke="#8a6b2e" stroke-width="2.8" stroke-linecap="round"/>
+                                        </g>
+                                        <g class="cs-sect-fighter" transform="translate(392, 422)">
+                                            <path d="M-13 40 L-6 4 L1 -15 L9 4 L15 40 Z" fill="#243028"/>
+                                            <circle cx="1" cy="-23" r="7.5" fill="#243028"/>
+                                            <path d="M9 -6 L36 -28" stroke="#2f7050" stroke-width="2.6" stroke-linecap="round"/>
+                                        </g>
+                                    </g>
+                                    <g class="cs-sect-group-right">
+                                        <g class="cs-sect-fighter" transform="translate(790, 422)">
+                                            <path d="M-15 40 L-9 4 L-1 -15 L6 4 L13 40 Z" fill="#243028"/>
+                                            <circle cx="-1" cy="-23" r="7.5" fill="#243028"/>
+                                            <path d="M-9 -6 L-36 -28" stroke="#2f7050" stroke-width="2.6" stroke-linecap="round"/>
+                                        </g>
+                                        <g class="cs-sect-fighter" transform="translate(856, 446)">
+                                            <path d="M-17 42 L-10 4 L-1 -18 L7 4 L15 42 Z" fill="#1e2923"/>
+                                            <circle cx="-1" cy="-26" r="8" fill="#1e2923"/>
+                                            <path d="M-10 -8 L-42 -24" stroke="#8a6b2e" stroke-width="2.8" stroke-linecap="round"/>
+                                        </g>
+                                    </g>
+                                </g>
+
+                                <!-- Animated Sect Sword Beams & Combined Strike Barrage (Act 1 + Act 2 finale) -->
+                                <g class="cs-svg-sect-strikes" stroke-linecap="round">
+                                    <line class="cs-strike-beam cs-beam-1" x1="286" y1="382" x2="555" y2="236" stroke="url(#csJadeBeamGrad)" stroke-width="4"/>
+                                    <line class="cs-strike-beam cs-beam-2" x1="356" y1="416" x2="572" y2="252" stroke="#8c6927" stroke-width="3.5"/>
+                                    <line class="cs-strike-beam cs-beam-3" x1="766" y1="392" x2="622" y2="246" stroke="#2e7b57" stroke-width="4"/>
+                                    <line class="cs-strike-beam cs-beam-4" x1="824" y1="418" x2="634" y2="262" stroke="#8c6927" stroke-width="3.5"/>
+                                    <line class="cs-strike-beam cs-beam-pagoda" x1="274" y1="382" x2="178" y2="288" stroke="#2e7b57" stroke-width="4"/>
+                                </g>
+
+                                <!-- Combined United Sects Counterattack Seal Rain forcing Patriarch to lose & retreat -->
+                                <g class="cs-svg-counter-seal" transform="translate(595, 224)">
+                                    <circle cx="0" cy="0" r="92" fill="none" stroke="#2c7a56" stroke-width="3" stroke-dasharray="16 10" class="cs-seal-ring"/>
+                                    <path d="M-110 -120 L-12 -18 M110 -120 L12 -18 M0 -145 L0 -24" stroke="#8a6522" stroke-width="3.8" stroke-linecap="round" class="cs-sky-swords"/>
+                                </g>
+
+                                <!-- Center: Ashen Dao Patriarch overpowering, then wounded & fleeing into cave -->
+                                <g class="cs-svg-patriarch" transform="translate(595, 240)">
+                                    <circle cx="0" cy="-6" r="175" fill="url(#csPatriarchAuraGrad)" class="cs-patriarch-aura"/>
+                                    <circle cx="0" cy="-10" r="64" fill="none" stroke="#8f241c" stroke-width="3" class="cs-wave-ring cs-wave-1"/>
+                                    <circle cx="0" cy="-10" r="112" fill="none" stroke="#2f1c12" stroke-width="2.4" stroke-dasharray="22 12" class="cs-wave-ring cs-wave-2"/>
+                                    <circle cx="0" cy="-10" r="158" fill="none" stroke="#9e3326" stroke-width="2" stroke-dasharray="30 14" class="cs-wave-ring cs-wave-3"/>
+                                    <path class="cs-brush-sweep" d="M-170 28 C-102 -82 102 -82 170 28" fill="none" stroke="#28180e" stroke-width="6" stroke-linecap="round" opacity="0.72"/>
+                                    <path class="cs-brush-sweep-crimson" d="M-142 -16 C-64 -100 64 -100 142 -16" fill="none" stroke="#8f241c" stroke-width="4" stroke-linecap="round" opacity="0.86"/>
+                                    <path d="M-52 88 C-46 38 -28 6 -13 -14 L13 -14 C28 6 46 38 52 88 C22 80 -22 80 -52 88 Z" fill="#23160f"/>
+                                    <path d="M-13 -12 C-42 -22 -74 -6 -94 20 C-62 15 -38 12 -18 15" fill="#321e14" stroke="#1b100a" stroke-width="1.8"/>
+                                    <path d="M13 -12 C42 -22 74 -6 94 20 C62 15 38 12 18 15" fill="#321e14" stroke="#1b100a" stroke-width="1.8"/>
+                                    <circle cx="0" cy="-36" r="16" fill="#2b1b12"/>
+                                    <path d="M-13 -44 C-9 -60 9 -60 13 -44 C7 -51 -7 -51 -13 -44 Z" fill="#efe3cb"/>
+                                    <circle cx="0" cy="-56" r="6.5" fill="#efe3cb"/>
+                                    <path d="M-9 -25 C-15 -1 -11 25 0 42 C11 25 15 -1 9 -25 C3 -18 -3 -18 -9 -25 Z" fill="#f5ead4" stroke="#bda57d" stroke-width="1"/>
+                                    <circle cx="-5.5" cy="-36" r="1.8" fill="#d94234"/>
+                                    <circle cx="5.5" cy="-36" r="1.8" fill="#d94234"/>
+                                </g>
+
+                                <!-- Fleeing wounded Patriarch shadow streaking into the right mountain cave -->
+                                <g class="cs-fleeing-patriarch">
+                                    <path d="M-16 14 C-10 -4 10 -4 16 14 L8 32 L-8 32 Z" fill="#24130d" stroke="#8f241c" stroke-width="1.6"/>
+                                    <circle cx="0" cy="-8" r="7" fill="#24130d"/>
+                                    <path d="M-4 -4 C-6 6 -4 14 0 18 C4 14 6 6 4 -4 Z" fill="#efe3cb"/>
+                                    <path d="M-48 8 Q-24 2 -12 6" fill="none" stroke="#8f241c" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+                                </g>
+
+                                <!-- Far Right: Craggy Dark Mountain Cave (Ashen Sanctum Cavern) -->
+                                <g class="cs-svg-cave" transform="translate(1045, 315)">
+                                    <path d="M-95 145 L-54 -48 L-10 -86 L36 -54 L88 18 L120 145 Z" fill="#2c1d13" stroke="#1b110b" stroke-width="2.5"/>
+                                    <path d="M-54 -48 L-28 24 L-45 145 M36 -54 L22 18 L52 145" fill="none" stroke="#190f0a" stroke-width="2.2" opacity="0.7"/>
+                                    <!-- Dark Cave Mouth & Regenerating Crimson Glow Inside -->
+                                    <ellipse cx="4" cy="72" rx="44" ry="58" fill="#0d0806" stroke="#5b3420" stroke-width="2.4"/>
+                                    <ellipse cx="4" cy="76" rx="34" ry="44" fill="url(#csCaveGlowGrad)" class="cs-cave-regen-glow"/>
+                                    <!-- Hanging stone fangs at cave arch -->
+                                    <path d="M-24 32 L-16 52 L-8 30 M6 22 L12 46 L18 24" fill="#22150e"/>
+                                </g>
+
+                                <!-- Retreat trajectory leading right into the cave mouth -->
+                                <path class="cs-retreat-trail" d="M615 218 C745 148 885 205 1038 378" fill="none" stroke="#8f241c" stroke-width="3.2" stroke-dasharray="9 8" stroke-linecap="round"/>
+
+                                <!-- Floating ash & ember flecks -->
+                                <g class="cs-svg-embers" fill="#8f241c" opacity="0.65">
+                                    <circle cx="240" cy="180" r="2.5"/>
+                                    <circle cx="460" cy="112" r="2"/>
+                                    <circle cx="715" cy="128" r="2.6"/>
+                                    <circle cx="885" cy="186" r="2"/>
+                                    <circle cx="995" cy="108" r="2.3"/>
+                                </g>
+                            </svg>
+
+                            <div class="cs-story-lines-viewport">
+                                <div id="chronicleStoryLines" class="cs-story-lines-track"></div>
+                            </div>
+
+                            <span id="chronicleStoryHint" class="cs-story-hint"></span>
+
+                            <div id="storySkipConfirmPanel" class="cs-skip-confirm-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="storySkipConfirmTitle" onclick="handleStorySkipBackdropClick(event)">
+                                <div class="cs-skip-confirm-card">
+                                    <span class="cs-skip-warn-badge" aria-hidden="true">!</span>
+                                    <h2 id="storySkipConfirmTitle" class="cs-skip-confirm-title">Skip Chronicle?</h2>
+                                    <p class="cs-skip-confirm-desc">The legend of the Ashen Dao Patriarch is still unfolding. Skip to the main scroll?</p>
+                                    <div class="cs-skip-confirm-actions">
+                                        <button type="button" class="cs-action-btn cs-skip-cancel-btn" onclick="dismissStorySkipConfirm()">Keep Reading</button>
+                                        <button type="button" class="cs-action-btn cs-skip-confirm-btn" onclick="finishIntroStory()">Skip Story</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="chronicleIntroBody" class="cs-intro-body">
                         <p class="cs-intro-desc">Walk the mortal path. Refine your qi, temper your vessel, explore ancient realms, and seek the Dao across countless rebirths.</p>
-                        <button id="chroniclePlayButton" type="button" class="cs-action-btn cs-play-btn" onClick="dismissIntroScroll()">Play Game</button>
+                        <button id="chroniclePlayButton" type="button" class="cs-action-btn cs-play-btn" onClick="dismissIntroScroll()">PLAY GAME</button>
                     </div>
 
                     <div id="chronicleStatsBody" class="cs-stats-body">
@@ -1426,7 +1602,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="cs-close-hint">Click again to close</p>
+                        <p class="cs-close-hint">Click anywhere to close</p>
                     </div>
                 </div>
             </div>
@@ -1777,16 +1953,16 @@
     </dialog>
 
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
-    <script type="text/javascript" src="js/classes.js?v=9"></script>
+    <script type="text/javascript" src="js/classes.js?v=10"></script>
     <script type="text/javascript" src="js/items.js?v=11"></script>
     <script type="text/javascript" src="js/item_icons.js?v=5"></script>
     <script type="text/javascript" src="js/custom_icons.js?v=2"></script>
     <script type="text/javascript" src="js/audio.js?v=12"></script>
     <script type="text/javascript" src="js/encounters.js?v=22"></script>
     <script type="text/javascript" src="js/materials.js?v=3"></script>
-    <script type="text/javascript" src="js/sects.js?v=7"></script>
+    <script type="text/javascript" src="js/sects.js?v=8"></script>
     <script type="text/javascript" src="js/provinces.js?v=6"></script>
-    <script type="text/javascript" src="js/main.js?v=85"></script>
+    <script type="text/javascript" src="js/main.js?v=90"></script>
 </body>
 
 </html>
