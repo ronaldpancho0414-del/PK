@@ -226,7 +226,7 @@ const worldCityData = [
         stage: 1,
         baseQiRichness: 1,
         richnessOffset: 1,
-        enemies: ["Duskfang Hare", "Cinderstep Fox", "Lantern Beetle", "Ironback Boar", "Meadow Viper", "Whispering Crow"],
+        enemies: ["Duskfang Hare", "Bramblequill Hedgehog", "Cinderstep Fox", "Lantern Beetle", "Ironback Boar", "Brookstone Toad", "Meadow Viper", "Whispering Crow"],
     },
     {
         id: "jadewood-forest",
@@ -244,7 +244,7 @@ const worldCityData = [
         ],
         baseQiRichness: 1.12,
         richnessOffset: 5,
-        enemies: ["Mossback Elk", "Hollowbark Wolf", "Stormhorn Stag", "Mistwing Moth", "Verdant Coil Serpent", "Jade Marsh Serpent"],
+        enemies: ["Mossback Elk", "Canopy Lynx", "Hollowbark Wolf", "Stormhorn Stag", "Mistwing Moth", "Verdant Coil Serpent", "Thornback Mantis", "Jade Marsh Serpent"],
     },
     {
         id: "azure-river-city",
@@ -262,7 +262,7 @@ const worldCityData = [
         ],
         baseQiRichness: 0.94,
         richnessOffset: 11,
-        enemies: ["Rivermist Fox", "Tideclaw Crab", "Spirit-current Turtle", "Crimson Cliff Drake", "Riverbank Wyvern", "Azure Drake"],
+        enemies: ["Rivermist Fox", "Stormfin Spirit Eel", "Tideclaw Crab", "Spirit-current Turtle", "Lotusjaw Alligator", "Crimson Cliff Drake", "Riverbank Wyvern", "Azure Drake"],
     },
     {
         id: "cloudveil-summit",
@@ -280,7 +280,7 @@ const worldCityData = [
         ],
         baseQiRichness: 1.2,
         richnessOffset: 17,
-        enemies: ["Cloudpiercer Eagle", "Galehorn Ram", "Frostveil Spider", "Snowcrest Yeti", "Skyveil Crane", "Thunder Roc"],
+        enemies: ["Cloudpiercer Eagle", "Mistmane Lynx", "Galehorn Ram", "Frostveil Spider", "Snowcrest Yeti", "Skyveil Crane", "Heavenwind Griffin", "Thunder Roc"],
     },
     {
         id: "heavenly-capital",
@@ -298,7 +298,7 @@ const worldCityData = [
         ],
         baseQiRichness: 1.05,
         richnessOffset: 23,
-        enemies: ["Sunflare Phoenix", "Jade Cloud Dragon", "Abyssal Kirin", "Celestial Lion", "Astral Sentinel", "World-Eater Wyrm"],
+        enemies: ["Sunflare Phoenix", "Stardust Qilin", "Jade Cloud Dragon", "Abyssal Kirin", "Celestial Lion", "Nine-Tailed Spirit Fox", "Astral Sentinel", "World-Eater Wyrm"],
     },
 ]
 
@@ -3314,9 +3314,10 @@ function toggleCityReqInfo(button, city) {
         item.className = req.met ? "req-met" : "req-unmet"
         const status = document.createElement("span")
         status.className = "city-req-status"
-        status.textContent = req.met ? "✓" : "✗"
+        status.textContent = "•"
         status.setAttribute("aria-hidden", "true")
         const label = document.createElement("span")
+        label.className = "city-req-text"
         label.textContent = req.label
         item.append(status, label)
         list.appendChild(item)
@@ -7096,6 +7097,7 @@ function configureResponsiveLayout() {
             status.classList.remove("landscape-status-hidden")
         }
         updateFullscreenButtonLabel()
+        syncAutoUiZoomIfUnset()
     }
     moveRealmCard()
     window.addEventListener("resize", moveRealmCard)
@@ -7106,6 +7108,8 @@ function configureResponsiveLayout() {
         loadUiZoom()
         updateFullscreenButtonLabel()
         syncBossDossierContainer()
+        if (typeof window.renderSectPanel === "function") window.renderSectPanel()
+        if (typeof window.renderProvincePanel === "function") window.renderProvincePanel()
     })
 }
 
@@ -7890,19 +7894,22 @@ async function exportGameData() {
 }
 
 const UI_ZOOM_KEY_DESKTOP = "cultivationRebirthUiZoomDesktop"
-const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobile"
+const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobileV3"
 const UI_ZOOM_MIN = 0.5
 const UI_ZOOM_MAX = 1.5
 const UI_ZOOM_DEFAULT_DESKTOP = 1.2
 const UI_ZOOM_DEFAULT_MOBILE = 0.8
 let currentUiZoom = UI_ZOOM_DEFAULT_DESKTOP
+let hasCustomUiZoom = false
 
 function isMobileViewport() {
     return window.matchMedia(mobileLayoutQuery).matches
 }
 
 function getDefaultUiZoom() {
-    if (isMobileViewport()) return UI_ZOOM_DEFAULT_MOBILE
+    if (isMobileViewport()) {
+        return UI_ZOOM_DEFAULT_MOBILE
+    }
     const w = window.innerWidth
     const h = window.innerHeight
     if (w >= 1920 && h >= 1200) return 1.2
@@ -7916,8 +7923,15 @@ function getUiZoomStorageKey() {
 
 function clampUiZoom(value) {
     if (!Number.isFinite(value)) return getDefaultUiZoom()
-    const rounded = Math.round(value * 10) / 10
+    const rounded = Math.round(value * 20) / 20
     return Math.min(UI_ZOOM_MAX, Math.max(UI_ZOOM_MIN, rounded))
+}
+
+function formatUiZoomLabel(value) {
+    const rounded = Math.round(value * 100) / 100
+    return Number.isInteger(Math.round(rounded * 100) / 10)
+        ? `${rounded.toFixed(1)}x`
+        : `${rounded.toFixed(2)}x`
 }
 
 function applyUiZoom(value, persist = true) {
@@ -7926,12 +7940,13 @@ function applyUiZoom(value, persist = true) {
     document.documentElement.style.setProperty("--ui-inv-zoom", String(1 / (currentUiZoom || 1)))
     document.documentElement.style.zoom = String(currentUiZoom)
     const display = document.getElementById("uiZoomDisplay")
-    if (display) display.textContent = `${currentUiZoom.toFixed(1)}x`
+    if (display) display.textContent = formatUiZoomLabel(currentUiZoom)
     const outButton = document.getElementById("zoomOutButton")
     if (outButton) outButton.disabled = currentUiZoom <= UI_ZOOM_MIN
     const inButton = document.getElementById("zoomInButton")
     if (inButton) inButton.disabled = currentUiZoom >= UI_ZOOM_MAX
     if (persist) {
+        hasCustomUiZoom = true
         try {
             localStorage.setItem(getUiZoomStorageKey(), String(currentUiZoom))
         } catch {
@@ -7942,13 +7957,33 @@ function applyUiZoom(value, persist = true) {
 
 function loadUiZoom() {
     let saved = getDefaultUiZoom()
+    hasCustomUiZoom = false
     try {
         const raw = localStorage.getItem(getUiZoomStorageKey())
-        if (raw !== null) saved = Number(raw)
+        if (raw !== null && Number.isFinite(Number(raw))) {
+            saved = Number(raw)
+            hasCustomUiZoom = true
+        }
     } catch {
         // Ignore storage errors in restricted contexts.
     }
     applyUiZoom(saved, false)
+}
+
+function syncAutoUiZoomIfUnset() {
+    if (hasCustomUiZoom) return
+    try {
+        if (localStorage.getItem(getUiZoomStorageKey()) !== null) {
+            hasCustomUiZoom = true
+            return
+        }
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+    const target = getDefaultUiZoom()
+    if (Math.abs(target - currentUiZoom) >= 0.01) {
+        applyUiZoom(target, false)
+    }
 }
 
 function stepUiZoom(delta) {
@@ -7956,7 +7991,13 @@ function stepUiZoom(delta) {
 }
 
 function resetUiZoom() {
-    applyUiZoom(getDefaultUiZoom(), true)
+    hasCustomUiZoom = false
+    try {
+        localStorage.removeItem(getUiZoomStorageKey())
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+    applyUiZoom(getDefaultUiZoom(), false)
 }
 
 let fileTransferAt = 0
@@ -8080,6 +8121,7 @@ async function toggleFullscreen() {
 function handleFullscreenChange() {
     resetFileTransferTracking()
     updateFullscreenButtonLabel()
+    syncAutoUiZoomIfUnset()
     if (!getFullscreenElement()) {
         try {
             screen.orientation?.unlock?.()

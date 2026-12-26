@@ -11,12 +11,48 @@
     const REJOIN_COOLDOWN_DAYS = 7 * 365;
 
     const SECT_RANKS = [
-        { tier: 0, title: "Junior Disciple", meritReq: 0, mult: 1.0 },
-        { tier: 1, title: "Outer Disciple", meritReq: 50, mult: 1.25 },
-        { tier: 2, title: "Inner Disciple", meritReq: 200, mult: 1.5 },
-        { tier: 3, title: "Core Disciple", meritReq: 600, mult: 2.0 },
-        { tier: 4, title: "Sect Elder", meritReq: 1500, mult: 2.6 },
-        { tier: 5, title: "Patriarch", meritReq: 3500, mult: 3.5 },
+        {
+            tier: 0,
+            title: "Junior Disciple",
+            meritReq: 0,
+            mult: 1.0,
+            description: "Entry standing granted as soon as you join a sect. Activates the sect passive at 1x base power and opens Junior sect quests and novice member conversations."
+        },
+        {
+            tier: 1,
+            title: "Outer Disciple",
+            meritReq: 50,
+            mult: 1.25,
+            description: "Earned at 50 Merit after serving outer-court duties. Raises sect passive scaling to 1.25x, unlocks Outer quests, and opens Tenets discussion in dialogue."
+        },
+        {
+            tier: 2,
+            title: "Inner Disciple",
+            meritReq: 200,
+            mult: 1.5,
+            description: "Granted at 200 Merit upon entering the inner courtyard. Boosts passive bonuses to 1.5x, unlocks Inner commissions, and reveals deeper sect teachings."
+        },
+        {
+            tier: 3,
+            title: "Core Disciple",
+            meritReq: 600,
+            mult: 2.0,
+            description: "Reached at 600 Merit as a recognized pillar talent. Doubles your sect passive effects to 2x and unlocks Core trials and Elder insight dialogue."
+        },
+        {
+            tier: 4,
+            title: "Sect Elder",
+            meritReq: 1500,
+            mult: 2.6,
+            description: "Bestowed at 1,500 Merit with authority over sect halls. Amplifies passive effects to 2.6x and opens high-Merit commissions and High Dao debates."
+        },
+        {
+            tier: 5,
+            title: "Patriarch",
+            meritReq: 3500,
+            mult: 3.5,
+            description: "Highest disciple honor at 3,500 Merit beside the sect sovereign. Maximizes all sect passives to 3.5x and unlocks Sovereign Counsel and peak quests."
+        },
     ];
 
     const SECT_DATA = [
@@ -33,8 +69,12 @@
             x: 18,
             y: 34,
             travelDays: 4,
-            summary: "A tranquil lakeside order famed for purifying meridians, nurturing spirit lotuses, and extending mortal lifespans through gentle petal mantras.",
-            history: "Founded beside the Mirror-Pink Basin after Saintess Lin Yao calmed a qi-storm with a single blooming lotus. For centuries, cultivators seeking unbroken foundations have sought refuge inside its drifting pavilions.",
+            historyParagraphs: [
+                "Founded beside the Mirror-Pink Basin in Year 1420 after Saintess Lin Yao calmed a raging qi-storm with a single blooming spirit lotus, Lotus Pavilion stands where still water reflects jagged peaks. Rather than building stern stone fortresses, the earliest elders wove drifting timber corridors over the shallows so every footstep would carry the calm rhythm of rippling water.",
+                "For generations, wandering cultivators scarred by rushed breakthroughs or fractured meridians have crossed the basin bridges seeking refuge. Inside its quiet alcoves, disciples tend nine-petaled lotuses fed by submerged jade veins, learning breath mantras that wash turbid qi from the dantian and steadily lengthen mortal years without sacrificing clarity of mind.",
+                "Under Pavilion Master Su Mei, the order remains a steadfast pillar of the righteous path, welcoming scholars, physicians, and patient duelists alike. Those who pledge themselves to the basin soon learn that true endurance is rarely loud, for gentle water outlasts the fiercest blade when seasons turn into centuries."
+            ],
+            history: "Founded beside the Mirror-Pink Basin in Year 1420 after Saintess Lin Yao calmed a raging qi-storm with a single blooming spirit lotus, Lotus Pavilion stands where still water reflects jagged peaks. Rather than building stern stone fortresses, the earliest elders wove drifting timber corridors over the shallows so every footstep would carry the calm rhythm of rippling water.\n\nFor generations, wandering cultivators scarred by rushed breakthroughs or fractured meridians have crossed the basin bridges seeking refuge. Inside its quiet alcoves, disciples tend nine-petaled lotuses fed by submerged jade veins, learning breath mantras that wash turbid qi from the dantian and steadily lengthen mortal years without sacrificing clarity of mind.\n\nUnder Pavilion Master Su Mei, the order remains a steadfast pillar of the righteous path, welcoming scholars, physicians, and patient duelists alike. Those who pledge themselves to the basin soon learn that true endurance is rarely loud, for gentle water outlasts the fiercest blade when seasons turn into centuries.",
             tenets: ["Preserve balance before pride.", "Refine the vessel gently, endure eternally.", "Aid worthy travelers who respect the basin."],
             passiveBase: { qiMult: 0.14, lifespanPct: 0.10 },
             passiveLabel: "+14% Spirit Qi/day, +10% Lifespan (scales with rank)",
@@ -59,8 +99,12 @@
             x: 37,
             y: 22,
             travelDays: 5,
-            summary: "Hidden deep within whistling jade groves, this valley refines peerless pills and cultivates unyielding vitality drawn from ancient bamboo roots.",
-            history: "When plague swept the lower river plains, Herb Sage Shen Wu planted twelve spirit shoots that healed the land. The grove grew into an endless forest shielding the sect's terraced cauldrons.",
+            historyParagraphs: [
+                "Hidden deep within a sea of whistling jade stalks, Emerald Bamboo began in Year 986 when Herb Sage Shen Wu walked across plague-stricken river plains and planted twelve spirit shoots in barren soil. Within a single night, verdant roots drank the lingering venom from the earth and formed a living sanctuary that sheltered starving villages.",
+                "Over the centuries, those twelve shoots multiplied into towering groves laced with medicinal dew and terraced alchemy halls. Apprentices learn to judge furnace heat by the rustle of leaves, grinding roots and refined beast cores into restorative draughts that strengthen bone, purify marrow, and build unshakable physical vitality.",
+                "Today, Grandmaster Wei Lin presides over the inner terraces with a craftsman's patience, trading rare elixirs across neighboring valleys while shielding the grove from greedy raiders. Disciples of Emerald Bamboo bend smoothly before sudden storms, knowing deeply rooted life always rises again once harsh winds fade."
+            ],
+            history: "Hidden deep within a sea of whistling jade stalks, Emerald Bamboo began in Year 986 when Herb Sage Shen Wu walked across plague-stricken river plains and planted twelve spirit shoots in barren soil. Within a single night, verdant roots drank the lingering venom from the earth and formed a living sanctuary that sheltered starving villages.\n\nOver the centuries, those twelve shoots multiplied into towering groves laced with medicinal dew and terraced alchemy halls. Apprentices learn to judge furnace heat by the rustle of leaves, grinding roots and refined beast cores into restorative draughts that strengthen bone, purify marrow, and build unshakable physical vitality.\n\nToday, Grandmaster Wei Lin presides over the inner terraces with a craftsman's patience, trading rare elixirs across neighboring valleys while shielding the grove from greedy raiders. Disciples of Emerald Bamboo bend smoothly before sudden storms, knowing deeply rooted life always rises again once harsh winds fade.",
             tenets: ["Every root has a cure.", "Patience outlasts fierce flame.", "Waste neither herb nor breath."],
             passiveBase: { vitMult: 0.14, qiMult: 0.08 },
             passiveLabel: "+14% VIT, +8% Spirit Qi/day (scales with rank)",
@@ -85,8 +129,12 @@
             x: 61,
             y: 23,
             travelDays: 6,
-            summary: "Perched upon jagged mist-wrapped spires, Mount Hua disciples hone swift plum-blossom swordplay that pierces heavens and shatters defenses.",
-            history: "Carved into five sheer granite peaks, Mount Hua rose to legend during the Great Ridge War when a lone ancestor held the pass for seven nights with a single rusted blade.",
+            historyParagraphs: [
+                "Carved directly into five sheer granite spires in Year 615, Mount Hua Sect earned undying renown during the Great Ridge War when Sword Ancestor Bai Chen held the narrow western pass alone for seven nights with a single rusted blade. When dawn finally broke, plum blossoms drifted across unbroken stone, giving the sect its enduring crest.",
+                "Every morning at Mount Hua begins along icy cliff stairs before mist clears the valley floor. Disciples repeat thousands of precise thrusts until plum-petal arcs bloom cleanly off steel, pairing razor-sharp footwork with fierce strength that rewards decisive hunters and disciplined warriors on distant frontiers.",
+                "Guided now by Sect Master Chung Myung, the mountain halls echo with ringing iron and stubborn pride. Though rival factions often envy Mount Hua's sharp edge, no traveler questions the grit forged atop those five windy peaks, where every clean cut leaves hesitation behind."
+            ],
+            history: "Carved directly into five sheer granite spires in Year 615, Mount Hua Sect earned undying renown during the Great Ridge War when Sword Ancestor Bai Chen held the narrow western pass alone for seven nights with a single rusted blade. When dawn finally broke, plum blossoms drifted across unbroken stone, giving the sect its enduring crest.\n\nEvery morning at Mount Hua begins along icy cliff stairs before mist clears the valley floor. Disciples repeat thousands of precise thrusts until plum-petal arcs bloom cleanly off steel, pairing razor-sharp footwork with fierce strength that rewards decisive hunters and disciplined warriors on distant frontiers.\n\nGuided now by Sect Master Chung Myung, the mountain halls echo with ringing iron and stubborn pride. Though rival factions often envy Mount Hua's sharp edge, no traveler questions the grit forged atop those five windy peaks, where every clean cut leaves hesitation behind.",
             tenets: ["One clean cut ends ten doubts.", "Honor the sword, never boast of it.", "Climb higher when the wind grows harsh."],
             passiveBase: { strMult: 0.16, huntRewardMult: 0.08 },
             passiveLabel: "+16% STR, +8% Hunt SS (scales with rank)",
@@ -111,8 +159,12 @@
             x: 83,
             y: 34,
             travelDays: 6,
-            summary: "Built atop golden mountain ridges facing dawn, Radiant Sun disciples harness blazing solar qi to overwhelm darkness and crush fortified foes.",
-            history: "Legends say Zhao Yan caught the first ray of the solstice sun inside a bronze mirror, founding a lineage dedicated to burning away miasma across the eastern valleys.",
+            historyParagraphs: [
+                "Built atop gilded eastern ridges that catch the first light before mist lifts from the lowlands, Radiant Sun was established in Year 1264 by Solar Sovereign Zhao Yan. Legend tells that Zhao Yan drew the solstice dawn into a polished bronze mirror, using its blazing reflection to scatter creeping shadow beasts that plagued the frontier towns.",
+                "Since that morning, its courtyard braziers have never cooled. Initiates train beneath open noon skies, tempering solar qi through rigorous breathing forms that sharpen focus, speed comprehension, and infuse every strike with bright heat capable of shattering thick armor and lingering gloom.",
+                "Daybreak Master Li Hao continues that fearless lineage, sending disciples down the mountain road to clear bandit strongholds and darkened ruins. To walk beneath the golden sun banner is to refuse secrecy or retreat, trusting open discipline to brighten even the longest winter night."
+            ],
+            history: "Built atop gilded eastern ridges that catch the first light before mist lifts from the lowlands, Radiant Sun was established in Year 1264 by Solar Sovereign Zhao Yan. Legend tells that Zhao Yan drew the solstice dawn into a polished bronze mirror, using its blazing reflection to scatter creeping shadow beasts that plagued the frontier towns.\n\nSince that morning, its courtyard braziers have never cooled. Initiates train beneath open noon skies, tempering solar qi through rigorous breathing forms that sharpen focus, speed comprehension, and infuse every strike with bright heat capable of shattering thick armor and lingering gloom.\n\nDaybreak Master Li Hao continues that fearless lineage, sending disciples down the mountain road to clear bandit strongholds and darkened ruins. To walk beneath the golden sun banner is to refuse secrecy or retreat, trusting open discipline to brighten even the longest winter night.",
             tenets: ["Stand openly in the light.", "Burn doubt, spare the innocent.", "Never dim your resolve before adversity."],
             passiveBase: { xpMult: 0.14, strMult: 0.08 },
             passiveLabel: "+14% XP Gain, +8% STR (scales with rank)",
@@ -137,8 +189,12 @@
             x: 22,
             y: 66,
             travelDays: 5,
-            summary: "A secretive nocturnal pavilion operating beneath crescent skies, mastering illusory steps, silent strikes, and razor-sharp night senses.",
-            history: "Born in the shadow of a shattered imperial palace, Lunar Shadow gathers orphans, scouts, and wanderers who prefer unseen victory over loud glory.",
+            historyParagraphs: [
+                "Born in Year 1108 within the scorched ruins of a fallen dynasty's outer watchtower, Lunar Shadow was founded by Crescent Lady Ye Ning for scouts, orphans, and dispossessed wanderers left behind by noble clans. Where great righteous banners marched to drums at noon, Ye Ning taught her followers to read moonlight upon water and claim victory unseen.",
+                "Its winding slate pavilions sit tucked inside sheer canyon walls where twilight lingers deep into morning. Disciples refine silent steps, swift dodging instincts, and a keen eye for hidden wealth, turning dangerous hunts into effortless harvests without trading needless blows against heavier foes.",
+                "Night Sovereign Gu Yan rules the modern pavilion with quiet calculation, caring little for applause from orthodox elders. Among back-alley brokers and mountain rangers alike, everyone knows a Lunar Shadow blade strikes once, vanishes into mist, and leaves only silver footprints behind."
+            ],
+            history: "Born in Year 1108 within the scorched ruins of a fallen dynasty's outer watchtower, Lunar Shadow was founded by Crescent Lady Ye Ning for scouts, orphans, and dispossessed wanderers left behind by noble clans. Where great righteous banners marched to drums at noon, Ye Ning taught her followers to read moonlight upon water and claim victory unseen.\n\nIts winding slate pavilions sit tucked inside sheer canyon walls where twilight lingers deep into morning. Disciples refine silent steps, swift dodging instincts, and a keen eye for hidden wealth, turning dangerous hunts into effortless harvests without trading needless blows against heavier foes.\n\nNight Sovereign Gu Yan rules the modern pavilion with quiet calculation, caring little for applause from orthodox elders. Among back-alley brokers and mountain rangers alike, everyone knows a Lunar Shadow blade strikes once, vanishes into mist, and leaves only silver footprints behind.",
             tenets: ["Move like moonlight on water.", "Never strike twice from the same angle.", "Secrets hold sharper edges than steel."],
             passiveBase: { dodgeAdd: 0.04, huntRewardMult: 0.14 },
             passiveLabel: "+4% Dodge, +14% Hunt SS (scales with rank)",
@@ -163,8 +219,12 @@
             x: 43,
             y: 74,
             travelDays: 5,
-            summary: "A fortress monastery ringed with forged iron gates and crossed spears, revered for unbreakable body tempering and weapon mastery.",
-            history: "Built atop a dormant iron vein, Warsmith Tie Shan hammered every pillar by hand so the gate would never bow to siege or beast tide.",
+            historyParagraphs: [
+                "Anchored directly over a dormant deep-earth iron vein in Year 742, Iron Gate Sect owes its towering twin doors to Warsmith Tie Shan, who spent twelve winters hammering every beam and threshold by hand. When fierce beast tides battered the southern foothills, not a single hinge yielded, turning the fortress monastery into an unbreakable bastion.",
+                "Inside its smoky courtyards, clanging anvils replace soft chanting from sunrise until starlight. Students temper muscle, bone, and sinew with heavy halberds and weighted staves, cultivating deep vitality and resilient foundations that endure grueling strikes and mend rapidly between dangerous expeditions.",
+                "Under Gate Warden Meng Hu, the sect welcomes sturdy defenders who value deed over polished speech. No gilded palace compares to the steady ring of forged steel echoing through these stone gates, reminding every disciple that a solid foundation carries a warrior farther than hollow flair."
+            ],
+            history: "Anchored directly over a dormant deep-earth iron vein in Year 742, Iron Gate Sect owes its towering twin doors to Warsmith Tie Shan, who spent twelve winters hammering every beam and threshold by hand. When fierce beast tides battered the southern foothills, not a single hinge yielded, turning the fortress monastery into an unbreakable bastion.\n\nInside its smoky courtyards, clanging anvils replace soft chanting from sunrise until starlight. Students temper muscle, bone, and sinew with heavy halberds and weighted staves, cultivating deep vitality and resilient foundations that endure grueling strikes and mend rapidly between dangerous expeditions.\n\nUnder Gate Warden Meng Hu, the sect welcomes sturdy defenders who value deed over polished speech. No gilded palace compares to the steady ring of forged steel echoing through these stone gates, reminding every disciple that a solid foundation carries a warrior farther than hollow flair.",
             tenets: ["Iron bends only in the forge.", "Master one weapon as you master yourself.", "Stand firm so others may breathe."],
             passiveBase: { hpMult: 0.16, foundationDiscount: 0.08, recoveryMult: 0.12 },
             passiveLabel: "+16% Max HP, -8% Foundation Cost, faster recovery",
@@ -189,8 +249,12 @@
             x: 64,
             y: 72,
             travelDays: 5,
-            summary: "Home of white cranes and serene Yin-Yang halls, Wudang turns an opponent's own momentum against them through effortless internal harmony.",
-            history: "Watching a crane turn aside a viper on misty steps, Zhang Dao inscribed the Taiji canon that balanced soft flow with immovable mountain roots.",
+            historyParagraphs: [
+                "Resting high among quiet pine ridges where white cranes circle stone incense burners, Wudang Sect was founded in Year 821 by True Person Zhang Dao. Watching a slender crane effortlessly turn aside a striking serpent along wet steps, Zhang Dao carved the original Taiji canon, uniting yielding motion with deep internal stillness.",
+                "For generations, Daoist masters inside its slate halls have prized harmony above brute force. Cultivators refine balanced spirit circulation, heightened epiphany, and elusive counter-steps that deflect incoming violence aside, guiding turbulent qi cleanly back into tranquil orbit around the dantian.",
+                "Arch-Daoist Song Yuan now leads morning meditations beside the cloud terraces, counseling rulers and humble travelers alike with calm impartiality. At Wudang, victory belongs not to the loudest fist, but to the steady mind that remains centered while storms rage all around."
+            ],
+            history: "Resting high among quiet pine ridges where white cranes circle stone incense burners, Wudang Sect was founded in Year 821 by True Person Zhang Dao. Watching a slender crane effortlessly turn aside a striking serpent along wet steps, Zhang Dao carved the original Taiji canon, uniting yielding motion with deep internal stillness.\n\nFor generations, Daoist masters inside its slate halls have prized harmony above brute force. Cultivators refine balanced spirit circulation, heightened epiphany, and elusive counter-steps that deflect incoming violence aside, guiding turbulent qi cleanly back into tranquil orbit around the dantian.\n\nArch-Daoist Song Yuan now leads morning meditations beside the cloud terraces, counseling rulers and humble travelers alike with calm impartiality. At Wudang, victory belongs not to the loudest fist, but to the steady mind that remains centered while storms rage all around.",
             tenets: ["Meet force with stillness.", "Harmony outlasts fury.", "Cultivate the mind before the fist."],
             passiveBase: { qiMult: 0.09, epiphanyMult: 0.12, dodgeAdd: 0.025 },
             passiveLabel: "+9% Spirit Qi/day, +12% Epiphany, +2.5% Dodge",
@@ -215,8 +279,12 @@
             x: 80,
             y: 64,
             travelDays: 7,
-            summary: "A feared sovereign cult draped in purple flame and golden talons, seizing forbidden power through sheer willpower and relentless Blood Qi.",
-            history: "Rising from scorched borderlands before the righteous sects united, the Cult survives by one law alone: bow to neither heaven nor fate.",
+            historyParagraphs: [
+                "Rising from scorched northern borderlands in Year 503 long before orthodox alliances drew borders across the realm, the Heavenly Demonic Cult was forged by the First Heavenly Demon atop obsidian cliffs. Cast out by rigid noble houses, early cultists swore loyalty to only one rule: bow to neither heaven nor fate when strength can shatter the gate.",
+                "Behind crimson banners and purple flame braziers, practitioners pursue forbidden refinement paths fueled by relentless Blood Qi. Through brutal sparring pits and unforgiving midnight trials, disciples temper explosive strength and fierce combat instinct, turning mortal ambition into an unstoppable tide that devours hesitation.",
+                "Cult Lord Mo Xie presides over the sovereign throne today with cold clarity, rewarding bold talent regardless of humble birth. Though righteous elders whisper fearfully of their taboo scriptures, few dare step into the obsidian courtyard where willpower alone decides who stands tall."
+            ],
+            history: "Rising from scorched northern borderlands in Year 503 long before orthodox alliances drew borders across the realm, the Heavenly Demonic Cult was forged by the First Heavenly Demon atop obsidian cliffs. Cast out by rigid noble houses, early cultists swore loyalty to only one rule: bow to neither heaven nor fate when strength can shatter the gate.\n\nBehind crimson banners and purple flame braziers, practitioners pursue forbidden refinement paths fueled by relentless Blood Qi. Through brutal sparring pits and unforgiving midnight trials, disciples temper explosive strength and fierce combat instinct, turning mortal ambition into an unstoppable tide that devours hesitation.\n\nCult Lord Mo Xie presides over the sovereign throne today with cold clarity, rewarding bold talent regardless of humble birth. Though righteous elders whisper fearfully of their taboo scriptures, few dare step into the obsidian courtyard where willpower alone decides who stands tall.",
             tenets: ["Strength dictates scripture.", "Defy heaven when it bars the gate.", "Devour doubt or be devoured."],
             passiveBase: { demonicMult: 0.25, strMult: 0.12, xpMult: 0.08 },
             passiveLabel: "+25% Blood Qi/day, +12% STR, +8% XP Gain",
@@ -242,6 +310,7 @@
     let activeDialogueMemberIdx = -1;
     let activeDialogueReply = "";
     let questRefreshTimer = null;
+    let lastQuestRefreshWin = Math.floor(Date.now() / QUEST_REFRESH_MS);
 
     function getSectById(id) {
         return SECT_DATA.find(s => s.id === id) || SECT_DATA[0];
@@ -474,8 +543,33 @@
         const matPool = eligibleMats.length >= 6 ? eligibleMats : mats;
         const usedMatIds = new Set();
         const usedBeastNames = new Set();
+        const usedTitles = new Set();
+        const slots = new Array(QUESTS_PER_BOARD).fill(null);
 
-        // Deterministic Fisher-Yates shuffle so all 9 quests on a board are 100% unique
+        const activeForSource = gameData.activeQuests.filter(q => q.sourceId === sourceId);
+        activeForSource.forEach(aq => {
+            let targetSlot = -1;
+            if (Number.isInteger(aq.slotIndex) && aq.slotIndex >= 0 && aq.slotIndex < QUESTS_PER_BOARD && !slots[aq.slotIndex]) {
+                targetSlot = aq.slotIndex;
+            } else {
+                targetSlot = slots.findIndex((existing, idx) => {
+                    if (existing) return false;
+                    const slotRank = idx < 2 ? 0 : (idx < 4 ? 1 : (idx < 6 ? 2 : (idx < 7 ? 3 : (idx < 8 ? 4 : 5))));
+                    return slotRank === (aq.rankTier || 0);
+                });
+                if (targetSlot === -1) {
+                    targetSlot = slots.findIndex(existing => !existing);
+                }
+            }
+            if (targetSlot !== -1) {
+                slots[targetSlot] = { ...aq, slotIndex: targetSlot };
+                if (aq.title) usedTitles.add(aq.title);
+                if (aq.materialId) usedMatIds.add(aq.materialId);
+                if (aq.targetEnemy) usedBeastNames.add(aq.targetEnemy);
+            }
+        });
+
+        // Deterministic Fisher-Yates shuffle so untaken quests on a board are unique
         const pool = [...UNIQUE_QUEST_TEMPLATES];
         let s = hashSeed(`${sourceId}:${win}:board`);
         for (let i = pool.length - 1; i > 0; i--) {
@@ -484,8 +578,13 @@
             [pool[i], pool[j]] = [pool[j], pool[i]];
         }
 
-        const chosen = pool.slice(0, QUESTS_PER_BOARD);
-        return chosen.map((tpl, i) => {
+        const availableTemplates = pool.filter(tpl => !usedTitles.has(tpl.title));
+        let nextTplIdx = 0;
+
+        for (let i = 0; i < QUESTS_PER_BOARD; i++) {
+            if (slots[i]) continue;
+            const tpl = availableTemplates[nextTplIdx++] || pool[i % pool.length];
+            usedTitles.add(tpl.title);
             const rankTier = i < 2 ? 0 : (i < 4 ? 1 : (i < 6 ? 2 : (i < 7 ? 3 : (i < 8 ? 4 : 5))));
             const rankObj = SECT_RANKS[rankTier] || SECT_RANKS[0];
             const seed = hashSeed(`${sourceId}:${win}:${tpl.key}`);
@@ -502,8 +601,8 @@
                 }
                 usedBeastNames.add(beast.name);
                 const target = tpl.scale(rankTier);
-                return {
-                    id, sourceId, sourceName, isSect, rankTier,
+                slots[i] = {
+                    id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
                     meritReq: isSect ? rankObj.meritReq : 0,
                     type: "hunt",
                     targetEnemy: beast.name,
@@ -514,6 +613,7 @@
                     meritReward: meritReward + 12,
                     stoneReward: Math.round(stoneReward * 1.15),
                 };
+                continue;
             }
 
             if (tpl.type === "deliver_material" && matPool.length > 0) {
@@ -523,8 +623,8 @@
                 }
                 usedMatIds.add(mat.id);
                 const target = tpl.scale(rankTier);
-                return {
-                    id, sourceId, sourceName, isSect, rankTier,
+                slots[i] = {
+                    id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
                     meritReq: isSect ? rankObj.meritReq : 0,
                     type: "deliver_material",
                     materialId: mat.id,
@@ -536,12 +636,13 @@
                     meritReward: meritReward + 10,
                     stoneReward,
                 };
+                continue;
             }
             if (tpl.type === "deliver_ss") {
                 const target = Math.round(tpl.scale(rankTier) * (1 + realmIdx * 0.4));
                 const formatted = typeof format === "function" ? format(target) : String(target);
-                return {
-                    id, sourceId, sourceName, isSect, rankTier,
+                slots[i] = {
+                    id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
                     meritReq: isSect ? rankObj.meritReq : 0,
                     type: "deliver_ss",
                     target,
@@ -551,10 +652,11 @@
                     meritReward: meritReward + 8,
                     stoneReward: 0,
                 };
+                continue;
             }
             const target = tpl.scale(rankTier);
-            return {
-                id, sourceId, sourceName, isSect, rankTier,
+            slots[i] = {
+                id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
                 meritReq: isSect ? rankObj.meritReq : 0,
                 type: tpl.type,
                 target,
@@ -564,7 +666,8 @@
                 meritReward,
                 stoneReward,
             };
-        });
+        }
+        return slots;
     }
 
     function acceptQuest(quest) {
@@ -832,13 +935,16 @@
         });
         container.appendChild(grid);
 
+        lastQuestRefreshWin = win;
         if (!questRefreshTimer) {
             questRefreshTimer = window.setInterval(() => {
                 const text = `Refreshes in ${getQuestRefreshCountdownText()}`;
                 document.querySelectorAll("[data-quest-timer]").forEach(el => {
                     el.textContent = text;
                 });
-                if (win !== getCurrentQuestWindow()) {
+                const currentWin = getCurrentQuestWindow();
+                if (currentWin !== lastQuestRefreshWin) {
+                    lastQuestRefreshWin = currentWin;
                     if (sectPanelOpen && activeSectPanelTab === "quests") renderSectPanel();
                     if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
                 }
@@ -854,7 +960,7 @@
             {
                 label: "Ask about Sect History",
                 meritReq: 0,
-                reply: `${sect.history}`,
+                reply: `${Array.isArray(sect.historyParagraphs) && sect.historyParagraphs[0] ? sect.historyParagraphs[0] : sect.history}`,
             },
             {
                 label: "Seek Training Advice",
@@ -967,7 +1073,8 @@
     function openSectPanel(sectId, tab = "history") {
         ensureSectState();
         selectedSectId = SECT_DATA.some(s => s.id === sectId) ? sectId : SECT_DATA[0].id;
-        activeSectPanelTab = tab || "history";
+        const isMobile = document.body.classList.contains("is-mobile-layout");
+        activeSectPanelTab = (tab === "ranks" && !isMobile) ? "history" : (tab || "history");
         activeDialogueMemberIdx = -1;
         activeDialogueReply = "";
         sectPanelOpen = true;
@@ -984,7 +1091,8 @@
     }
 
     function switchSectTab(tab) {
-        activeSectPanelTab = tab;
+        const isMobile = document.body.classList.contains("is-mobile-layout");
+        activeSectPanelTab = (tab === "ranks" && !isMobile) ? "history" : tab;
         activeDialogueReply = "";
         if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
         renderSectPanel();
@@ -1180,22 +1288,9 @@
         body.replaceChildren();
         const merit = getMeritForSect(sect.id);
         const isMember = gameData.currentSectId === sect.id;
+        const isMobile = document.body.classList.contains("is-mobile-layout");
 
-        if (activeSectPanelTab === "history") {
-            const box = document.createElement("div");
-            box.className = "sect-history-view";
-
-            const desc = document.createElement("p");
-            desc.className = "sect-history-summary";
-            desc.textContent = sect.summary;
-
-            const mobileMeta = document.createElement("p");
-            mobileMeta.className = "sect-mobile-history-meta";
-            const joinStatus = getSectJoinStatus(sect.id);
-            const currentRank = isMember ? getSectRankForMerit(merit).title : (merit > 0 ? `${getSectRankForMerit(merit).title} (Saved)` : "Outsider");
-            const fmt = typeof format === "function" ? format : (n => String(n));
-            mobileMeta.innerHTML = `Founded in <strong>${sect.established}</strong> by <strong>${sect.founder}</strong> · Current Leader: <strong>${sect.currentLeader}</strong><br>Rank: <strong>${currentRank}</strong> · Merit: <strong>${fmt(merit)}</strong> · Status: <strong class="sect-status-val is-${joinStatus.state}">${joinStatus.label}</strong>`;
-
+        const buildPerkBox = () => {
             const perkBox = document.createElement("div");
             perkBox.className = `sect-perk-preview${isMember ? " is-active-perk" : ""}`;
             if (isMember) {
@@ -1203,41 +1298,74 @@
             } else {
                 perkBox.textContent = `Sect Passive: ${sect.passiveLabel}`;
             }
+            return perkBox;
+        };
 
-            const loreHeading = document.createElement("h4");
-            loreHeading.className = "sect-subheading";
-            loreHeading.textContent = "Chronicle & History";
+        if (activeSectPanelTab === "history") {
+            const box = document.createElement("div");
+            box.className = "sect-history-view";
 
-            const lore = document.createElement("p");
-            lore.className = "sect-history-lore";
-            lore.textContent = sect.history;
-
-            const tenetHeading = document.createElement("h4");
-            tenetHeading.className = "sect-subheading";
-            tenetHeading.textContent = "Sect Tenets";
-
-            const list = document.createElement("ul");
-            list.className = "sect-tenet-list";
-            sect.tenets.forEach(t => {
-                const li = document.createElement("li");
-                li.textContent = t;
-                list.appendChild(li);
+            const paragraphs = Array.isArray(sect.historyParagraphs) && sect.historyParagraphs.length
+                ? sect.historyParagraphs
+                : String(sect.history || "").split(/\n\s*\n/).filter(Boolean);
+            paragraphs.forEach(text => {
+                const p = document.createElement("p");
+                p.className = "sect-history-para";
+                p.textContent = text;
+                box.appendChild(p);
             });
 
+            if (!isMobile) {
+                const perkBox = buildPerkBox();
+                const rankHeading = document.createElement("h4");
+                rankHeading.className = "sect-subheading";
+                rankHeading.textContent = "Rank Ladder & Passive Scaling";
+
+                const ladder = document.createElement("div");
+                ladder.className = "sect-rank-ladder";
+                SECT_RANKS.forEach(r => {
+                    const chip = document.createElement("div");
+                    chip.className = `sect-rank-chip${merit >= r.meritReq && isMember ? " is-reached" : ""}`;
+                    chip.innerHTML = `<strong>${r.title}</strong><span>${r.meritReq} Merit · ${r.mult}x</span>`;
+                    ladder.appendChild(chip);
+                });
+                box.append(perkBox, rankHeading, ladder);
+            }
+
+            body.appendChild(box);
+            return;
+        }
+
+        if (activeSectPanelTab === "ranks") {
+            const box = document.createElement("div");
+            box.className = "sect-history-view";
+
+            const perkBox = buildPerkBox();
             const rankHeading = document.createElement("h4");
             rankHeading.className = "sect-subheading";
             rankHeading.textContent = "Rank Ladder & Passive Scaling";
 
-            const ladder = document.createElement("div");
-            ladder.className = "sect-rank-ladder";
+            const currentTier = getSectRankForMerit(merit).tier;
+            const list = document.createElement("div");
+            list.className = "sect-rank-ladder-mobile";
             SECT_RANKS.forEach(r => {
-                const chip = document.createElement("div");
-                chip.className = `sect-rank-chip${merit >= r.meritReq && isMember ? " is-reached" : ""}`;
-                chip.innerHTML = `<strong>${r.title}</strong><span>${r.meritReq} Merit · ${r.mult}x</span>`;
-                ladder.appendChild(chip);
+                const reached = isMember && merit >= r.meritReq;
+                const isCurrent = isMember && r.tier === currentTier;
+                const card = document.createElement("article");
+                card.className = `sect-rank-card${reached ? " is-reached" : ""}${isCurrent ? " is-current-rank" : ""}`;
+                const badgeText = isCurrent ? "Current Rank" : (reached ? "Unlocked" : (merit >= r.meritReq ? "Saved Merit" : "Locked"));
+                card.innerHTML = `
+                    <div class="sect-rank-card-head">
+                        <strong class="sect-rank-card-title">${r.title}</strong>
+                        <span class="sect-rank-card-meta">${r.meritReq} Merit · ${r.mult}x</span>
+                        <span class="sect-rank-card-status${isCurrent ? " is-current" : (reached ? " is-reached" : "")}">${badgeText}</span>
+                    </div>
+                    <p class="sect-rank-card-desc">${r.description}</p>
+                `;
+                list.appendChild(card);
             });
 
-            box.append(desc, mobileMeta, perkBox, loreHeading, lore, tenetHeading, list, rankHeading, ladder);
+            box.append(perkBox, rankHeading, list);
             body.appendChild(box);
             return;
         }
@@ -1427,6 +1555,10 @@
             travelBtn.onclick = () => travelToSect(sect.id);
         }
 
+        const isMobile = document.body.classList.contains("is-mobile-layout");
+        if (activeSectPanelTab === "ranks" && !isMobile) {
+            activeSectPanelTab = "history";
+        }
         overlay.querySelectorAll(".sect-tab-btn").forEach(btn => {
             btn.classList.toggle("is-active", btn.dataset.sectTab === activeSectPanelTab);
         });

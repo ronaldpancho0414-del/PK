@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=78">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=80">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,15 +15,15 @@
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=10">
-    <link rel="preload" as="script" href="js/items.js?v=11">
+    <link rel="preload" as="script" href="js/items.js?v=12">
     <link rel="preload" as="script" href="js/item_icons.js?v=5">
-    <link rel="preload" as="script" href="js/custom_icons.js?v=2">
+    <link rel="preload" as="script" href="js/custom_icons.js?v=3">
     <link rel="preload" as="script" href="js/audio.js?v=12">
     <link rel="preload" as="script" href="js/encounters.js?v=22">
-    <link rel="preload" as="script" href="js/materials.js?v=3">
-    <link rel="preload" as="script" href="js/sects.js?v=8">
-    <link rel="preload" as="script" href="js/provinces.js?v=4">
-    <link rel="preload" as="script" href="js/main.js?v=90">
+    <link rel="preload" as="script" href="js/materials.js?v=4">
+    <link rel="preload" as="script" href="js/sects.js?v=10">
+    <link rel="preload" as="script" href="js/provinces.js?v=7">
+    <link rel="preload" as="script" href="js/main.js?v=92">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -708,6 +708,7 @@
                                         <div class="sect-right-topbar">
                                             <div class="sect-tab-bar" role="tablist" aria-label="Sect sections">
                                                 <button type="button" class="w3-button sect-tab-btn is-active" data-sect-tab="history" onclick="switchSectTab('history')">History</button>
+                                                <button type="button" class="w3-button sect-tab-btn sect-tab-ranks" data-sect-tab="ranks" onclick="switchSectTab('ranks')">Ranks</button>
                                                 <button type="button" class="w3-button sect-tab-btn" data-sect-tab="quests" onclick="switchSectTab('quests')">Quests</button>
                                                 <button type="button" class="w3-button sect-tab-btn" data-sect-tab="dialogue" onclick="switchSectTab('dialogue')">Dialogue</button>
                                             </div>
@@ -730,6 +731,7 @@
                                         <div id="provinceDetailMetaGrid" class="sect-meta-grid"></div>
                                         <div class="sect-left-actions">
                                             <button id="provinceTravelButton" class="w3-button sect-travel-btn" type="button">Travel Here</button>
+                                            <button id="provinceReqButton" class="w3-button sect-travel-btn province-req-btn" type="button">Requirements</button>
                                         </div>
                                     </aside>
                                     <div class="sect-detail-right">
@@ -1954,15 +1956,15 @@
 
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=10"></script>
-    <script type="text/javascript" src="js/items.js?v=11"></script>
+    <script type="text/javascript" src="js/items.js?v=12"></script>
     <script type="text/javascript" src="js/item_icons.js?v=5"></script>
-    <script type="text/javascript" src="js/custom_icons.js?v=2"></script>
+    <script type="text/javascript" src="js/custom_icons.js?v=3"></script>
     <script type="text/javascript" src="js/audio.js?v=12"></script>
     <script type="text/javascript" src="js/encounters.js?v=22"></script>
-    <script type="text/javascript" src="js/materials.js?v=3"></script>
-    <script type="text/javascript" src="js/sects.js?v=8"></script>
-    <script type="text/javascript" src="js/provinces.js?v=6"></script>
-    <script type="text/javascript" src="js/main.js?v=90"></script>
+    <script type="text/javascript" src="js/materials.js?v=4"></script>
+    <script type="text/javascript" src="js/sects.js?v=10"></script>
+    <script type="text/javascript" src="js/provinces.js?v=7"></script>
+    <script type="text/javascript" src="js/main.js?v=92"></script>
 </body>
 
 </html>
