@@ -62,7 +62,7 @@
             banner: "assets/sects/lotus-pavilion.webp",
             accent: "#e88fb0",
             alignment: "Righteous",
-            focus: "Spirit Qi & Longevity",
+            focus: "Qi & Longevity",
             established: "Year 1420",
             founder: "Saintess Lin Yao",
             currentLeader: "Pavilion Master Su Mei",
@@ -77,7 +77,7 @@
             history: "Founded beside the Mirror-Pink Basin in Year 1420 after Saintess Lin Yao calmed a raging qi-storm with a single blooming spirit lotus, Lotus Pavilion stands where still water reflects jagged peaks. Rather than building stern stone fortresses, the earliest elders wove drifting timber corridors over the shallows so every footstep would carry the calm rhythm of rippling water.\n\nFor generations, wandering cultivators scarred by rushed breakthroughs or fractured meridians have crossed the basin bridges seeking refuge. Inside its quiet alcoves, disciples tend nine-petaled lotuses fed by submerged jade veins, learning breath mantras that wash turbid qi from the dantian and steadily lengthen mortal years without sacrificing clarity of mind.\n\nUnder Pavilion Master Su Mei, the order remains a steadfast pillar of the righteous path, welcoming scholars, physicians, and patient duelists alike. Those who pledge themselves to the basin soon learn that true endurance is rarely loud, for gentle water outlasts the fiercest blade when seasons turn into centuries.",
             tenets: ["Preserve balance before pride.", "Refine the vessel gently, endure eternally.", "Aid worthy travelers who respect the basin."],
             passiveBase: { qiMult: 0.14, lifespanPct: 0.10 },
-            passiveLabel: "+14% Spirit Qi/day, +10% Lifespan (scales with rank)",
+            passiveLabel: "+14% Qi/day, +10% Lifespan (scales with rank)",
             members: [
                 { name: "Disciple Xiaoyu", rankTier: 0, title: "Junior Disciple", meritReq: 0, hp: "1.2k", atk: "140", style: "Petal Step", rewardMerit: 22, rewardSS: 450, greeting: "Greetings, fellow cultivator. Have you come to admire the Mirror Basin?" },
                 { name: "Senior Sister Qing", rankTier: 2, title: "Inner Disciple", meritReq: 200, hp: "4.8k", atk: "420", style: "Pink Mist Silk", rewardMerit: 55, rewardSS: 1800, greeting: "Steady your breathing before stepping onto the lotus bridge." },
@@ -107,7 +107,7 @@
             history: "Hidden deep within a sea of whistling jade stalks, Emerald Bamboo began in Year 986 when Herb Sage Shen Wu walked across plague-stricken river plains and planted twelve spirit shoots in barren soil. Within a single night, verdant roots drank the lingering venom from the earth and formed a living sanctuary that sheltered starving villages.\n\nOver the centuries, those twelve shoots multiplied into towering groves laced with medicinal dew and terraced alchemy halls. Apprentices learn to judge furnace heat by the rustle of leaves, grinding roots and refined beast cores into restorative draughts that strengthen bone, purify marrow, and build unshakable physical vitality.\n\nToday, Grandmaster Wei Lin presides over the inner terraces with a craftsman's patience, trading rare elixirs across neighboring valleys while shielding the grove from greedy raiders. Disciples of Emerald Bamboo bend smoothly before sudden storms, knowing deeply rooted life always rises again once harsh winds fade.",
             tenets: ["Every root has a cure.", "Patience outlasts fierce flame.", "Waste neither herb nor breath."],
             passiveBase: { vitMult: 0.14, qiMult: 0.08 },
-            passiveLabel: "+14% VIT, +8% Spirit Qi/day (scales with rank)",
+            passiveLabel: "+14% VIT, +8% Qi/day (scales with rank)",
             members: [
                 { name: "Apprentice Lu", rankTier: 0, title: "Junior Disciple", meritReq: 0, hp: "1.4k", atk: "125", style: "Bamboo Staff Sweep", rewardMerit: 22, rewardSS: 450, greeting: "Mind the young shoots along the footpath. They drink the morning mist." },
                 { name: "Pill Maker Tang", rankTier: 2, title: "Inner Disciple", meritReq: 200, hp: "5.2k", atk: "390", style: "Verdant Vine Whip", rewardMerit: 55, rewardSS: 1800, greeting: "Too much heat ruins a good pill, and too much haste ruins a fight." },
@@ -257,7 +257,7 @@
             history: "Resting high among quiet pine ridges where white cranes circle stone incense burners, Wudang Sect was founded in Year 821 by True Person Zhang Dao. Watching a slender crane effortlessly turn aside a striking serpent along wet steps, Zhang Dao carved the original Taiji canon, uniting yielding motion with deep internal stillness.\n\nFor generations, Daoist masters inside its slate halls have prized harmony above brute force. Cultivators refine balanced spirit circulation, heightened epiphany, and elusive counter-steps that deflect incoming violence aside, guiding turbulent qi cleanly back into tranquil orbit around the dantian.\n\nArch-Daoist Song Yuan now leads morning meditations beside the cloud terraces, counseling rulers and humble travelers alike with calm impartiality. At Wudang, victory belongs not to the loudest fist, but to the steady mind that remains centered while storms rage all around.",
             tenets: ["Meet force with stillness.", "Harmony outlasts fury.", "Cultivate the mind before the fist."],
             passiveBase: { qiMult: 0.09, epiphanyMult: 0.12, dodgeAdd: 0.025 },
-            passiveLabel: "+9% Spirit Qi/day, +12% Epiphany, +2.5% Dodge",
+            passiveLabel: "+9% Qi/day, +12% Epiphany, +2.5% Dodge",
             members: [
                 { name: "Novice Taoist Ping", rankTier: 0, title: "Junior Disciple", meritReq: 0, hp: "1.3k", atk: "135", style: "Crane Wing Guard", rewardMerit: 22, rewardSS: 450, greeting: "Peace be upon you, friend. The mist is gentle today." },
                 { name: "Daoist Brother An", rankTier: 2, title: "Inner Disciple", meritReq: 200, hp: "5.1k", atk: "410", style: "Taiji Spiral Palm", rewardMerit: 55, rewardSS: 1850, greeting: "Why push against a wave when you can guide it aside?" },
@@ -384,6 +384,23 @@
         if (p.foundationDiscount) parts.push(`-${Math.round(p.foundationDiscount * 100)}% Foundation Cost`);
         if (p.recoveryMult) parts.push(`-${Math.round(p.recoveryMult * 100)}% Hunt Recovery`);
         return parts.join(", ") || "None";
+    }
+
+    function formatQiTextToHtml(text) {
+        if (!text) return "";
+        let s = String(text).replace(/Spirit Qi/g, "Qi");
+        const bloodHtml = typeof window.getBloodQiLabelHtml === "function"
+            ? window.getBloodQiLabelHtml()
+            : '<span class="blood-qi-badge" title="Blood Qi">Qi</span>';
+        const spiritHtml = typeof window.getSpiritQiLabelHtml === "function"
+            ? window.getSpiritQiLabelHtml()
+            : '<span class="spirit-qi-badge" title="Qi">Qi</span>';
+
+        s = s.replace(/\b(Blood Qi|Demonic Qi)\b/g, "___BLOOD_QI_TOKEN___");
+        s = s.replace(/\bQi\b/g, "___SPIRIT_QI_TOKEN___");
+        s = s.replace(/___BLOOD_QI_TOKEN___/g, bloodHtml);
+        s = s.replace(/___SPIRIT_QI_TOKEN___/g, spiritHtml);
+        return s;
     }
 
     function isInSectMap() {
@@ -923,7 +940,7 @@
             infoCol.className = "inventory-card-info-col";
             const descEl = document.createElement("p");
             descEl.className = "inventory-card-description";
-            descEl.textContent = q.desc;
+            descEl.innerHTML = formatQiTextToHtml(q.desc);
 
             const effectsEl = document.createElement("div");
             effectsEl.className = "inventory-card-effects quest-inv-rewards";
@@ -1165,7 +1182,7 @@
             return;
         }
         if (titleEl) titleEl.textContent = title;
-        if (bodyEl) bodyEl.textContent = body;
+        if (bodyEl) bodyEl.innerHTML = formatQiTextToHtml(body);
         okBtn.textContent = confirmLabel || "Confirm";
         okBtn.classList.toggle("is-danger", Boolean(isDanger));
         cancelBtn.onclick = () => dialog.close();
@@ -1337,11 +1354,10 @@
         const buildPerkBox = () => {
             const perkBox = document.createElement("div");
             perkBox.className = `sect-perk-preview${isMember ? " is-active-perk" : ""}`;
-            if (isMember) {
-                perkBox.textContent = `Active Passive (${getSectRankForMerit(merit).title}): ${formatActivePassiveLine(getSectPassives())}`;
-            } else {
-                perkBox.textContent = `Sect Passive: ${sect.passiveLabel}`;
-            }
+            const rawText = isMember
+                ? `Active Passive (${getSectRankForMerit(merit).title}): ${formatActivePassiveLine(getSectPassives())}`
+                : `Sect Passive: ${sect.passiveLabel}`;
+            perkBox.innerHTML = formatQiTextToHtml(rawText);
             return perkBox;
         };
 
@@ -1355,7 +1371,7 @@
             paragraphs.forEach(text => {
                 const p = document.createElement("p");
                 p.className = "sect-history-para";
-                p.textContent = text;
+                p.innerHTML = formatQiTextToHtml(text);
                 box.appendChild(p);
             });
 
@@ -1404,7 +1420,7 @@
                         <span class="sect-rank-card-meta">${r.meritReq} Merit · ${r.mult}x</span>
                         <span class="sect-rank-card-status${isCurrent ? " is-current" : (reached ? " is-reached" : "")}">${badgeText}</span>
                     </div>
-                    <p class="sect-rank-card-desc">${r.description}</p>
+                    <p class="sect-rank-card-desc">${formatQiTextToHtml(r.description)}</p>
                 `;
                 list.appendChild(card);
             });
@@ -1436,7 +1452,7 @@
                     }
                     const info = document.createElement("span");
                     info.className = "messenger-contact-info";
-                    info.innerHTML = `<strong class="messenger-contact-name">${m.name}</strong><span class="messenger-contact-desc">${m.title}: ${m.greeting}</span>`;
+                    info.innerHTML = `<strong class="messenger-contact-name">${m.name}</strong><span class="messenger-contact-desc">${m.title}: ${formatQiTextToHtml(m.greeting)}</span>`;
                     const chev = document.createElement("span");
                     chev.className = "messenger-contact-chevron";
                     chev.textContent = ">";
@@ -1493,7 +1509,7 @@
                     <strong class="dlg-speaker-name">${member.name}</strong>
                     <span class="dlg-speaker-role">${member.title} · ${sect.name}</span>
                 </div>
-                <p class="dlg-speech-text">${activeDialogueReply || member.greeting}</p>
+                <p class="dlg-speech-text">${formatQiTextToHtml(activeDialogueReply || member.greeting)}</p>
             `;
             stage.append(portrait, speech);
 
@@ -1505,8 +1521,8 @@
                 chip.type = "button";
                 chip.className = "w3-button dlg-topic-btn";
                 chip.innerHTML = opt.meritReq > 0
-                    ? `<span>${opt.label}</span><small>${opt.meritReq}M</small>`
-                    : `<span>${opt.label}</span>`;
+                    ? `<span>${formatQiTextToHtml(opt.label)}</span><small>${opt.meritReq}M</small>`
+                    : `<span>${formatQiTextToHtml(opt.label)}</span>`;
                 chip.onclick = () => {
                     activeDialogueReply = opt.reply;
                     if (opt.tipKey) {
@@ -1549,7 +1565,7 @@
         const titleEl = document.getElementById("sectDetailName");
         if (titleEl) titleEl.textContent = sect.name;
         const alignEl = document.getElementById("sectDetailAlignment");
-        if (alignEl) alignEl.textContent = `${sect.alignment} · ${sect.focus}`;
+        if (alignEl) alignEl.innerHTML = formatQiTextToHtml(`${sect.alignment} · ${sect.focus}`);
 
         const metaEl = document.getElementById("sectDetailMetaGrid");
         const isMember = gameData.currentSectId === sect.id;
@@ -1645,4 +1661,5 @@
     window.getMeritForSect = getMeritForSect;
     window.getSectJoinStatus = getSectJoinStatus;
     window.toggleSectMeritInfo = toggleSectMeritInfo;
+    window.formatQiTextToHtml = formatQiTextToHtml;
 })();

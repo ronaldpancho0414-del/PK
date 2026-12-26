@@ -3800,7 +3800,7 @@ function renderMiscActiveQuests() {
         infoCol.className = "inventory-card-info-col"
         const descEl = document.createElement("p")
         descEl.className = "inventory-card-description"
-        descEl.textContent = q.desc || ""
+        descEl.innerHTML = typeof window.formatQiTextToHtml === "function" ? window.formatQiTextToHtml(q.desc || "") : (q.desc || "")
 
         const effectsEl = document.createElement("div")
         effectsEl.className = "inventory-card-effects quest-inv-rewards"

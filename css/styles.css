@@ -738,6 +738,10 @@ input[type="checkbox"] {
     color: inherit;
 }
 
+.blood-qi-badge {
+    color: #e62d42;
+}
+
 .spirit-qi-badge {
     color: var(--jade);
 }
@@ -12559,7 +12563,7 @@ dialog.boss-battle-dialog {
 }
 
 /* ========================================================
-   PLAYER CURRENCY — SECT MERIT
+   PLAYER CURRENCY: SECT MERIT
    ======================================================== */
 .economy-list .merit-label {
     color: #d6c38d;
