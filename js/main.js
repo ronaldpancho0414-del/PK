@@ -7898,7 +7898,7 @@ const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobileV3"
 const UI_ZOOM_MIN = 0.5
 const UI_ZOOM_MAX = 1.5
 const UI_ZOOM_DEFAULT_DESKTOP = 1.2
-const UI_ZOOM_DEFAULT_MOBILE = 0.8
+const UI_ZOOM_DEFAULT_MOBILE = 0.75
 let currentUiZoom = UI_ZOOM_DEFAULT_DESKTOP
 let hasCustomUiZoom = false
 
