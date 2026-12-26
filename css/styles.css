@@ -222,18 +222,28 @@ button {
 .realm-card-top {
     color: #e5d19b;
     font-size: 15px;
+    min-width: 0;
+}
+
+#realmName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .realm-seal {
     color: var(--jade);
     font: 700 8px system-ui, sans-serif;
     letter-spacing: 0.16em;
+    flex-shrink: 0;
 }
 
 .realm-landscape-progress {
     display: none;
     color: var(--jade);
     font: 700 12px system-ui, sans-serif;
+    flex-shrink: 0;
 }
 
 .realm-progress {
@@ -246,13 +256,10 @@ button {
 
 .realm-progress span {
     display: block;
-    width: 100%;
+    width: 0;
     height: 100%;
     border-radius: inherit;
     background: #6da87f;
-    transform-origin: left center;
-    transform: scaleX(0);
-    will-change: transform;
 }
 
 .realm-stats {
@@ -567,17 +574,10 @@ input[type="checkbox"] {
 }
 
 .progress-fill {
-    width: 100%;
+    width: 0;
     height: 26px;
     background: var(--jade-deep) !important;
     opacity: 0.78;
-    transform-origin: left center;
-    transform: scaleX(0);
-}
-
-.progress-fill.current,
-#quickTaskDisplay .progress-fill {
-    will-change: transform;
 }
 
 .progress-fill.current {
@@ -689,22 +689,127 @@ input[type="checkbox"] {
 }
 
 .attr-name-short,
-.dq-label-short {
+.dq-label-short,
+.ss-label-short {
     display: none;
 }
 
 .attr-name-full,
-.dq-label-full {
+.dq-label-full,
+.ss-label-full,
+.qi-flat-rate-desktop {
     display: inline;
 }
 
+.blood-qi-badge,
+.spirit-qi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    vertical-align: baseline;
+    line-height: 1;
+}
+
+.blood-qi-icon,
+.spirit-qi-icon {
+    width: 1.08em;
+    height: 1.08em;
+    min-width: 12px;
+    min-height: 12px;
+    display: inline-block;
+    vertical-align: -0.14em;
+    flex-shrink: 0;
+}
+
+.blood-qi-icon {
+    filter: drop-shadow(0 0 3px rgba(214, 48, 66, 0.35));
+}
+
+.spirit-qi-icon {
+    filter: drop-shadow(0 0 3px rgba(77, 230, 155, 0.32));
+}
+
+.blood-qi-text,
+.spirit-qi-text {
+    font-weight: inherit;
+    color: inherit;
+}
+
+.spirit-qi-badge {
+    color: var(--jade);
+}
+
+.realm-mobile-stats {
+    display: none;
+}
+
+.realm-mobile-stats .rm-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    color: var(--muted);
+    font: 10px/1.25 system-ui, sans-serif;
+    min-width: 0;
+}
+
+.realm-mobile-stats .rm-row-top {
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+
+.realm-mobile-stats .rm-row b {
+    color: var(--jade);
+    font-size: 11px;
+}
+
+.realm-mobile-stats .rm-qi-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.realm-mobile-stats .rm-rate {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.realm-mobile-stats .rm-row-blood {
+    color: #ef6f66;
+}
+
+.realm-mobile-stats .rm-row-blood b {
+    color: #ef6f66;
+}
+
+.realm-mobile-stats .rm-row-blood .rm-rate {
+    color: #e4948d;
+}
+
+body.is-mobile-layout .realm-desktop-stats {
+    display: none !important;
+}
+
+body.is-mobile-layout .realm-mobile-stats {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+}
+
 body.is-mobile-layout .attr-name-short,
-body.is-mobile-layout .dq-label-short {
+body.is-mobile-layout .dq-label-short,
+body.is-mobile-layout .ss-label-short {
     display: inline !important;
 }
 
 body.is-mobile-layout .attr-name-full,
-body.is-mobile-layout .dq-label-full {
+body.is-mobile-layout .dq-label-full,
+body.is-mobile-layout .ss-label-full,
+body.is-mobile-layout .qi-flat-rate-desktop {
     display: none !important;
 }
 
@@ -723,12 +828,22 @@ body.is-mobile-layout .desktop-only-heading {
 
 @media (max-width: 1100px), (orientation: landscape) and (max-height: 600px) {
     .attr-name-short,
-    .dq-label-short {
+    .dq-label-short,
+    .ss-label-short {
         display: inline !important;
     }
     .attr-name-full,
-    .dq-label-full {
+    .dq-label-full,
+    .ss-label-full,
+    .qi-flat-rate-desktop,
+    .realm-desktop-stats {
         display: none !important;
+    }
+    .realm-mobile-stats {
+        display: flex !important;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 2px;
     }
     .attribute-summary {
         grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
@@ -5242,7 +5357,7 @@ body.foundation-dragging .chakra-pulse-ring {
         min-height: 0;
         grid-column: 1;
         grid-row: 1;
-        grid-template-columns: minmax(180px, 25vw) minmax(0, 1fr);
+        grid-template-columns: minmax(208px, 30vw) minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
         grid-template-areas: "sidebar tabs" "sidebar content";
         gap: 8px;
@@ -6596,6 +6711,100 @@ dialog.boss-battle-dialog {
 .battle-vfx-img.vfx-burst-ink-ult {
     filter: grayscale(1) contrast(1.8) brightness(1.25) drop-shadow(0 0 10px rgba(255, 255, 255, 0.55));
     animation: inkSlashUltBurst 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Falling sky-sword barrage VFX for Senior Sword Master */
+.sky-sword-rain-layer {
+    position: absolute;
+    inset: -35% -40% -10% -25%;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 9;
+}
+
+.sky-sword-projectile {
+    position: absolute;
+    left: var(--sx, 110%);
+    top: var(--sy, -20%);
+    width: clamp(92px, 12vw, 154px);
+    height: auto;
+    opacity: 0;
+    transform-origin: 50% 50%;
+    transform: translate(-50%, -50%) rotate(var(--ang, 130deg)) scale(var(--sc, 1));
+    filter: drop-shadow(0 0 8px rgba(137, 214, 176, 0.72)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    animation: skySwordPlunge var(--dur, 320ms) cubic-bezier(0.22, 0.85, 0.3, 1) var(--delay, 0ms) forwards;
+    will-change: left, top, opacity, transform;
+}
+
+.sky-sword-rain-layer.mode-tempest .sky-sword-projectile {
+    filter: drop-shadow(0 0 11px rgba(127, 226, 255, 0.92)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+}
+
+.sky-sword-rain-layer.mode-heavy .sky-sword-projectile {
+    filter: drop-shadow(0 0 14px rgba(244, 185, 92, 0.92)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+}
+
+.sky-sword-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.sky-sword-impact {
+    position: absolute;
+    left: var(--tx, 50%);
+    top: var(--ty, 50%);
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 245, 210, 0.95);
+    box-shadow: 0 0 16px rgba(127, 226, 255, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.65);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+    animation: skySwordImpactRing 340ms ease-out var(--delay, 260ms) forwards;
+}
+
+.sky-sword-impact.impact-dodged {
+    border-color: rgba(140, 242, 184, 0.65);
+    box-shadow: 0 0 10px rgba(140, 242, 184, 0.45);
+}
+
+@keyframes skySwordPlunge {
+    0% {
+        left: var(--sx, 110%);
+        top: var(--sy, -20%);
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--ang, 130deg)) scale(calc(var(--sc, 1) * 0.82));
+    }
+    16% {
+        opacity: 1;
+    }
+    82% {
+        left: var(--tx, 50%);
+        top: var(--ty, 50%);
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(var(--ang, 130deg)) scale(var(--sc, 1));
+    }
+    100% {
+        left: var(--tx, 50%);
+        top: var(--ty, 50%);
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--ang, 130deg)) scale(calc(var(--sc, 1) * 1.12));
+    }
+}
+
+@keyframes skySwordImpactRing {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.18);
+    }
+    28% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(calc(var(--sc, 1) * 1.55));
+    }
 }
 
 .battle-fx-layer {
@@ -8858,12 +9067,54 @@ dialog.boss-battle-dialog {
     font-size: clamp(14px, 2vw, 24px);
 }
 
+.cs-stat-card-split .cs-stat-sub {
+    font-size: clamp(10px, 1.05vw, 12.5px);
+}
+
 .cs-stat-note {
     color: #7b5d3e;
     font-family: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
     font-size: clamp(11px, 1.15vw, 13px);
     font-weight: 600;
     font-style: italic;
+}
+
+.cs-stat-sub {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 3px 6px;
+    color: #1f5e3e;
+    font-family: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(11px, 1.25vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+}
+
+.cs-stat-sub-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.cs-stat-sub-blood {
+    color: #962326;
+}
+
+.chronicle-scroll-content .spirit-qi-badge {
+    color: #1f5e3e;
+}
+
+.chronicle-scroll-content .blood-qi-badge {
+    color: #962326;
+}
+
+.chronicle-scroll-content .spirit-qi-icon,
+.chronicle-scroll-content .blood-qi-icon {
+    filter: drop-shadow(0 1px 1px rgba(42, 24, 10, 0.28));
 }
 
 .cs-close-hint {

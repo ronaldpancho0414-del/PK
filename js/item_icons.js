@@ -481,7 +481,97 @@
         return svg;
     }
 
+    // Custom layered Blood Qi droplet emblem matching the relic SVG style (no gradient IDs so it can repeat safely).
+    function getBloodQiIconSvg(extraClass = "") {
+        const cls = extraClass ? `blood-qi-icon ${extraClass}` : "blood-qi-icon";
+        return `<svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="${cls}" aria-hidden="true">`
+            + `<path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/>`
+            + `<path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/>`
+            + `<path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/>`
+            + `<path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/>`
+            + `<path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/>`
+            + `<ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/>`
+            + `<circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/>`
+            + `<polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/>`
+            + `</svg>`;
+    }
+
+    function getBloodQiLabelHtml(suffix = "", extraClass = "") {
+        return `<span class="blood-qi-badge" title="Blood Qi">${getBloodQiIconSvg(extraClass)}<span class="blood-qi-text">Qi${suffix}</span></span>`;
+    }
+
+    let bloodQiIconTemplate = null;
+    function createBloodQiIconElement(extraClass = "") {
+        if (!bloodQiIconTemplate) {
+            bloodQiIconTemplate = document.createElement("template");
+            bloodQiIconTemplate.innerHTML = getBloodQiIconSvg();
+        }
+        const node = bloodQiIconTemplate.content.firstElementChild.cloneNode(true);
+        if (extraClass) extraClass.split(/\s+/).filter(Boolean).forEach(c => node.classList.add(c));
+        return node;
+    }
+
+    function createBloodQiLabelElement(suffix = "", extraClass = "") {
+        const span = document.createElement("span");
+        span.className = "blood-qi-badge";
+        span.title = "Blood Qi";
+        const text = document.createElement("span");
+        text.className = "blood-qi-text";
+        text.textContent = `Qi${suffix}`;
+        span.append(createBloodQiIconElement(extraClass), text);
+        return span;
+    }
+
+    // Custom layered jade-green Spirit Qi emblem paired visually with the Blood Qi droplet (no gradient IDs).
+    function getSpiritQiIconSvg(extraClass = "") {
+        const cls = extraClass ? `spirit-qi-icon ${extraClass}` : "spirit-qi-icon";
+        return `<svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="${cls}" aria-hidden="true">`
+            + `<circle cx="12" cy="13.2" r="8.2" fill="#1e9c63" opacity="0.25"/>`
+            + `<path d="M12 2.4 C15.2 6.8 18.8 9.9 18.8 14.3 A6.8 6.8 0 0 1 5.2 14.3 C5.2 9.9 8.8 6.8 12 2.4 Z" fill="#082e1f" stroke="#8df2b8" stroke-width="1.35" stroke-linejoin="round"/>`
+            + `<path d="M12 4.3 C14.6 7.9 17.4 10.6 17.4 14.2 A5.4 5.4 0 0 1 6.6 14.2 C6.6 10.6 9.4 7.9 12 4.3 Z" fill="#1da86e"/>`
+            + `<path d="M7.5 14.7 A4.6 4.6 0 0 0 16.5 14.7 C16.3 13 15.3 11.9 14.3 11.3 C14.8 13.8 12.6 16.6 9.5 16.2 C8.5 16.1 7.9 15.5 7.5 14.7 Z" fill="#4de69b" opacity="0.92"/>`
+            + `<path d="M11.7 17.9 C14.3 17.5 15.3 15.1 13.9 13.1 C12.9 11.7 11.2 11.4 11.1 9.6 C11 8.6 11.7 7.8 12.5 7.3" fill="none" stroke="#e4fff0" stroke-width="1.15" stroke-linecap="round" opacity="0.95"/>`
+            + `<ellipse cx="9.6" cy="12.4" rx="1.1" ry="2.1" transform="rotate(24 9.6 12.4)" fill="#f2fff8" opacity="0.88"/>`
+            + `<circle cx="13.9" cy="10.7" r="0.72" fill="#e8fff2" opacity="0.94"/>`
+            + `<polygon points="12,1.1 13,2.7 12,4.1 11,2.7" fill="#d9ffd6" opacity="0.9"/>`
+            + `</svg>`;
+    }
+
+    function getSpiritQiLabelHtml(suffix = "", extraClass = "") {
+        return `<span class="spirit-qi-badge" title="Qi">${getSpiritQiIconSvg(extraClass)}<span class="spirit-qi-text">Qi${suffix}</span></span>`;
+    }
+
+    let spiritQiIconTemplate = null;
+    function createSpiritQiIconElement(extraClass = "") {
+        if (!spiritQiIconTemplate) {
+            spiritQiIconTemplate = document.createElement("template");
+            spiritQiIconTemplate.innerHTML = getSpiritQiIconSvg();
+        }
+        const node = spiritQiIconTemplate.content.firstElementChild.cloneNode(true);
+        if (extraClass) extraClass.split(/\s+/).filter(Boolean).forEach(c => node.classList.add(c));
+        return node;
+    }
+
+    function createSpiritQiLabelElement(suffix = "", extraClass = "") {
+        const span = document.createElement("span");
+        span.className = "spirit-qi-badge";
+        span.title = "Qi";
+        const text = document.createElement("span");
+        text.className = "spirit-qi-text";
+        text.textContent = `Qi${suffix}`;
+        span.append(createSpiritQiIconElement(extraClass), text);
+        return span;
+    }
+
     window.getUniqueItemIconSvg = getUniqueItemIconSvg;
     // Alias for existing encounter helpers
     window.getEncounterRelicIconSvg = getUniqueItemIconSvg;
+    window.getBloodQiIconSvg = getBloodQiIconSvg;
+    window.getBloodQiLabelHtml = getBloodQiLabelHtml;
+    window.createBloodQiIconElement = createBloodQiIconElement;
+    window.createBloodQiLabelElement = createBloodQiLabelElement;
+    window.getSpiritQiIconSvg = getSpiritQiIconSvg;
+    window.getSpiritQiLabelHtml = getSpiritQiLabelHtml;
+    window.createSpiritQiIconElement = createSpiritQiIconElement;
+    window.createSpiritQiLabelElement = createSpiritQiLabelElement;
 })();

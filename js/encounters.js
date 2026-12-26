@@ -176,8 +176,11 @@
         battleReady: "assets/images/sr_battle_ready.png?v=1",
         battleLunge: "assets/images/sr_battle_lunge.png?v=1",
         battleCast: "assets/images/sr_battle_cast.png?v=1",
-        battleGuard: "assets/images/sr_battle_guard.png?v=1",
-        hurt: "assets/images/sr_battle_guard.png?v=1",
+        battleGuard: "assets/images/sr_sword_guard_seal.png?v=1",
+        battleCrosswind: "assets/images/sr_sword_crosswind.png?v=1",
+        battleHeavenArray: "assets/images/sr_sword_heaven_array.png?v=1",
+        battleSkySummon: "assets/images/sr_sword_sky_summon.png?v=1",
+        hurt: "assets/images/sr_sword_guard_seal.png?v=1",
         dying: "assets/images/sr_dying_v3.png?v=3",
         defeat: "assets/images/sr_dying_v3.png?v=3",
     }
@@ -360,6 +363,8 @@
             poseSrc: SR_SPRITES.battleCast,
             anim: "anim-enemy-echo",
             fx: "fx-cleave",
+            skySwords: 1,
+            skySwordMode: "horizontal",
             multiplier: 1.12,
             pierce: true,
         },
@@ -368,7 +373,7 @@
             name: "Crosswind Double Slash",
             tag: "2-Strike Flurry",
             description: "Twin diagonal sword arcs (0.58x each, dodged per slash).",
-            poseSrc: SR_SPRITES.battleLunge,
+            poseSrc: SR_SPRITES.battleCrosswind,
             anim: "anim-enemy-barrage",
             vfx: "vfx-burst-crimson",
             hits: 2,
@@ -389,11 +394,13 @@
             id: "crimson-peak-cleft",
             name: "Sky-Splitting Jian Throw",
             tag: "Heavy Piercing Arc",
-            description: "Sends his blade arcing downward like a falling star to split stone and Qi (1.28x, pierces guard).",
-            poseSrc: SR_SPRITES.battleCast,
+            description: "Sends giant conjured blades arcing downward like falling stars to split stone and Qi (1.28x, pierces guard).",
+            poseSrc: SR_SPRITES.battleLunge,
             anim: "anim-enemy-descend",
             vfx: "vfx-burst-crimson",
             fx: "fx-slam",
+            skySwords: 2,
+            skySwordMode: "heavy",
             multiplier: 1.28,
             pierce: true,
         },
@@ -401,10 +408,12 @@
             id: "nine-heaven-sword-chains",
             name: "Nine-Heaven Sword Array",
             tag: "3-Blade Formation",
-            description: "Summons 3 phantom blades hovering behind his shoulder (0.44x each).",
-            poseSrc: SR_SPRITES.battleCast,
+            description: "Summons spirit blades from the sky fanning behind his shoulders and plunging into you (0.44x each).",
+            poseSrc: SR_SPRITES.battleHeavenArray,
             anim: "anim-enemy-chains",
             fx: "fx-chains",
+            skySwords: 4,
+            skySwordMode: "rain",
             hits: 3,
             multiplier: 0.44,
         },
@@ -412,11 +421,13 @@
             id: "ten-thousand-sword-tempest",
             name: "Ten-Thousand Sword Tempest",
             tag: "Grandmaster Finale",
-            description: "Looses a full storm of conjured sword intent across the mountain peak (1.58x, pierces guard).",
-            poseSrc: SR_SPRITES.battleCast,
+            description: "Raises his blade to call down a furious storm of heavenly swords raining straight onto you (1.58x, pierces guard).",
+            poseSrc: SR_SPRITES.battleSkySummon,
             anim: "anim-enemy-ult",
             vfx: "vfx-burst-gold",
             fx: "fx-slam",
+            skySwords: 9,
+            skySwordMode: "tempest",
             multiplier: 1.58,
             pierce: true,
             ultimate: true,
@@ -1502,8 +1513,8 @@
         const footerHtml = `
             <div class="enc-pop-foot enc-pop-foot-costonly">
                 <span class="enc-pop-price ${hasSs ? "" : "is-short"}">${format(ss)} SS</span>
-                <span class="enc-pop-price enc-pop-dq ${hasDq ? "" : "is-short"}">${format(dq)} DQ</span>
-                ${owned ? `<span class="enc-pop-owned-tag">Owned</span>` : (!hasDq ? `<span class="enc-pop-hint is-surcharge">No DQ: ${format(surcharge.ssOnly)} SS (${surcharge.mult}x)</span>` : `<span class="enc-pop-hint">Buy below bag</span>`)}
+                <span class="enc-pop-price enc-pop-dq ${hasDq ? "" : "is-short"}">${format(dq)} ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"}</span>
+                ${owned ? `<span class="enc-pop-owned-tag">Owned</span>` : (!hasDq ? `<span class="enc-pop-hint is-surcharge">No ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"}: ${format(surcharge.ssOnly)} SS (${surcharge.mult}x)</span>` : `<span class="enc-pop-hint">Buy below bag</span>`)}
             </div>
         `
         const cardInner = buildFoundationStyleCard(item, {
@@ -1559,7 +1570,7 @@
                     ${buildPouchSvg(item, idx)}
                 </button>
                 <button type="button" class="dm-buy-chip${owned ? " is-owned" : ""}${!owned && !hasDq ? " is-surcharge" : ""}" ${owned ? "disabled" : ""}>
-                    ${owned ? "Owned" : `<span class="dm-chip-top">Buy</span><span class="dm-chip-cost">${format(ss)} SS &middot; ${format(dq)} DQ</span>`}
+                    ${owned ? "Owned" : `<span class="dm-chip-top">Buy</span><span class="dm-chip-cost">${format(ss)} SS &middot; ${format(dq)} ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"}</span>`}
                 </button>
             `
 
@@ -1612,19 +1623,19 @@
         const canPay = gameData.coins >= surcharge.ssOnly
         overlay.innerHTML = `
             <div class="dm-surcharge-card">
-                <p class="dm-surcharge-eyebrow">No Demonic Qi Warning</p>
+                <p class="dm-surcharge-eyebrow">No ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"} Warning</p>
                 <h4 class="dm-surcharge-title">${item.name}</h4>
                 <p class="dm-surcharge-copy">
-                    You do not have enough Demonic Qi (need <strong>${format(surcharge.dq)} DQ</strong>).
+                    You do not have enough ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"} (need <strong>${format(surcharge.dq)} ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"}</strong>).
                     You can still buy it for <strong>${surcharge.mult}x</strong> the Spirit Stone price instead.
                 </p>
                 <div class="dm-surcharge-compare">
                     <div class="dm-surcharge-col">
                         <span>Normal Price</span>
-                        <strong>${format(surcharge.normalSs)} SS + ${format(surcharge.dq)} DQ</strong>
+                        <strong>${format(surcharge.normalSs)} SS + ${format(surcharge.dq)} ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"}</strong>
                     </div>
                     <div class="dm-surcharge-col is-alt">
-                        <span>Without DQ (${surcharge.mult}x)</span>
+                        <span>Without ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"} (${surcharge.mult}x)</span>
                         <strong>${format(surcharge.ssOnly)} SS</strong>
                     </div>
                 </div>
@@ -2273,7 +2284,7 @@
                 <p class="dm-outcome-quote">"Too slow, too proud. I'll settle the bill from your purse and call us even... for now."</p>
                 <div class="enc-float-result is-loss">
                     <strong>Toll Paid</strong>
-                    <span>-${format(lostSs)} Spirit Stones · -${format(lostDq)} Demonic Qi</span>
+                    <span>-${format(lostSs)} Spirit Stones · -${format(lostDq)} ${window.getBloodQiLabelHtml ? window.getBloodQiLabelHtml() : "Qi"}</span>
                 </div>
                 <p class="dm-outcome-reset">Decline count reset to 0 / ${DM_MAX_DECLINES}</p>
                 <button type="button" class="enc-btn enc-btn-danger" id="dmOutcomeCloseBtn">Retreat</button>
@@ -2845,6 +2856,84 @@
         }
     }
 
+    let skySwordUidCounter = 0
+
+    function createSkyJianSvg(variant) {
+        skySwordUidCounter += 1
+        const gradId = `skySwordTrail_${skySwordUidCounter}`
+        const bladeColor = variant === "tempest" ? "#eef6ff" : (variant === "heavy" ? "#fff1cf" : "#e2edf7")
+        const edgeGlow = variant === "tempest" ? "#7fe2ff" : (variant === "heavy" ? "#f4b95c" : "#89d6b0")
+        const hiltColor = variant === "tempest" ? "#263c48" : "#2e241b"
+        return `<svg viewBox="0 0 120 26" class="sky-sword-svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="${gradId}" x1="100%" y1="50%" x2="0%" y2="50%">
+                    <stop offset="0%" stop-color="${edgeGlow}" stop-opacity="0"/>
+                    <stop offset="65%" stop-color="${edgeGlow}" stop-opacity="0.6"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+                </linearGradient>
+            </defs>
+            <polygon points="120,13 24,8 24,18" fill="url(#${gradId})" opacity="0.78"/>
+            <polygon points="6,13 88,9 94,13 88,17" fill="${bladeColor}" stroke="#1a2220" stroke-width="1.4"/>
+            <line x1="10" y1="13" x2="88" y2="13" stroke="${edgeGlow}" stroke-width="1.2" opacity="0.92"/>
+            <rect x="88" y="6" width="4" height="14" rx="1.5" fill="#9a8255" stroke="#1a2220" stroke-width="1"/>
+            <rect x="92" y="10.5" width="16" height="5" rx="1.5" fill="${hiltColor}" stroke="#1a2220" stroke-width="1"/>
+            <circle cx="110" cy="13" r="3" fill="#c7ad78" stroke="#1a2220" stroke-width="1"/>
+        </svg>`
+    }
+
+    function triggerSkySwordRain(stageId, count, mode = "rain", isDodged = false) {
+        const stage = document.getElementById(stageId)
+        if (!stage) return
+        const prev = stage.querySelector(".sky-sword-rain-layer")
+        if (prev) prev.remove()
+
+        const layer = document.createElement("div")
+        layer.className = `sky-sword-rain-layer mode-${mode}${isDodged ? " is-dodged" : ""}`
+        layer.setAttribute("aria-hidden", "true")
+
+        const total = Math.max(1, Math.min(12, count || 1))
+        for (let i = 0; i < total; i += 1) {
+            const sword = document.createElement("div")
+            sword.className = "sky-sword-projectile"
+
+            const isHorizontal = mode === "horizontal"
+            const isHeavy = mode === "heavy"
+            const delayMs = isHorizontal ? 0 : i * (mode === "tempest" ? 68 : 95)
+            const targetX = isHorizontal ? 50 : (28 + (i % 5) * 11 + (Math.random() * 6 - 3))
+            const targetY = isHorizontal ? 48 : (38 + (i % 3) * 14 + (Math.random() * 6 - 3))
+            // Blade tip points LEFT at 0deg, so negative angle aims DOWN-LEFT from the upper-right sky
+            const angle = isHorizontal ? 0 : (isHeavy ? -46 : -52 + (i % 3) * 7)
+            const startX = isHorizontal ? 185 : targetX + 95
+            const startY = isHorizontal ? targetY : targetY - 125
+            const scale = isHeavy ? 1.48 : (mode === "tempest" ? (0.95 + (i % 3) * 0.14) : 1.08)
+
+            sword.style.setProperty("--sx", `${startX}%`)
+            sword.style.setProperty("--sy", `${startY}%`)
+            sword.style.setProperty("--tx", `${targetX}%`)
+            sword.style.setProperty("--ty", `${targetY}%`)
+            sword.style.setProperty("--ang", `${angle}deg`)
+            sword.style.setProperty("--sc", String(scale))
+            sword.style.setProperty("--delay", `${delayMs}ms`)
+            sword.style.setProperty("--dur", `${isHeavy ? 380 : (isHorizontal ? 280 : 320)}ms`)
+            sword.innerHTML = createSkyJianSvg(mode)
+
+            const burst = document.createElement("div")
+            burst.className = `sky-sword-impact${isDodged ? " impact-dodged" : ""}`
+            burst.style.setProperty("--tx", `${targetX}%`)
+            burst.style.setProperty("--ty", `${targetY}%`)
+            burst.style.setProperty("--delay", `${delayMs + (isHeavy ? 310 : (isHorizontal ? 220 : 260))}ms`)
+            burst.style.setProperty("--sc", String(isHeavy ? 1.5 : 1.0))
+
+            layer.append(sword, burst)
+        }
+
+        stage.appendChild(layer)
+        const cleanupMs = (mode === "tempest" ? 1350 : (mode === "rain" ? 1050 : 850))
+        window.setTimeout(() => {
+            if (layer.parentNode) layer.remove()
+        }, cleanupMs)
+    }
+
     function showSeniorPopup(popupId, text, variant = "") {
         const el = document.getElementById(popupId)
         if (!el) return
@@ -3028,6 +3117,9 @@
         )
         if (art.guardTurns) {
             triggerSeniorBattleVfx("srEnemyVfxOverlay", "srEnemyVfxFx", { fx: "fx-shield" })
+        }
+        if (art.skySwords) {
+            triggerSkySwordRain("srPlayerStage", art.skySwords, art.skySwordMode || "rain", landedHits === 0)
         }
         if (landedHits > 0) {
             triggerSeniorBattleAnim("srPlayerSprite", "anim-hit-shake", PLAYER_MUDRA_SRC, PLAYER_READY_SRC)

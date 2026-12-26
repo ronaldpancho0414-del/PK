@@ -29,7 +29,7 @@ class Task {
     }
 
     getXpLeft() {
-        return Math.round(this.getMaxXp() - this.xp)
+        return Math.max(0, Math.round(this.getMaxXp() - this.xp))
     }
 
     getMaxLevelMultiplier() {
@@ -67,7 +67,7 @@ class Task {
                 excess -= maxXp
                 safety += 1
             }
-            this.xp = Math.max(0, maxXp + excess)
+            this.xp = excess >= 0 ? Math.max(0, maxXp - 1) : Math.max(0, maxXp + excess)
         }
     }
 }

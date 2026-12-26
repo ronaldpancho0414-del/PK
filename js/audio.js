@@ -8,6 +8,7 @@
     "use strict"
 
     const MUSIC_ENABLED_KEY = "cultivationRebirthAmbientMusic"
+    const SFX_ENABLED_KEY = "cultivationRebirthSfxEnabled"
     const MUSIC_VOLUME_KEY = "cultivationRebirthAmbientVolumeV2"
     const MUSIC_SELECTION_KEY = "cultivationRebirthMusicSelection"
     const DEFAULT_VOLUME = 1.0
@@ -823,6 +824,7 @@
     let currentAmbienceType = null
 
     let musicEnabled = true
+    let sfxEnabled = true
     let musicVolume = DEFAULT_VOLUME
     let selectedTrack = "auto"
     let nowPlayingText = "Auto (By Rebirth Status)"
@@ -889,12 +891,15 @@
         try {
             const storedEnabled = window.localStorage.getItem(MUSIC_ENABLED_KEY)
             musicEnabled = !(storedEnabled === "0" || storedEnabled === "false")
+            const storedSfx = window.localStorage.getItem(SFX_ENABLED_KEY)
+            sfxEnabled = !(storedSfx === "0" || storedSfx === "false")
             const storedVol = parseFloat(window.localStorage.getItem(MUSIC_VOLUME_KEY))
             musicVolume = Number.isFinite(storedVol) ? clamp01(storedVol) : DEFAULT_VOLUME
             const storedTrack = window.localStorage.getItem(MUSIC_SELECTION_KEY)
             selectedTrack = parseTrackSelection(storedTrack).id
         } catch (e) {
             musicEnabled = true
+            sfxEnabled = true
             musicVolume = DEFAULT_VOLUME
             selectedTrack = "auto"
         }
@@ -908,6 +913,7 @@
     function saveMusicSettings() {
         try {
             window.localStorage.setItem(MUSIC_ENABLED_KEY, musicEnabled ? "1" : "0")
+            window.localStorage.setItem(SFX_ENABLED_KEY, sfxEnabled ? "1" : "0")
             window.localStorage.setItem(MUSIC_VOLUME_KEY, String(musicVolume.toFixed(2)))
             window.localStorage.setItem(MUSIC_SELECTION_KEY, selectedTrack)
         } catch (e) {}
@@ -919,6 +925,12 @@
             btn.textContent = musicEnabled ? "Ambient Music: On" : "Ambient Music: Off"
             btn.setAttribute("aria-pressed", musicEnabled ? "true" : "false")
             btn.classList.toggle("fx-off", !musicEnabled)
+        }
+        const sfxBtn = document.getElementById("sfxToggleButton")
+        if (sfxBtn) {
+            sfxBtn.textContent = sfxEnabled ? "SFX: On" : "SFX: Off"
+            sfxBtn.setAttribute("aria-pressed", sfxEnabled ? "true" : "false")
+            sfxBtn.classList.toggle("fx-off", !sfxEnabled)
         }
         const slider = document.getElementById("ambientMusicVolumeSlider")
         if (slider) {
@@ -1015,14 +1027,18 @@
         audioCtx = new AudioCtx()
 
         const limiter = audioCtx.createDynamicsCompressor()
-        limiter.threshold.value = -10
-        limiter.knee.value = 12
-        limiter.ratio.value = 10
+        limiter.threshold.value = -6
+        limiter.knee.value = 8
+        limiter.ratio.value = 8
         limiter.attack.value = 0.002
         limiter.release.value = 0.14
 
+        // Make up for conservative per-voice ambient mixing so 100% slider is rich and full
+        const bgmMakeup = audioCtx.createGain()
+        bgmMakeup.gain.value = 2.6
+
         const safetyCeiling = audioCtx.createGain()
-        safetyCeiling.gain.value = 0.82
+        safetyCeiling.gain.value = 0.94
 
         masterFilter = audioCtx.createBiquadFilter()
         masterFilter.type = "lowpass"
@@ -1046,14 +1062,15 @@
         dryGain.connect(masterFilter)
         wetGain.connect(reverbNode)
         reverbNode.connect(masterFilter)
-        masterFilter.connect(limiter)
+        masterFilter.connect(bgmMakeup)
+        bgmMakeup.connect(limiter)
         limiter.connect(safetyCeiling)
         safetyCeiling.connect(masterGain)
         masterGain.connect(audioCtx.destination)
 
         // Dedicated full-bandwidth SFX bus (bypasses ambient music lowpass & mute toggle)
         sfxGain = audioCtx.createGain()
-        sfxGain.gain.value = musicVolume > 0.005 ? musicVolume : 0
+        sfxGain.gain.value = (sfxEnabled && musicVolume > 0.005) ? musicVolume : 0
 
         const sfxLimiter = audioCtx.createDynamicsCompressor()
         sfxLimiter.threshold.value = -8
@@ -2006,6 +2023,21 @@
         }
     }
 
+    function toggleSfx() {
+        sfxEnabled = !sfxEnabled
+        saveMusicSettings()
+        updateMusicUI()
+        if (audioCtx && sfxGain) {
+            sfxGain.gain.setTargetAtTime((sfxEnabled && musicVolume > 0.005) ? musicVolume : 0, audioCtx.currentTime, 0.02)
+        }
+        if (sfxEnabled) {
+            playUiSfx("resume")
+            if (typeof showToast === "function") showToast("Sound effects enabled.")
+        } else {
+            if (typeof showToast === "function") showToast("Sound effects turned off.")
+        }
+    }
+
     function setAmbientMusicVolume(rawPercent) {
         const pct = Math.max(0, Math.min(100, Number(rawPercent) || 0))
         musicVolume = clamp01(pct / 100)
@@ -2013,7 +2045,7 @@
         updateMusicUI()
         if (audioCtx) {
             const now = audioCtx.currentTime
-            if (sfxGain) sfxGain.gain.setTargetAtTime(musicVolume > 0.005 ? musicVolume : 0, now, 0.04)
+            if (sfxGain) sfxGain.gain.setTargetAtTime((sfxEnabled && musicVolume > 0.005) ? musicVolume : 0, now, 0.04)
             if (musicEnabled && isStarted && masterGain) {
                 applyMasterGain(musicVolume * 1.0, 0.12)
             }
@@ -2064,7 +2096,7 @@
 
     function dispatchEncounterSfx(type, opts = {}) {
         const isScrollUiSfx = type === "scroll-open" || type === "scroll-close"
-        if (!audioCtx || document.hidden || musicVolume <= 0.005) return
+        if (!audioCtx || document.hidden || !sfxEnabled || musicVolume <= 0.005) return
         if (!isScrollUiSfx && !musicEnabled) return
         const t = audioCtx.currentTime + 0.012
 
@@ -2239,11 +2271,11 @@
 
     function playEncounterSfx(type, opts = {}) {
         const isScrollUiSfx = type === "scroll-open" || type === "scroll-close"
-        if (document.hidden || musicVolume <= 0.005) return
+        if (document.hidden || !sfxEnabled || musicVolume <= 0.005) return
         if (!isScrollUiSfx && !musicEnabled) return
         if (!ensureAudioGraph()) return
         if (sfxGain) {
-            sfxGain.gain.setTargetAtTime(musicVolume > 0.005 ? musicVolume : 0, audioCtx.currentTime, 0.02)
+            sfxGain.gain.setTargetAtTime((sfxEnabled && musicVolume > 0.005) ? musicVolume : 0, audioCtx.currentTime, 0.02)
         }
         if (musicEnabled && masterGain && masterGain.gain.value < musicVolume * 0.5) {
             applyMasterGain(musicVolume * 1.0, 0.15)
@@ -2280,12 +2312,152 @@
         })
     }
 
+    let lastUiSfxAt = 0
+    let lastSpecificUiSfxAt = 0
+
+    function dispatchUiSfx(type) {
+        if (!audioCtx || document.hidden || !sfxEnabled || musicVolume <= 0.005) return
+        const t = audioCtx.currentTime + 0.006
+
+        switch (type) {
+            case "inventory-open":
+                // Satchel silk rustle + jade clasp click + warm rising bell pair
+                sfxNoiseBurst(t, "bandpass", 1100, 2200, 1.3, 0.14, 0.18, -0.1, 0.25, true)
+                sfxTone(t + 0.015, 520, 310, 0.06, 0.2, "triangle", -0.06, 0.2)
+                sfxTone(t + 0.06, NOTE.D5, NOTE.D5, 0.26, 0.14, "sine", 0.08, 0.52)
+                sfxTone(t + 0.11, NOTE.A5, NOTE.A5, 0.32, 0.12, "sine", 0.14, 0.62)
+                break
+            case "tab":
+                // Crisp bamboo block tap + airy brush
+                sfxTone(t, 410, 265, 0.055, 0.22, "triangle", 0, 0.18)
+                sfxNoiseBurst(t, "bandpass", 1800, 1000, 2.0, 0.06, 0.1, 0.06, 0.15, true)
+                break
+            case "subtab":
+                // Lighter jade tick
+                sfxTone(t, 640, 480, 0.045, 0.15, "sine", 0.05, 0.22)
+                break
+            case "buy":
+                // Bright spirit stone chime cascade + coin snap
+                sfxTone(t, 920, 720, 0.045, 0.16, "triangle", -0.12, 0.25)
+                sfxTone(t + 0.025, NOTE.A5, NOTE.A5, 0.22, 0.18, "sine", -0.1, 0.5)
+                sfxTone(t + 0.075, NOTE.Cs6 || 1108.73, NOTE.Cs6 || 1108.73, 0.28, 0.16, "sine", 0.06, 0.55)
+                sfxTone(t + 0.125, NOTE.E6, NOTE.E6, 0.42, 0.16, "sine", 0.15, 0.68)
+                break
+            case "sell":
+                // Falling pouch clink + soft low confirmation pluck
+                sfxTone(t, NOTE.E6, NOTE.E6, 0.14, 0.14, "sine", 0.12, 0.45)
+                sfxTone(t + 0.055, NOTE.B5, NOTE.B5, 0.18, 0.15, "sine", -0.05, 0.42)
+                sfxTone(t + 0.11, NOTE.G4, NOTE.D4, 0.22, 0.2, "triangle", 0, 0.35)
+                break
+            case "equip":
+                // Firm metallic clasp lock + rising jade glint
+                sfxNoiseBurst(t, "highpass", 2200, 1400, 1.5, 0.05, 0.14, -0.08, 0.18, true)
+                sfxTone(t, 330, 520, 0.075, 0.22, "triangle", -0.06, 0.22)
+                sfxTone(t + 0.045, NOTE.G5, NOTE.G5, 0.28, 0.15, "sine", 0.1, 0.58)
+                break
+            case "unequip":
+                // Soft unlatch release + gentle descending tone
+                sfxNoiseBurst(t, "bandpass", 1400, 720, 1.6, 0.06, 0.12, 0.05, 0.15, true)
+                sfxTone(t, NOTE.F5, NOTE.C5, 0.14, 0.18, "triangle", 0, 0.32)
+                break
+            case "ascension-open":
+                // Deep bronze singing bowl + shimmering celestial fifth
+                sfxTone(t, NOTE.D3, NOTE.D3, 0.95, 0.22, "sine", 0, 0.65)
+                sfxTone(t + 0.03, NOTE.A3, NOTE.A3, 0.85, 0.13, "triangle", -0.1, 0.58)
+                sfxTone(t + 0.09, NOTE.D5, NOTE.D5, 0.72, 0.13, "sine", 0.12, 0.72)
+                sfxTone(t + 0.17, NOTE.A5, NOTE.A5, 0.78, 0.12, "sine", 0.2, 0.78)
+                break
+            case "pause":
+                // Soft muted stop block + gentle falling sigh
+                sfxTone(t, 390, 220, 0.14, 0.2, "triangle", 0, 0.28)
+                sfxTone(t + 0.04, 290, 195, 0.18, 0.12, "sine", 0, 0.35)
+                break
+            case "resume":
+                // Crisp awakening snap + bright rising double note
+                sfxTone(t, 280, 440, 0.08, 0.18, "triangle", -0.06, 0.25)
+                sfxTone(t + 0.05, NOTE.D5, NOTE.D5, 0.2, 0.15, "sine", 0.08, 0.48)
+                sfxTone(t + 0.105, NOTE.Fs5, NOTE.Fs5, 0.26, 0.14, "sine", 0.14, 0.58)
+                break
+            case "time-array-on":
+                // Quick arcane spin-up arpeggio
+                sfxTone(t, NOTE.D5, NOTE.A5, 0.14, 0.13, "sine", -0.12, 0.5)
+                sfxTone(t + 0.07, NOTE.A5, NOTE.D6, 0.22, 0.13, "sine", 0.12, 0.65)
+                sfxNoiseBurst(t, "bandpass", 900, 3200, 2.2, 0.2, 0.09, 0, 0.45, true)
+                break
+            case "time-array-off":
+                // Soft spin-down settle
+                sfxTone(t, NOTE.A5, NOTE.D5, 0.22, 0.13, "sine", 0, 0.45)
+                sfxNoiseBurst(t, "bandpass", 2400, 620, 1.8, 0.2, 0.08, 0, 0.3, true)
+                break
+            case "task-select":
+                // Warm guzheng-like pluck
+                sfxTone(t, NOTE.A4, NOTE.A4, 0.22, 0.2, "triangle", -0.04, 0.45)
+                sfxTone(t, NOTE.E5, NOTE.E5, 0.16, 0.08, "sine", 0.06, 0.35)
+                break
+            case "upgrade":
+                // Resonant refinement chord + bright top bell
+                sfxTone(t, NOTE.D4, NOTE.D4, 0.36, 0.18, "triangle", -0.1, 0.48)
+                sfxTone(t + 0.045, NOTE.A4, NOTE.A4, 0.36, 0.16, "triangle", 0.05, 0.52)
+                sfxTone(t + 0.09, NOTE.D5, NOTE.D5, 0.44, 0.16, "sine", 0.12, 0.62)
+                sfxTone(t + 0.145, NOTE.Fs5, NOTE.Fs5, 0.52, 0.14, "sine", 0.18, 0.72)
+                break
+            case "travel":
+                // Wind departure swoosh + wooden carriage double-step
+                sfxNoiseBurst(t, "bandpass", 480, 1650, 1.2, 0.34, 0.16, -0.15, 0.45, true)
+                sfxTone(t + 0.02, 220, 118, 0.09, 0.24, "triangle", -0.08, 0.2)
+                sfxTone(t + 0.14, 195, 102, 0.11, 0.2, "triangle", 0.08, 0.22)
+                break
+            case "details":
+                // Gentle paper flick + tiny crystalline ping
+                sfxNoiseBurst(t, "bandpass", 1500, 2600, 1.4, 0.08, 0.11, 0, 0.2, true)
+                sfxTone(t + 0.02, NOTE.E6, NOTE.E6, 0.18, 0.09, "sine", 0.08, 0.4)
+                break
+            case "close":
+                // Soft silk fold + low muted tap
+                sfxNoiseBurst(t, "bandpass", 1700, 720, 1.5, 0.09, 0.1, 0, 0.18, true)
+                sfxTone(t + 0.015, 295, 190, 0.075, 0.18, "triangle", 0, 0.2)
+                break
+            case "error":
+                // Damped double wooden knock
+                sfxTone(t, 190, 128, 0.075, 0.22, "triangle", 0, 0.15)
+                sfxTone(t + 0.09, 165, 108, 0.09, 0.2, "triangle", 0, 0.15)
+                break
+            case "button":
+            default:
+                // Refined micro wooden/jade tap
+                sfxTone(t, 490, 325, 0.042, 0.15, "triangle", 0, 0.16)
+                break
+        }
+    }
+
+    function playUiSfx(type = "button") {
+        if (document.hidden || !sfxEnabled || musicVolume <= 0.005) return
+        const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()
+        const isGeneric = type === "button" || type === "close"
+        // Prevent double-triggering when a specific handler SFX already fired on this click
+        if (isGeneric && now - lastSpecificUiSfxAt < 65) return
+        if (!isGeneric && now - lastUiSfxAt < 25) return
+        if (!isGeneric) lastSpecificUiSfxAt = now
+        lastUiSfxAt = now
+        if (!ensureAudioGraph()) return
+        if (sfxGain) {
+            sfxGain.gain.setTargetAtTime((sfxEnabled && musicVolume > 0.005) ? musicVolume : 0, audioCtx.currentTime, 0.015)
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume().then(() => dispatchUiSfx(type)).catch(() => {})
+        } else {
+            dispatchUiSfx(type)
+        }
+    }
+
     window.toggleAmbientMusic = toggleAmbientMusic
+    window.toggleSfx = toggleSfx
     window.setAmbientMusicVolume = setAmbientMusicVolume
     window.setAmbientMusicMode = setAmbientMusicMode
     window.setAmbientMusicTrack = setAmbientMusicTrack
     window.syncAmbientMusicTheme = syncAmbientMusicTheme
     window.unlockAmbientMusic = unlockAmbientMusic
     window.playEncounterSfx = playEncounterSfx
+    window.playUiSfx = playUiSfx
     window.initAmbientMusic = initAmbientMusic
 })()

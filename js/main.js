@@ -60,6 +60,7 @@ var gameData = {
     gameCompleted: false,
     lifetimeCoinsGained: 0,
     lifetimeQiGained: 0,
+    lifetimeEvilGained: 0,
     lifetimeDays: 0,
     lifetimePlaySeconds: 0,
     extremeEventWindow: -1,
@@ -85,6 +86,12 @@ function addLifetimeCoins(amount) {
 function addLifetimeQi(amount) {
     if (Number.isFinite(amount) && amount > 0) {
         gameData.lifetimeQiGained = (gameData.lifetimeQiGained || 0) + amount
+    }
+}
+
+function addLifetimeEvil(amount) {
+    if (Number.isFinite(amount) && amount > 0) {
+        gameData.lifetimeEvilGained = (gameData.lifetimeEvilGained || 0) + amount
     }
 }
 
@@ -545,7 +552,7 @@ const jobBaseData = {
 }
 
 const skillBaseData = {
-    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.008, description: "Skill XP"},
+    "Concentration": {name: "Concentration", maxXp: 100, effect: 0.008, description: "Path XP"},
     "Productivity": {name: "Productivity", maxXp: 100, effect: 0.009, description: "Job XP"},
     "Bargaining": {name: "Bargaining", maxXp: 100, effect: -0.01, description: "Expenses"},
     "Meditation": {name: "Meditation", maxXp: 100, effect: 0.012, description: "All XP"},
@@ -596,7 +603,7 @@ const skillBaseData = {
     "Pill Refinement": {name: "Pill Refinement", maxXp: 240, effect: 0.01, description: "Qi generation", qiBonus: 0.12},
     "Golden Elixir Craft": {name: "Golden Elixir Craft", maxXp: 320, effect: 0.012, description: "Max Age"},
 
-    "Rune Etching": {name: "Rune Etching", maxXp: 220, effect: 0.008, description: "Skill XP"},
+    "Rune Etching": {name: "Rune Etching", maxXp: 220, effect: 0.008, description: "Path XP"},
     "Spirit Grid": {name: "Spirit Grid", maxXp: 280, effect: 0.01, description: "Qi generation", qiBonus: 0.16},
     "Formation Lore": {name: "Formation Lore", maxXp: 360, effect: 0.008, description: "Formation-job XP"},
     "Heavenly Barrier": {name: "Heavenly Barrier", maxXp: 450, effect: -0.008, description: "Expenses"},
@@ -605,7 +612,7 @@ const skillBaseData = {
     "Awakened Sense": {name: "Awakened Sense", maxXp: 180, effect: 0.01, description: "All XP"},
     "Jade Pulse": {name: "Jade Pulse", maxXp: 240, effect: 0.01, description: "Qi generation", qiBonus: 0.18},
     "Spirit Anchor": {name: "Spirit Anchor", maxXp: 300, effect: 0.009, description: "Job XP"},
-    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 380, effect: 0.009, description: "Skill XP"},
+    "Dawn Circulation": {name: "Dawn Circulation", maxXp: 380, effect: 0.009, description: "Path XP"},
 
     "Seal Shackle Art": {name: "Seal Shackle Art", maxXp: 320, effect: 0.012, description: "Job income"},
     "Fractured Meridian": {name: "Fractured Meridian", maxXp: 420, effect: 0.01, description: "Qi generation", qiBonus: 0.24},
@@ -622,7 +629,7 @@ const skillBaseData = {
     "Cloud Sovereignty": {name: "Cloud Sovereignty", maxXp: 1750, effect: 0.016, description: "Job income"},
     "Immortal Spark": {name: "Immortal Spark", maxXp: 2200, effect: 0.01, description: "Qi generation", qiBonus: 0.38},
 
-    "Empty Vessel": {name: "Empty Vessel", maxXp: 1800, effect: 0.013, description: "Skill XP"},
+    "Empty Vessel": {name: "Empty Vessel", maxXp: 1800, effect: 0.013, description: "Path XP"},
     "Cycle Shattering": {name: "Cycle Shattering", maxXp: 2300, effect: 0.015, description: "All XP"},
     "Boundless Mind": {name: "Boundless Mind", maxXp: 2900, effect: 0.02, description: "Job income"},
     "True Nirvana": {name: "True Nirvana", maxXp: 3600, effect: 0.01, description: "Qi generation", qiBonus: 0.50},
@@ -713,30 +720,30 @@ const itemBaseData = {
     "Small palace": {name: "Small palace", expense: 300000, effect: 8.0},
     "Grand palace": {name: "Grand palace", expense: 5000000, effect: 14.0},
 
-    "Book": {name: "Book", expense: 10, effect: 1.25, description: "Skill XP"},
+    "Book": {name: "Book", expense: 10, effect: 1.25, description: "Path XP"},
     "Dumbbells": {name: "Dumbbells", expense: 50, effect: 1.25, description: "Strength XP"},
     "Personal squire": {name: "Personal squire", expense: 200, effect: 1.4, description: "Job XP"},
     "Steel longsword": {name: "Steel longsword", expense: 1000, effect: 1.4, description: "Sect-job XP"},
     "Butler": {name: "Butler", expense: 7500, effect: 1.25, description: "All XP"},
-    "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 1.75, description: "Magic-skill XP"},
-    "Study desk": {name: "Study desk", expense: 1000000, effect: 1.4, description: "Skill XP"},
-    "Library": {name: "Library", expense: 10000000, effect: 1.25, description: "Skill XP"},
+    "Sapphire charm": {name: "Sapphire charm", expense: 50000, effect: 1.75, description: "Magic-path XP"},
+    "Study desk": {name: "Study desk", expense: 1000000, effect: 1.4, description: "Path XP"},
+    "Library": {name: "Library", expense: 10000000, effect: 1.25, description: "Path XP"},
 
     // Normal expansion misc sets
     "Mortar & Pestle": {name: "Mortar & Pestle", expense: 250000, effect: 1.3, description: "Job XP"},
-    "Copper Furnace": {name: "Copper Furnace", expense: 2500000, effect: 1.35, description: "Skill XP"},
+    "Copper Furnace": {name: "Copper Furnace", expense: 2500000, effect: 1.35, description: "Path XP"},
     "Jade Pill Gourd": {name: "Jade Pill Gourd", expense: 25000000, effect: 1.25, description: "Qi generation"},
     "Nine-Dragon Cauldron": {name: "Nine-Dragon Cauldron", expense: 200000000, effect: 1.35, description: "All XP"},
 
     "Chalk Talisman": {name: "Chalk Talisman", expense: 4000000, effect: 1.35, description: "Formation-job XP"},
     "Spirit Compass": {name: "Spirit Compass", expense: 40000000, effect: 1.4, description: "All XP"},
     "Formation Banner": {name: "Formation Banner", expense: 350000000, effect: 1.6, description: "Job income"},
-    "Starlight Astrolabe": {name: "Starlight Astrolabe", expense: 2500000000, effect: 1.5, description: "Magic-skill XP"},
+    "Starlight Astrolabe": {name: "Starlight Astrolabe", expense: 2500000000, effect: 1.5, description: "Magic-path XP"},
 
     // Rebirth-unlocked misc sets
     "Awakened Signet": {name: "Awakened Signet", expense: 500000, effect: 1.3, description: "All XP"},
     "Dawn Incense": {name: "Dawn Incense", expense: 3500000, effect: 1.25, description: "Qi generation"},
-    "Jade Mirror": {name: "Jade Mirror", expense: 22000000, effect: 1.4, description: "Skill XP"},
+    "Jade Mirror": {name: "Jade Mirror", expense: 22000000, effect: 1.4, description: "Path XP"},
     "Spirit Lantern": {name: "Spirit Lantern", expense: 140000000, effect: 1.75, description: "Job income"},
 
     "Seal Chisel": {name: "Seal Chisel", expense: 4500000, effect: 1.45, description: "Job XP"},
@@ -756,7 +763,7 @@ const itemBaseData = {
 
     "Lotus Seat": {name: "Lotus Seat", expense: 3000000000, effect: 1.85, description: "Qi generation"},
     "Cycle Bead": {name: "Cycle Bead", expense: 22000000000, effect: 1.75, description: "All XP"},
-    "Nirvana Scroll": {name: "Nirvana Scroll", expense: 150000000000, effect: 1.8, description: "Skill XP"},
+    "Nirvana Scroll": {name: "Nirvana Scroll", expense: 150000000000, effect: 1.8, description: "Path XP"},
     "Eternal Seal": {name: "Eternal Seal", expense: 950000000000, effect: 3.2, description: "Job income"},
 }
 
@@ -879,7 +886,7 @@ const cultivationNames = {
     "Time warping": "Time Array",
     "Super immortality": "Immortal Constitution",
     "Dark influence": "Demonic Dao",
-    "Evil control": "Demonic Qi Control",
+    "Evil control": "Blood Qi Control",
     "Intimidation": "Dreadful Presence",
     "Demon training": "Demon Body Refinement",
     "Blood meditation": "Blood Dao",
@@ -1599,7 +1606,11 @@ function updateMajorEventReadout() {
 function gainCultivationQi() {
     if (!isEffectivelyPaused() && isAlive()) {
         const demonicRate = getDemonicQiPerDay()
-        if (demonicRate > 0) gameData.evil += demonicRate * applySpeed(1)
+        if (demonicRate > 0) {
+            const demonicGain = demonicRate * applySpeed(1)
+            gameData.evil += demonicGain
+            addLifetimeEvil(demonicGain)
+        }
     }
     const atFinalRealmCap = gameData.realmIndex >= cultivationRealms.length - 1 && gameData.stage >= 12
     if (gameData.stage >= 12 && !atFinalRealmCap) {
@@ -1851,6 +1862,8 @@ function goBankrupt() {
 }
 
 function setTab(element, selectedTab) {
+    const prevActiveTab = document.querySelector(".tab.tab-active")
+    const prevTabId = prevActiveTab ? prevActiveTab.id : null
     var tabs = Array.prototype.slice.call(document.getElementsByClassName("tab"))
     tabs.forEach(function(tab) {
         tab.classList.remove("tab-active")
@@ -1866,7 +1879,9 @@ function setTab(element, selectedTab) {
     }
     document.getElementById("inventoryButton").classList.remove("w3-blue-gray")
     if (activeButton) activeButton.classList.add("w3-blue-gray")
-
+    if (prevTabId && prevTabId !== selectedTab && typeof window.playUiSfx === "function") {
+        window.playUiSfx(selectedTab === "inventory" ? "inventory-open" : "tab")
+    }
 }
 window.setTab = setTab
 
@@ -1877,8 +1892,23 @@ function addStoryEntry(message, shouldRender = true, type = "story") {
     persistLogsSoon()
 }
 
-function addBattleEntry(result) {
-    gameData.battleLog.unshift(result)
+function addBattleEntry(entryOrMessage, fallbackResult = "defeat") {
+    const entry = (entryOrMessage && typeof entryOrMessage === "object")
+        ? {
+            result: entryOrMessage.result === "victory" ? "victory" : "defeat",
+            year: Number.isFinite(entryOrMessage.year) ? entryOrMessage.year : daysToYears(gameData.days),
+            enemy: typeof entryOrMessage.enemy === "string" ? entryOrMessage.enemy : "",
+            message: String(entryOrMessage.message ?? ""),
+            item: typeof entryOrMessage.item === "string" ? entryOrMessage.item : null,
+        }
+        : {
+            result: fallbackResult === "victory" ? "victory" : "defeat",
+            year: daysToYears(gameData.days),
+            enemy: "",
+            message: String(entryOrMessage ?? ""),
+            item: null,
+        }
+    gameData.battleLog.unshift(entry)
     gameData.battleLog.length = Math.min(gameData.battleLog.length, maxLogEntries)
     renderLogs()
     persistLogsSoon()
@@ -1903,6 +1933,7 @@ function showLog(type) {
     document.querySelectorAll(".log-tab-button").forEach((button, index) => {
         button.classList.toggle("selected", index === (isStory ? 0 : 1))
     })
+    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab")
 }
 
 function showMarket(type) {
@@ -1912,6 +1943,7 @@ function showMarket(type) {
     document.querySelectorAll(".market-switch-button:not(.job-switch-button):not(.skill-switch-button)").forEach((button, index) => {
         button.classList.toggle("selected", index === (isMisc ? 0 : 1))
     })
+    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab")
 }
 
 function showJobs(type) {
@@ -1921,6 +1953,7 @@ function showJobs(type) {
     document.querySelectorAll(".job-switch-button").forEach((button, index) => {
         button.classList.toggle("selected", index === (isNormal ? 0 : 1))
     })
+    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab")
 }
 
 function showSkills(type) {
@@ -1930,6 +1963,7 @@ function showSkills(type) {
     document.querySelectorAll(".skill-switch-button").forEach((button, index) => {
         button.classList.toggle("selected", index === (isNormal ? 0 : 1))
     })
+    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab")
 }
 
 function openPanel(panelName) {
@@ -1941,10 +1975,11 @@ function openPanel(panelName) {
 }
 
 function updateMarketButtonStates() {
+    const shortLabel = window.matchMedia(mobileLayoutQuery).matches ? "Not enough SS" : "Not enough spirit stones"
     document.querySelectorAll("[data-market-price]").forEach(button => {
         const affordable = gameData.coins >= Number(button.dataset.marketPrice)
         button.disabled = !affordable
-        button.textContent = affordable ? button.dataset.marketLabel : "Not enough spirit stones"
+        button.textContent = affordable ? button.dataset.marketLabel : shortLabel
         button.classList.toggle("market-unaffordable", !affordable)
     })
 }
@@ -1956,7 +1991,10 @@ function openAscension() {
     }
     selectedAscensionView = "tier"
     updateRebirthPanel()
-    if (!dialog.open) dialog.showModal()
+    if (!dialog.open) {
+        dialog.showModal()
+        if (typeof window.playUiSfx === "function") window.playUiSfx("ascension-open")
+    }
 }
 
 let selectedRebirthMode = "normal"
@@ -2276,9 +2314,13 @@ function buyRebirthUpgrade(upgradeId) {
     if (!upgrade) return
     const level = gameData.rebirthUpgrades[upgrade.id] || 0
     const cost = getRebirthUpgradeCost(level)
-    if (level >= maxRebirthUpgradeLevel || gameData.daoEssence < cost) return
+    if (level >= maxRebirthUpgradeLevel || gameData.daoEssence < cost) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        return
+    }
     gameData.daoEssence -= cost
     gameData.rebirthUpgrades[upgrade.id] = level + 1
+    if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade")
     addStoryEntry(`You refined ${upgrade.name} to rank ${level + 1}.`)
     updateRebirthPanel()
     updateUI()
@@ -2287,7 +2329,11 @@ function buyRebirthUpgrade(upgradeId) {
 
 function confirmRebirth() {
     const tier = getRebirthTier(selectedRebirthMode)
-    if (!canPerformRebirthTier(tier)) return
+    if (!canPerformRebirthTier(tier)) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        return
+    }
+    if (typeof window.playUiSfx === "function") window.playUiSfx("ascension-open")
     if (tier.id === "forbidden") {
         rebirthTwo()
     } else {
@@ -2297,10 +2343,12 @@ function confirmRebirth() {
 
 function setPause() {
     gameData.paused = !gameData.paused
+    if (typeof window.playUiSfx === "function") window.playUiSfx(gameData.paused ? "pause" : "resume")
 }
 
 function setTimeWarping() {
     gameData.timeWarpingEnabled = !gameData.timeWarpingEnabled
+    if (typeof window.playUiSfx === "function") window.playUiSfx(gameData.timeWarpingEnabled ? "time-array-on" : "time-array-off")
 }
 
 function getBestNormalJob() {
@@ -2370,28 +2418,33 @@ function setTask(taskName) {
         const missingParts = getRequirementParts(taskName, true)
         if (!isTaskInRequiredCity(taskName)) {
             const reqSuffix = missingParts.length ? ` (Requires: ${missingParts.join(", ")})` : ""
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error")
             showToast(`Must go to ${cityName} to ${actionWord} ${getCultivationName(taskName)}.${reqSuffix}`, true)
             return
         }
         const requirement = gameData.requirements[taskName]
         if (requirement && !requirement.isCompleted()) {
             const reqDetails = missingParts.length ? missingParts.join(", ") : "prerequisites"
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error")
             showToast(`Locked in ${cityName}: requires ${reqDetails}.`, true)
             return
         }
     }
     task instanceof Job ? gameData.currentJob = task : gameData.currentSkill = task
+    if (typeof window.playUiSfx === "function") window.playUiSfx("task-select")
     addStoryEntry(`You began ${task instanceof Job ? "working as" : "practising"} ${getCultivationName(taskName)}.`)
 }
 
 function setProperty(propertyName) {
     var property = gameData.itemData[propertyName]
     gameData.currentProperty = property
+    if (typeof window.playUiSfx === "function") window.playUiSfx("equip")
     addStoryEntry(`You equipped ${getCultivationName(propertyName)}.`)
 }
 
 function setMisc(miscName) {
     var misc = gameData.itemData[miscName]
+    let equippedNow = false
     if (gameData.currentMisc.includes(misc)) {
         for (i = 0; i < gameData.currentMisc.length; i++) {
             if (gameData.currentMisc[i] == misc) {
@@ -2400,8 +2453,10 @@ function setMisc(miscName) {
         }
     } else {
         gameData.currentMisc.push(misc)
+        equippedNow = true
     }
-    addStoryEntry(`${gameData.currentMisc.includes(misc) ? "Equipped" : "Unequipped"} ${getCultivationName(miscName)}.`)
+    if (typeof window.playUiSfx === "function") window.playUiSfx(equippedNow ? "equip" : "unequip")
+    addStoryEntry(`${equippedNow ? "Equipped" : "Unequipped"} ${getCultivationName(miscName)}.`)
 }
 
 function getAttributes() {
@@ -2722,10 +2777,14 @@ function buyMarketOffer(offerId) {
     const offer = gameData.marketOffers[offerIndex]
     if (offer.purchased) return
     const item = huntItemData.find(candidate => candidate.name === offer.itemName)
-    if (!item || gameData.coins < item.marketPrice) return
+    if (!item || gameData.coins < item.marketPrice) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        return
+    }
     gameData.coins -= item.marketPrice
     addInventoryItem(item)
     offer.purchased = true
+    if (typeof window.playUiSfx === "function") window.playUiSfx("buy")
     addStoryEntry(`Purchased ${item.name} from the rotating market for ${format(item.marketPrice)} spirit stones.`)
     renderInventory()
     renderMarketItems()
@@ -2856,7 +2915,7 @@ function renderMarketItems() {
         button.onclick = () => buyMarketOffer(offer.id)
         if (gameData.coins < item.marketPrice) {
             button.disabled = true
-            button.textContent = "Not enough spirit stones"
+            button.textContent = window.matchMedia(mobileLayoutQuery).matches ? "Not enough SS" : "Not enough spirit stones"
             button.classList.add("market-unaffordable")
         }
         actions.append(detailsButton, button)
@@ -2922,6 +2981,7 @@ function openMarketItemDetails(itemName) {
     body.append(iconCol, infoCol)
     content.append(header, body)
     document.getElementById("marketItemDetailsDialog").showModal()
+    if (typeof window.playUiSfx === "function") window.playUiSfx("details")
 }
 
 function toggleEquipItem(itemId) {
@@ -2929,10 +2989,12 @@ function toggleEquipItem(itemId) {
     if (!item) return
     if (!item.equipped
         && gameData.inventory.filter(inventoryItem => inventoryItem.equipped).length >= maxEquippedItems) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
         showToast(`You can equip up to ${maxEquippedItems} items. Unequip one first.`)
         return
     }
     item.equipped = !item.equipped
+    if (typeof window.playUiSfx === "function") window.playUiSfx(item.equipped ? "equip" : "unequip")
     addStoryEntry(`${item.equipped ? "Equipped" : "Unequipped"} ${item.name}.`)
     renderInventory()
     updateUI()
@@ -3074,6 +3136,7 @@ function travelToCity(cityId) {
     huntPanelOpen = false
     document.getElementById("cityActions").open = false
     selectedWorldCityId = city.id
+    if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
     enforceRegionalTaskConstraints(true)
     addStoryEntry(`You set out from ${getCityName(gameData.currentCity)} for ${city.name}. The journey should take ${gameData.travelDaysTotal} days.`)
     renderHunting()
@@ -3664,6 +3727,7 @@ function sellInventoryItem(itemId) {
     const price = getSellPrice(item)
     gameData.coins += price
     addLifetimeCoins(price)
+    if (typeof window.playUiSfx === "function") window.playUiSfx("sell")
     renderInventory()
     updateUI()
 }
@@ -3682,8 +3746,10 @@ function sellDuplicateItems() {
     if (earnings) {
         gameData.coins += earnings
         addLifetimeCoins(earnings)
+        if (typeof window.playUiSfx === "function") window.playUiSfx("sell")
         showToast(`Duplicate items sold for ${format(earnings)} spirit stones.`)
     } else {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
         showToast("No duplicate items to sell.")
     }
     renderInventory()
@@ -3703,6 +3769,7 @@ function renderLogs() {
         storyLog.appendChild(row)
     })
     gameData.battleLog.forEach(entry => {
+        if (!entry || typeof entry !== "object" || !Number.isFinite(entry.year) || typeof entry.message !== "string") return
         const row = document.createElement("div")
         row.className = `log-entry battle-${entry.result}`
         row.textContent = `Year ${entry.year}: ${entry.message}`
@@ -4414,11 +4481,11 @@ function updateTableHeader(header, label) {
         ss: ["SS gains", "SS = SPIRITUAL STONE. This shows daily job income before upkeep."],
         effects: [
             "Cultivation effects",
-            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Passive XP skills add together inside one shared bonus pool. Upkeep discounts from Spirit Trade, Dreadful Presence, and Heavenly Barrier share a 55% total reduction cap. Time Array and Cloudsea Array Resonance combine up to a 10x total speed cap.",
+            "Qi arts increase Qi/day while selected; any selected skill adds 0.01 base Qi/day per level, and Meditation also adds 0.05 per level. Passive XP skills add together inside one shared bonus pool. Path XP boosts XP for all paths, while Magic-path XP (from treasures like the Jade Qi Pendant and Starlight Astrolabe) only boosts paths in the Qi & Longevity category and stacks with Path XP. Upkeep discounts from Spirit Trade, Dreadful Presence, and Heavenly Barrier share a 55% total reduction cap. Time Array and Cloudsea Array Resonance combine up to a 10x total speed cap.",
         ],
         treasures: [
             "Treasure effects",
-            "Equipped treasures add their XP bonuses together in one shared gear pool while equipped. They apply to the stated job, path, or attribute category and do not directly increase Qi/day or SS gains.",
+            "Equipped treasures add their XP bonuses together in one shared gear pool while equipped. Path XP applies to all paths, while Magic-path XP applies only to the Qi & Longevity category. Treasures do not directly increase Qi/day or SS gains.",
         ],
         peak: [
             "Peak stage",
@@ -4432,7 +4499,12 @@ function updateTableHeader(header, label) {
 
 function createRow(templates, name, categoryName, categoryType) {
     var row = templates.row.content.firstElementChild.cloneNode(true)
-    row.getElementsByClassName("name")[0].textContent = getCultivationName(name)
+    const nameEl = row.getElementsByClassName("name")[0]
+    if (name === "Evil control" && typeof window.createBloodQiLabelElement === "function") {
+        nameEl.replaceChildren(window.createBloodQiLabelElement(" Control"))
+    } else {
+        nameEl.textContent = getCultivationName(name)
+    }
     row.getElementsByClassName("tooltipText")[0].textContent = getCultivationTooltip(name, categoryType)
     row.id = "row " + name
     if (categoryType != itemCategories) {
@@ -4526,8 +4598,15 @@ function updateQuickTaskDisplay(taskType) {
     var currentTask = taskType == "job" ? gameData.currentJob : gameData.currentSkill
     var quickTaskDisplayElement = document.getElementById("quickTaskDisplay")
     var progressBar = quickTaskDisplayElement.getElementsByClassName(taskType)[0]
-    progressBar.getElementsByClassName("name")[0].textContent = getCultivationName(currentTask.name) + " · " + format(currentTask.level)
-    progressBar.getElementsByClassName("progressFill")[0].style.width = currentTask.xp / currentTask.getMaxXp() * 100 + "%"
+    const quickNameEl = progressBar.getElementsByClassName("name")[0]
+    if (currentTask.name === "Evil control" && typeof window.createBloodQiLabelElement === "function") {
+        quickNameEl.replaceChildren(window.createBloodQiLabelElement(" Control"), document.createTextNode(" · " + format(currentTask.level)))
+    } else {
+        quickNameEl.textContent = getCultivationName(currentTask.name) + " · " + format(currentTask.level)
+    }
+    const quickMaxXp = currentTask.getMaxXp()
+    const quickPct = quickMaxXp > 0 ? Math.max(0, Math.min(100, (currentTask.xp / quickMaxXp) * 100)) : 0
+    progressBar.getElementsByClassName("progressFill")[0].style.width = quickPct + "%"
 }
 
 function updateRequiredRows(data, categoryType) {
@@ -4592,14 +4671,19 @@ function updateRequiredRows(data, categoryType) {
                             parts.push(`${cultivationRealms[requirement.realm].name} stage ${requirement.stage || 1}`)
                         }
                     } else if ("coins" in requirement && gameData.coins < requirement.coins) {
-                        parts.push(`${format(requirement.coins)} spirit stones`)
+                        const ssUnit = window.matchMedia(mobileLayoutQuery).matches ? "SS" : "spirit stones"
+                        parts.push(`${format(requirement.coins)} ${ssUnit}`)
                     }
                 }
                 levelElement.textContent = parts.join(", ")
             } else if (data == gameData.taskData) {
                 if (requirementObject instanceof EvilRequirement) {
                     evilElement.classList.remove("hiddenTask")
-                    evilElement.textContent = format(requirements[0].requirement) + " demonic qi"
+                    if (typeof window.createBloodQiLabelElement === "function") {
+                        evilElement.replaceChildren(document.createTextNode(format(requirements[0].requirement) + " "), window.createBloodQiLabelElement())
+                    } else {
+                        evilElement.textContent = format(requirements[0].requirement) + " Blood Qi"
+                    }
                 } else if (requirementObject instanceof CultivationRequirement) {
                     levelElement.classList.remove("hiddenTask")
                     const requirement = requirements[0]
@@ -4646,7 +4730,9 @@ function updateTaskRows() {
         showMaxLevel ? maxLevel.classList.remove("hidden") : maxLevel.classList.add("hidden")
 
         var progressFill = row.getElementsByClassName("progressFill")[0]
-        progressFill.style.width = task.xp / task.getMaxXp() * 100 + "%"
+        const taskMaxXp = task.getMaxXp()
+        const taskPct = taskMaxXp > 0 ? Math.max(0, Math.min(100, (task.xp / taskMaxXp) * 100)) : 0
+        progressFill.style.width = taskPct + "%"
         task == gameData.currentJob || task == gameData.currentSkill ? progressFill.classList.add("current") : progressFill.classList.remove("current")
 
         var valueElement = row.getElementsByClassName("value")[0]
@@ -4674,9 +4760,30 @@ function updateTaskRows() {
             incomeText.nodeValue = `${format(Number(income.toFixed(1)))} SS`
         } else {
             const effectElement = valueElement.getElementsByClassName("effect")[0]
-            const compactLabel = getMobileTaskEffectLabel(task)
-            effectElement.querySelector(".effect-desktop-label").textContent = compactLabel
-            effectElement.querySelector(".effect-mobile-label").textContent = compactLabel
+            const desktopEl = effectElement.querySelector(".effect-desktop-label")
+            const mobileEl = effectElement.querySelector(".effect-mobile-label")
+            if (["Evil control", "Blood meditation"].includes(task.name) && typeof window.createBloodQiLabelElement === "function") {
+                const eff = task.getEffect()
+                const suffix = ` ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
+                desktopEl.replaceChildren(window.createBloodQiLabelElement(suffix))
+                mobileEl.replaceChildren(window.createBloodQiLabelElement(suffix))
+            } else {
+                const compactLabel = getMobileTaskEffectLabel(task)
+                if (typeof window.createSpiritQiLabelElement === "function" && /\bQi\b/.test(compactLabel)) {
+                    const renderWithQiIcon = (target) => {
+                        target.replaceChildren()
+                        compactLabel.split(/(\bQi\b)/).forEach(part => {
+                            if (part === "Qi") target.appendChild(window.createSpiritQiLabelElement())
+                            else if (part) target.appendChild(document.createTextNode(part))
+                        })
+                    }
+                    renderWithQiIcon(desktopEl)
+                    renderWithQiIcon(mobileEl)
+                } else {
+                    desktopEl.textContent = compactLabel
+                    mobileEl.textContent = compactLabel
+                }
+            }
         }
 
         if (isRegionalTask(task.name)) {
@@ -4705,8 +4812,24 @@ function updateItemRows() {
         var color = itemCategoryColorMap[item.name] || headerRowColors["Misc"]
         active.style.backgroundColor = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
         const effectElement = row.getElementsByClassName("effect")[0]
-        effectElement.querySelector(".effect-desktop-label").textContent = item.getEffectDescription()
-        effectElement.querySelector(".effect-mobile-label").textContent = getMobileItemEffectLabel(item)
+        const desktopEl = effectElement.querySelector(".effect-desktop-label")
+        const mobileEl = effectElement.querySelector(".effect-mobile-label")
+        const desktopText = item.getEffectDescription()
+        const mobileText = getMobileItemEffectLabel(item)
+        if (typeof window.createSpiritQiLabelElement === "function" && (/\bQi\b/.test(desktopText) || /\bQi\b/.test(mobileText))) {
+            const renderWithQiIcon = (target, text) => {
+                target.replaceChildren()
+                text.split(/(\bQi\b)/).forEach(part => {
+                    if (part === "Qi") target.appendChild(window.createSpiritQiLabelElement())
+                    else if (part) target.appendChild(document.createTextNode(part))
+                })
+            }
+            renderWithQiIcon(desktopEl, desktopText)
+            renderWithQiIcon(mobileEl, mobileText)
+        } else {
+            desktopEl.textContent = desktopText
+            mobileEl.textContent = mobileText
+        }
         formatCoins(item.getExpense(), row.getElementsByClassName("expense")[0])
     }
 }
@@ -4732,13 +4855,13 @@ function getMobileTaskEffectLabel(task) {
         return `Max Age ×${effect >= 1000 ? format(effect) : effect.toFixed(2)}`
     }
     if (["Evil control", "Blood meditation"].includes(task.name)) {
-        return `Dem Qi ×${effect >= 1000 ? format(effect) : effect.toFixed(2)}`
+        return `Blood Qi ×${effect >= 1000 ? format(effect) : effect.toFixed(2)}`
     }
     if (task.name === "Demon's wealth") {
         return `Job income +${fmtPct(percent)}%`
     }
     const labels = {
-        "Concentration": "Skill XP",
+        "Concentration": "Path XP",
         "Productivity": "Job XP",
         "Meditation": "All XP",
         "Battle tactics": "Sect-job XP",
@@ -4760,9 +4883,9 @@ function getMobileItemEffectLabel(item) {
         "Qi generation": "Qi/day",
         "Sect-job XP": "Sect-job XP",
         "Formation-job XP": "Formation XP",
-        "Skill XP": "Skill XP",
+        "Path XP": "Path XP",
         "Strength XP": "Strength XP",
-        "Magic-skill XP": "Magic-skill XP",
+        "Magic-path XP": "Magic-path XP",
     }
     const label = itemCategories.Properties.includes(item.name)
         ? "All XP"
@@ -4798,6 +4921,7 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
         const triggerLeft = triggerRect.left / zoom
         const triggerRight = triggerRect.right / zoom
         const triggerTop = triggerRect.top / zoom
+        const triggerBottom = triggerRect.bottom / zoom
         const triggerHeight = triggerRect.height / zoom
         const viewportWidth = window.innerWidth / zoom
         const viewportHeight = window.innerHeight / zoom
@@ -4811,25 +4935,44 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
         const gap = 8
         const margin = 12
         let left
-        if (preferredSide === "left") {
-            left = triggerLeft - dialogWidth - gap
-            if (left < margin) {
-                left = triggerRight + gap
-            }
+        let top
+        if (
+            preferredSide === "below"
+            || preferredSide === "below-left"
+            || preferredSide === "below-right"
+            || preferredSide === "above-left"
+            || preferredSide === "above-right"
+        ) {
+            const isRight = preferredSide.endsWith("-right")
+            const isAbove = preferredSide.startsWith("above-")
+            left = isRight ? triggerRight - dialogWidth : triggerLeft
+            left = Math.max(margin, Math.min(left, viewportWidth - dialogWidth - margin))
+            const rawTop = isAbove ? triggerTop - dialogHeight - gap : triggerBottom + gap
+            top = Math.max(
+                margin,
+                Math.min(rawTop, viewportHeight - dialogHeight - margin),
+            )
         } else {
-            left = triggerRight + gap
-            if (left + dialogWidth > viewportWidth - margin) {
+            if (preferredSide === "left") {
                 left = triggerLeft - dialogWidth - gap
+                if (left < margin) {
+                    left = triggerRight + gap
+                }
+            } else {
+                left = triggerRight + gap
+                if (left + dialogWidth > viewportWidth - margin) {
+                    left = triggerLeft - dialogWidth - gap
+                }
             }
+            left = Math.max(margin, Math.min(left, viewportWidth - dialogWidth - margin))
+            top = Math.max(
+                margin,
+                Math.min(
+                    triggerTop + (triggerHeight - dialogHeight) / 2,
+                    viewportHeight - dialogHeight - margin,
+                ),
+            )
         }
-        left = Math.max(margin, Math.min(left, viewportWidth - dialogWidth - margin))
-        const top = Math.max(
-            margin,
-            Math.min(
-                triggerTop + (triggerHeight - dialogHeight) / 2,
-                viewportHeight - dialogHeight - margin,
-            ),
-        )
         dialog.style.left = `${left}px`
         dialog.style.top = `${top}px`
     }
@@ -4911,15 +5054,19 @@ function updateText() {
     if (evilStatGroup) evilStatGroup.classList.toggle("hidden", !showDemonic)
     const evilRateStatGroup = document.getElementById("evilRateStatGroup")
     if (evilRateStatGroup) evilRateStatGroup.classList.toggle("hidden", !showDemonic)
+    const mEvilRow = document.getElementById("mEvilRow")
+    if (mEvilRow) mEvilRow.classList.toggle("hidden", !showDemonic)
+    const evilAmountText = gameData.evil >= 1000 ? format(gameData.evil) : gameData.evil.toFixed(2)
     const evilDisplayEl = document.getElementById("evilDisplay")
-    if (evilDisplayEl) {
-        evilDisplayEl.textContent = gameData.evil >= 1000 ? format(gameData.evil) : gameData.evil.toFixed(2)
-    }
+    if (evilDisplayEl) evilDisplayEl.textContent = evilAmountText
+    const mEvilDisplayEl = document.getElementById("mEvilDisplay")
+    if (mEvilDisplayEl) mEvilDisplayEl.textContent = evilAmountText
+    const dRate = getDemonicQiPerDay()
+    const dRateNumText = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}`
     const evilRateDisplayEl = document.getElementById("evilRateDisplay")
-    if (evilRateDisplayEl) {
-        const dRate = getDemonicQiPerDay()
-        evilRateDisplayEl.textContent = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}/d`
-    }
+    if (evilRateDisplayEl) evilRateDisplayEl.textContent = `${dRateNumText}/d`
+    const mEvilRateDisplayEl = document.getElementById("mEvilRateDisplay")
+    if (mEvilRateDisplayEl) mEvilRateDisplayEl.textContent = dRateNumText
     const evilGainEl = document.getElementById("evilGainDisplay")
     if (evilGainEl) {
         const evilGain = getEvilGain()
@@ -4960,15 +5107,28 @@ function updateText() {
     const cultivationProfile = getCultivationProfile()
     document.getElementById("realmName").textContent = cultivationProfile.realm.name
     document.getElementById("realmLandscapeProgress").textContent = `${cultivationProfile.progressPercent}%`
-    document.getElementById("qiDisplay").textContent = format(Number(cultivationProfile.qi.toFixed(1)))
-    document.getElementById("daoDisplay").textContent = format(cultivationProfile.daoInsight)
-    document.getElementById("stageDisplay").textContent = format(gameData.stage)
+    const qiAmountText = format(Number(cultivationProfile.qi.toFixed(1)))
+    const daoText = format(cultivationProfile.daoInsight)
+    const stageText = format(gameData.stage)
+    document.getElementById("qiDisplay").textContent = qiAmountText
+    document.getElementById("daoDisplay").textContent = daoText
+    document.getElementById("stageDisplay").textContent = stageText
     const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
     const flatQiPerSec = stopPreBreakthroughQi ? 0 : getFlatQiPerSec()
     const qiRateText = format(Number((stopPreBreakthroughQi ? 0 : getQiPerDay()).toFixed(2)))
-    document.getElementById("qiRateDisplay").textContent = flatQiPerSec > 0
-        ? `${qiRateText} (+${format(flatQiPerSec)}/s)`
-        : qiRateText
+    document.getElementById("qiRateDisplay").textContent = qiRateText
+    const qiFlatRateEl = document.getElementById("qiFlatRateDisplay")
+    if (qiFlatRateEl) {
+        qiFlatRateEl.textContent = flatQiPerSec > 0 ? ` (+${format(flatQiPerSec)}/s)` : ""
+    }
+    const mStageEl = document.getElementById("mStageDisplay")
+    if (mStageEl) mStageEl.textContent = stageText
+    const mDaoEl = document.getElementById("mDaoDisplay")
+    if (mDaoEl) mDaoEl.textContent = daoText
+    const mQiEl = document.getElementById("mQiDisplay")
+    if (mQiEl) mQiEl.textContent = qiAmountText
+    const mQiRateEl = document.getElementById("mQiRateDisplay")
+    if (mQiRateEl) mQiRateEl.textContent = `+${qiRateText}`
     const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
     const epiphanyPercent = Math.round(((1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) - 1) * 100)
     const epiphanyDisplay = document.getElementById("epiphanyDisplay")
@@ -5173,7 +5333,8 @@ function format(number) {
 }
 
 function formatCoins(coins, element) {
-    element.textContent = format(Number(coins.toFixed(1))) + " spirit stones"
+    const unit = window.matchMedia(mobileLayoutQuery).matches ? " SS" : " spirit stones"
+    element.textContent = format(Number(coins.toFixed(1))) + unit
 }
 
 function getTaskElement(taskName) {
@@ -5420,7 +5581,9 @@ function rebirthOne(tierId = "normal") {
         gameData.majorRebirthsCompleted.push(tier.id)
     }
     if (tier.unlocksDemonicQi) {
-        gameData.evil += getEvilGain()
+        const evilGain = getEvilGain()
+        gameData.evil += evilGain
+        addLifetimeEvil(evilGain)
     }
     completeRebirth(tier.id)
     if (typeof window.syncAmbientMusicTheme === "function") window.syncAmbientMusicTheme(true)
@@ -5745,7 +5908,7 @@ function validateGameSave(data) {
         }
     }
     for (const field of ["qi", "totalQi", "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount",
-        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeDays", "lifetimePlaySeconds", "minorEventCooldownDays"]) {
+        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeEvilGained", "lifetimeDays", "lifetimePlaySeconds", "minorEventCooldownDays"]) {
         if (field in data && (!Number.isFinite(data[field]) || data[field] < 0)) {
             throw new Error(`The save has an invalid ${field} value.`)
         }
@@ -5996,7 +6159,7 @@ function normalizeGameSave(data) {
 
     for (const field of ["coins", "days", "evil", "daoEssence", "rebirthOneCount", "rebirthTwoCount", "qi", "totalQi",
         "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount", "marketRefreshAt", "playerHp", "recoveryUntil",
-        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeDays", "lifetimePlaySeconds"]) {
+        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeEvilGained", "lifetimeDays", "lifetimePlaySeconds"]) {
         if (!Number.isFinite(normalized[field]) || normalized[field] < 0) {
             normalized[field] = defaults[field]
             markRepaired()
@@ -6004,6 +6167,7 @@ function normalizeGameSave(data) {
     }
     if (!("lifetimeCoinsGained" in data)) normalized.lifetimeCoinsGained = Math.max(0, normalized.coins || 0)
     if (!("lifetimeQiGained" in data)) normalized.lifetimeQiGained = Math.max(0, normalized.totalQi || 0)
+    if (!("lifetimeEvilGained" in data)) normalized.lifetimeEvilGained = Math.max(0, normalized.evil || 0)
     if (!("lifetimeDays" in data)) normalized.lifetimeDays = Math.max(0, (normalized.days || 0) - 365 * 14)
     for (const field of ["paused", "timeWarpingEnabled"]) {
         if (typeof normalized[field] !== "boolean") {
@@ -6538,6 +6702,30 @@ function restoreGameData(savedGameData) {
     selectedWorldCityId = gameData.travelDestination || gameData.currentCity
     if (needsYearMigration) gameData.lastLoggedYear = daysToYears(gameData.days)
     assignMethods()
+    // Roll over any saved task whose XP meets or exceeds a rebalanced lower maxXp so "Needed" never goes negative.
+    for (const key in gameData.taskData) {
+        const task = gameData.taskData[key]
+        if (!task || typeof task.getMaxXp !== "function") continue
+        if (!Number.isFinite(task.xp) || task.xp < 0) task.xp = 0
+        let maxXp = task.getMaxXp()
+        if (Number.isFinite(maxXp) && maxXp > 0 && task.xp >= maxXp) {
+            let excess = task.xp - maxXp
+            let safety = 0
+            while (excess >= 0 && safety < 1000) {
+                task.level += 1
+                maxXp = task.getMaxXp()
+                if (!Number.isFinite(maxXp) || maxXp <= 0) {
+                    task.xp = 0
+                    break
+                }
+                excess -= maxXp
+                safety += 1
+            }
+            if (Number.isFinite(maxXp) && maxXp > 0) {
+                task.xp = excess >= 0 ? Math.max(0, maxXp - 1) : Math.max(0, maxXp + excess)
+            }
+        }
+    }
     gameData.inventory.forEach(item => {
         const definition = huntItemData.find(candidate => candidate.name === item.name)
         item.tier ||= definition.tier
@@ -6650,13 +6838,27 @@ function renderChronicleScrollStats() {
     const hoursNoteEl = document.getElementById("csStatHoursNote")
     const daysEl = document.getElementById("csStatDays")
     const livesEl = document.getElementById("csStatLives")
+    const qiCardEl = document.getElementById("csStatQiCard")
+    const qiDividerEl = document.getElementById("csStatQiDivider")
     const qiEl = document.getElementById("csStatQi")
+    const qiRateEl = document.getElementById("csStatQiRate")
+    const bloodQiHalfEl = document.getElementById("csStatBloodQiHalf")
+    const bloodQiBadgeEl = document.getElementById("csStatBloodQiBadge")
+    const bloodQiEl = document.getElementById("csStatBloodQi")
+    const bloodQiRateEl = document.getElementById("csStatBloodQiRate")
 
     const lifetimeCoins = Math.max(gameData.lifetimeCoinsGained || 0, gameData.coins || 0)
     const lifetimeQi = Math.max(gameData.lifetimeQiGained || 0, gameData.totalQi || 0)
+    const lifetimeEvil = Math.max(gameData.lifetimeEvilGained || 0, gameData.evil || 0)
     const lifetimeDays = Math.max(gameData.lifetimeDays || 0, Math.max(0, (gameData.days || 0) - 365 * 14))
     const lives = 1 + (gameData.rebirthOneCount || 0) + (gameData.rebirthTwoCount || 0)
     const playTime = formatPlayTimeHours(gameData.lifetimePlaySeconds || 0)
+    const showDemonic = isBreaksealUnlocked() || lifetimeEvil > 0
+
+    const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
+    const flatQiPerSec = stopPreBreakthroughQi ? 0 : getFlatQiPerSec()
+    const qiRateText = format(Number((stopPreBreakthroughQi ? 0 : getQiPerDay()).toFixed(2)))
+    const qiTail = flatQiPerSec > 0 ? `/day ${qiRateText} (+${format(flatQiPerSec)}/s)` : `/day ${qiRateText}`
 
     if (coinsEl) coinsEl.textContent = format(Math.floor(lifetimeCoins))
     if (hoursEl) hoursEl.textContent = playTime.value
@@ -6664,6 +6866,40 @@ function renderChronicleScrollStats() {
     if (daysEl) daysEl.textContent = format(Math.floor(lifetimeDays))
     if (livesEl) livesEl.textContent = format(lives)
     if (qiEl) qiEl.textContent = format(Math.floor(lifetimeQi))
+    if (qiRateEl) {
+        if (typeof window.createSpiritQiLabelElement === "function") {
+            const spiritItem = document.createElement("span")
+            spiritItem.className = "cs-stat-sub-item"
+            spiritItem.append(window.createSpiritQiLabelElement(), document.createTextNode(qiTail))
+            qiRateEl.replaceChildren(spiritItem)
+        } else {
+            qiRateEl.textContent = `Qi${qiTail}`
+        }
+    }
+
+    if (qiCardEl) qiCardEl.classList.toggle("cs-stat-card-split", showDemonic)
+    if (qiDividerEl) qiDividerEl.classList.toggle("hidden", !showDemonic)
+    if (bloodQiHalfEl) bloodQiHalfEl.classList.toggle("hidden", !showDemonic)
+
+    if (showDemonic) {
+        if (bloodQiBadgeEl) {
+            if (typeof window.createBloodQiLabelElement === "function") {
+                bloodQiBadgeEl.replaceChildren(window.createBloodQiLabelElement())
+            } else {
+                bloodQiBadgeEl.textContent = "Blood Qi"
+            }
+        }
+        if (bloodQiEl) {
+            bloodQiEl.textContent = lifetimeEvil >= 1000
+                ? format(lifetimeEvil)
+                : lifetimeEvil.toFixed(lifetimeEvil < 10 ? 2 : 1).replace(/\.?0+$/, "")
+        }
+        if (bloodQiRateEl) {
+            const dRate = getDemonicQiPerDay()
+            const dRateText = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}/d`
+            bloodQiRateEl.textContent = dRateText
+        }
+    }
 }
 
 function clearChronicleTimers() {
@@ -7495,6 +7731,7 @@ async function initializeGame() {
     loadSidebarAutoScrollSetting()
     initSidebarAutoScroll()
     if (typeof initAmbientMusic === "function") initAmbientMusic()
+    initUiSfxDelegation()
     configureDialogBackdropClicks()
     configureFoundationDraggableDialogs()
     initializeMarket()
@@ -7516,6 +7753,27 @@ async function initializeGame() {
         if (event.key === "Escape" && chronicleScrollOpen && chronicleScrollMode === "stats") {
             closeChronicleScroll()
         }
+    })
+}
+
+let uiSfxDelegationBound = false
+function initUiSfxDelegation() {
+    if (uiSfxDelegationBound) return
+    uiSfxDelegationBound = true
+    document.addEventListener("click", event => {
+        if (typeof window.playUiSfx !== "function") return
+        const btn = event.target && event.target.closest ? event.target.closest("button") : null
+        if (!btn || btn.disabled) return
+        // Skip buttons that belong to encounter dialogs with their own dedicated audio
+        if (btn.closest("#darkMerchantDialog, #tricksterDialog, #seniorDialog, #bossBattleDialog")) return
+        const label = `${btn.getAttribute("aria-label") || ""} ${btn.textContent || ""}`.toLowerCase()
+        const isClose = btn.classList.contains("dialog-close")
+            || btn.classList.contains("close-button")
+            || btn.classList.contains("foundation-info-close")
+            || /\b(close|cancel|dismiss|back)\b/.test(label)
+            || btn.textContent.trim() === "×"
+            || btn.textContent.trim() === "✕"
+        window.playUiSfx(isClose ? "close" : "button")
     })
 }
 
@@ -8057,14 +8315,39 @@ function populateFoundationDialog(partId) {
     const showWarning = partId === "dantian" && !isBreaksealUnlocked()
     const warningText = "Warning: Demonic Qi/day is postponed until Breakseal Rebirth is completed."
 
-    const fillList = (el, mobile = false) => {
+    const setBloodQiFormatted = (el, text) => {
+        if (!el) return
+        const hasBlood = typeof window.createBloodQiLabelElement === "function" && text.includes("Demonic Qi")
+        const hasSpirit = typeof window.createSpiritQiLabelElement === "function" && /\bQi\b/.test(text)
+        if (!hasBlood && !hasSpirit) {
+            el.textContent = text
+            return
+        }
+        el.replaceChildren()
+        const parts = text.split("Demonic Qi")
+        parts.forEach((part, idx) => {
+            if (part) {
+                if (typeof window.createSpiritQiLabelElement === "function" && /\bQi\b/.test(part)) {
+                    part.split(/(\bQi\b)/).forEach(sub => {
+                        if (sub === "Qi") el.appendChild(window.createSpiritQiLabelElement())
+                        else if (sub) el.appendChild(document.createTextNode(sub))
+                    })
+                } else {
+                    el.appendChild(document.createTextNode(part))
+                }
+            }
+            if (idx < parts.length - 1) el.appendChild(window.createBloodQiLabelElement())
+        })
+    }
+
+    const fillList = (el) => {
         if (!el) return
         el.replaceChildren()
         effectLines.forEach(({label, value}) => {
             const li = document.createElement("li")
             const labelSpan = document.createElement("span")
             labelSpan.className = "foundation-effect-label"
-            labelSpan.textContent = mobile ? label.replace("Demonic Qi", "Dem Qi") : label
+            setBloodQiFormatted(labelSpan, label)
             const valueSpan = document.createElement("span")
             valueSpan.className = "foundation-effect-value"
             valueSpan.textContent = value
@@ -8072,22 +8355,22 @@ function populateFoundationDialog(partId) {
             el.appendChild(li)
         })
     }
-    fillList(document.getElementById("foundationPartEffects"), false)
-    fillList(document.getElementById("foundationDetailsEffects"), true)
+    fillList(document.getElementById("foundationPartEffects"))
+    fillList(document.getElementById("foundationDetailsEffects"))
 
     const partCostEl = document.getElementById("foundationPartCost")
-    if (partCostEl) partCostEl.textContent = costText
+    setBloodQiFormatted(partCostEl, costText)
     const detailsCostEl = document.getElementById("foundationDetailsCost")
-    if (detailsCostEl) detailsCostEl.textContent = costText.replace("Demonic Qi", "Dem Qi")
+    setBloodQiFormatted(detailsCostEl, costText)
 
     const partWarnEl = document.getElementById("foundationPartWarning")
     if (partWarnEl) {
-        partWarnEl.textContent = warningText
+        setBloodQiFormatted(partWarnEl, warningText)
         partWarnEl.classList.toggle("hidden", !showWarning)
     }
     const detailsWarnEl = document.getElementById("foundationDetailsWarning")
     if (detailsWarnEl) {
-        detailsWarnEl.textContent = warningText.replace("Demonic Qi", "Dem Qi")
+        setBloodQiFormatted(detailsWarnEl, warningText)
         detailsWarnEl.classList.toggle("hidden", !showWarning)
     }
 
@@ -8124,7 +8407,9 @@ function openFoundationPart(partId, button, forceOpen = false) {
     activeFoundationPartId = partId
     populateFoundationDialog(partId)
     const part = foundationPartData.find(candidate => candidate.id === partId)
-    const preferredSide = part?.side === "left" ? "right" : "left"
+    const isTopPart = partId === "skin" || partId === "bone"
+    const sideSuffix = part?.side === "left" ? "left" : "right"
+    const preferredSide = `${isTopPart ? "above" : "below"}-${sideSuffix}`
     toggleAnchoredInfo(button, partDialog, preferredSide)
     if (partDialog.open) {
         activeFoundationPartId = partId
@@ -8190,10 +8475,12 @@ function upgradeFoundationPart(partId) {
     if (currentTier >= maxFoundationTier) return
     const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier)
     if (gameData.qi < qiCost) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
         showToast(`Need ${format(qiCost)} Qi to upgrade ${part.name}.`, true)
         return
     }
     if (gameData.evil < demonicQiCost) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
         showToast(`Need ${demonicQiCost} Demonic Qi to upgrade ${part.name}.`, true)
         return
     }
@@ -8201,6 +8488,7 @@ function upgradeFoundationPart(partId) {
     if (demonicQiCost > 0) gameData.evil = Math.max(0, gameData.evil - demonicQiCost)
     gameData.foundation[partId] = nextTier
     gameData.playerHp = Math.min(getAttributes().maxHealth, gameData.playerHp)
+    if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade")
     addStoryEntry(`Refined Foundation ${part.name} to Tier ${nextTier}.`)
     showToast(`${part.name} refined to Tier ${nextTier}!`)
     renderFoundation()
@@ -8217,10 +8505,25 @@ const MONK_READY_IMG = "assets/images/monk_player_ready.png?v=2"
 const MONK_STRIKE_IMG = "assets/images/monk_player_strike.png?v=2"
 const MONK_KICK_IMG = "assets/images/monk_player_kick.png?v=2"
 const MONK_MUDRA_IMG = "assets/images/monk_player_mudra.png?v=2"
+const MONK_SWORD_FINGER_IMG = "assets/images/monk_player_sword_finger.png?v=1"
+const MONK_WHIRLWIND_IMG = "assets/images/monk_player_whirlwind.png?v=1"
+const MONK_SEVERANCE_IMG = "assets/images/monk_player_severance.png?v=1"
+const MONK_MOUNTAIN_PALM_IMG = "assets/images/monk_player_mountain_palm.png?v=1"
+const MONK_LOTUS_MUDRA_IMG = "assets/images/monk_player_lotus_mudra.png?v=1"
+const MONK_EARTH_SHAKER_IMG = "assets/images/monk_player_earth_shaker.png?v=1"
+const MONK_CRIMSON_COUNTER_IMG = "assets/images/monk_player_crimson_counter.png?v=1"
+const MONK_NEEDLE_VOLLEY_IMG = "assets/images/monk_player_needle_volley.png?v=1"
 const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.png?v=2"
 const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.png?v=2"
 const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.png?v=2"
 const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.png?v=2"
+const BOSS_BEAD_FLURRY_IMG = "assets/images/boss_patriarch_bead_flurry.png?v=1"
+const BOSS_SIPHON_IMG = "assets/images/boss_patriarch_siphon.png?v=1"
+const BOSS_BRUSH_CLEAVE_IMG = "assets/images/boss_patriarch_brush_cleave.png?v=1"
+const BOSS_SLEEVE_WAVE_IMG = "assets/images/boss_patriarch_sleeve_wave.png?v=1"
+const BOSS_IRON_STANCE_IMG = "assets/images/boss_patriarch_iron_stance.png?v=1"
+const BOSS_STAMP_DROP_IMG = "assets/images/boss_patriarch_stamp_drop.png?v=1"
+const BOSS_SOUL_GAZE_IMG = "assets/images/boss_patriarch_soul_gaze.png?v=1"
 const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
 const BOSS_BASE_MAX_HP = 1125000
 const BOSS_BASE_ATTACK = 84000
@@ -8232,7 +8535,7 @@ const monkBattleArts = [
         name: "Quiet Mountain Palm",
         tag: "Foundation Strike",
         description: "Body-hardened palm thrust granting 25% Qi Guard for the next blow.",
-        poseSrc: MONK_STRIKE_IMG,
+        poseSrc: MONK_MOUNTAIN_PALM_IMG,
         anim: "anim-player-palm",
         fx: "fx-palm-ring",
         multiplier: 1.0,
@@ -8255,7 +8558,7 @@ const monkBattleArts = [
         name: "Lotus Breath Focus",
         tag: "Dao Breathing",
         description: "Forms a prayer mudra to build +30% Dao Momentum and +30% Qi Guard with a 0.65x palm pulse.",
-        poseSrc: MONK_MUDRA_IMG,
+        poseSrc: MONK_LOTUS_MUDRA_IMG,
         anim: "anim-player-meditate",
         fx: "fx-lotus-seal",
         multiplier: 0.65,
@@ -8279,7 +8582,7 @@ const monkBattleArts = [
         name: "Spirit-Bead Sword Mudra",
         tag: "4-Needle Barrage",
         description: "Sends 4 luminous Qi needles orbiting your rosary (+20% crit, 0.34x each).",
-        poseSrc: MONK_MUDRA_IMG,
+        poseSrc: MONK_NEEDLE_VOLLEY_IMG,
         anim: "anim-player-mudra-cast",
         fx: "fx-needle-volley",
         hits: 4,
@@ -8291,7 +8594,7 @@ const monkBattleArts = [
         name: "Earth-Shaker Meridian Stomp",
         tag: "Armor Shatter",
         description: "Vaulting stomp that pierces defense and shatters 15% guard for 2 turns (1.25x).",
-        poseSrc: MONK_KICK_IMG,
+        poseSrc: MONK_EARTH_SHAKER_IMG,
         anim: "anim-player-meteor-stomp",
         fx: "fx-crater-shock",
         multiplier: 1.25,
@@ -8303,7 +8606,7 @@ const monkBattleArts = [
         name: "Void Needle Finger",
         tag: "Insight Precision",
         description: "Two-finger sword seal with elevated critical chance scaled from Insight (1.15x).",
-        poseSrc: MONK_MUDRA_IMG,
+        poseSrc: MONK_SWORD_FINGER_IMG,
         anim: "anim-player-blink-pierce",
         fx: "fx-pinpoint-pierce",
         multiplier: 1.15,
@@ -8314,7 +8617,7 @@ const monkBattleArts = [
         name: "Crimson-Ashen Counter Palm",
         tag: "Meridian Breaker",
         description: "Channels Dantian heat into a heavy 1.28x palm strike (+18% crit chance).",
-        poseSrc: MONK_STRIKE_IMG,
+        poseSrc: MONK_CRIMSON_COUNTER_IMG,
         anim: "anim-player-parry-counter",
         fx: "fx-cross-cleave",
         multiplier: 1.28,
@@ -8325,7 +8628,7 @@ const monkBattleArts = [
         name: "Sky-Stepping Whirlwind Kick",
         tag: "Qi Breakthrough",
         description: "High ink-wind kick piercing Patriarch armor (1.32x) with +15% Qi Guard.",
-        poseSrc: MONK_KICK_IMG,
+        poseSrc: MONK_WHIRLWIND_IMG,
         anim: "anim-player-cyclone-spin",
         fx: "fx-cyclone-lines",
         multiplier: 1.32,
@@ -8337,7 +8640,7 @@ const monkBattleArts = [
         name: "Nine-Bead Dao Severance",
         tag: "100% Momentum Ultimate",
         description: "Channels full Dao Momentum into a guaranteed-crit ink slash (2.40x).",
-        poseSrc: MONK_STRIKE_IMG,
+        poseSrc: MONK_SEVERANCE_IMG,
         anim: "anim-player-ult-severance",
         vfx: "vfx-burst-ink-ult",
         fx: "fx-ult-severance",
@@ -8354,7 +8657,7 @@ const patriarchBattleArts = [
         name: "Ashen Kasaya Sweep",
         tag: "Monk Sleeve Wave",
         description: "Wide monastic sleeve strike rippling with ash-gray Qi (0.95x).",
-        poseSrc: BOSS_STRIKE_IMG,
+        poseSrc: BOSS_SLEEVE_WAVE_IMG,
         anim: "anim-enemy-sleeve-sweep",
         fx: "fx-sleeve-wave",
         multiplier: 0.95,
@@ -8364,7 +8667,7 @@ const patriarchBattleArts = [
         name: "Shattered Prayer-Bead Barrage",
         tag: "3-Bead Flurry",
         description: "Launches 3 orbiting obsidian prayer beads (0.38x each, dodged per bead).",
-        poseSrc: BOSS_CHAINS_IMG,
+        poseSrc: BOSS_BEAD_FLURRY_IMG,
         anim: "anim-enemy-bead-flurry",
         fx: "fx-bead-scatter",
         hits: 3,
@@ -8375,7 +8678,7 @@ const patriarchBattleArts = [
         name: "Thousand-Ash Stamp",
         tag: "Sealing Crush",
         description: "Descends from above with a heavy armor-piercing seal slam (1.24x).",
-        poseSrc: BOSS_ULT_IMG,
+        poseSrc: BOSS_STAMP_DROP_IMG,
         anim: "anim-enemy-seal-drop",
         fx: "fx-stamp-seal",
         multiplier: 1.24,
@@ -8386,7 +8689,7 @@ const patriarchBattleArts = [
         name: "Still-Water Iron Body",
         tag: "Patriarch Guard",
         description: "Hardens ink aura (+18% defense for 1 turn) with a 0.65x shockwave.",
-        poseSrc: BOSS_CHAINS_IMG,
+        poseSrc: BOSS_IRON_STANCE_IMG,
         anim: "anim-enemy-iron-stance",
         fx: "fx-iron-ward",
         multiplier: 0.65,
@@ -8397,7 +8700,7 @@ const patriarchBattleArts = [
         name: "Reverse Meridian Palm",
         tag: "Qi Siphon",
         description: "Strikes player meridians (1.05x) and restores 25% of damage as Boss HP.",
-        poseSrc: BOSS_STRIKE_IMG,
+        poseSrc: BOSS_SIPHON_IMG,
         anim: "anim-enemy-siphon-pull",
         fx: "fx-siphon-vortex",
         multiplier: 1.05,
@@ -8432,7 +8735,7 @@ const patriarchBattleArts = [
         name: "Ninefold Prayer Orbit",
         tag: "4-Bead Tempest",
         description: "Spins black rosary beads outward in a 4-strike whirlwind (0.31x each).",
-        poseSrc: BOSS_CHAINS_IMG,
+        poseSrc: BOSS_BEAD_FLURRY_IMG,
         anim: "anim-enemy-orbit-spin",
         fx: "fx-orbit-tempest",
         hits: 4,
@@ -8443,7 +8746,7 @@ const patriarchBattleArts = [
         name: "Soul-Rending Gaze",
         tag: "Momentum Drain",
         description: "Pressures your Dantian (1.08x) and scatters 20% of your Dao Momentum.",
-        poseSrc: BOSS_ULT_IMG,
+        poseSrc: BOSS_SOUL_GAZE_IMG,
         anim: "anim-enemy-gaze-loom",
         fx: "fx-gaze-ripple",
         multiplier: 1.08,
@@ -8454,7 +8757,7 @@ const patriarchBattleArts = [
         name: "Heaven-Splitting Silent Brush",
         tag: "Phase II Telegraphed Ult",
         description: "Below 55% HP, pauses 1 turn to gather Heaven & Ash before a 2.10x vertical cleave.",
-        poseSrc: BOSS_ULT_IMG,
+        poseSrc: BOSS_BRUSH_CLEAVE_IMG,
         anim: "anim-enemy-ult-brush",
         vfx: "vfx-burst-ink-ult",
         fx: "fx-ult-monolith",
@@ -9132,7 +9435,13 @@ function handleBossDefeat() {
     const dialog = document.getElementById("bossBattleDialog")
     if (dialog?.open) dialog.close()
     gameData.bossCooldownUntil = Date.now() + BOSS_DEFEAT_COOLDOWN_MS
-    addBattleEntry("Defeated by the Ashen Dao Patriarch. Must recover for 15 minutes before challenging again.", "defeat")
+    addBattleEntry({
+        result: "defeat",
+        year: daysToYears(gameData.days),
+        enemy: "Ashen Dao Patriarch",
+        message: "Defeated by the Ashen Dao Patriarch. Must recover for 15 minutes before challenging again.",
+        item: null,
+    })
     addStoryEntry("Fell before the Ashen Dao Patriarch's final ink strokes. Re-challenge unlocks in 15 minutes.", true)
     showToast("Defeated by the Ashen Dao Patriarch · 15:00 cooldown before rematch.", true)
     updateSanctumLiveStatus()
@@ -9147,7 +9456,13 @@ function handleBossVictory() {
     if (dialog?.open) dialog.close()
     gameData.bossDefeated = true
     gameData.bossCooldownUntil = 0
-    addBattleEntry("Defeated the Ashen Dao Patriarch in mortal-to-immortal monk combat!", "victory")
+    addBattleEntry({
+        result: "victory",
+        year: daysToYears(gameData.days),
+        enemy: "Ashen Dao Patriarch",
+        message: "Defeated the Ashen Dao Patriarch in mortal-to-immortal monk combat!",
+        item: null,
+    })
     const newlyCompleted = checkGameCompletion()
     updateSanctumLiveStatus()
     updateRebirthPanel()
