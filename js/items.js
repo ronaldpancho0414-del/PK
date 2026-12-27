@@ -115,7 +115,7 @@ const huntItemData = [
     { name: "Titanbreaker Gauntlets", tier: "Legendary", description: "Colossal gauntlets radiating ancient force.", strength: 52, vitality: 28, dodge: 0.02, lifespan: 8, xpMultiplier: 0.1, sellPrice: 310, marketPrice: 4900000, dropChance: 0.0013, icon: "boxing-glove" },
     { name: "Worldtree Blossom", tier: "Legendary", description: "A blossom fragrant with tranquil eternity.", strength: 22, vitality: 44, dodge: 0.02, lifespan: 18, epiphany: 0.16, flatQiPerSec: 21, sellPrice: 325, marketPrice: 5400000, dropChance: 0.0012, icon: "seedling" },
 
-    // Mythical (8 new — each with +3 flat Qi/sec per age!)
+    // Mythical (8 new, each with +3 flat Qi/day per age!)
     { name: "Primordial Dao Pearl", tier: "Mythical", description: "A pearl born before heaven and earth parted.", strength: 60, vitality: 80, dodge: 0.03, lifespan: 22, epiphany: 0.24, flatQiPerSec: 22, flatQiPerSecPerAge: 3, sellPrice: 680, marketPrice: 45000000, dropChance: 0.0009, icon: "circle-dot" },
     { name: "Empyrean Dragon Heart", tier: "Mythical", description: "The undying heart of an ancient sky dragon.", strength: 95, vitality: 90, dodge: 0.03, lifespan: 20, xpMultiplier: 0.16, flatQiPerSec: 24, flatQiPerSecPerAge: 3, sellPrice: 720, marketPrice: 52000000, dropChance: 0.0008, icon: "dragon" },
     { name: "Chronos Jade Tablet", tier: "Mythical", description: "A tablet etched with the flow of endless eras.", strength: 55, vitality: 75, dodge: 0.03, lifespan: 28, xpMultiplier: 0.16, flatQiPerSec: 23, flatQiPerSecPerAge: 3, sellPrice: 700, marketPrice: 49000000, dropChance: 0.0008, icon: "stamp" },

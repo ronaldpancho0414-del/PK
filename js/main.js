@@ -1317,7 +1317,7 @@ function getEquippedXpMultiplier() {
     return 1 + getEquippedItemStat("xpMultiplier")
 }
 
-function getFlatQiPerSec() {
+function getFlatQiPerDay() {
     const age = daysToYears(gameData.days)
     return gameData.inventory
         .filter(item => item.equipped)
@@ -1364,10 +1364,12 @@ function getQiPerDay() {
     const sovereignQiBonus = gameData.taskData["Imperial Sovereign Aura"]?.getEffect() || 1
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectQiMult = 1 + (sectP ? sectP.qiMult || 0 : 0)
+    const flatGearQiPerDay = getFlatQiPerDay()
     return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
         * confluenceQiBonus * sovereignQiBonus * sectQiMult
         * getMajorEventMultiplier("qiMultiplier")
+        + flatGearQiPerDay
 }
 
 function getCurrentMajorEvent() {
@@ -1637,8 +1639,7 @@ function gainCultivationQi() {
         attemptBreakthrough()
         return
     }
-    const flatQiGained = (!isEffectivelyPaused() && isAlive()) ? getFlatQiPerSec() / updateSpeed : 0
-    const qiGained = getQiPerDay() * applySpeed(1) + flatQiGained
+    const qiGained = getQiPerDay() * applySpeed(1)
     gameData.qi += qiGained
     gameData.totalQi += qiGained
     addLifetimeQi(qiGained)
@@ -3178,11 +3179,11 @@ function formatItemStats(stats) {
         if (name === "epiphany") return `Epiphany: +${format(Math.round(value * 100))}%`
         if (name === "flatQiPerSec") {
             return perAge
-                ? `flat Qi/sec: +${format(value + perAge * age)} (${format(value)} + ${format(perAge)}/age)`
-                : `flat Qi/sec: +${format(value)}`
+                ? `flat Qi/day: +${format(value + perAge * age)} (${format(value)} + ${format(perAge)}/age)`
+                : `flat Qi/day: +${format(value)}`
         }
         if (name === "flatQiPerSecPerAge") {
-            return stats.flatQiPerSec ? null : `flat Qi/sec: +${format(perAge)}/age`
+            return stats.flatQiPerSec ? null : `flat Qi/day: +${format(perAge)}/age`
         }
         return `${name}: +${format(value)}`
     }).filter(Boolean).join(", ")
@@ -3677,7 +3678,7 @@ const sortLabels = {
     dodge: "Dodge",
     hp: "Health (HP)",
     xp: "XP Multi",
-    qi: "Qi/sec",
+    qi: "Qi/day",
     lifespan: "Lifespan",
 }
 
@@ -3796,9 +3797,9 @@ function getItemEffectsList(stats) {
     if (stats.flatQiPerSec) {
         const perAge = stats.flatQiPerSecPerAge || 0
         const totalQi = stats.flatQiPerSec + perAge * age
-        effects.push({ label: `+${format(totalQi)}/s Qi`, type: "qi", full: perAge ? `+${format(totalQi)}/s Flat Qi (+${format(perAge)}/age)` : `+${format(totalQi)}/s Flat Qi` })
+        effects.push({ label: `+${format(totalQi)}/d Qi`, type: "qi", full: perAge ? `+${format(totalQi)}/d Flat Qi (+${format(perAge)}/age)` : `+${format(totalQi)}/d Flat Qi` })
     } else if (stats.flatQiPerSecPerAge) {
-        effects.push({ label: `+${format(stats.flatQiPerSecPerAge)}/age Qi`, type: "qi", full: `+${format(stats.flatQiPerSecPerAge)}/age Flat Qi` })
+        effects.push({ label: `+${format(stats.flatQiPerSecPerAge)}/d/age Qi`, type: "qi", full: `+${format(stats.flatQiPerSecPerAge)}/d per age Flat Qi` })
     }
     if (stats.maxAge) effects.push({ label: `+${format(stats.maxAge)} Yrs Age`, type: "lifespan", full: `+${format(stats.maxAge)} Max Age` })
     return effects
@@ -4616,8 +4617,8 @@ const gameTipsData = [
     {
         category: "combat",
         badge: "Combat & Gear",
-        title: "Mythical Flat Qi / Sec",
-        text: "Mythical items grant flat Qi per second that also scales with your current age (+3 flat Qi/sec per year of age), making them powerful throughout long lifespans."
+        title: "Mythical Flat Qi / Day",
+        text: "Mythical items grant flat Qi per day that also scales with your current age (+3 flat Qi/day per year of age), making them powerful throughout long lifespans."
     },
     {
         category: "combat",
@@ -5632,7 +5633,7 @@ function updateText() {
     const dRate = getDemonicQiPerDay()
     const dRateNumText = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}`
     const evilRateDisplayEl = document.getElementById("evilRateDisplay")
-    if (evilRateDisplayEl) evilRateDisplayEl.textContent = `${dRateNumText}/d`
+    if (evilRateDisplayEl) evilRateDisplayEl.textContent = `(${dRateNumText}/d)`
     const mEvilRateDisplayEl = document.getElementById("mEvilRateDisplay")
     if (mEvilRateDisplayEl) mEvilRateDisplayEl.textContent = dRateNumText
     const evilGainEl = document.getElementById("evilGainDisplay")
@@ -5682,12 +5683,12 @@ function updateText() {
     document.getElementById("daoDisplay").textContent = daoText
     document.getElementById("stageDisplay").textContent = stageText
     const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
-    const flatQiPerSec = stopPreBreakthroughQi ? 0 : getFlatQiPerSec()
-    const qiRateText = format(Number((stopPreBreakthroughQi ? 0 : getQiPerDay()).toFixed(2)))
-    document.getElementById("qiRateDisplay").textContent = qiRateText
+    const totalQiPerDay = stopPreBreakthroughQi ? 0 : getQiPerDay()
+    const qiRateText = format(Number(totalQiPerDay.toFixed(2)))
+    document.getElementById("qiRateDisplay").textContent = `(+${qiRateText}/d)`
     const qiFlatRateEl = document.getElementById("qiFlatRateDisplay")
     if (qiFlatRateEl) {
-        qiFlatRateEl.textContent = flatQiPerSec > 0 ? ` (+${format(flatQiPerSec)}/s)` : ""
+        qiFlatRateEl.textContent = ""
     }
     const mStageEl = document.getElementById("mStageDisplay")
     if (mStageEl) mStageEl.textContent = stageText
@@ -5697,26 +5698,28 @@ function updateText() {
     if (mQiEl) mQiEl.textContent = qiAmountText
     const mQiRateEl = document.getElementById("mQiRateDisplay")
     if (mQiRateEl) mQiRateEl.textContent = `+${qiRateText}`
-    const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
-    const epiphanyPercent = Math.round(((1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) - 1) * 100)
+    const epiphanyPercent = Math.round((getEpiphanyMultiplier() - 1) * 100)
     const epiphanyDisplay = document.getElementById("epiphanyDisplay")
     if (epiphanyDisplay) epiphanyDisplay.textContent = `+${format(epiphanyPercent)}%`
     document.getElementById("realmProgress").style.width = cultivationProfile.progress + "%"
     const attributes = getAttributes()
-    document.getElementById("strengthDisplay").textContent = format(attributes.strength)
-    document.getElementById("vitalityDisplay").textContent = format(attributes.vitality)
-    document.getElementById("dodgeDisplay").textContent = Math.round(attributes.dodge * 100) + "%"
-    document.getElementById("healthDisplay").textContent = `${format(gameData.playerHp)} / ${format(attributes.maxHealth)}`
+    const strText = format(Math.round(attributes.strength))
+    const vitText = format(Math.round(attributes.vitality))
+    const dodgeText = Math.round(attributes.dodge * 100) + "%"
+    const hpText = `${format(Math.round(gameData.playerHp))} / ${format(Math.round(attributes.maxHealth))}`
+    document.getElementById("strengthDisplay").textContent = strText
+    document.getElementById("vitalityDisplay").textContent = vitText
+    document.getElementById("dodgeDisplay").textContent = dodgeText
+    document.getElementById("healthDisplay").textContent = hpText
     document.getElementById("mobileAgeDisplay").textContent = ageYearsText
     document.getElementById("mobileAgeShortDisplay").textContent = ageYearsText
     document.getElementById("mobileDayDisplay").textContent = dayText
     document.getElementById("mobileLifespanDisplay").textContent = lifespanText
     document.getElementById("mobileFocusDisplay").textContent = focusText
-    document.getElementById("mobileStrengthDisplay").textContent = format(attributes.strength)
-    document.getElementById("mobileVitalityDisplay").textContent = format(attributes.vitality)
-    document.getElementById("mobileDodgeDisplay").textContent = Math.round(attributes.dodge * 100) + "%"
-    document.getElementById("mobileHealthDisplay").textContent =
-        `${format(gameData.playerHp)} / ${format(attributes.maxHealth)}`
+    document.getElementById("mobileStrengthDisplay").textContent = strText
+    document.getElementById("mobileVitalityDisplay").textContent = vitText
+    document.getElementById("mobileDodgeDisplay").textContent = dodgeText
+    document.getElementById("mobileHealthDisplay").textContent = hpText
     updateMajorEventReadout()
 }
 
@@ -5896,7 +5899,12 @@ function increaseDays() {
 
 function format(number) {
     if (!Number.isFinite(number)) return "0"
-    if (Math.abs(number) < 1000) return number
+    if (Math.abs(number) < 1000) {
+        const rounded = Math.abs(number) < 1 && number !== 0
+            ? Number(number.toFixed(3))
+            : Number(number.toFixed(2))
+        return Object.is(rounded, -0) ? 0 : rounded
+    }
 
     // what tier? (determines SI symbol)
     var tier = Math.floor(Math.log10(Math.abs(number)) / 3);
@@ -6074,12 +6082,12 @@ function closeQiRichnessInfo() {
 }
 
 function toggleEpiphanyInfo(button) {
-    const epiphanyPercent = Math.round(getEquippedItemStat("epiphany") * 100)
-    const flatQiPerSec = getFlatQiPerSec()
+    const epiphanyPercent = Math.round((getEpiphanyMultiplier() - 1) * 100)
+    const flatQiPerDay = getFlatQiPerDay()
     const description = document.getElementById("epiphanyDialogDescription")
     if (description) {
-        description.textContent = `Epiphany increases your Qi per day by a percentage (compounded with Qi Richness). Current bonus: +${format(epiphanyPercent)}%.`
-            + (flatQiPerSec > 0 ? ` Equipped flat Qi/sec: +${format(flatQiPerSec)}/s.` : "")
+        description.textContent = `Epiphany increases your base Qi per day by a percentage (compounded with Qi Richness, Dantian, and Sect passives). Current bonus: +${format(epiphanyPercent)}%.`
+            + (flatQiPerDay > 0 ? ` Equipped flat Qi/day: +${format(flatQiPerDay)}/d (included in your total Qi/day and scaled by Time Array).` : "")
     }
     toggleAnchoredInfo(button, document.getElementById("epiphanyDialog"))
 }
@@ -7543,9 +7551,9 @@ function renderChronicleScrollStats() {
     const showDemonic = isBreaksealUnlocked() || lifetimeEvil > 0
 
     const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
-    const flatQiPerSec = stopPreBreakthroughQi ? 0 : getFlatQiPerSec()
-    const qiRateText = format(Number((stopPreBreakthroughQi ? 0 : getQiPerDay()).toFixed(2)))
-    const qiTail = flatQiPerSec > 0 ? `/day ${qiRateText} (+${format(flatQiPerSec)}/s)` : `/day ${qiRateText}`
+    const totalQiPerDay = stopPreBreakthroughQi ? 0 : getQiPerDay()
+    const qiRateText = format(Number(totalQiPerDay.toFixed(2)))
+    const qiTail = ` (+${qiRateText}/d)`
 
     if (coinsEl) coinsEl.textContent = format(Math.floor(lifetimeCoins))
     if (hoursEl) hoursEl.textContent = playTime.value
@@ -7583,7 +7591,7 @@ function renderChronicleScrollStats() {
         }
         if (bloodQiRateEl) {
             const dRate = getDemonicQiPerDay()
-            const dRateText = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}/d`
+            const dRateText = `(+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}/d)`
             bloodQiRateEl.textContent = dRateText
         }
     }

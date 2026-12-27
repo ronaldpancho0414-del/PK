@@ -824,8 +824,8 @@
         if (def.lifespan) rows.push({ label: "Lifespan", value: `+${def.lifespan} yr` })
         if (def.xpMultiplier) rows.push({ label: "XP Gain", value: `+${Math.round(def.xpMultiplier * 100)}%` })
         if (def.epiphany) rows.push({ label: "Epiphany", value: `+${Math.round(def.epiphany * 100)}%` })
-        if (def.flatQiPerSec) rows.push({ label: "Passive Qi", value: `+${def.flatQiPerSec}/s` })
-        if (def.flatQiPerSecPerAge) rows.push({ label: "Age Qi Scaling", value: `+${def.flatQiPerSecPerAge}/s per yr` })
+        if (def.flatQiPerSec) rows.push({ label: "Passive Qi", value: `+${def.flatQiPerSec}/d` })
+        if (def.flatQiPerSecPerAge) rows.push({ label: "Age Qi Scaling", value: `+${def.flatQiPerSecPerAge}/d per yr` })
         return rows
     }
 
