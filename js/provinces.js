@@ -405,7 +405,7 @@
     function openProvincePanel(provId, tab = "history") {
         selectedProvinceId = PROVINCE_META.some(p => p.id === provId) ? provId : "mortal-village";
         const prov = getProvinceMeta(selectedProvinceId);
-        activeProvinceTab = (tab === "hunt" || tab === "villagers") ? tab : "history";
+        activeProvinceTab = (tab === "hunt" || tab === "villagers" || tab === "blacksmith") ? tab : "history";
         activeVillagerIdx = -1;
         activeVillagerReply = "";
         provincePanelOpen = true;
@@ -418,18 +418,29 @@
         renderProvincePanel();
     }
 
+    function syncWorldMapOverlayFlag() {
+        const provOv = document.getElementById("provinceDetailOverlay");
+        const sectOv = document.getElementById("sectDetailOverlay");
+        const mapEl = document.getElementById("cityRoute") || provOv?.closest(".world-map") || sectOv?.closest(".world-map");
+        if (!mapEl) return;
+        const provVisible = Boolean(provOv && !provOv.classList.contains("hidden"));
+        const sectVisible = Boolean(sectOv && !sectOv.classList.contains("hidden"));
+        mapEl.classList.toggle("has-detail-overlay", provVisible || sectVisible);
+    }
+
     function closeProvincePanel() {
         provincePanelOpen = false;
         activeVillagerIdx = -1;
         const ov = document.getElementById("provinceDetailOverlay");
         if (ov) ov.classList.add("hidden");
+        syncWorldMapOverlayFlag();
         const mInfo = document.getElementById("huntMonsterInfoDialog");
         if (mInfo?.open) mInfo.close();
         renderProvincePins();
     }
 
     function switchProvinceTab(tab) {
-        if (!["history", "hunt", "villagers"].includes(tab)) return;
+        if (!["history", "hunt", "villagers", "blacksmith"].includes(tab)) return;
         activeProvinceTab = tab;
         activeVillagerIdx = -1;
         activeVillagerReply = "";
@@ -625,6 +636,7 @@
         const body = document.getElementById("provinceRightBody");
         if (!body) return;
         body.replaceChildren();
+        body.classList.toggle("is-blacksmith-tab", activeProvinceTab === "blacksmith");
 
         const isMobile = document.body.classList.contains("is-mobile-layout") || window.matchMedia("(max-width: 760px)").matches;
         const coreCity = prov.core && typeof getCity === "function" ? getCity(prov.id) : null;
@@ -846,16 +858,23 @@
 
             const topics = document.createElement("div");
             topics.className = "dlg-topics-grid";
-            [
+            const isSmith = typeof window.isBlacksmithVillager === "function" && window.isBlacksmithVillager(prov.id, v.name);
+            const topicList = [];
+            if (isSmith) {
+                topicList.push({ label: "Make me a weapon", goBlacksmith: true, primary: true });
+            }
+            topicList.push(
                 { label: "Ask for Local Advice", reply: v.reply },
                 { label: "About This Village", reply: prov.history },
                 { label: "Visit Hunting Grounds", goHunt: true },
-            ].forEach(t => {
+            );
+            topicList.forEach(t => {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = "w3-button dlg-topic-btn";
+                btn.className = `w3-button dlg-topic-btn${t.primary ? " is-primary" : ""}`;
                 btn.textContent = t.label;
                 btn.onclick = () => {
+                    if (t.goBlacksmith) { switchProvinceTab("blacksmith"); return; }
                     if (t.goHunt) { switchProvinceTab("hunt"); return; }
                     activeVillagerReply = t.reply;
                     if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
@@ -866,6 +885,19 @@
 
             shell.append(topBar, stage, topics);
             body.appendChild(shell);
+            return;
+        }
+
+        if (activeProvinceTab === "blacksmith") {
+            if (typeof window.renderBlacksmithTab === "function") {
+                window.renderBlacksmithTab(body, prov, isCurrentProvince(prov), unlocked);
+            } else {
+                const p = document.createElement("p");
+                p.className = "sect-layout-note";
+                p.textContent = "The blacksmith forge is warming up.";
+                body.appendChild(p);
+            }
+            return;
         }
     }
 
@@ -874,6 +906,7 @@
         if (!ov) return;
         const inMortal = typeof gameData !== "undefined" && gameData.activeWorldMap === "mortal";
         ov.classList.toggle("hidden", !provincePanelOpen || !inMortal);
+        syncWorldMapOverlayFlag();
         if (!provincePanelOpen || !inMortal) return;
 
         const prov = getProvinceMeta(selectedProvinceId);
@@ -949,4 +982,5 @@
     window.showProvinceReqDialog = showProvinceReqDialog;
     window.getProvinceTravelDays = getProvinceTravelDays;
     window.travelToProvinceById = id => travelToProvince(getProvinceMeta(id));
+    window.syncWorldMapOverlayFlag = syncWorldMapOverlayFlag;
 })();

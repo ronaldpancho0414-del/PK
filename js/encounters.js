@@ -149,7 +149,7 @@
 
     const TR_SPRITES = {
         smirk: "assets/images/tr_smirk_v2.png?v=2",
-        laugh: "assets/images/tr_laugh_v2.png?v=2",
+        laugh: "assets/images/tr_laugh_v2.png?v=3",
         impressed: "assets/images/tr_bow_v2.png?v=2",
         bow: "assets/images/tr_bow_v2.png?v=2",
     }

@@ -1148,6 +1148,7 @@
         sectPanelOpen = false;
         const overlay = document.getElementById("sectDetailOverlay");
         if (overlay) overlay.classList.add("hidden");
+        if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
         renderSectMapPins();
     }
 
@@ -1552,6 +1553,7 @@
         if (!overlay) return;
         ensureSectState();
         overlay.classList.toggle("hidden", !sectPanelOpen || !isInSectMap());
+        if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
         if (!sectPanelOpen || !isInSectMap()) return;
 
         const sect = getSectById(selectedSectId);
@@ -1636,6 +1638,7 @@
             sectPanelOpen = false;
             const overlay = document.getElementById("sectDetailOverlay");
             if (overlay) overlay.classList.add("hidden");
+            if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
             return;
         }
         renderSectMapPins();

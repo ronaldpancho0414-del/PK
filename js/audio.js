@@ -2544,6 +2544,28 @@
                 sfxTone(t, 190, 128, 0.075, 0.22, "triangle", 0, 0.15)
                 sfxTone(t + 0.09, 165, 108, 0.09, 0.2, "triangle", 0, 0.15)
                 break
+            case "bsHammer":
+                // Crisp metallic hammer-on-anvil clang (sharp click + inharmonic steel ring + iron body)
+                sfxNoiseBurst(t, "highpass", 4600, 7800, 1.8, 0.028, 0.2, 0, 0.14, true)
+                sfxTone(t, 1046, 1018, 0.28, 0.16, "triangle", 0.02, 0.34)
+                sfxTone(t, 1592, 1560, 0.26, 0.12, "sine", -0.02, 0.28)
+                sfxTone(t, 2418, 2380, 0.2, 0.095, "sine", 0.03, 0.22)
+                sfxTone(t, 3690, 3620, 0.11, 0.065, "sine", -0.03, 0.15)
+                sfxTone(t, 215, 118, 0.085, 0.18, "triangle", 0, 0.22)
+                break
+            case "bsSuccess":
+                // Quench steam hiss + bright forged chime chord
+                sfxNoiseBurst(t, "bandpass", 1900, 3800, 0.9, 0.24, 0.14, 0, 0.26, true)
+                sfxTone(t + 0.05, 1046.5, 1046.5, 0.36, 0.14, "sine", -0.06, 0.34)
+                sfxTone(t + 0.11, 1318.5, 1318.5, 0.4, 0.13, "sine", 0.06, 0.36)
+                sfxTone(t + 0.18, 1567.98, 1567.98, 0.5, 0.14, "triangle", 0, 0.4)
+                break
+            case "bsFail":
+                // Dull metal fracture crack + low iron thud
+                sfxNoiseBurst(t, "bandpass", 1250, 380, 1.8, 0.2, 0.2, 0, 0.26, true)
+                sfxTone(t, 280, 92, 0.22, 0.25, "sawtooth", 0, 0.2)
+                sfxTone(t + 0.1, 165, 62, 0.28, 0.22, "triangle", 0, 0.22)
+                break
             case "button":
             default:
                 // Refined micro wooden/jade tap

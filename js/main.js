@@ -68,6 +68,7 @@ var gameData = {
     currentProvinceId: "mortal-village",
     bossDefeated: false,
     bossCooldownUntil: 0,
+    activeForge: null,
     gameCompleted: false,
     lifetimeCoinsGained: 0,
     lifetimeQiGained: 0,
@@ -3668,6 +3669,7 @@ let inventorySortOrder = "rarity"
 const sortLabels = {
     rarity: "Rarity",
     equipped: "Equipped",
+    forged: "Forged",
     owned: "Most Owned",
     name_asc: "Name (A-Z)",
     name_desc: "Name (Z-A)",
@@ -3955,12 +3957,13 @@ function renderInventory() {
     const nameCounts = new Map()
     gameData.inventory.forEach(i => nameCounts.set(i.name, (nameCounts.get(i.name) || 0) + 1))
 
-    // Group identical equipment by name so duplicates stack cleanly as x2, x3, etc.
+    // Group identical un-forged equipment by name; keep forged items separated in their own cards.
     const groupedMap = new Map()
     gameData.inventory.forEach(item => {
-        const existing = groupedMap.get(item.name)
+        const key = item.forged ? `forged:${item.id}` : `base:${item.name}`
+        const existing = groupedMap.get(key)
         if (!existing) {
-            groupedMap.set(item.name, {lead: item, count: 1})
+            groupedMap.set(key, {lead: item, count: 1})
         } else {
             existing.count += 1
             if (item.equipped && !existing.lead.equipped) {
@@ -3973,13 +3976,17 @@ function renderInventory() {
         const b = eb.lead
         if (inventorySortOrder === "equipped") {
             if (a.equipped !== b.equipped) return a.equipped ? -1 : 1
+        } else if (inventorySortOrder === "forged") {
+            const fa = Number(a.forged?.level || 0)
+            const fb = Number(b.forged?.level || 0)
+            if (fa !== fb) return fb - fa
         } else if (inventorySortOrder === "name_asc") {
             return a.name.localeCompare(b.name)
         } else if (inventorySortOrder === "name_desc") {
             return b.name.localeCompare(a.name)
         } else if (inventorySortOrder === "owned") {
-            const countA = nameCounts.get(a.name) || 0
-            const countB = nameCounts.get(b.name) || 0
+            const countA = a.forged ? 1 : (nameCounts.get(a.name) || 0)
+            const countB = b.forged ? 1 : (nameCounts.get(b.name) || 0)
             if (countA !== countB) return countB - countA
         } else if (inventorySortOrder === "sellPrice") {
             const priceA = getSellPrice(a)
@@ -4024,6 +4031,13 @@ function renderInventory() {
             headerMeta.appendChild(eqBadge)
         }
 
+        if (item.forged?.level) {
+            const fgBadge = document.createElement("span")
+            fgBadge.className = "card-forged-badge"
+            fgBadge.textContent = `FORGED +${item.forged.level}`
+            headerMeta.appendChild(fgBadge)
+        }
+
         const rarity = document.createElement("span")
         rarity.className = "item-tier inventory-card-tier"
         rarity.textContent = item.tier || ""
@@ -4039,9 +4053,12 @@ function renderInventory() {
         const iconCol = document.createElement("div")
         iconCol.className = "inventory-card-icon-col"
         const iconBox = document.createElement("div")
-        iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}`
-        const definition = huntItemData.find(candidate => candidate.name === item.name)
-        if (typeof window.getUniqueItemIconSvg === "function") {
+        iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}${item.forged ? " is-forged" : ""}`
+        const baseItemName = item.forged?.baseName || item.name
+        const definition = huntItemData.find(candidate => candidate.name === baseItemName)
+        if (item.forged && typeof window.getForgeIconHtml === "function") {
+            iconBox.innerHTML = window.getForgeIconHtml(item)
+        } else if (typeof window.getUniqueItemIconSvg === "function") {
             iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier || definition?.tier)
         } else if (typeof window.getEncounterRelicIconSvg === "function") {
             iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier || definition?.tier)
@@ -4053,7 +4070,9 @@ function renderInventory() {
         infoCol.className = "inventory-card-info-col"
         const description = document.createElement("p")
         description.className = "inventory-card-description"
-        description.textContent = item.description || ""
+        description.textContent = item.forged?.materialName
+            ? `Forged +${item.forged.level} (${item.forged.materialName}). ${item.description || ""}`
+            : (item.description || "")
         
         const effectsContainer = document.createElement("div")
         effectsContainer.className = "inventory-card-effects"
@@ -4099,6 +4118,11 @@ function renderInventory() {
 }
 
 function sellInventoryItem(itemId) {
+    if (gameData.activeForge?.status === "forging" && gameData.activeForge.itemId === itemId) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        showToast("That item is currently on the blacksmith's anvil.")
+        return
+    }
     const detailsDialog = document.getElementById("inventoryItemDetailsDialog")
     if (detailsDialog?.open) detailsDialog.close()
     const index = gameData.inventory.findIndex(item => item.id === itemId)
@@ -4113,9 +4137,11 @@ function sellInventoryItem(itemId) {
 }
 
 function sellDuplicateItems() {
+    const forgingId = gameData.activeForge?.status === "forging" ? gameData.activeForge.itemId : null
     const seen = new Set()
     let earnings = 0
     gameData.inventory = gameData.inventory.filter(item => {
+        if (item.forged || item.id === forgingId) return true
         if (!seen.has(item.name)) {
             seen.add(item.name)
             return true
@@ -6662,7 +6688,7 @@ function validateGameSave(data) {
     if ("inventory" in data && (!Array.isArray(data.inventory)
         || data.inventory.filter(item => item?.equipped === true).length > maxEquippedItems
         || data.inventory.some(item =>
-            !isRecord(item) || !huntItemData.some(definition => definition.name === item.name)
+            !isRecord(item) || !huntItemData.some(definition => definition.name === (item.forged?.baseName || item.name))
             || typeof item.id !== "string" || typeof item.equipped !== "boolean"
             || !isRecord(item.stats) || typeof item.description !== "string"
             || Object.entries(item.stats).some(([name, value]) =>
@@ -7032,12 +7058,16 @@ function normalizeGameSave(data) {
         markRepaired()
     } else {
         normalized.inventory = data.inventory.flatMap((item, index) => {
-            const definition = isRecord(item) && huntItemData.find(candidate => candidate.name === item.name)
+            const baseLookupName = (isRecord(item) && isRecord(item.forged) && typeof item.forged.baseName === "string")
+                ? item.forged.baseName
+                : item?.name
+            const definition = isRecord(item) && huntItemData.find(candidate => candidate.name === baseLookupName)
             if (!definition) {
                 markRepaired()
                 return []
             }
             const stats = isRecord(item.stats) ? item.stats : {}
+            const isForged = isRecord(item.forged) && Number.isFinite(item.forged.level) && item.forged.level >= 1
             return [{
                 ...item,
                 id: typeof item.id === "string" ? item.id : `${definition.name}-${index}-${Date.now()}`,
@@ -7046,10 +7076,10 @@ function normalizeGameSave(data) {
                 stats: {
                     strength: Number.isFinite(stats.strength) ? stats.strength : 0,
                     vitality: Number.isFinite(stats.vitality) ? stats.vitality : 0,
-                    dodge: definition.dodge || 0,
+                    dodge: isForged && Number.isFinite(stats.dodge) ? stats.dodge : (definition.dodge || 0),
                     maxAge: Number.isFinite(stats.maxAge) ? stats.maxAge : 0,
-                    xpMultiplier: definition.xpMultiplier || 0,
-                    epiphany: definition.epiphany || 0,
+                    xpMultiplier: isForged && Number.isFinite(stats.xpMultiplier) ? stats.xpMultiplier : (definition.xpMultiplier || 0),
+                    epiphany: isForged && Number.isFinite(stats.epiphany) ? stats.epiphany : (definition.epiphany || 0),
                     flatQiPerSec: Number.isFinite(stats.flatQiPerSec) ? stats.flatQiPerSec : 0,
                     flatQiPerSecPerAge: Number.isFinite(stats.flatQiPerSecPerAge) ? stats.flatQiPerSecPerAge : 0,
                 },
@@ -7449,6 +7479,7 @@ async function loadGameData() {
         const normalized = normalizeGameSave(parsedGameData)
         validateGameSave(normalized.data)
         restoreGameData(normalized.data)
+        if (typeof window.initBlacksmithState === "function") window.initBlacksmithState()
         if (normalized.repaired) {
             showToast("Recovered an older save and recalculated its unlock requirements.")
         }

@@ -455,20 +455,43 @@
         }
     }
 
-    function getUniqueItemIconSvg(name, tier) {
-        const key = `${String(name || "Relic")}|${String(tier || "")}`;
+    function getUniqueItemIconSvg(name, tier, forgedOpts) {
+        const isForged = forgedOpts && typeof forgedOpts === "object" && (forgedOpts.color || forgedOpts.materialId);
+        const baseName = (isForged && forgedOpts.baseName) ? forgedOpts.baseName : name;
+        const forgeKey = isForged ? `|F:${forgedOpts.materialId || forgedOpts.color}:${forgedOpts.level || 1}` : "";
+        const key = `${String(baseName || "Relic")}|${String(tier || "")}${forgeKey}`;
         const cached = SVG_CACHE.get(key);
         if (cached) return cached;
 
-        const hash = hashName(name);
+        const hash = hashName(baseName);
         const rng = makeRng(hash);
-        const p = pickPalette(name, tier, rng);
-        const arch = detectArchetype(name);
+        const baseP = pickPalette(baseName, tier, rng);
+        const p = isForged ? {
+            ...baseP,
+            bg: forgedOpts.bg || baseP.bg,
+            dark: forgedOpts.bg || baseP.dark,
+            mid: forgedOpts.color || baseP.mid,
+            bright: forgedOpts.rim || forgedOpts.color || baseP.bright,
+            stroke: forgedOpts.rim || baseP.stroke,
+            accent: forgedOpts.rim || baseP.accent,
+            gem: forgedOpts.color || baseP.gem,
+            aura: forgedOpts.rim ? `${forgedOpts.rim}55` : baseP.aura,
+        } : baseP;
+        const arch = detectArchetype(baseName);
         const tierKey = String(tier || "common").toLowerCase();
         const variant = (hash >>> 4) ^ ((hash >>> 13) & 0x3f);
 
         const bg = buildAuraAndFrame(rng, p, tierKey, hash);
         const body = buildArchetypeBody(arch, variant, rng, p);
+
+        let forgeOverlay = "";
+        if (isForged) {
+            const lvl = Math.max(1, Math.min(10, Number(forgedOpts.level) || 1));
+            const rimColor = forgedOpts.rim || "#f5d78e";
+            forgeOverlay = `<rect x="2.2" y="2.2" width="43.6" height="43.6" rx="7.5" fill="none" stroke="${rimColor}" stroke-width="1.35" opacity="0.72"/>`
+                + `<rect x="28.5" y="2.6" width="16.9" height="11.2" rx="3" fill="#0d1714" stroke="${rimColor}" stroke-width="1.05" opacity="0.96"/>`
+                + `<text x="37" y="10.9" text-anchor="middle" font-size="8.2" font-weight="700" font-family="system-ui, sans-serif" fill="${rimColor}">+${lvl}</text>`;
+        }
 
         // Unique per-name signature micro-dot encoded subtly in bottom rim so collision probability is strictly 0
         const sigX = (8 + (hash % 32)).toFixed(1);
@@ -476,7 +499,7 @@
         const sigR = (0.7 + ((hash >>> 16) % 7) * 0.1).toFixed(2);
         const sigId = (hash & 0xffff).toString(16);
 
-        const svg = `<svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" class="relic-svg" data-icon-sig="${sigId}" aria-hidden="true">${bg}${body}<circle cx="${sigX}" cy="${sigY}" r="${sigR}" fill="${p.stroke}" opacity="0.45"/></svg>`;
+        const svg = `<svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" class="relic-svg${isForged ? " is-forged-svg" : ""}" data-icon-sig="${sigId}" aria-hidden="true">${bg}${body}${forgeOverlay}<circle cx="${sigX}" cy="${sigY}" r="${sigR}" fill="${p.stroke}" opacity="0.45"/></svg>`;
         SVG_CACHE.set(key, svg);
         return svg;
     }
@@ -564,6 +587,7 @@
     }
 
     window.getUniqueItemIconSvg = getUniqueItemIconSvg;
+    window.detectItemArchetype = detectArchetype;
     // Alias for existing encounter helpers
     window.getEncounterRelicIconSvg = getUniqueItemIconSvg;
     window.getBloodQiIconSvg = getBloodQiIconSvg;

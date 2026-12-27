@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=80">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=88">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,14 +16,15 @@
     <link rel="preload" as="script" href="js/HackTimer.js?v=3">
     <link rel="preload" as="script" href="js/classes.js?v=10">
     <link rel="preload" as="script" href="js/items.js?v=12">
-    <link rel="preload" as="script" href="js/item_icons.js?v=5">
+    <link rel="preload" as="script" href="js/item_icons.js?v=6">
     <link rel="preload" as="script" href="js/custom_icons.js?v=3">
-    <link rel="preload" as="script" href="js/audio.js?v=12">
-    <link rel="preload" as="script" href="js/encounters.js?v=22">
+    <link rel="preload" as="script" href="js/audio.js?v=14">
+    <link rel="preload" as="script" href="js/encounters.js?v=23">
     <link rel="preload" as="script" href="js/materials.js?v=4">
-    <link rel="preload" as="script" href="js/sects.js?v=10">
-    <link rel="preload" as="script" href="js/provinces.js?v=7">
-    <link rel="preload" as="script" href="js/main.js?v=92">
+    <link rel="preload" as="script" href="js/sects.js?v=11">
+    <link rel="preload" as="script" href="js/blacksmith.js?v=7">
+    <link rel="preload" as="script" href="js/provinces.js?v=10">
+    <link rel="preload" as="script" href="js/main.js?v=94">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -740,6 +741,7 @@
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn is-active" data-prov-tab="history" onclick="switchProvinceTab('history')">History</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="hunt" onclick="switchProvinceTab('hunt')">Hunt</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="villagers" onclick="switchProvinceTab('villagers')">Villagers</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="blacksmith" onclick="switchProvinceTab('blacksmith')">Blacksmith</button>
                                             </div>
                                             <button type="button" class="w3-button sect-close-btn" aria-label="Close province panel" onclick="closeProvincePanel()">×</button>
                                         </div>
@@ -1085,6 +1087,10 @@
                     <button type="button" class="sort-option-btn" data-sort="equipped" onclick="selectInventorySort('equipped')">
                         <span class="sort-icon-box"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></span>
                         <span class="sort-option-name">Equipped First</span>
+                    </button>
+                    <button type="button" class="sort-option-btn" data-sort="forged" onclick="selectInventorySort('forged')">
+                        <span class="sort-icon-box" style="color: #f0c040;"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
+                        <span class="sort-option-name">Forged (Highest +)</span>
                     </button>
                     <button type="button" class="sort-option-btn" data-sort="owned" onclick="selectInventorySort('owned')">
                         <span class="sort-icon-box"><i class="fa-solid fa-ring" aria-hidden="true"></i></span>
@@ -1957,14 +1963,15 @@
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=10"></script>
     <script type="text/javascript" src="js/items.js?v=12"></script>
-    <script type="text/javascript" src="js/item_icons.js?v=5"></script>
+    <script type="text/javascript" src="js/item_icons.js?v=6"></script>
     <script type="text/javascript" src="js/custom_icons.js?v=3"></script>
-    <script type="text/javascript" src="js/audio.js?v=12"></script>
-    <script type="text/javascript" src="js/encounters.js?v=22"></script>
+    <script type="text/javascript" src="js/audio.js?v=14"></script>
+    <script type="text/javascript" src="js/encounters.js?v=23"></script>
     <script type="text/javascript" src="js/materials.js?v=4"></script>
-    <script type="text/javascript" src="js/sects.js?v=10"></script>
-    <script type="text/javascript" src="js/provinces.js?v=7"></script>
-    <script type="text/javascript" src="js/main.js?v=92"></script>
+    <script type="text/javascript" src="js/sects.js?v=11"></script>
+    <script type="text/javascript" src="js/blacksmith.js?v=7"></script>
+    <script type="text/javascript" src="js/provinces.js?v=10"></script>
+    <script type="text/javascript" src="js/main.js?v=94"></script>
 </body>
 
 </html>
