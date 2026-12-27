@@ -1883,15 +1883,18 @@ function goBankrupt() {
     gameData.currentMisc = []
 }
 
+let activeTabId = null
+
 function setTab(element, selectedTab) {
-    const prevActiveTab = document.querySelector(".tab.tab-active")
-    const prevTabId = prevActiveTab ? prevActiveTab.id : null
+    const prevTabId = activeTabId || (document.querySelector(".tab.tab-active")?.id ?? null)
     var tabs = Array.prototype.slice.call(document.getElementsByClassName("tab"))
     tabs.forEach(function(tab) {
         tab.classList.remove("tab-active")
         tab.style.removeProperty("display")
     })
-    document.getElementById(selectedTab).classList.add("tab-active")
+    const targetTab = document.getElementById(selectedTab)
+    if (targetTab) targetTab.classList.add("tab-active")
+    activeTabId = selectedTab
     document.getElementById("body").classList.toggle("world-screen-active", selectedTab === "hunting")
 
     const activeButton = document.querySelector(`.tabButton[onclick*="'${selectedTab}'"]`)
@@ -1901,6 +1904,26 @@ function setTab(element, selectedTab) {
     }
     document.getElementById("inventoryButton").classList.remove("w3-blue-gray")
     if (activeButton) activeButton.classList.add("w3-blue-gray")
+
+    // Immediately sync the newly visible tab so switching tabs never shows stale visuals
+    if (gameData && gameData.taskData && Object.keys(gameData.taskData).length > 0) {
+        if (selectedTab === "jobs") {
+            updateTaskRows("job")
+            updateRequiredRows(gameData.taskData, jobCategories)
+            updateHeaderRows(jobCategories)
+        } else if (selectedTab === "skills") {
+            updateTaskRows("skill")
+            updateRequiredRows(gameData.taskData, skillCategories)
+            updateHeaderRows(skillCategories)
+        } else if (selectedTab === "shop") {
+            updateItemRows()
+            updateRequiredRows(gameData.itemData, itemCategories)
+            updateMarketButtonStates()
+        } else if (selectedTab === "hunting") {
+            invalidateHuntProgressCache()
+        }
+    }
+
     if (prevTabId && prevTabId !== selectedTab && typeof window.playUiSfx === "function") {
         window.playUiSfx(selectedTab === "inventory" ? "inventory-open" : "tab")
     }
@@ -2000,9 +2023,13 @@ function updateMarketButtonStates() {
     const shortLabel = window.matchMedia(mobileLayoutQuery).matches ? "Not enough SS" : "Not enough spirit stones"
     document.querySelectorAll("[data-market-price]").forEach(button => {
         const affordable = gameData.coins >= Number(button.dataset.marketPrice)
-        button.disabled = !affordable
-        button.textContent = affordable ? button.dataset.marketLabel : shortLabel
-        button.classList.toggle("market-unaffordable", !affordable)
+        const nextLabel = affordable ? button.dataset.marketLabel : shortLabel
+        if (button.disabled !== !affordable) button.disabled = !affordable
+        if (button.textContent !== nextLabel) button.textContent = nextLabel
+        const shouldMark = !affordable
+        if (button.classList.contains("market-unaffordable") !== shouldMark) {
+            button.classList.toggle("market-unaffordable", shouldMark)
+        }
     })
 }
 
@@ -2366,6 +2393,7 @@ function confirmRebirth() {
 function setPause() {
     gameData.paused = !gameData.paused
     if (typeof window.playUiSfx === "function") window.playUiSfx(gameData.paused ? "pause" : "resume")
+    if (gameData.paused) saveGameData()
 }
 
 function setTimeWarping() {
@@ -2655,6 +2683,7 @@ function selectHuntEnemy(enemyName) {
     }
     renderHunting()
     updateUI()
+    ensureHuntProgressLoop()
 }
 
 function resolveHuntBattle(enemy) {
@@ -2738,6 +2767,51 @@ function resolveHuntBattle(enemy) {
     renderHunting()
     renderInventory()
     updateUI()
+    ensureHuntProgressLoop()
+}
+
+let cachedHuntLabelEl = null
+let cachedRevivalStatusEl = null
+let cachedHuntFillEls = []
+let huntProgressCacheDirty = true
+let huntProgressRafId = null
+
+function refreshHuntProgressCacheIfNeeded() {
+    if (!huntProgressCacheDirty && cachedHuntLabelEl && cachedHuntLabelEl.isConnected && cachedRevivalStatusEl && cachedRevivalStatusEl.isConnected) {
+        let allConnected = true
+        for (let i = 0; i < cachedHuntFillEls.length; i++) {
+            if (!cachedHuntFillEls[i] || !cachedHuntFillEls[i].isConnected) {
+                allConnected = false
+                break
+            }
+        }
+        if (allConnected) return
+    }
+    cachedHuntLabelEl = document.getElementById("cityProgressLabel")
+    cachedRevivalStatusEl = document.getElementById("revivalStatus")
+    cachedHuntFillEls = Array.from(document.querySelectorAll("[data-hunt-progress-fill]"))
+    huntProgressCacheDirty = false
+}
+
+function invalidateHuntProgressCache() {
+    huntProgressCacheDirty = true
+    ensureHuntProgressLoop()
+}
+window.invalidateHuntProgressCache = invalidateHuntProgressCache
+
+function shouldRunHuntProgressLoop() {
+    if (!gameData) return false
+    if (gameData.playerHp <= 0) return true
+    if (gameData.selectedEnemy && !gameData.travelDestination) return true
+    return false
+}
+
+function ensureHuntProgressLoop() {
+    if (shouldRunHuntProgressLoop()) {
+        if (huntProgressRafId === null) {
+            huntProgressRafId = window.requestAnimationFrame(animateHuntProgress)
+        }
+    }
 }
 
 function updateHuntTimer() {
@@ -2750,6 +2824,7 @@ function updateHuntTimer() {
         if (selected && (!targetUnlocked || gameData.playerHp <= 0)) gameData.selectedEnemy = null
         activeHuntStartedAt = 0
         huntPausedAt = null
+        updateHuntProgressLabel(null)
         return
     }
     if (!activeHuntStartedAt) activeHuntStartedAt = Date.now()
@@ -2773,13 +2848,19 @@ function updateHuntTimer() {
 }
 
 function animateHuntProgress() {
+    huntProgressRafId = null
     updateHuntRecovery()
     updateHuntTimer()
-    window.requestAnimationFrame(animateHuntProgress)
+    if (shouldRunHuntProgressLoop()) {
+        huntProgressRafId = window.requestAnimationFrame(animateHuntProgress)
+    } else {
+        updateHuntProgressLabel(null)
+    }
 }
 
 function updateHuntRecovery() {
-    const status = document.getElementById("revivalStatus")
+    refreshHuntProgressCacheIfNeeded()
+    const status = cachedRevivalStatusEl
     if (!status) return
     if (gameData.playerHp > 0) {
         if (!status.classList.contains("hidden")) status.classList.add("hidden")
@@ -2810,14 +2891,17 @@ function getActiveHuntProgressPct() {
 window.getActiveHuntProgressPct = getActiveHuntProgressPct
 
 function updateHuntProgressLabel(enemy, elapsed) {
-    const label = document.getElementById("cityProgressLabel")
-    const fills = document.querySelectorAll("[data-hunt-progress-fill]")
+    refreshHuntProgressCacheIfNeeded()
+    const label = cachedHuntLabelEl
+    const fills = cachedHuntFillEls
     if (!enemy || !activeHuntStartedAt) {
         if (label) {
             if (label.textContent !== "0/100%") label.textContent = "0/100%"
             if (label.title !== "") label.title = ""
         }
-        fills.forEach(el => { el.style.width = "0%" })
+        for (let i = 0; i < fills.length; i++) {
+            if (fills[i].style.width !== "0%") fills[i].style.width = "0%"
+        }
         return
     }
     const effectiveNow = isEffectivelyPaused() && huntPausedAt !== null ? huntPausedAt : Date.now()
@@ -2830,20 +2914,27 @@ function updateHuntProgressLabel(enemy, elapsed) {
         if (label.textContent !== nextText) label.textContent = nextText
         if (label.title !== nextTitle) label.title = nextTitle
     }
-    fills.forEach(el => { el.style.width = `${exactPct.toFixed(1)}%` })
+    const widthStr = `${exactPct.toFixed(1)}%`
+    for (let i = 0; i < fills.length; i++) {
+        if (fills[i].style.width !== widthStr) fills[i].style.width = widthStr
+    }
 }
 
 function recoverFromHunt() {
     gameData.playerHp = getAttributes().maxHealth
     gameData.recoveryUntil = 0
-    const status = document.getElementById("revivalStatus")
-    status.classList.add("hidden")
-    status.textContent = ""
+    refreshHuntProgressCacheIfNeeded()
+    const status = cachedRevivalStatusEl
+    if (status) {
+        status.classList.add("hidden")
+        status.textContent = ""
+    }
     gameData.selectedEnemy = null
     activeHuntStartedAt = 0
     huntPausedAt = null
     renderHunting()
     updateUI()
+    updateHuntProgressLabel(null)
 }
 
 function buyMarketOffer(offerId) {
@@ -3102,6 +3193,7 @@ function renderHunting() {
     renderCityRoute()
     renderWorldMapMode()
     renderCityDetails(selectedWorldCityId || gameData.currentCity)
+    invalidateHuntProgressCache()
 }
 
 let selectedWorldCityId = null
@@ -5033,16 +5125,22 @@ function updateRequiredRows(data, categoryType) {
             } else if (data == gameData.taskData) {
                 if (requirementObject instanceof EvilRequirement) {
                     evilElement.classList.remove("hiddenTask")
-                    if (typeof window.createBloodQiLabelElement === "function") {
-                        evilElement.replaceChildren(document.createTextNode(format(requirements[0].requirement) + " "), window.createBloodQiLabelElement())
-                    } else {
-                        evilElement.textContent = format(requirements[0].requirement) + " Blood Qi"
+                    const reqText = format(requirements[0].requirement)
+                    const hasBloodFn = typeof window.createBloodQiLabelElement === "function"
+                    const reqKey = `${hasBloodFn ? "icon:" : "txt:"}${reqText}`
+                    if (evilElement.dataset.reqKey !== reqKey) {
+                        if (hasBloodFn) {
+                            evilElement.replaceChildren(document.createTextNode(reqText + " "), window.createBloodQiLabelElement())
+                        } else {
+                            evilElement.textContent = reqText + " Blood Qi"
+                        }
+                        evilElement.dataset.reqKey = reqKey
                     }
                 } else if (requirementObject instanceof CultivationRequirement) {
                     levelElement.classList.remove("hiddenTask")
                     const requirement = requirements[0]
                     const realmName = cultivationRealms[requirement.realm].name
-                    levelElement.textContent = `Reach ${realmName}, stage ${requirement.stage}`
+                    setTextDirty(levelElement, `Reach ${realmName}, stage ${requirement.stage}`)
                 } else {
                     levelElement.classList.remove("hiddenTask")
                     for (requirement of requirements) {
@@ -5052,7 +5150,7 @@ function updateRequiredRows(data, categoryType) {
                         finalText += text
                     }
                     finalText = finalText.substring(0, finalText.length - 1)
-                    levelElement.textContent = finalText
+                    setTextDirty(levelElement, finalText)
                 }
             } else if (data == gameData.itemData) {
                 coinElement.classList.remove("hiddenTask")
@@ -5068,78 +5166,161 @@ for (const [cat, items] of Object.entries(itemCategories)) {
     for (const itemName of items) itemCategoryColorMap[itemName] = color
 }
 
-function updateTaskRows() {
+const taskRowDomCache = new Map()
+const itemRowDomCache = new Map()
+const headerRowDomCache = new Map()
+
+function setTextDirty(el, text) {
+    if (el && el.textContent !== text) el.textContent = text
+}
+
+function setClassDirty(el, cls, active) {
+    if (el && el.classList.contains(cls) !== active) el.classList.toggle(cls, active)
+}
+
+function setDisplayDirty(el, val) {
+    if (el && el.style.display !== val) el.style.display = val
+}
+
+function getTaskRowRefs(taskName) {
+    let refs = taskRowDomCache.get(taskName)
+    if (refs && refs.row && refs.row.isConnected) return refs
+    const row = document.getElementById("row " + taskName)
+    if (!row) return null
+    const valueEl = row.getElementsByClassName("value")[0]
+    const effectEl = valueEl ? valueEl.getElementsByClassName("effect")[0] : null
+    const skipSkillEl = row.getElementsByClassName("skipSkill")[0] || null
+    const reqRow = document.getElementById("reqRow " + taskName) || null
+    refs = {
+        row,
+        level: row.getElementsByClassName("level")[0],
+        xpGain: row.getElementsByClassName("xpGain")[0],
+        xpLeft: row.getElementsByClassName("xpLeft")[0],
+        maxLevel: row.getElementsByClassName("maxLevel")[0],
+        progressFill: row.getElementsByClassName("progressFill")[0],
+        income: valueEl ? valueEl.getElementsByClassName("income")[0] : null,
+        effect: effectEl,
+        desktopLabel: effectEl ? effectEl.querySelector(".effect-desktop-label") : null,
+        mobileLabel: effectEl ? effectEl.querySelector(".effect-mobile-label") : null,
+        upkeep: row.getElementsByClassName("task-upkeep")[0],
+        skipSkill: skipSkillEl,
+        skipCheckbox: skipSkillEl ? skipSkillEl.getElementsByClassName("checkbox")[0] : null,
+        reqRow,
+        reqText: reqRow ? reqRow.firstElementChild : null,
+        lastEffectKey: null,
+        lastIncomeNode: null,
+    }
+    taskRowDomCache.set(taskName, refs)
+    return refs
+}
+
+function getItemRowRefs(itemName) {
+    let refs = itemRowDomCache.get(itemName)
+    if (refs && refs.row && refs.row.isConnected) return refs
+    const row = document.getElementById("row " + itemName)
+    if (!row) return null
+    const effectEl = row.getElementsByClassName("effect")[0]
+    refs = {
+        row,
+        button: row.getElementsByClassName("button")[0],
+        active: row.getElementsByClassName("active")[0],
+        desktopLabel: effectEl ? effectEl.querySelector(".effect-desktop-label") : null,
+        mobileLabel: effectEl ? effectEl.querySelector(".effect-mobile-label") : null,
+        expense: row.getElementsByClassName("expense")[0],
+        lastDesktopKey: null,
+        lastMobileKey: null,
+    }
+    itemRowDomCache.set(itemName, refs)
+    return refs
+}
+
+function updateTaskRows(filterKind = null) {
     const mobile = window.matchMedia(mobileLayoutQuery).matches
     const upkeepUnit = mobile ? "SS" : "spirit stones"
     const showMaxLevel = gameData.rebirthOneCount > 0
     for (key in gameData.taskData) {
         var task = gameData.taskData[key]
-        var row = document.getElementById("row " + task.name)
-        row.getElementsByClassName("level")[0].textContent = format(task.level)
-        row.getElementsByClassName("xpGain")[0].textContent = format(Number(task.getXpGain().toFixed(1))) + " XP"
-        row.getElementsByClassName("xpLeft")[0].textContent = format(task.getXpLeft())
+        const isJob = task instanceof Job
+        if (filterKind === "job" && !isJob) continue
+        if (filterKind === "skill" && isJob) continue
+        const refs = getTaskRowRefs(task.name)
+        if (!refs) continue
 
-        var maxLevel = row.getElementsByClassName("maxLevel")[0]
-        maxLevel.textContent = format(task.maxLevel)
-        showMaxLevel ? maxLevel.classList.remove("hidden") : maxLevel.classList.add("hidden")
+        setTextDirty(refs.level, format(task.level))
+        setTextDirty(refs.xpGain, format(Number(task.getXpGain().toFixed(1))) + " XP")
+        setTextDirty(refs.xpLeft, format(task.getXpLeft()))
 
-        var progressFill = row.getElementsByClassName("progressFill")[0]
+        setTextDirty(refs.maxLevel, format(task.maxLevel))
+        setClassDirty(refs.maxLevel, "hidden", !showMaxLevel)
+
         const taskMaxXp = task.getMaxXp()
         const taskPct = taskMaxXp > 0 ? Math.max(0, Math.min(100, (task.xp / taskMaxXp) * 100)) : 0
-        progressFill.style.width = taskPct + "%"
-        task == gameData.currentJob || task == gameData.currentSkill ? progressFill.classList.add("current") : progressFill.classList.remove("current")
+        const widthStr = taskPct + "%"
+        if (refs.progressFill.style.width !== widthStr) refs.progressFill.style.width = widthStr
+        setClassDirty(refs.progressFill, "current", task == gameData.currentJob || task == gameData.currentSkill)
 
-        var valueElement = row.getElementsByClassName("value")[0]
-        valueElement.getElementsByClassName("income")[0].style.display = task instanceof Job
-        valueElement.getElementsByClassName("effect")[0].style.display = task instanceof Skill
-        const upkeepElement = row.getElementsByClassName("task-upkeep")[0]
-        upkeepElement.textContent = `${format(Number(getTaskUpkeep(task).toFixed(2)))} ${upkeepUnit}`
-        upkeepElement.title = task instanceof Job
+        setDisplayDirty(refs.income, isJob ? "" : "none")
+        setDisplayDirty(refs.effect, isJob ? "none" : "")
+
+        const nextUpkeepText = `${format(Number(getTaskUpkeep(task).toFixed(2)))} ${upkeepUnit}`
+        setTextDirty(refs.upkeep, nextUpkeepText)
+        const nextUpkeepTitle = isJob
             ? "Daily food and supply upkeep scales with job income."
             : "Daily cultivation upkeep scales with path stage and your current job bracket."
+        if (refs.upkeep.title !== nextUpkeepTitle) refs.upkeep.title = nextUpkeepTitle
 
-        var skipSkillElement = row.getElementsByClassName("skipSkill")[0]
-        if (skipSkillElement) {
-            skipSkillElement.style.display = "table-cell"
-            const skipCheckbox = skipSkillElement.getElementsByClassName("checkbox")[0]
-            if (skipCheckbox) skipCheckbox.checked = Boolean(task.isSkipped)
+        if (refs.skipSkill) {
+            setDisplayDirty(refs.skipSkill, "table-cell")
+            if (refs.skipCheckbox) {
+                const nextChecked = Boolean(task.isSkipped)
+                if (refs.skipCheckbox.checked !== nextChecked) refs.skipCheckbox.checked = nextChecked
+            }
         }
 
-        if (task instanceof Job) {
-            const incomeElement = valueElement.getElementsByClassName("income")[0]
+        if (isJob) {
             const income = task.getIncome()
-            let incomeText = incomeElement.firstChild?.nodeType === Node.TEXT_NODE
-                ? incomeElement.firstChild
-                : null
-            if (!incomeText) {
-                incomeText = document.createTextNode("")
-                incomeElement.prepend(incomeText)
+            const nextIncomeVal = `${format(Number(income.toFixed(1)))} SS`
+            let incomeText = refs.lastIncomeNode
+            if (!incomeText || incomeText.parentNode !== refs.income) {
+                incomeText = refs.income.firstChild?.nodeType === Node.TEXT_NODE ? refs.income.firstChild : null
+                if (!incomeText) {
+                    incomeText = document.createTextNode("")
+                    refs.income.prepend(incomeText)
+                }
+                refs.lastIncomeNode = incomeText
             }
-            incomeText.nodeValue = `${format(Number(income.toFixed(1)))} SS`
+            if (incomeText.nodeValue !== nextIncomeVal) incomeText.nodeValue = nextIncomeVal
         } else {
-            const effectElement = valueElement.getElementsByClassName("effect")[0]
-            const desktopEl = effectElement.querySelector(".effect-desktop-label")
-            const mobileEl = effectElement.querySelector(".effect-mobile-label")
-            if (["Evil control", "Blood meditation"].includes(task.name) && typeof window.createBloodQiLabelElement === "function") {
+            const isBloodTask = ["Evil control", "Blood meditation"].includes(task.name) && typeof window.createBloodQiLabelElement === "function"
+            if (isBloodTask) {
                 const eff = task.getEffect()
                 const suffix = ` ×${eff >= 1000 ? format(eff) : eff.toFixed(2)}`
-                desktopEl.replaceChildren(window.createBloodQiLabelElement(suffix))
-                mobileEl.replaceChildren(window.createBloodQiLabelElement(suffix))
+                const effectKey = `blood:${suffix}`
+                if (refs.lastEffectKey !== effectKey) {
+                    refs.desktopLabel.replaceChildren(window.createBloodQiLabelElement(suffix))
+                    refs.mobileLabel.replaceChildren(window.createBloodQiLabelElement(suffix))
+                    refs.lastEffectKey = effectKey
+                }
             } else {
                 const compactLabel = getMobileTaskEffectLabel(task)
-                if (typeof window.createSpiritQiLabelElement === "function" && /\bQi\b/.test(compactLabel)) {
-                    const renderWithQiIcon = (target) => {
-                        target.replaceChildren()
-                        compactLabel.split(/(\bQi\b)/).forEach(part => {
-                            if (part === "Qi") target.appendChild(window.createSpiritQiLabelElement())
-                            else if (part) target.appendChild(document.createTextNode(part))
-                        })
+                const hasQiIcon = typeof window.createSpiritQiLabelElement === "function" && /\bQi\b/.test(compactLabel)
+                const effectKey = `${hasQiIcon ? "qi:" : "txt:"}${compactLabel}`
+                if (refs.lastEffectKey !== effectKey) {
+                    if (hasQiIcon) {
+                        const renderWithQiIcon = (target) => {
+                            target.replaceChildren()
+                            compactLabel.split(/(\bQi\b)/).forEach(part => {
+                                if (part === "Qi") target.appendChild(window.createSpiritQiLabelElement())
+                                else if (part) target.appendChild(document.createTextNode(part))
+                            })
+                        }
+                        renderWithQiIcon(refs.desktopLabel)
+                        renderWithQiIcon(refs.mobileLabel)
+                    } else {
+                        refs.desktopLabel.textContent = compactLabel
+                        refs.mobileLabel.textContent = compactLabel
                     }
-                    renderWithQiIcon(desktopEl)
-                    renderWithQiIcon(mobileEl)
-                } else {
-                    desktopEl.textContent = compactLabel
-                    mobileEl.textContent = compactLabel
+                    refs.lastEffectKey = effectKey
                 }
             }
         }
@@ -5147,13 +5328,12 @@ function updateTaskRows() {
         if (isRegionalTask(task.name)) {
             const inCity = isTaskInRequiredCity(task.name)
             const reqMet = Boolean(gameData.requirements[task.name]?.isCompleted())
-            row.classList.toggle("regional-locked", !inCity || !reqMet)
-            const reqRow = document.getElementById("reqRow " + task.name)
-            if (reqRow) {
-                reqRow.classList.toggle("hiddenTask", reqMet)
-                if (!reqMet) {
+            setClassDirty(refs.row, "regional-locked", !inCity || !reqMet)
+            if (refs.reqRow) {
+                setClassDirty(refs.reqRow, "hiddenTask", reqMet)
+                if (!reqMet && refs.reqText) {
                     const missingParts = getRequirementParts(task.name, true)
-                    reqRow.firstElementChild.textContent = `Required: ${missingParts.join(", ")}`
+                    setTextDirty(refs.reqText, `Required: ${missingParts.join(", ")}`)
                 }
             }
         }
@@ -5163,32 +5343,44 @@ function updateTaskRows() {
 function updateItemRows() {
     for (key in gameData.itemData) {
         var item = gameData.itemData[key]
-        var row = document.getElementById("row " + item.name)
-        var button = row.getElementsByClassName("button")[0]
-        button.disabled = gameData.coins < item.getExpense()
-        var active = row.getElementsByClassName("active")[0]
+        const refs = getItemRowRefs(item.name)
+        if (!refs) continue
+        const expense = item.getExpense()
+        const isDisabled = gameData.coins < expense
+        if (refs.button.disabled !== isDisabled) refs.button.disabled = isDisabled
         var color = itemCategoryColorMap[item.name] || headerRowColors["Misc"]
-        active.style.backgroundColor = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
-        const effectElement = row.getElementsByClassName("effect")[0]
-        const desktopEl = effectElement.querySelector(".effect-desktop-label")
-        const mobileEl = effectElement.querySelector(".effect-mobile-label")
+        const nextBg = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
+        if (refs.active.style.backgroundColor !== nextBg) refs.active.style.backgroundColor = nextBg
         const desktopText = item.getEffectDescription()
         const mobileText = getMobileItemEffectLabel(item)
-        if (typeof window.createSpiritQiLabelElement === "function" && (/\bQi\b/.test(desktopText) || /\bQi\b/.test(mobileText))) {
-            const renderWithQiIcon = (target, text) => {
-                target.replaceChildren()
-                text.split(/(\bQi\b)/).forEach(part => {
-                    if (part === "Qi") target.appendChild(window.createSpiritQiLabelElement())
-                    else if (part) target.appendChild(document.createTextNode(part))
+        const hasQiIcon = typeof window.createSpiritQiLabelElement === "function" && (/\bQi\b/.test(desktopText) || /\bQi\b/.test(mobileText))
+        const desktopKey = `${hasQiIcon ? "qi:" : "txt:"}${desktopText}`
+        const mobileKey = `${hasQiIcon ? "qi:" : "txt:"}${mobileText}`
+        if (refs.lastDesktopKey !== desktopKey) {
+            if (hasQiIcon && /\bQi\b/.test(desktopText)) {
+                refs.desktopLabel.replaceChildren()
+                desktopText.split(/(\bQi\b)/).forEach(part => {
+                    if (part === "Qi") refs.desktopLabel.appendChild(window.createSpiritQiLabelElement())
+                    else if (part) refs.desktopLabel.appendChild(document.createTextNode(part))
                 })
+            } else {
+                refs.desktopLabel.textContent = desktopText
             }
-            renderWithQiIcon(desktopEl, desktopText)
-            renderWithQiIcon(mobileEl, mobileText)
-        } else {
-            desktopEl.textContent = desktopText
-            mobileEl.textContent = mobileText
+            refs.lastDesktopKey = desktopKey
         }
-        formatCoins(item.getExpense(), row.getElementsByClassName("expense")[0])
+        if (refs.lastMobileKey !== mobileKey) {
+            if (hasQiIcon && /\bQi\b/.test(mobileText)) {
+                refs.mobileLabel.replaceChildren()
+                mobileText.split(/(\bQi\b)/).forEach(part => {
+                    if (part === "Qi") refs.mobileLabel.appendChild(window.createSpiritQiLabelElement())
+                    else if (part) refs.mobileLabel.appendChild(document.createTextNode(part))
+                })
+            } else {
+                refs.mobileLabel.textContent = mobileText
+            }
+            refs.lastMobileKey = mobileKey
+        }
+        formatCoins(expense, refs.expense)
     }
 }
 
@@ -5374,14 +5566,23 @@ function closeEffectInfo() {
 }
 
 function updateHeaderRows(categories) {
+    const showMaxLevel = gameData.rebirthOneCount > 0
     for (categoryName in categories) {
-        var className = removeSpaces(categoryName)
-        var headerRow = document.getElementsByClassName(className)[0]
-        var maxLevelElement = headerRow.getElementsByClassName("maxLevel")[0]
-        gameData.rebirthOneCount > 0 ? maxLevelElement.classList.remove("hidden") : maxLevelElement.classList.add("hidden")
-        var skipSkillElement = headerRow.getElementsByClassName("skipSkill")[0]
-        if (skipSkillElement) {
-            skipSkillElement.style.display = "table-cell"
+        let refs = headerRowDomCache.get(categoryName)
+        if (!refs || !refs.row || !refs.row.isConnected) {
+            const className = removeSpaces(categoryName)
+            const row = document.getElementsByClassName(className)[0]
+            if (!row) continue
+            refs = {
+                row,
+                maxLevel: row.getElementsByClassName("maxLevel")[0] || null,
+                skipSkill: row.getElementsByClassName("skipSkill")[0] || null,
+            }
+            headerRowDomCache.set(categoryName, refs)
+        }
+        setClassDirty(refs.maxLevel, "hidden", !showMaxLevel)
+        if (refs.skipSkill) {
+            setDisplayDirty(refs.skipSkill, "table-cell")
         }
     }
 }
@@ -5716,8 +5917,10 @@ function format(number) {
 }
 
 function formatCoins(coins, element) {
+    if (!element) return
     const unit = window.matchMedia(mobileLayoutQuery).matches ? " SS" : " spirit stones"
-    element.textContent = format(Number(coins.toFixed(1))) + unit
+    const nextText = format(Number(coins.toFixed(1))) + unit
+    if (element.textContent !== nextText) element.textContent = nextText
 }
 
 function getTaskElement(taskName) {
@@ -7253,28 +7456,38 @@ async function loadGameData() {
     }
 }
 
-function updateUI() {
-    updateTaskRows()
-    updateItemRows()
-    updateRequiredRows(gameData.taskData, jobCategories)
-    updateRequiredRows(gameData.taskData, skillCategories)
-    updateRequiredRows(gameData.itemData, itemCategories)
-    updateHeaderRows(jobCategories)
-    updateHeaderRows(skillCategories)
+function updateUI(forceAll = false) {
+    const currentTab = forceAll ? null : (activeTabId || document.querySelector(".tab.tab-active")?.id || null)
+    if (forceAll || currentTab === "jobs") {
+        updateTaskRows("job")
+        updateRequiredRows(gameData.taskData, jobCategories)
+        updateHeaderRows(jobCategories)
+    }
+    if (forceAll || currentTab === "skills") {
+        updateTaskRows("skill")
+        updateRequiredRows(gameData.taskData, skillCategories)
+        updateHeaderRows(skillCategories)
+    }
+    if (forceAll || currentTab === "shop") {
+        updateItemRows()
+        updateRequiredRows(gameData.itemData, itemCategories)
+        updateMarketButtonStates()
+    }
     updateQuickTaskDisplay("job")
     updateQuickTaskDisplay("skill")
     hideEntities()
-    gameData.playerHp = Math.min(gameData.playerHp, getAttributes().maxHealth)
+    const attrs = getAttributes()
+    gameData.playerHp = Math.min(gameData.playerHp, attrs.maxHealth)
     updateText()
     updateTravelReadout()
-    const strength = getAttributes().strength
+    const strength = attrs.strength
     if (strength !== lastRenderedHuntStrength) {
         lastRenderedHuntStrength = strength
         renderHunting()
-    } else {
+    } else if (forceAll || currentTab === "hunting") {
         updateHuntVisibility()
     }
-    updateMarketButtonStates()
+    ensureHuntProgressLoop()
 }
 
 function updateYearlyChronicle() {
@@ -8137,7 +8350,14 @@ document.addEventListener("fullscreenchange", handleFullscreenChange)
 document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
 window.addEventListener("focus", clearStaleFullscreenIfNeeded)
 document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) clearStaleFullscreenIfNeeded()
+    if (document.hidden) {
+        saveGameData()
+    } else {
+        clearStaleFullscreenIfNeeded()
+    }
+})
+window.addEventListener("pagehide", () => {
+    saveGameData()
 })
 
 createAllRows(jobCategories, "jobTable", name => !isRegionalCategory(name))
@@ -8469,11 +8689,12 @@ async function initializeGame() {
     renderInventory()
     renderMarketItems()
     renderLogs()
-    updateUI()
+    updateUI(true)
     configureInitialChronicleScroll()
-    window.requestAnimationFrame(animateHuntProgress)
+    invalidateHuntProgressCache()
+    ensureHuntProgressLoop()
     setInterval(update, 1000 / updateSpeed)
-    setInterval(saveGameData, 3000)
+    setInterval(saveGameData, 25000)
     setInterval(setSkillWithLowestMaxXp, 1000)
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && chronicleScrollOpen && chronicleScrollMode === "stats") {

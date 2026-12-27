@@ -822,6 +822,7 @@
     let sfxReverbNode = null
     let ambienceNode = null
     let currentAmbienceType = null
+    let currentTrackBus = null
 
     let musicEnabled = true
     let sfxEnabled = true
@@ -839,8 +840,8 @@
     let schedulerTimer = null
     let unlockBound = false
 
-    const LOOKAHEAD_MS = 160
-    const SCHEDULE_AHEAD_SEC = 0.45
+    const LOOKAHEAD_MS = 220
+    const SCHEDULE_AHEAD_SEC = 1.4
 
     function clamp01(v) {
         return Math.min(1, Math.max(0, Number.isFinite(v) ? v : DEFAULT_VOLUME))
@@ -1020,25 +1021,128 @@
         return impulse
     }
 
+    // Smooth tanh soft-clipper curve prevents harsh digital cracks even on dense transient peaks
+    function createSoftClipCurve(samples = 1024, drive = 1.15) {
+        const curve = new Float32Array(samples)
+        const norm = Math.tanh(drive)
+        for (let i = 0; i < samples; i++) {
+            const x = (i * 2) / (samples - 1) - 1
+            curve[i] = Math.tanh(x * drive) / norm * 0.94
+        }
+        return curve
+    }
+
+    // Lightweight warm pre-damped stereo feedback delay reverb tank (zero FFT stalls, zero transient crackle)
+    function createLightweightReverbTank(ctx, tapTimes, feedbackGain, dampHz, outputLevel) {
+        const input = ctx.createGain()
+        input.gain.value = 1
+        const output = ctx.createGain()
+        output.gain.value = outputLevel
+
+        const preDamp = ctx.createBiquadFilter()
+        preDamp.type = "lowpass"
+        preDamp.frequency.value = dampHz
+        preDamp.Q.value = 0.45
+        input.connect(preDamp)
+
+        const fbDamp = ctx.createBiquadFilter()
+        fbDamp.type = "lowpass"
+        fbDamp.frequency.value = Math.max(900, dampHz * 0.72)
+        fbDamp.Q.value = 0.4
+
+        const merger = typeof ctx.createChannelMerger === "function" ? ctx.createChannelMerger(2) : null
+        const tapNodes = tapTimes.map((timeSec, idx) => {
+            const delay = ctx.createDelay(Math.max(0.5, timeSec + 0.1))
+            delay.delayTime.value = timeSec
+            const tapGain = ctx.createGain()
+            tapGain.gain.value = Math.max(0.18, 0.58 - idx * 0.12)
+            preDamp.connect(delay)
+            delay.connect(fbDamp)
+            if (merger) {
+                delay.connect(tapGain)
+                tapGain.connect(merger, 0, idx % 2)
+            } else {
+                delay.connect(tapGain)
+                tapGain.connect(output)
+            }
+            return delay
+        })
+
+        if (merger) {
+            merger.connect(output)
+        }
+
+        // Gentle cross-feedback loop back into the first two taps (clamped well below self-oscillation)
+        const fb = ctx.createGain()
+        fb.gain.value = Math.min(0.36, Math.max(0, feedbackGain))
+        fbDamp.connect(fb)
+        if (tapNodes.length > 0) fb.connect(tapNodes[0])
+        if (tapNodes.length > 1) {
+            const fb2 = ctx.createGain()
+            fb2.gain.value = fb.gain.value * 0.6
+            fbDamp.connect(fb2)
+            fb2.connect(tapNodes[1])
+        }
+
+        return { input, output }
+    }
+
+    function rotateTrackBus(fadeOutSec = 0.16) {
+        if (!audioCtx || !dryGain || !wetGain) return null
+        const now = audioCtx.currentTime
+        if (currentTrackBus) {
+            const oldBus = currentTrackBus
+            try {
+                oldBus.dry.gain.cancelScheduledValues(now)
+                oldBus.dry.gain.setValueAtTime(oldBus.dry.gain.value, now)
+                oldBus.dry.gain.setTargetAtTime(0, now, Math.max(0.025, fadeOutSec * 0.28))
+                oldBus.wet.gain.cancelScheduledValues(now)
+                oldBus.wet.gain.setValueAtTime(oldBus.wet.gain.value, now)
+                oldBus.wet.gain.setTargetAtTime(0, now, Math.max(0.025, fadeOutSec * 0.28))
+            } catch (e) {}
+            setTimeout(() => {
+                try { oldBus.dry.disconnect(); oldBus.wet.disconnect() } catch (e) {}
+            }, Math.max(220, Math.round(fadeOutSec * 1000) + 180))
+        }
+        const dry = audioCtx.createGain()
+        const wet = audioCtx.createGain()
+        dry.gain.setValueAtTime(0.0001, now)
+        dry.gain.linearRampToValueAtTime(1, now + 0.045)
+        wet.gain.setValueAtTime(0.0001, now)
+        wet.gain.linearRampToValueAtTime(1, now + 0.045)
+        dry.connect(dryGain)
+        wet.connect(wetGain)
+        currentTrackBus = { dry, wet }
+        return currentTrackBus
+    }
+
     function ensureAudioGraph() {
         if (audioCtx) return true
         const AudioCtx = window.AudioContext || window.webkitAudioContext
         if (!AudioCtx) return false
-        audioCtx = new AudioCtx()
+        try {
+            audioCtx = new AudioCtx({ latencyHint: "playback" })
+        } catch (e) {
+            audioCtx = new AudioCtx()
+        }
 
         const limiter = audioCtx.createDynamicsCompressor()
-        limiter.threshold.value = -6
-        limiter.knee.value = 8
-        limiter.ratio.value = 8
-        limiter.attack.value = 0.002
-        limiter.release.value = 0.14
+        limiter.threshold.value = -12
+        limiter.knee.value = 24
+        limiter.ratio.value = 3.2
+        limiter.attack.value = 0.015
+        limiter.release.value = 0.22
 
-        // Make up for conservative per-voice ambient mixing so 100% slider is rich and full
+        // Balanced headroom so dense boss passages never overload the compressor or clip
         const bgmMakeup = audioCtx.createGain()
-        bgmMakeup.gain.value = 2.6
+        bgmMakeup.gain.value = 1.45
+
+        const softClip = audioCtx.createWaveShaper()
+        softClip.curve = createSoftClipCurve(1024, 1.12)
+        softClip.oversample = "none"
 
         const safetyCeiling = audioCtx.createGain()
-        safetyCeiling.gain.value = 0.94
+        safetyCeiling.gain.value = 0.92
 
         masterFilter = audioCtx.createBiquadFilter()
         masterFilter.type = "lowpass"
@@ -1052,19 +1156,20 @@
         dryGain.gain.value = 0.68
 
         wetGain = audioCtx.createGain()
-        wetGain.gain.value = 0.36
+        wetGain.gain.value = 0.34
 
-        reverbNode = audioCtx.createConvolver()
-        reverbNode.buffer = createReverbImpulse(audioCtx, 2.2, 2.8)
+        const bgmReverb = createLightweightReverbTank(audioCtx, [0.071, 0.119, 0.183], 0.3, 2100, 0.36)
+        reverbNode = bgmReverb.input
         noiseBuffer = createNoiseBuffer(audioCtx)
         whiteNoiseBuffer = createWhiteNoiseBuffer(audioCtx)
 
         dryGain.connect(masterFilter)
-        wetGain.connect(reverbNode)
-        reverbNode.connect(masterFilter)
+        wetGain.connect(bgmReverb.input)
+        bgmReverb.output.connect(masterFilter)
         masterFilter.connect(bgmMakeup)
         bgmMakeup.connect(limiter)
-        limiter.connect(safetyCeiling)
+        limiter.connect(softClip)
+        softClip.connect(safetyCeiling)
         safetyCeiling.connect(masterGain)
         masterGain.connect(audioCtx.destination)
 
@@ -1073,17 +1178,22 @@
         sfxGain.gain.value = (sfxEnabled && musicVolume > 0.005) ? musicVolume : 0
 
         const sfxLimiter = audioCtx.createDynamicsCompressor()
-        sfxLimiter.threshold.value = -8
-        sfxLimiter.knee.value = 10
-        sfxLimiter.ratio.value = 8
-        sfxLimiter.attack.value = 0.002
-        sfxLimiter.release.value = 0.12
+        sfxLimiter.threshold.value = -10
+        sfxLimiter.knee.value = 18
+        sfxLimiter.ratio.value = 4
+        sfxLimiter.attack.value = 0.008
+        sfxLimiter.release.value = 0.16
 
-        sfxReverbNode = audioCtx.createConvolver()
-        sfxReverbNode.buffer = reverbNode.buffer
+        const sfxClip = audioCtx.createWaveShaper()
+        sfxClip.curve = createSoftClipCurve(1024, 1.1)
+        sfxClip.oversample = "none"
 
-        sfxReverbNode.connect(sfxLimiter)
-        sfxLimiter.connect(sfxGain)
+        const sfxReverb = createLightweightReverbTank(audioCtx, [0.053, 0.097], 0.22, 2400, 0.32)
+        sfxReverbNode = sfxReverb.input
+
+        sfxReverb.output.connect(sfxLimiter)
+        sfxLimiter.connect(sfxClip)
+        sfxClip.connect(sfxGain)
         sfxGain.connect(audioCtx.destination)
         // Store sfxLimiter reference on sfxGain for direct dry routing into compressor
         sfxGain._limiter = sfxLimiter
@@ -1092,22 +1202,25 @@
 
     function connectVoice(node, panValue = 0, wetScale = 1) {
         if (!dryGain || !wetGain) return
+        const bus = currentTrackBus || rotateTrackBus(0.05)
+        const dryTarget = bus ? bus.dry : dryGain
+        const wetTarget = bus ? bus.wet : wetGain
         let target = node
-        if (typeof audioCtx.createStereoPanner === "function") {
+        if (Math.abs(panValue) >= 0.005 && typeof audioCtx.createStereoPanner === "function") {
             const panner = audioCtx.createStereoPanner()
             panner.pan.value = Math.max(-0.8, Math.min(0.8, panValue))
             node.connect(panner)
             target = panner
         }
-        target.connect(dryGain)
+        target.connect(dryTarget)
         if (wetScale > 0) {
             if (wetScale === 1) {
-                target.connect(wetGain)
+                target.connect(wetTarget)
             } else {
                 const send = audioCtx.createGain()
                 send.gain.value = wetScale
                 target.connect(send)
-                send.connect(wetGain)
+                send.connect(wetTarget)
             }
         }
     }
@@ -1118,7 +1231,7 @@
             return
         }
         let target = node
-        if (typeof audioCtx.createStereoPanner === "function") {
+        if (Math.abs(panValue) >= 0.005 && typeof audioCtx.createStereoPanner === "function") {
             const panner = audioCtx.createStereoPanner()
             panner.pan.value = Math.max(-0.8, Math.min(0.8, panValue))
             node.connect(panner)
@@ -1474,18 +1587,18 @@
         osc.start(time); osc.stop(time + dur + 0.08)
     }
 
-    function playBattleBass(time, freq, dur = 0.2, peakGain = 0.16) {
+    function playBattleBass(time, freq, dur = 0.2, peakGain = 0.11) {
         if (!audioCtx || !musicEnabled || document.hidden) return
         const osc = audioCtx.createOscillator()
         osc.type = "sawtooth"; osc.frequency.value = freq
         const lp = audioCtx.createBiquadFilter()
-        lp.type = "lowpass"; lp.frequency.value = Math.min(480, freq * 4.2)
+        lp.type = "lowpass"; lp.frequency.value = Math.min(390, freq * 3.5); lp.Q.value = 0.65
         const g = audioCtx.createGain()
         g.gain.setValueAtTime(0.0001, time)
-        g.gain.linearRampToValueAtTime(peakGain, time + 0.016)
+        g.gain.linearRampToValueAtTime(peakGain, time + 0.018)
         g.gain.exponentialRampToValueAtTime(0.0001, time + dur)
         osc.connect(lp); lp.connect(g)
-        connectVoice(g, 0, 0.2)
+        connectVoice(g, 0, 0.16)
         osc.start(time); osc.stop(time + dur + 0.08)
     }
 
@@ -1736,9 +1849,9 @@
         battleBarIndex += 1
 
         if (section === 0) {
-            applyMixProfile(5200, 0.72, 0.30, startTime)
+            applyMixProfile(4600, 0.68, 0.26, startTime)
             setAmbience(null)
-            playGong(startTime, NOTE.D2, 0.14, 4.4)
+            playGong(startTime, NOTE.D2, 0.095, 4.4)
         }
         const chords = [
             [NOTE.D2, NOTE.A2, NOTE.F3], [NOTE.As2, NOTE.F3, NOTE.D3],
@@ -1746,14 +1859,14 @@
             [NOTE.D2, NOTE.A2, NOTE.F3], [NOTE.G2, NOTE.D3, NOTE.As3],
             [NOTE.C2, NOTE.G2, NOTE.E3], [NOTE.A2, NOTE.E3, NOTE.Cs3],
         ]
-        playWarmPad(startTime, chords[section], barSec * 1.02, isSurge ? 0.10 : 0.075, isSurge ? 780 : 540)
+        playWarmPad(startTime, chords[section], barSec * 1.02, isSurge ? 0.072 : 0.056, isSurge ? 720 : 520)
 
         const roots = [NOTE.D2, NOTE.As2, NOTE.C2, NOTE.A2, NOTE.D2, NOTE.G2, NOTE.C2, NOTE.A2]
         for (let i = 0; i < 8; i++) {
-            playBattleBass(startTime + i * beatSec * 0.5, i % 4 === 2 ? roots[section] * 2 : roots[section], beatSec * 0.42, isSurge ? 0.15 : 0.12)
+            playBattleBass(startTime + i * beatSec * 0.5, i % 4 === 2 ? roots[section] * 2 : roots[section], beatSec * 0.42, isSurge ? 0.11 : 0.085)
         }
         const drumBeats = isSurge ? [0, 0.75, 1.5, 2, 2.5, 3, 3.5] : [0, 1.5, 2, 3, 3.5]
-        drumBeats.forEach(b => playTaiko(startTime + b * beatSec, b % 2 === 0 ? 118 : 152, b % 2 === 0 ? 44 : 68, b % 2 === 0 ? 0.34 : 0.22, 0.3, b % 2 === 0 ? -0.1 : 0.1))
+        drumBeats.forEach(b => playTaiko(startTime + b * beatSec, b % 2 === 0 ? 118 : 152, b % 2 === 0 ? 44 : 68, b % 2 === 0 ? 0.22 : 0.14, 0.3, b % 2 === 0 ? -0.1 : 0.1))
 
         const osts = [
             [NOTE.D4, NOTE.F4, NOTE.A4, NOTE.F4, NOTE.D4, NOTE.G4, NOTE.F4, NOTE.E4],
@@ -1761,7 +1874,7 @@
             [NOTE.C4, NOTE.E4, NOTE.G4, NOTE.E4, NOTE.C4, NOTE.As4, NOTE.G4, NOTE.E4],
             [NOTE.A3, NOTE.Cs4, NOTE.E4, NOTE.G4, NOTE.A4, NOTE.G4, NOTE.E4, NOTE.Cs4],
         ]
-        osts[section % 4].forEach((f, i) => playKoto(startTime + i * beatSec * 0.5, f, 0.48, isSurge ? 0.14 : 0.12, i % 2 === 0 ? -0.28 : 0.28, 6.2))
+        osts[section % 4].forEach((f, i) => playKoto(startTime + i * beatSec * 0.5, f, 0.48, isSurge ? 0.095 : 0.08, i % 2 === 0 ? -0.28 : 0.28, 5.4))
 
         const leads = [
             [n(0, NOTE.D5, 1.3), n(1.5, NOTE.F5, 1.0), n(2.5, NOTE.E5, 1.5)],
@@ -1774,7 +1887,7 @@
             [n(0, NOTE.E5, 1.0), n(1, NOTE.G5, 1.0), n(2, NOTE.A5, 2.0)],
         ]
         leads[section].forEach(([b, f, d]) => {
-            playFlute(startTime + b * beatSec, f, d * beatSec * 1.08, isSurge ? 0.12 : 0.10, 0.12, true)
+            playFlute(startTime + b * beatSec, f, d * beatSec * 1.08, isSurge ? 0.09 : 0.075, 0.12, true)
         })
         return barSec
     }
@@ -1855,10 +1968,12 @@
 
     function schedulerTick() {
         if (!musicEnabled || !isStarted || document.hidden || !audioCtx || audioCtx.state !== "running") return
-        if (nextBarTime < audioCtx.currentTime - 0.1) {
-            nextBarTime = audioCtx.currentTime + 0.08
+        const now = audioCtx.currentTime
+        if (nextBarTime < now - 0.08) {
+            nextBarTime = now + 0.14
         }
-        while (nextBarTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
+        let scheduled = 0
+        while (nextBarTime < now + SCHEDULE_AHEAD_SEC && scheduled < 2) {
             let dur
             if (currentMode === "battle") {
                 dur = scheduleBattleBar(nextBarTime)
@@ -1868,6 +1983,7 @@
                 dur = scheduleAmbientBar(nextBarTime)
             }
             nextBarTime += Math.max(1.0, dur)
+            scheduled += 1
         }
     }
 
@@ -1881,12 +1997,18 @@
     function applyMasterGain(target, fadeSec = 0.5) {
         if (!audioCtx || !masterGain) return
         const now = audioCtx.currentTime
+        try {
+            masterGain.gain.cancelScheduledValues(now)
+            masterGain.gain.setValueAtTime(masterGain.gain.value, now)
+        } catch (e) {}
         masterGain.gain.setTargetAtTime(Math.max(0, target), now, Math.max(0.06, fadeSec * 0.35))
     }
 
     function startScheduler() {
         stopSchedulerLoop()
         if (!audioCtx) return
+        // Cleanly fade out any previously scheduled bar before starting the new mode/track
+        rotateTrackBus(0.16)
         const parsed = parseTrackSelection(selectedTrack)
         if (EVENT_MODES.has(currentMode)) {
             eventBarIndex = 0
@@ -1904,7 +2026,7 @@
             nowPlayingText = formatNowPlaying(parsed, activeThemeKey, activeVariationIdx)
         }
         updateMusicUI()
-        nextBarTime = audioCtx.currentTime + 0.08
+        nextBarTime = audioCtx.currentTime + 0.14
         schedulerTick()
         schedulerTimer = setInterval(schedulerTick, LOOKAHEAD_MS)
     }

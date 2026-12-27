@@ -922,6 +922,9 @@
             b.classList.toggle("is-active", b.dataset.provTab === activeProvinceTab);
         });
         renderProvinceRightBody(prov);
+        if (typeof window.invalidateHuntProgressCache === "function") {
+            window.invalidateHuntProgressCache();
+        }
     }
 
     function getSelectedProvinceName() {
