@@ -14918,7 +14918,7 @@ body.is-mobile-layout .hunt-mobile-info-btn {
     opacity: 1;
 }
 
-/* Balanced Sketch Layout: full unclipped centered Blacksmith on left, dark legible boxes on right */
+/* Balanced Sketch Layout: grid areas put dialogue beside sprite on compact mobile, above head on desktop */
 .bs-sketch-layout {
     position: relative;
     z-index: 1;
@@ -14928,12 +14928,18 @@ body.is-mobile-layout .hunt-mobile-info-btn {
     padding: 10px 16px 8px 10px;
     display: grid;
     grid-template-columns: minmax(170px, 0.48fr) minmax(0, 0.88fr);
-    gap: 14px;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "char dialogue"
+        "char controls";
+    gap: 8px 14px;
+    align-content: center;
     align-items: center;
     min-width: 0;
 }
 
 .bs-char-col {
+    grid-area: char;
     position: relative;
     min-width: 0;
     height: 100%;
@@ -14973,17 +14979,9 @@ body.is-mobile-layout .hunt-mobile-info-btn {
     object-position: center center;
 }
 
-/* Right side: centered speech bubble + crisp dark solid controls */
-.bs-right-frame-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 7px;
-    min-width: 0;
-    padding: 4px 0;
-}
-
 .bs-top-dialogue {
+    grid-area: dialogue;
+    align-self: end;
     position: relative;
     padding: 9px 12px;
     border-radius: 9px;
@@ -15047,6 +15045,8 @@ body.is-mobile-layout .hunt-mobile-info-btn {
 
 /* Invisible wrapper so dark buttons float cleanly over the forge room */
 .bs-controls-stack {
+    grid-area: controls;
+    align-self: start;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -15305,11 +15305,35 @@ button.bs-slot-box:hover,
 .bs-result-sub b.is-mid { color: #f6cf78; }
 .bs-result-sub b.is-risk { color: #f29686; }
 
-.bs-result-info-btn,
-.bs-outcome-info-btn {
-    flex-shrink: 0;
+.bs-info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
     width: 28px;
     height: 28px;
+    padding: 0;
+    border: 1px solid var(--gold, #d7b76a);
+    border-radius: 50%;
+    color: var(--gold, #d7b76a);
+    background: var(--panel-deep, #101916);
+    font: 700 12px/1 system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.bs-info-btn:hover {
+    background: rgba(215, 183, 106, 0.18);
+    border-color: #f4d685;
+    color: #fff2c6;
+}
+
+.bs-info-label {
+    display: none;
+}
+
+.bs-info-short {
+    display: inline;
 }
 
 .bs-result-empty-line {
@@ -15819,6 +15843,14 @@ dialog.bs-confirm-dialog {
         grid-template-columns: 1fr;
     }
 
+    .bs-sketch-layout {
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+            "dialogue"
+            "char"
+            "controls";
+    }
+
     .bs-top-dialogue::before {
         display: none;
     }
@@ -15826,6 +15858,544 @@ dialog.bs-confirm-dialog {
     .bs-char-sprite-wrap {
         min-height: 130px;
         max-height: 150px;
+    }
+}
+
+/* ==========================================================================
+   Desktop Village Panel & Blacksmith Scaling (901px+ / 1280px+ / 1920x1080)
+   ========================================================================== */
+@media (min-width: 901px) and (min-height: 501px) {
+    /* Wider left city/sect column, narrower right column */
+    .sect-detail-shell {
+        grid-template-columns: minmax(295px, 345px) minmax(0, 1fr);
+    }
+
+    .sect-detail-left {
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .sect-left-header h3 {
+        font-size: 21px;
+    }
+
+    .sect-alignment-pill {
+        font-size: 12px;
+    }
+
+    .sect-meta-cell {
+        padding: 8px 10px;
+    }
+
+    .sect-meta-cell span {
+        font-size: 10px;
+    }
+
+    .sect-meta-cell strong {
+        font-size: 12.5px;
+    }
+
+    .sect-join-btn,
+    .sect-travel-btn {
+        padding: 11px 14px !important;
+        font-size: 13.5px !important;
+    }
+
+    /* Larger top navigation tabs & close button */
+    .sect-right-topbar {
+        padding: 12px 18px;
+        gap: 10px;
+    }
+
+    .sect-tab-bar {
+        gap: 9px;
+    }
+
+    .sect-tab-btn {
+        padding: 9px 18px !important;
+        font-size: 14px !important;
+        border-radius: 9px !important;
+    }
+
+    .sect-close-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 22px !important;
+    }
+
+    /* Larger History text */
+    .sect-history-para,
+    .sect-history-summary {
+        font-size: 14px;
+    }
+
+    .sect-subheading {
+        font-size: 14.5px;
+    }
+
+    .sect-history-lore {
+        font-size: 13.5px;
+    }
+
+    /* Larger Hunt cards & Hunt action buttons */
+    .hunt-panel-grid {
+        gap: 11px;
+    }
+
+    .hunt-panel-grid .sect-sub-card {
+        padding: 11px;
+        gap: 7px;
+    }
+
+    .hunt-panel-grid .sect-member-icon-wrap {
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+    }
+
+    .hunt-panel-grid .sect-sub-card-title {
+        font-size: 13.5px;
+    }
+
+    .hunt-panel-grid .sect-member-statline {
+        font-size: 11.5px;
+    }
+
+    .hunt-reward-line {
+        font-size: 12px;
+    }
+
+    .hunt-drop-name {
+        font-size: 10.5px;
+    }
+
+    .hunt-card-btn-row .sect-mini-btn {
+        padding: 8px 12px !important;
+        font-size: 12.5px !important;
+    }
+
+    /* Larger Villagers / Sect dialogue & topic buttons */
+    .dlg-shell {
+        gap: 15px;
+    }
+
+    .dlg-roster {
+        gap: 8px;
+    }
+
+    .dlg-roster-btn {
+        padding: 9px 15px;
+        font-size: 13.5px;
+    }
+
+    .dlg-stage {
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px 18px;
+    }
+
+    .dlg-portrait {
+        width: 88px;
+        height: 88px;
+    }
+
+    .dlg-speaker-name {
+        font-size: 18px;
+    }
+
+    .dlg-speaker-role {
+        font-size: 13px;
+    }
+
+    .dlg-speech-text {
+        font-size: 18px;
+    }
+
+    .dlg-topics-grid {
+        gap: 10px;
+    }
+
+    .dlg-topic-btn {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+
+    .dlg-topic-btn small {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+
+    /* Desktop Blacksmith: dialogue above Blacksmith's head + bigger text, boxes, buttons & forging view */
+    .bs-sketch-layout {
+        grid-template-columns: minmax(260px, 0.48fr) minmax(0, 0.84fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas:
+            "dialogue controls"
+            "char controls";
+        gap: 10px 22px;
+        padding: 16px 24px 12px 18px;
+        align-content: stretch;
+        align-items: stretch;
+    }
+
+    .bs-top-dialogue {
+        align-self: end;
+        margin-bottom: 2px;
+        padding: 13px 16px;
+        border-radius: 11px;
+    }
+
+    .bs-top-dialogue::before {
+        left: 50%;
+        top: auto;
+        bottom: -7px;
+        transform: translateX(-50%) rotate(45deg);
+        border-left: 0;
+        border-right: 1px solid rgba(226, 198, 128, 0.78);
+        border-bottom: 1px solid rgba(226, 198, 128, 0.78);
+    }
+
+    .bs-top-dialogue.is-refusal::before {
+        border-left-color: transparent;
+        border-right-color: rgba(235, 146, 118, 0.88);
+        border-bottom-color: rgba(235, 146, 118, 0.88);
+    }
+
+    .bs-dialogue-name {
+        font-size: 13.5px;
+    }
+
+    .bs-dialogue-text {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .bs-dialogue-perk {
+        display: inline-block;
+        margin-left: 4px;
+        font-size: 12px;
+    }
+
+    .bs-char-col {
+        min-height: 0;
+        align-items: flex-end;
+    }
+
+    .bs-char-sprite {
+        object-position: center bottom;
+    }
+
+    .bs-controls-stack {
+        align-self: center;
+        gap: 9px;
+    }
+
+    .bs-inputs-row {
+        gap: 12px;
+    }
+
+    .bs-slot-box {
+        min-height: 98px;
+        padding: 11px 14px;
+        border-radius: 11px;
+        gap: 11px;
+    }
+
+    .bs-mat-pick-btn {
+        min-height: 66px;
+        padding: 10px 14px;
+        gap: 11px;
+    }
+
+    .bs-slot-empty-plus {
+        width: 46px;
+        height: 46px;
+        font-size: 25px;
+    }
+
+    .bs-slot-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .bs-slot-name {
+        font-size: 13.5px;
+    }
+
+    .bs-slot-sub {
+        font-size: 11.5px;
+    }
+
+    .bs-qty-stepper {
+        grid-template-columns: 36px minmax(0, 1fr) 36px 52px;
+    }
+
+    .bs-qty-btn {
+        height: 32px;
+        font-size: 13.5px;
+    }
+
+    .bs-qty-btn.is-max {
+        font-size: 11px;
+    }
+
+    .bs-qty-val {
+        height: 32px;
+        font-size: 13px;
+    }
+
+    .bs-connectors {
+        height: 15px;
+    }
+
+    .bs-conn-fork {
+        height: 7.5px;
+    }
+
+    .bs-conn-stem {
+        height: 7.5px;
+    }
+
+    .bs-result-box {
+        padding: 11px 14px;
+        border-radius: 11px;
+    }
+
+    .bs-result-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .bs-result-name {
+        font-size: 13.5px;
+    }
+
+    .bs-result-sub {
+        font-size: 12px;
+    }
+
+    .bs-result-empty-line {
+        margin: 9px 0;
+        font-size: 13px;
+    }
+
+    .bs-info-btn {
+        flex: 0 0 auto;
+        width: auto;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+    }
+
+    .bs-info-short {
+        display: none;
+    }
+
+    .bs-info-label {
+        display: inline;
+    }
+
+    .bs-forge-btn {
+        min-height: 46px;
+        padding: 10px 16px;
+        font-size: 14.5px !important;
+    }
+
+    .bs-result-warn {
+        font-size: 11.5px;
+    }
+
+    /* Larger Active Forging View on desktop */
+    .bs-forging-center {
+        max-width: 600px;
+        padding: 18px 24px 24px;
+        gap: 14px;
+    }
+
+    .bs-forging-sprite-wrap,
+    .bs-forging-sprite {
+        width: 320px;
+        height: 320px;
+        max-width: 320px;
+        max-height: 320px;
+    }
+
+    .bs-forging-title {
+        padding: 7px 18px;
+        font-size: 16px;
+    }
+
+    .bs-forge-progress-bar {
+        height: 34px;
+        border-radius: 9px;
+    }
+
+    .bs-forge-progress-label {
+        font-size: 14px;
+    }
+
+    /* Larger Outcome View on desktop */
+    .bs-outcome-view {
+        gap: 22px;
+        padding: 20px 26px;
+    }
+
+    .bs-outcome-card {
+        padding: 18px 20px;
+        gap: 12px;
+    }
+
+    .bs-outcome-card h3 {
+        font-size: 19px;
+    }
+
+    .bs-outcome-sub {
+        font-size: 13.5px;
+    }
+
+    .bs-outcome-icon {
+        width: 50px;
+        height: 50px;
+    }
+
+    .bs-outcome-item-meta strong {
+        font-size: 14px;
+    }
+
+    .bs-outcome-item-meta span {
+        font-size: 12px;
+    }
+
+    .bs-outcome-continue-btn {
+        min-height: 46px;
+        font-size: 14.5px !important;
+    }
+}
+
+@media (min-width: 1280px) and (min-height: 640px) {
+    .sect-detail-shell {
+        grid-template-columns: minmax(340px, 395px) minmax(0, 1fr);
+    }
+
+    .sect-detail-left {
+        padding: 18px;
+        gap: 13px;
+    }
+
+    .sect-left-header h3 {
+        font-size: 23px;
+    }
+
+    .sect-tab-btn {
+        padding: 10px 22px !important;
+        font-size: 15px !important;
+    }
+
+    .sect-close-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 24px !important;
+    }
+
+    .hunt-card-btn-row .sect-mini-btn {
+        padding: 9px 14px !important;
+        font-size: 13.5px !important;
+    }
+
+    .dlg-topic-btn {
+        padding: 14px 18px;
+        font-size: 15px;
+    }
+
+    .bs-sketch-layout {
+        gap: 12px 28px;
+        padding: 20px 28px 16px 22px;
+    }
+
+    .bs-top-dialogue {
+        padding: 15px 20px;
+    }
+
+    .bs-dialogue-name {
+        font-size: 15px;
+    }
+
+    .bs-dialogue-text {
+        font-size: 15.5px;
+    }
+
+    .bs-dialogue-perk {
+        font-size: 13px;
+    }
+
+    .bs-slot-box {
+        min-height: 112px;
+        padding: 14px 16px;
+    }
+
+    .bs-mat-pick-btn {
+        min-height: 76px;
+        padding: 12px 16px;
+    }
+
+    .bs-slot-empty-plus {
+        width: 52px;
+        height: 52px;
+        font-size: 28px;
+    }
+
+    .bs-slot-icon,
+    .bs-result-icon {
+        width: 54px;
+        height: 54px;
+    }
+
+    .bs-slot-name,
+    .bs-result-name {
+        font-size: 15px;
+    }
+
+    .bs-slot-sub,
+    .bs-result-sub,
+    .bs-result-empty-line {
+        font-size: 13px;
+    }
+
+    .bs-forge-btn {
+        min-height: 52px;
+        font-size: 16px !important;
+    }
+
+    .bs-result-warn {
+        font-size: 12.5px;
+    }
+
+    .bs-forging-center {
+        max-width: 680px;
+        gap: 16px;
+    }
+
+    .bs-forging-sprite-wrap,
+    .bs-forging-sprite {
+        width: 390px;
+        height: 390px;
+        max-width: 390px;
+        max-height: 390px;
+    }
+
+    .bs-forging-title {
+        padding: 8px 22px;
+        font-size: 18px;
+    }
+
+    .bs-forge-progress-bar {
+        height: 40px;
+    }
+
+    .bs-forge-progress-label {
+        font-size: 15.5px;
     }
 }
 

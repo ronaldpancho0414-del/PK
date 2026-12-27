@@ -1242,7 +1242,7 @@
                             <strong>${itemData?.name || "Equipment"}</strong>
                             <span>${isWin ? `${itemData?.tier || "Common"} · Forged +${itemData?.forged?.level || 1}` : "Permanently Destroyed"}</span>
                         </span>
-                        ${isWin ? `<button type="button" class="qi-richness-info-button bs-outcome-info-btn" aria-label="Inspect forged item">!</button>` : ""}
+                        ${isWin ? `<button type="button" class="bs-info-btn bs-outcome-info-btn" aria-label="Inspect forged item"><span class="bs-info-short">!</span><span class="bs-info-label">Info</span></button>` : ""}
                     </div>
                     <button type="button" class="w3-button sect-travel-btn bs-outcome-continue-btn">${isWin ? "Forge Again" : "Back to Forge"}</button>
                 </div>
@@ -1296,7 +1296,7 @@
             bubbleText = refusal.quote;
         }
 
-        // Sketch layout: unclipped blacksmith on bottom-left, speech bubble + standalone translucent buttons floating over full SVG forge room
+        // Sketch layout: grid areas arrange dialogue above head on desktop and beside sprite on compact mobile
         const layout = document.createElement("div");
         layout.className = "bs-sketch-layout";
 
@@ -1307,9 +1307,6 @@
                 <img class="bs-sprite-img bs-char-sprite" src="${SPRITES.idle}" alt="${smith.smithName}">
             </div>
         `;
-
-        const rightCol = document.createElement("div");
-        rightCol.className = "bs-right-frame-col";
 
         const refusalLabel = smith.refusedGroups.length
             ? `Refuses: ${smith.refusedGroups.map(g => REFUSAL_GROUPS[g].label).join(", ")}`
@@ -1429,7 +1426,7 @@
                         <strong class="bs-result-name">${projected.name}</strong>
                         <span class="bs-result-sub">${projected.tier || "Common"} · +${projected.forged.level} · <b class="${chancePct >= 75 ? "is-good" : (chancePct >= 45 ? "is-mid" : "is-risk")}">${chancePct}%</b> · ${fmtNum(feeCoins)} SS · x${fmtNum(selectedMatQty)}</span>
                     </div>
-                    <button type="button" class="qi-richness-info-button bs-result-info-btn" aria-label="Preview forged item stats">!</button>
+                    <button type="button" class="bs-info-btn bs-result-info-btn" aria-label="Preview forged item stats"><span class="bs-info-short">!</span><span class="bs-info-label">Info</span></button>
                 </div>
             `;
             resultBox.querySelector(".bs-result-info-btn").onclick = () => openForgePreviewDialog(item, projected);
@@ -1460,8 +1457,7 @@
         riskLine.textContent = projected ? "Max 95% odds · Failure destroys item forever" : "15s forge · Failure destroys item forever";
 
         controlsStack.append(inputsRow, connector, resultBox, forgeBtn, riskLine);
-        rightCol.append(dialogueBubble, controlsStack);
-        layout.append(charCol, rightCol);
+        layout.append(dialogueBubble, charCol, controlsStack);
         stage.appendChild(layout);
         container.appendChild(stage);
     }
