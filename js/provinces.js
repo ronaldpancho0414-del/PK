@@ -406,8 +406,10 @@
         selectedProvinceId = PROVINCE_META.some(p => p.id === provId) ? provId : "mortal-village";
         const prov = getProvinceMeta(selectedProvinceId);
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
+        const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
         const allowedTabs = ["history", "hunt", "activities", "villagers", "blacksmith"];
         if (hasApo) allowedTabs.push("apothecary");
+        if (hasBroker) allowedTabs.push("broker");
         activeProvinceTab = allowedTabs.includes(tab) ? tab : "history";
         activeVillagerIdx = -1;
         activeVillagerReply = "";
@@ -422,6 +424,9 @@
             if (prov.id === "heavenly-capital") {
                 window.preloadEncounterPool("boss-patriarch");
             }
+        }
+        if (hasBroker && typeof window.preloadBrokerSprites === "function") {
+            window.preloadBrokerSprites();
         }
         renderProvincePins();
         renderProvincePanel();
@@ -451,8 +456,10 @@
     function switchProvinceTab(tab) {
         const prov = getProvinceMeta(selectedProvinceId);
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
-        if (!["history", "hunt", "activities", "villagers", "blacksmith", "apothecary"].includes(tab)) return;
+        const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
+        if (!["history", "hunt", "activities", "villagers", "blacksmith", "apothecary", "broker"].includes(tab)) return;
         if (tab === "apothecary" && !hasApo) return;
+        if (tab === "broker" && !hasBroker) return;
         activeProvinceTab = tab;
         activeVillagerIdx = -1;
         activeVillagerReply = "";
@@ -650,7 +657,7 @@
         const body = document.getElementById("provinceRightBody");
         if (!body) return;
         body.replaceChildren();
-        body.classList.toggle("is-blacksmith-tab", activeProvinceTab === "blacksmith" || activeProvinceTab === "apothecary");
+        body.classList.toggle("is-blacksmith-tab", activeProvinceTab === "blacksmith" || activeProvinceTab === "apothecary" || activeProvinceTab === "broker");
 
         const isMobile = document.body.classList.contains("is-mobile-layout") || window.matchMedia("(max-width: 760px)").matches;
         const coreCity = prov.core && typeof getCity === "function" ? getCity(prov.id) : null;
@@ -944,6 +951,18 @@
             }
             return;
         }
+
+        if (activeProvinceTab === "broker") {
+            if (typeof window.renderBrokerTab === "function") {
+                window.renderBrokerTab(body, prov, isCurrentProvince(prov), unlocked);
+            } else {
+                const p = document.createElement("p");
+                p.className = "sect-layout-note";
+                p.textContent = "The broker counter is setting up.";
+                body.appendChild(p);
+            }
+            return;
+        }
     }
 
     function renderProvincePanel() {
@@ -997,11 +1016,16 @@
         }
 
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
+        const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
         if (activeProvinceTab === "apothecary" && !hasApo) activeProvinceTab = "history";
+        if (activeProvinceTab === "broker" && !hasBroker) activeProvinceTab = "history";
 
         ov.querySelectorAll(".prov-tab-btn").forEach(b => {
             if (b.dataset.provTab === "apothecary") {
                 b.classList.toggle("hidden", !hasApo);
+            }
+            if (b.dataset.provTab === "broker") {
+                b.classList.toggle("hidden", !hasBroker);
             }
             b.classList.toggle("is-active", b.dataset.provTab === activeProvinceTab);
         });

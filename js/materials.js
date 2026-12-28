@@ -236,6 +236,7 @@
 
     function resolveAnyMaterial(id) {
         if (BY_ID.has(id)) return BY_ID.get(id);
+        if (id === "medicinal-dust" && window.MEDICINAL_DUST) return window.MEDICINAL_DUST;
         if (typeof window.getHerbById === "function") {
             const herb = window.getHerbById(id);
             if (herb) return herb;

@@ -688,6 +688,15 @@ function normalizeGameSave(data) {
             ? window.unpackApothecaryHistory(normalized.apothecaryHistory)
             : fallbackUnpackApothecaryHistory(normalized.apothecaryHistory)
     }
+    if (!isRecord(normalized.broker)) {
+        normalized.broker = { standingXp: 0, cratesOpened: 0, cities: {} }
+    } else {
+        const bSrc = normalized.broker
+        const standingXp = Number.isFinite(Number(bSrc.standingXp)) && Number(bSrc.standingXp) >= 0 ? Math.floor(Number(bSrc.standingXp)) : 0
+        const cratesOpened = Number.isFinite(Number(bSrc.cratesOpened)) && Number(bSrc.cratesOpened) >= 0 ? Math.floor(Number(bSrc.cratesOpened)) : 0
+        const cities = isRecord(bSrc.cities) ? bSrc.cities : {}
+        normalized.broker = { standingXp, cratesOpened, cities }
+    }
     if (typeof data.bossDefeated !== "boolean") {
         normalized.bossDefeated = false
         if ("bossDefeated" in data) markRepaired()

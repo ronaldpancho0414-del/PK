@@ -85,6 +85,11 @@ var gameData = {
         lifespanBonus: 0,
     },
     apothecaryHistory: [],
+    broker: {
+        standingXp: 0,
+        cratesOpened: 0,
+        cities: {},
+    },
     gameCompleted: false,
     lifetimeCoinsGained: 0,
     lifetimeQiGained: 0,
@@ -6138,6 +6143,9 @@ function rebirthReset() {
         var requirement = gameData.requirements[key]
         if (requirement.completed && permanentUnlocks.includes(key)) continue
         requirement.completed = false
+    }
+    if (typeof window.resetBrokerCycleState === "function") {
+        window.resetBrokerCycleState()
     }
 }
 

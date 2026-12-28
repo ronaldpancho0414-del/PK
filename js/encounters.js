@@ -906,6 +906,29 @@
         preloadSpriteUrls(Object.values(spriteMap))
     }
 
+    function setEncounterImgSrc(img, nextSrc) {
+        if (!img || !nextSrc) return
+        const current = img.getAttribute("src") || ""
+        if (current === nextSrc && img.complete && img.naturalWidth > 0) {
+            img.style.visibility = ""
+            return
+        }
+        img.dataset.targetSrc = nextSrc
+        img.style.visibility = "hidden"
+        const reveal = () => {
+            if (img.dataset.targetSrc !== nextSrc) return
+            img.style.visibility = ""
+        }
+        img.onload = reveal
+        img.onerror = reveal
+        img.src = nextSrc
+        if (img.complete && img.naturalWidth > 0) {
+            reveal()
+        } else if (typeof img.decode === "function") {
+            img.decode().then(reveal).catch(reveal)
+        }
+    }
+
     function preloadEncounterPool(poolKey) {
         if (!poolKey || preloadedPools.has(poolKey)) return
         preloadedPools.add(poolKey)
@@ -1488,7 +1511,7 @@
             popEl.className = "enc-item-popover dm-peek-popover hidden"
             popEl.innerHTML = ""
         }
-        if (img) img.src = DM_SPRITES.idle
+        if (img) setEncounterImgSrc(img, DM_SPRITES.idle)
         const dCount = getDarkMerchantDeclines()
         if (introEl) {
             introEl.textContent = dCount >= 5
@@ -1895,6 +1918,8 @@
             popEl.innerHTML = ""
         }
         if (dialog?.open) dialog.close()
+        const dmImgReset = document.getElementById("darkMerchantImg")
+        if (dmImgReset) setEncounterImgSrc(dmImgReset, DM_SPRITES.idle)
         activeEncounter = null
         dmState = null
         if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
@@ -2502,7 +2527,7 @@
         const tag = document.getElementById("tricksterEntranceTag")
         if (tag) tag.textContent = entrance.label
         const img = document.getElementById("tricksterImg")
-        if (img) img.src = TR_SPRITES.smirk
+        if (img) setEncounterImgSrc(img, TR_SPRITES.smirk)
         const fig = document.getElementById("tricksterFigure")
         if (fig) fig.className = "tr-figure"
         renderTricksterStep()
@@ -2745,6 +2770,8 @@
         clearEncounterTimers()
         const dialog = document.getElementById("tricksterDialog")
         if (dialog?.open) dialog.close()
+        const trImgReset = document.getElementById("tricksterImg")
+        if (trImgReset) setEncounterImgSrc(trImgReset, TR_SPRITES.smirk)
         activeEncounter = null
         tricksterState = null
         if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("ambient")
@@ -2822,7 +2849,7 @@
         if (battleShell) battleShell.classList.add("hidden")
 
         const img = document.getElementById("seniorChallengeImg")
-        if (img) img.src = SR_SPRITES.challenge
+        if (img) setEncounterImgSrc(img, SR_SPRITES.challenge)
         preloadEncounterPool("senior")
         preloadEncounterPool("senior-battle")
 
@@ -2895,11 +2922,11 @@
         const pSprite = document.getElementById("srPlayerSprite")
         const eSprite = document.getElementById("srEnemySprite")
         if (pSprite) {
-            pSprite.src = PLAYER_READY_SRC
+            setEncounterImgSrc(pSprite, PLAYER_READY_SRC)
             pSprite.className = "battle-sprite-img"
         }
         if (eSprite) {
-            eSprite.src = SR_SPRITES.battleReady
+            setEncounterImgSrc(eSprite, SR_SPRITES.battleReady)
             eSprite.className = "battle-sprite-img sr-duel-sprite"
         }
         ["srPlayerVfxOverlay", "srEnemyVfxOverlay"].forEach(id => {
@@ -3438,6 +3465,12 @@
         if (stage) stage.classList.remove("hidden")
         const dialog = document.getElementById("seniorDialog")
         if (dialog?.open) dialog.close()
+        const srImgReset = document.getElementById("seniorChallengeImg")
+        if (srImgReset) setEncounterImgSrc(srImgReset, SR_SPRITES.challenge)
+        const srEnemyReset = document.getElementById("srEnemySprite")
+        if (srEnemyReset) setEncounterImgSrc(srEnemyReset, SR_SPRITES.battleReady)
+        const srPlayerReset = document.getElementById("srPlayerSprite")
+        if (srPlayerReset) setEncounterImgSrc(srPlayerReset, PLAYER_READY_SRC)
         activeEncounter = null
         seniorState = null
         if (typeof window.startMinorEventEncounterCooldown === "function") window.startMinorEventEncounterCooldown()

@@ -2566,6 +2566,50 @@
                 sfxTone(t, 280, 92, 0.22, 0.25, "sawtooth", 0, 0.2)
                 sfxTone(t + 0.1, 165, 62, 0.28, 0.22, "triangle", 0, 0.22)
                 break
+            case "broker-box-open":
+                // Wooden chest latch click + soft cedar lid lift + brass clasp ring
+                sfxTone(t, 360, 510, 0.05, 0.18, "triangle", -0.06, 0.22)
+                sfxNoiseBurst(t + 0.015, "bandpass", 620, 1450, 1.4, 0.14, 0.18, 0.04, 0.25, true)
+                sfxTone(t + 0.055, NOTE.D5, NOTE.D5, 0.18, 0.11, "sine", 0.08, 0.42)
+                sfxTone(t + 0.1, NOTE.A5, NOTE.A5, 0.22, 0.09, "sine", 0.12, 0.48)
+                break
+            case "broker-box-close":
+                // Muffled wooden chest lid thump + iron latch snap
+                sfxNoiseBurst(t, "bandpass", 1200, 420, 1.5, 0.11, 0.14, 0, 0.2, true)
+                sfxTone(t + 0.02, 240, 118, 0.09, 0.22, "triangle", 0, 0.22)
+                break
+            case "broker-crate-unseal":
+                // Wax seal snap + hollow wooden crate pry knock
+                sfxNoiseBurst(t, "highpass", 2400, 950, 1.5, 0.08, 0.22, -0.08, 0.2, true)
+                sfxTone(t, 280, 145, 0.085, 0.26, "triangle", -0.08, 0.22)
+                sfxNoiseBurst(t + 0.06, "bandpass", 520, 1320, 1.3, 0.15, 0.15, 0.08, 0.3, true)
+                break
+            case "broker-crate-check":
+                // Curious first rummage through straw/cloth + wood rattle
+                sfxNoiseBurst(t, "bandpass", 950, 2100, 1.6, 0.13, 0.18, -0.1, 0.26, true)
+                sfxTone(t + 0.02, 340, 290, 0.065, 0.16, "triangle", -0.06, 0.24)
+                sfxTone(t + 0.07, NOTE.E5, NOTE.Fs5, 0.11, 0.085, "sine", 0.06, 0.36)
+                break
+            case "broker-crate-check-2":
+                // Deeper second inspect shift + soft jade glint tap
+                sfxNoiseBurst(t, "bandpass", 1350, 2600, 1.7, 0.12, 0.16, 0.1, 0.26, true)
+                sfxTone(t + 0.02, 390, 440, 0.065, 0.15, "triangle", 0.08, 0.24)
+                sfxTone(t + 0.075, NOTE.G5, NOTE.A5, 0.12, 0.09, "sine", 0.1, 0.4)
+                break
+            case "broker-crate-reveal":
+                // Clean crate reward reveal chime + light pouch clink
+                sfxNoiseBurst(t, "bandpass", 1500, 3200, 1.2, 0.14, 0.12, 0, 0.28, true)
+                sfxTone(t + 0.02, NOTE.D5, NOTE.D5, 0.24, 0.15, "sine", -0.08, 0.45)
+                sfxTone(t + 0.075, NOTE.A5, NOTE.A5, 0.32, 0.14, "sine", 0.08, 0.55)
+                sfxTone(t + 0.13, NOTE.D6, NOTE.D6, 0.38, 0.12, "triangle", 0.14, 0.62)
+                break
+            case "broker-crate-jackpot":
+                // Rich high-tier ecstatic crate pull arpeggio
+                sfxNoiseBurst(t, "bandpass", 1800, 4400, 1.1, 0.22, 0.16, 0, 0.35, true)
+                ;[NOTE.D5, NOTE.Fs5, NOTE.A5, NOTE.D6, NOTE.Fs6 || 1479.98].forEach((f, idx) => {
+                    sfxTone(t + 0.02 + idx * 0.055, f, f, 0.44, 0.14, idx === 4 ? "triangle" : "sine", -0.18 + idx * 0.09, 0.62)
+                })
+                break
             case "button":
             default:
                 // Refined micro wooden/jade tap
