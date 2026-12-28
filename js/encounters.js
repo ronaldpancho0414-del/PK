@@ -16,18 +16,18 @@
     const EXTREME_TYPES = ["dark-merchant", "trickster-cultivator", "senior-cultivator"]
 
     const DM_SPRITES = {
-        idle: "assets/images/dm_idle_v3.png?v=3",
-        open: "assets/images/dm_open_v3.png?v=3",
-        pleased: "assets/images/dm_open_v3.png?v=3",
-        scoff: "assets/images/dm_idle_v3.png?v=3",
-        peek: "assets/images/dm_peek_v3.png?v=3",
+        idle: "assets/images/dm_idle_v3.webp?v=3",
+        open: "assets/images/dm_open_v3.webp?v=3",
+        pleased: "assets/images/dm_open_v3.webp?v=3",
+        scoff: "assets/images/dm_idle_v3.webp?v=3",
+        peek: "assets/images/dm_peek_v3.webp?v=3",
     }
 
     const DM_BATTLE_SPRITES = {
-        ready: "assets/images/dm_battle_ready.png?v=2",
-        strike: "assets/images/dm_battle_strike.png?v=2",
-        cast: "assets/images/dm_battle_cast.png?v=2",
-        defeat: "assets/images/dm_battle_defeat.png?v=2",
+        ready: "assets/images/dm_battle_ready.webp?v=2",
+        strike: "assets/images/dm_battle_strike.webp?v=2",
+        cast: "assets/images/dm_battle_cast.webp?v=2",
+        defeat: "assets/images/dm_battle_defeat.webp?v=2",
     }
 
     const DM_MAX_DECLINES = 7
@@ -148,10 +148,10 @@
     ]
 
     const TR_SPRITES = {
-        smirk: "assets/images/tr_smirk_v2.png?v=2",
-        laugh: "assets/images/tr_laugh_v2.png?v=3",
-        impressed: "assets/images/tr_bow_v2.png?v=2",
-        bow: "assets/images/tr_bow_v2.png?v=2",
+        smirk: "assets/images/tr_smirk_v2.webp?v=2",
+        laugh: "assets/images/tr_laugh_v2.webp?v=3",
+        impressed: "assets/images/tr_bow_v2.webp?v=2",
+        bow: "assets/images/tr_bow_v2.webp?v=2",
     }
 
     const TRICKSTER_DECLINE_LINES = [
@@ -167,22 +167,22 @@
     let lastTricksterDeclineIdx = -1
 
     const SR_SPRITES = {
-        challenge: "assets/images/sr_challenge_v2.png?v=2",
-        angry: "assets/images/sr_angry_v3.png?v=4",
-        disappointed: "assets/images/sr_disappointed_v3.png?v=3",
-        strike: "assets/images/sr_strike_v3.png?v=3",
-        throw: "assets/images/sr_throw_v3.png?v=3",
-        intent: "assets/images/sr_intent_v3.png?v=3",
-        battleReady: "assets/images/sr_battle_ready.png?v=1",
-        battleLunge: "assets/images/sr_battle_lunge.png?v=1",
-        battleCast: "assets/images/sr_battle_cast.png?v=1",
-        battleGuard: "assets/images/sr_sword_guard_seal.png?v=1",
-        battleCrosswind: "assets/images/sr_sword_crosswind.png?v=1",
-        battleHeavenArray: "assets/images/sr_sword_heaven_array.png?v=1",
-        battleSkySummon: "assets/images/sr_sword_sky_summon.png?v=1",
-        hurt: "assets/images/sr_sword_guard_seal.png?v=1",
-        dying: "assets/images/sr_dying_v3.png?v=3",
-        defeat: "assets/images/sr_dying_v3.png?v=3",
+        challenge: "assets/images/sr_challenge_v2.webp?v=2",
+        angry: "assets/images/sr_angry_v3.webp?v=4",
+        disappointed: "assets/images/sr_disappointed_v3.webp?v=3",
+        strike: "assets/images/sr_strike_v3.webp?v=3",
+        throw: "assets/images/sr_throw_v3.webp?v=3",
+        intent: "assets/images/sr_intent_v3.webp?v=3",
+        battleReady: "assets/images/sr_battle_ready.webp?v=1",
+        battleLunge: "assets/images/sr_battle_lunge.webp?v=1",
+        battleCast: "assets/images/sr_battle_cast.webp?v=1",
+        battleGuard: "assets/images/sr_sword_guard_seal.webp?v=1",
+        battleCrosswind: "assets/images/sr_sword_crosswind.webp?v=1",
+        battleHeavenArray: "assets/images/sr_sword_heaven_array.webp?v=1",
+        battleSkySummon: "assets/images/sr_sword_sky_summon.webp?v=1",
+        hurt: "assets/images/sr_sword_guard_seal.webp?v=1",
+        dying: "assets/images/sr_dying_v3.webp?v=3",
+        defeat: "assets/images/sr_dying_v3.webp?v=3",
     }
 
     const DM_PEEK_MODES = [
@@ -276,10 +276,10 @@
 
     const ENCOUNTER_BATTLE_SPEEDS = [1, 2, 4, 8]
 
-    const PLAYER_READY_SRC = typeof MONK_READY_IMG !== "undefined" ? MONK_READY_IMG : "assets/images/monk_player_ready.png?v=2"
-    const PLAYER_STRIKE_SRC = typeof MONK_STRIKE_IMG !== "undefined" ? MONK_STRIKE_IMG : "assets/images/monk_player_strike.png?v=2"
-    const PLAYER_KICK_SRC = typeof MONK_KICK_IMG !== "undefined" ? MONK_KICK_IMG : "assets/images/monk_player_kick.png?v=2"
-    const PLAYER_MUDRA_SRC = typeof MONK_MUDRA_IMG !== "undefined" ? MONK_MUDRA_IMG : "assets/images/monk_player_mudra.png?v=2"
+    const PLAYER_READY_SRC = typeof MONK_READY_IMG !== "undefined" ? MONK_READY_IMG : "assets/images/monk_player_ready.webp?v=2"
+    const PLAYER_STRIKE_SRC = typeof MONK_STRIKE_IMG !== "undefined" ? MONK_STRIKE_IMG : "assets/images/monk_player_strike.webp?v=2"
+    const PLAYER_KICK_SRC = typeof MONK_KICK_IMG !== "undefined" ? MONK_KICK_IMG : "assets/images/monk_player_kick.webp?v=2"
+    const PLAYER_MUDRA_SRC = typeof MONK_MUDRA_IMG !== "undefined" ? MONK_MUDRA_IMG : "assets/images/monk_player_mudra.webp?v=2"
 
     const FALLBACK_MONK_ARTS = [
         {
@@ -886,12 +886,93 @@
     const srPoseTimeouts = new Map()
     const dmPoseTimeouts = new Map()
 
-    function preloadSprites(spriteMap) {
-        Object.values(spriteMap).forEach(src => {
+    const preloadedSpriteUrls = new Set()
+    const preloadedPools = new Set()
+
+    function preloadSpriteUrls(urls) {
+        if (!Array.isArray(urls)) return
+        urls.forEach(src => {
+            if (!src || preloadedSpriteUrls.has(src)) return
+            preloadedSpriteUrls.add(src)
             const img = new Image()
+            img.decoding = "async"
             img.src = src
             if (typeof img.decode === "function") img.decode().catch(() => {})
         })
+    }
+
+    function preloadSprites(spriteMap) {
+        if (!spriteMap || typeof spriteMap !== "object") return
+        preloadSpriteUrls(Object.values(spriteMap))
+    }
+
+    function preloadEncounterPool(poolKey) {
+        if (!poolKey || preloadedPools.has(poolKey)) return
+        preloadedPools.add(poolKey)
+        if (poolKey === "dark-merchant") {
+            preloadSprites(DM_SPRITES)
+        } else if (poolKey === "dark-merchant-battle") {
+            preloadSprites(DM_BATTLE_SPRITES)
+            preloadSpriteUrls([PLAYER_READY_SRC, PLAYER_STRIKE_SRC, PLAYER_KICK_SRC, PLAYER_MUDRA_SRC, "assets/images/ink_slash_fx.webp?v=2"])
+        } else if (poolKey === "trickster") {
+            preloadSprites(TR_SPRITES)
+        } else if (poolKey === "senior") {
+            preloadSpriteUrls([
+                SR_SPRITES.challenge,
+                SR_SPRITES.angry,
+                SR_SPRITES.disappointed,
+                SR_SPRITES.strike,
+                SR_SPRITES.throw,
+                SR_SPRITES.intent,
+            ])
+        } else if (poolKey === "senior-battle") {
+            preloadSpriteUrls([
+                SR_SPRITES.battleReady,
+                SR_SPRITES.battleLunge,
+                SR_SPRITES.battleCast,
+                SR_SPRITES.battleGuard,
+                SR_SPRITES.battleCrosswind,
+                SR_SPRITES.battleHeavenArray,
+                SR_SPRITES.battleSkySummon,
+                SR_SPRITES.hurt,
+                SR_SPRITES.dying,
+                SR_SPRITES.defeat,
+                PLAYER_READY_SRC,
+                PLAYER_STRIKE_SRC,
+                PLAYER_KICK_SRC,
+                PLAYER_MUDRA_SRC,
+                "assets/images/ink_slash_fx.webp?v=2",
+            ])
+        } else if (poolKey === "realm-events") {
+            preloadSpriteUrls([DM_SPRITES.idle, TR_SPRITES.smirk, SR_SPRITES.challenge])
+        } else if (poolKey === "boss-patriarch") {
+            preloadSpriteUrls([
+                typeof BOSS_READY_IMG !== "undefined" ? BOSS_READY_IMG : "assets/images/boss_patriarch_ready.webp?v=2",
+                typeof BOSS_STRIKE_IMG !== "undefined" ? BOSS_STRIKE_IMG : "assets/images/boss_patriarch_strike.webp?v=2",
+                typeof BOSS_CHAINS_IMG !== "undefined" ? BOSS_CHAINS_IMG : "assets/images/boss_patriarch_chains.webp?v=2",
+                typeof BOSS_ULT_IMG !== "undefined" ? BOSS_ULT_IMG : "assets/images/boss_patriarch_ult.webp?v=2",
+                typeof BOSS_BEAD_FLURRY_IMG !== "undefined" ? BOSS_BEAD_FLURRY_IMG : "assets/images/boss_patriarch_bead_flurry.webp?v=1",
+                typeof BOSS_SIPHON_IMG !== "undefined" ? BOSS_SIPHON_IMG : "assets/images/boss_patriarch_siphon.webp?v=1",
+                typeof BOSS_BRUSH_CLEAVE_IMG !== "undefined" ? BOSS_BRUSH_CLEAVE_IMG : "assets/images/boss_patriarch_brush_cleave.webp?v=1",
+                typeof BOSS_SLEEVE_WAVE_IMG !== "undefined" ? BOSS_SLEEVE_WAVE_IMG : "assets/images/boss_patriarch_sleeve_wave.webp?v=1",
+                typeof BOSS_IRON_STANCE_IMG !== "undefined" ? BOSS_IRON_STANCE_IMG : "assets/images/boss_patriarch_iron_stance.webp?v=1",
+                typeof BOSS_STAMP_DROP_IMG !== "undefined" ? BOSS_STAMP_DROP_IMG : "assets/images/boss_patriarch_stamp_drop.webp?v=1",
+                typeof BOSS_SOUL_GAZE_IMG !== "undefined" ? BOSS_SOUL_GAZE_IMG : "assets/images/boss_patriarch_soul_gaze.webp?v=1",
+                PLAYER_READY_SRC,
+                PLAYER_STRIKE_SRC,
+                PLAYER_KICK_SRC,
+                PLAYER_MUDRA_SRC,
+                typeof MONK_SWORD_FINGER_IMG !== "undefined" ? MONK_SWORD_FINGER_IMG : null,
+                typeof MONK_WHIRLWIND_IMG !== "undefined" ? MONK_WHIRLWIND_IMG : null,
+                typeof MONK_SEVERANCE_IMG !== "undefined" ? MONK_SEVERANCE_IMG : null,
+                typeof MONK_MOUNTAIN_PALM_IMG !== "undefined" ? MONK_MOUNTAIN_PALM_IMG : null,
+                typeof MONK_LOTUS_MUDRA_IMG !== "undefined" ? MONK_LOTUS_MUDRA_IMG : null,
+                typeof MONK_EARTH_SHAKER_IMG !== "undefined" ? MONK_EARTH_SHAKER_IMG : null,
+                typeof MONK_CRIMSON_COUNTER_IMG !== "undefined" ? MONK_CRIMSON_COUNTER_IMG : null,
+                typeof MONK_NEEDLE_VOLLEY_IMG !== "undefined" ? MONK_NEEDLE_VOLLEY_IMG : null,
+                "assets/images/ink_slash_fx.webp?v=2",
+            ])
+        }
     }
 
     function clearEncounterTimers() {
@@ -1190,7 +1271,18 @@
         if ((gameData.extremeGapDaysRemaining || 0) > 0) return
 
         const nextEntry = gameData.extremeEventQueue.find(e => !e.fired && gameData.days >= e.day)
-        if (!nextEntry) return
+        if (!nextEntry) {
+            // Predictive JIT preload: when an upcoming event is within 180 in-game days, warm its entry pool
+            const upcoming = gameData.extremeEventQueue.find(e => !e.fired && (e.day - gameData.days) <= 180)
+            if (upcoming && (gameData.extremeGapDaysRemaining || 0) <= 180) {
+                preloadEncounterPool("realm-events")
+                const likely = pickEligibleEventType()
+                if (likely === "dark-merchant") preloadEncounterPool("dark-merchant")
+                else if (likely === "trickster-cultivator") preloadEncounterPool("trickster")
+                else if (likely === "senior-cultivator") preloadEncounterPool("senior")
+            }
+            return
+        }
         nextEntry.fired = true
         const pickedType = pickEligibleEventType()
         triggerExtremeEvent(pickedType)
@@ -1353,8 +1445,10 @@
         dmSwitchCount = 0
         dmEyesMode = null
         dmState = { phase: "shop" }
-        preloadSprites(DM_SPRITES)
-        preloadSprites(DM_BATTLE_SPRITES)
+        preloadEncounterPool("dark-merchant")
+        if ((gameData.darkMerchantDeclines || 0) >= 4) {
+            preloadEncounterPool("dark-merchant-battle")
+        }
 
         const allMerchantItems = huntItemData.filter(item => item.eventSource === "dark-merchant")
         const unowned = allMerchantItems.filter(item => !gameData.inventory.some(inv => inv.name === item.name))
@@ -2369,7 +2463,7 @@
         const dialog = document.getElementById("tricksterDialog")
         if (!dialog) return
         activeEncounter = "trickster-cultivator"
-        preloadSprites(TR_SPRITES)
+        preloadEncounterPool("trickster")
         const entrance = TRICKSTER_ENTRANCES[Math.floor(Math.random() * TRICKSTER_ENTRANCES.length)]
         const answered = ensureTricksterProgress()
         const answeredSet = new Set(answered)
@@ -2729,10 +2823,8 @@
 
         const img = document.getElementById("seniorChallengeImg")
         if (img) img.src = SR_SPRITES.challenge
-        Object.values(SR_SPRITES).forEach(src => {
-            const preload = new Image()
-            preload.src = src
-        })
+        preloadEncounterPool("senior")
+        preloadEncounterPool("senior-battle")
 
         renderSeniorView()
         if (!dialog.open) dialog.showModal()
@@ -3440,10 +3532,7 @@
     }
 
     function bindEncounterDialogGuards() {
-        // Warm sprite caches early so Trickster congratulations/bow and Dark Merchant battle poses never lag
-        preloadSprites(TR_SPRITES)
-        preloadSprites(DM_SPRITES)
-        preloadSprites(DM_BATTLE_SPRITES)
+        // Predictive JIT loading is triggered on zone entry, event approach, and encounter open.
 
         const seniorDialog = document.getElementById("seniorDialog")
         if (seniorDialog) {
@@ -3541,6 +3630,7 @@
     window.closeSeniorCultivator = closeSeniorCultivator
     window.updateExtremeScheduleReadout = updateExtremeScheduleReadout
     window.getEncounterRelicIconSvg = getRelicIconSvg
+    window.preloadEncounterPool = preloadEncounterPool
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bindEncounterDialogGuards)
     } else {

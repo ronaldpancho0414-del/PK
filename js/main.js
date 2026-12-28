@@ -48,6 +48,7 @@ var gameData = {
     marketOffers: [],
     marketRefreshAt: 0,
     autoSellDuplicates: true,
+    autoActivities: false,
     activeEventId: null,
     eventStartedAtDay: 0,
     eventEndsAtDay: 0,
@@ -69,6 +70,21 @@ var gameData = {
     bossDefeated: false,
     bossCooldownUntil: 0,
     activeForge: null,
+    activeHerbExpedition: null,
+    activeApothecaryBrew: null,
+    consumables: {},
+    consumablesConsumed: {},
+    consumableBonuses: {
+        strength: 0,
+        vitality: 0,
+        dodge: 0,
+        xpMultiplier: 0,
+        qiMultiplier: 0,
+        incomeMultiplier: 0,
+        epiphanyBonus: 0,
+        lifespanBonus: 0,
+    },
+    apothecaryHistory: [],
     gameCompleted: false,
     lifetimeCoinsGained: 0,
     lifetimeQiGained: 0,
@@ -115,17 +131,13 @@ var skillWithLowestMaxXp = null
 
 const autoPromoteElement = document.getElementById("autoPromote")
 const autoLearnElement = document.getElementById("autoLearn")
+const autoActivitiesElement = document.getElementById("autoActivities")
 
 const updateSpeed = 20
 
 const baseLifespan = 365 * 70
 
 const baseGameSpeed = 4
-const saveDatabaseName = "cultivation-chronicles"
-const saveStoreName = "cultivation-saves"
-const saveRecordKey = "main-save"
-const saveFormatName = "cultivation-chronicles-save"
-const saveFormatVersion = 1
 const maxEquippedItems = 10
 const maxMarketOffers = 20
 const maxRebirthUpgradeLevel = 15
@@ -145,8 +157,6 @@ const marketRefreshInterval = 60 * 60 * 1000
 const mobileLayoutQuery = "(max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
 const landscapeMobileQuery = "(orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
 
-let saveDatabasePromise
-let saveBlocked = false
 let logSaveScheduled = false
 let lastUiUpdate = 0
 let activeHuntStartedAt = 0
@@ -1311,7 +1321,8 @@ function getEpiphanyMultiplier() {
     const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.epiphanyMult || 0 : 0)
-    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult
+    const alchemyEpiphany = 1 + (gameData.consumableBonuses?.epiphanyBonus || 0)
+    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult * alchemyEpiphany
 }
 
 function getEquippedXpMultiplier() {
@@ -1365,10 +1376,11 @@ function getQiPerDay() {
     const sovereignQiBonus = gameData.taskData["Imperial Sovereign Aura"]?.getEffect() || 1
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectQiMult = 1 + (sectP ? sectP.qiMult || 0 : 0)
+    const alchemyQiMult = 1 + (gameData.consumableBonuses?.qiMultiplier || 0)
     const flatGearQiPerDay = getFlatQiPerDay()
     return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
-        * confluenceQiBonus * sovereignQiBonus * sectQiMult
+        * confluenceQiBonus * sovereignQiBonus * sectQiMult * alchemyQiMult
         * getMajorEventMultiplier("qiMultiplier")
         + flatGearQiPerDay
 }
@@ -1820,7 +1832,8 @@ function getCultivationFocus() {
     const tricksterXpBonus = Number.isFinite(gameData.tricksterXpBonus) ? gameData.tricksterXpBonus : 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectXpBonus = sectP ? sectP.xpMult || 0 : 0
-    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus
+    const alchemyXpBonus = gameData.consumableBonuses?.xpMultiplier || 0
+    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus + alchemyXpBonus
     return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
         * legacyStudyBonus * combinedXpPool
 }
@@ -2533,13 +2546,14 @@ function getAttributes() {
     const tVit = Number.isFinite(gameData.tricksterVitalityBonus) ? gameData.tricksterVitalityBonus : 0
     const tDodge = Number.isFinite(gameData.tricksterDodgeBonus) ? gameData.tricksterDodgeBonus : 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    const cBon = gameData.consumableBonuses || {}
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
-        + (f ? f.skinStrength + f.boneStrength : 0) + tStr)
+        + (f ? f.skinStrength + f.boneStrength : 0) + tStr + (cBon.strength || 0))
         * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0))
     const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
-        + (f ? f.boneVitality : 0) + tVit)
+        + (f ? f.boneVitality : 0) + tVit + (cBon.vitality || 0))
         * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0))
-    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge + (sectP ? sectP.dodgeAdd || 0 : 0))
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0))
     const maxHealth = Math.round((100 + vitality * 20) * (1 + (sectP ? sectP.hpMult || 0 : 0)))
     return {strength, vitality, dodge, maxHealth}
 }
@@ -3819,20 +3833,24 @@ const rarityRankMap = {
 let activeMiscSubTab = "inventory"
 
 function switchMiscSubTab(tab) {
-    if (!["inventory", "materials", "quests"].includes(tab)) return
+    if (!["inventory", "materials", "consumables", "quests"].includes(tab)) return
     activeMiscSubTab = tab
     document.querySelectorAll(".misc-subtab-btn").forEach(btn => {
         btn.classList.toggle("is-active", btn.getAttribute("data-misc-tab") === tab)
     })
     const invSec = document.getElementById("miscInventorySection")
     const matSec = document.getElementById("miscMaterialsSection")
+    const conSec = document.getElementById("miscConsumablesSection")
     const qSec = document.getElementById("miscQuestsSection")
     if (invSec) invSec.classList.toggle("hidden", tab !== "inventory")
     if (matSec) matSec.classList.toggle("hidden", tab !== "materials")
+    if (conSec) conSec.classList.toggle("hidden", tab !== "consumables")
     if (qSec) qSec.classList.toggle("hidden", tab !== "quests")
     if (typeof window.playUiSfx === "function") window.playUiSfx("tab")
     if (tab === "materials" && typeof window.renderInventoryMaterials === "function") {
         window.renderInventoryMaterials()
+    } else if (tab === "consumables" && typeof window.renderInventoryConsumables === "function") {
+        window.renderInventoryConsumables()
     } else if (tab === "quests") {
         renderMiscActiveQuests()
     }
@@ -3942,6 +3960,7 @@ window.renderMiscActiveQuests = renderMiscActiveQuests
 
 function renderInventory() {
     if (typeof window.renderInventoryMaterials === "function") window.renderInventoryMaterials()
+    if (typeof window.renderInventoryConsumables === "function") window.renderInventoryConsumables()
     renderMiscActiveQuests()
     const inventoryList = document.getElementById("inventoryList")
     if (!inventoryList) return
@@ -4232,298 +4251,6 @@ function attemptBreakthrough() {
     updateUI()
 }
 
-// Switch between "stage", "realm", "both", or "off" anytime.
-const BREAKTHROUGH_FX_MODE = "realm"
-const BREAKTHROUGH_FX_ENABLED_KEY = "cultivationRebirthBreakthroughFx"
-let breakthroughFxEnabled = true
-let breakthroughFxTimer = null
-let breakthroughFxRaf = null
-let lastBreakthroughFxAt = 0
-
-function updateBreakthroughFxToggleButton() {
-    const btn = document.getElementById("breakthroughFxToggleButton")
-    if (!btn) return
-    btn.textContent = breakthroughFxEnabled ? "Breakthrough FX: On" : "Breakthrough FX: Off"
-    btn.setAttribute("aria-pressed", String(breakthroughFxEnabled))
-    btn.classList.toggle("fx-off", !breakthroughFxEnabled)
-}
-
-function loadBreakthroughFxSetting() {
-    try {
-        const stored = window.localStorage.getItem(BREAKTHROUGH_FX_ENABLED_KEY)
-        breakthroughFxEnabled = !(stored === "0" || stored === "false")
-    } catch (e) {
-        breakthroughFxEnabled = true
-    }
-    updateBreakthroughFxToggleButton()
-}
-
-const EVENT_NOTIFICATIONS_ENABLED_KEY = "cultivationRebirthEventNotifications"
-let eventNotificationsEnabled = true
-let suppressMajorEventCloseToast = false
-
-function updateEventNotificationsToggleButton() {
-    const btn = document.getElementById("eventNotificationsToggleButton")
-    if (!btn) return
-    btn.textContent = eventNotificationsEnabled ? "Event Notices: On" : "Event Notices: Off"
-    btn.setAttribute("aria-pressed", String(eventNotificationsEnabled))
-    btn.classList.toggle("fx-off", !eventNotificationsEnabled)
-}
-
-function loadEventNotificationsSetting() {
-    try {
-        const stored = window.localStorage.getItem(EVENT_NOTIFICATIONS_ENABLED_KEY)
-        eventNotificationsEnabled = !(stored === "0" || stored === "false")
-    } catch (e) {
-        eventNotificationsEnabled = true
-    }
-    updateEventNotificationsToggleButton()
-}
-
-function hideActiveEventNotifications() {
-    if (rewardBannerTimeout) {
-        clearTimeout(rewardBannerTimeout)
-        rewardBannerTimeout = null
-    }
-    const banner = document.getElementById("rewardEventBanner")
-    if (banner) {
-        banner.classList.remove("visible")
-        banner.setAttribute("aria-hidden", "true")
-    }
-    closeMajorEvent(true)
-}
-
-function toggleEventNotifications() {
-    eventNotificationsEnabled = !eventNotificationsEnabled
-    try {
-        window.localStorage.setItem(EVENT_NOTIFICATIONS_ENABLED_KEY, eventNotificationsEnabled ? "1" : "0")
-    } catch (e) {
-        // ignore storage restrictions
-    }
-    if (!eventNotificationsEnabled) {
-        hideActiveEventNotifications()
-    }
-    updateEventNotificationsToggleButton()
-    showToast(eventNotificationsEnabled ? "Event notifications enabled." : "Event notifications turned off.")
-}
-
-const SIDEBAR_AUTO_SCROLL_KEY = "cultivationRebirthSidebarAutoScroll"
-const SIDEBAR_AUTO_SCROLL_IDLE_MS = 30000
-let sidebarAutoScrollEnabled = true
-let sidebarLastInteractionAt = Date.now()
-let sidebarAutoScrollRaf = null
-let sidebarAutoScrollPauseTimer = null
-let sidebarAutoScrollActive = false
-let sidebarAutoScrollEl = null
-let sidebarAutoScrollBaseTop = 0
-let sidebarAutoScrollCurrentPos = 0
-let sidebarAutoScrollChildren = []
-let sidebarAutoScrollIgnoreScrollUntil = 0
-
-function updateSidebarAutoScrollToggleButton() {
-    const btn = document.getElementById("sidebarAutoScrollToggleButton")
-    if (!btn) return
-    btn.textContent = sidebarAutoScrollEnabled ? "Sidebar Auto-Scroll: On" : "Sidebar Auto-Scroll: Off"
-    btn.setAttribute("aria-pressed", sidebarAutoScrollEnabled ? "true" : "false")
-    btn.classList.toggle("fx-off", !sidebarAutoScrollEnabled)
-}
-
-function loadSidebarAutoScrollSetting() {
-    try {
-        const stored = window.localStorage.getItem(SIDEBAR_AUTO_SCROLL_KEY)
-        sidebarAutoScrollEnabled = !(stored === "0" || stored === "false")
-    } catch (e) {
-        sidebarAutoScrollEnabled = true
-    }
-    updateSidebarAutoScrollToggleButton()
-}
-
-function clearSidebarAutoScrollTransforms(commitScrollTop) {
-    const sidebar = sidebarAutoScrollEl
-    if (sidebarAutoScrollChildren.length) {
-        for (let i = 0; i < sidebarAutoScrollChildren.length; i++) {
-            const child = sidebarAutoScrollChildren[i]
-            child.style.transform = ""
-            child.style.willChange = ""
-        }
-        sidebarAutoScrollChildren = []
-    }
-    if (sidebar && commitScrollTop !== null && commitScrollTop !== undefined) {
-        sidebarAutoScrollIgnoreScrollUntil = performance.now() + 120
-        sidebar.scrollTop = Math.max(0, Math.round(commitScrollTop))
-    }
-    sidebarAutoScrollActive = false
-}
-
-function stopSidebarAutoScroll(commitCurrentPos = true) {
-    if (sidebarAutoScrollRaf) {
-        cancelAnimationFrame(sidebarAutoScrollRaf)
-        sidebarAutoScrollRaf = null
-    }
-    if (sidebarAutoScrollPauseTimer) {
-        clearTimeout(sidebarAutoScrollPauseTimer)
-        sidebarAutoScrollPauseTimer = null
-    }
-    if (sidebarAutoScrollActive || sidebarAutoScrollChildren.length) {
-        clearSidebarAutoScrollTransforms(commitCurrentPos ? sidebarAutoScrollCurrentPos : null)
-    }
-}
-
-function toggleSidebarAutoScroll() {
-    sidebarAutoScrollEnabled = !sidebarAutoScrollEnabled
-    try {
-        window.localStorage.setItem(SIDEBAR_AUTO_SCROLL_KEY, sidebarAutoScrollEnabled ? "1" : "0")
-    } catch (e) {
-        // ignore storage restrictions
-    }
-    if (!sidebarAutoScrollEnabled) {
-        stopSidebarAutoScroll(true)
-    } else {
-        sidebarLastInteractionAt = Date.now()
-    }
-    updateSidebarAutoScrollToggleButton()
-    showToast(sidebarAutoScrollEnabled ? "Sidebar auto-scroll enabled." : "Sidebar auto-scroll turned off.")
-}
-
-function runSidebarAutoScrollCycle(sidebar) {
-    if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
-    const maxScroll = Math.max(0, sidebar.scrollHeight - sidebar.clientHeight)
-    if (maxScroll <= 8) return
-    stopSidebarAutoScroll(false)
-
-    sidebarAutoScrollEl = sidebar
-    const startFromBottom = sidebar.scrollTop >= maxScroll - 4
-
-    const animateLeg = (fromPos, toPos, speedPxPerSec, onDone) => {
-        const distance = Math.abs(toPos - fromPos)
-        if (distance <= 2) {
-            sidebarAutoScrollCurrentPos = toPos
-            onDone()
-            return
-        }
-        sidebarAutoScrollBaseTop = fromPos
-        sidebarAutoScrollCurrentPos = fromPos
-        sidebarAutoScrollIgnoreScrollUntil = performance.now() + 120
-        sidebar.scrollTop = Math.max(0, Math.round(fromPos))
-        sidebarAutoScrollChildren = Array.from(sidebar.children)
-        for (let i = 0; i < sidebarAutoScrollChildren.length; i++) {
-            const child = sidebarAutoScrollChildren[i]
-            child.style.willChange = "transform"
-            child.style.transform = "translate3d(0, 0px, 0)"
-        }
-        sidebarAutoScrollActive = true
-
-        const durationMs = Math.min(9000, Math.max(1400, (distance / speedPxPerSec) * 1000))
-        let startTime = null
-
-        const tick = (now) => {
-            if (!sidebarAutoScrollEnabled || !isMobileViewport() || !sidebarAutoScrollActive) {
-                stopSidebarAutoScroll(true)
-                return
-            }
-            if (startTime === null) startTime = now
-            const elapsed = now - startTime
-            const t = Math.min(1, elapsed / durationMs)
-            // Smooth ease-in-out sine curve for fluid 60/120fps motion
-            const eased = 0.5 - Math.cos(Math.PI * t) * 0.5
-            const pos = fromPos + (toPos - fromPos) * eased
-            const shiftY = sidebarAutoScrollBaseTop - pos
-            sidebarAutoScrollCurrentPos = pos
-
-            const transformStr = `translate3d(0, ${shiftY.toFixed(2)}px, 0)`
-            for (let i = 0; i < sidebarAutoScrollChildren.length; i++) {
-                sidebarAutoScrollChildren[i].style.transform = transformStr
-            }
-
-            if (t >= 1) {
-                sidebarAutoScrollRaf = null
-                clearSidebarAutoScrollTransforms(toPos)
-                sidebarAutoScrollCurrentPos = toPos
-                onDone()
-                return
-            }
-            sidebarAutoScrollRaf = requestAnimationFrame(tick)
-        }
-        sidebarAutoScrollRaf = requestAnimationFrame(tick)
-    }
-
-    const startTop = Math.min(maxScroll, Math.max(0, sidebar.scrollTop))
-    if (startFromBottom) {
-        animateLeg(startTop, 0, 46, () => {
-            sidebarLastInteractionAt = Date.now()
-        })
-    } else {
-        animateLeg(startTop, maxScroll, 42, () => {
-            sidebarAutoScrollPauseTimer = setTimeout(() => {
-                sidebarAutoScrollPauseTimer = null
-                if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
-                if (Date.now() - sidebarLastInteractionAt < SIDEBAR_AUTO_SCROLL_IDLE_MS) return
-                animateLeg(maxScroll, 0, 46, () => {
-                    sidebarLastInteractionAt = Date.now()
-                })
-            }, 1400)
-        })
-    }
-}
-
-function initSidebarAutoScroll() {
-    const sidebar = document.querySelector(".sidebar-panel")
-    if (!sidebar) return
-    sidebarAutoScrollEl = sidebar
-    sidebarLastInteractionAt = Date.now()
-
-    const markUserActive = () => {
-        sidebarLastInteractionAt = Date.now()
-        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) {
-            stopSidebarAutoScroll(true)
-        }
-    }
-
-    // Any click, tap, wheel, or key press anywhere resets the 30s idle countdown
-    ["pointerdown", "touchstart", "mousedown", "click", "wheel", "keydown"].forEach(evt => {
-        document.addEventListener(evt, markUserActive, { capture: true, passive: true })
-    })
-
-    // Any real manual scroll in the sidebar or main panel resets the 30s idle countdown
-    sidebar.addEventListener("scroll", () => {
-        if (performance.now() < sidebarAutoScrollIgnoreScrollUntil) return
-        markUserActive()
-    }, { passive: true })
-
-    const contentPanel = document.querySelector(".content-panel")
-    if (contentPanel) {
-        contentPanel.addEventListener("scroll", markUserActive, { passive: true })
-    }
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-            stopSidebarAutoScroll(true)
-        } else {
-            sidebarLastInteractionAt = Date.now()
-        }
-    })
-
-    window.addEventListener("resize", () => {
-        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) {
-            stopSidebarAutoScroll(true)
-        }
-        sidebarLastInteractionAt = Date.now()
-    }, { passive: true })
-
-    setInterval(() => {
-        if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
-        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) return
-        if (document.hidden) return
-        if (document.querySelector("dialog[open]")) {
-            sidebarLastInteractionAt = Date.now()
-            return
-        }
-        if (sidebar.scrollHeight <= sidebar.clientHeight + 8) return
-        if (Date.now() - sidebarLastInteractionAt >= SIDEBAR_AUTO_SCROLL_IDLE_MS) {
-            runSidebarAutoScrollCycle(sidebar)
-        }
-    }, 500)
-}
 
 const gameTipsData = [
     {
@@ -4761,19 +4488,6 @@ function closeStoryDialog() {
     if (dialog?.open) dialog.close()
 }
 
-function toggleBreakthroughFx() {
-    breakthroughFxEnabled = !breakthroughFxEnabled
-    try {
-        window.localStorage.setItem(BREAKTHROUGH_FX_ENABLED_KEY, breakthroughFxEnabled ? "1" : "0")
-    } catch (e) {
-        // ignore storage restrictions
-    }
-    if (!breakthroughFxEnabled) {
-        stopBreakthroughFx()
-    }
-    updateBreakthroughFxToggleButton()
-    showToast(breakthroughFxEnabled ? "Breakthrough FX enabled." : "Breakthrough FX turned off.")
-}
 
 function stopBreakthroughFx() {
     if (breakthroughFxRaf) {
@@ -5067,19 +4781,51 @@ function createAllRows(categoryType, tableId, categoryFilter = null) {
     }
 }
 
-function updateQuickTaskDisplay(taskType) {
-    var currentTask = taskType == "job" ? gameData.currentJob : gameData.currentSkill
-    var quickTaskDisplayElement = document.getElementById("quickTaskDisplay")
-    var progressBar = quickTaskDisplayElement.getElementsByClassName(taskType)[0]
-    const quickNameEl = progressBar.getElementsByClassName("name")[0]
-    if (currentTask.name === "Evil control" && typeof window.createBloodQiLabelElement === "function") {
-        quickNameEl.replaceChildren(window.createBloodQiLabelElement(" Control"), document.createTextNode(" · " + format(currentTask.level)))
-    } else {
-        quickNameEl.textContent = getCultivationName(currentTask.name) + " · " + format(currentTask.level)
+let quickTaskDomCache = {
+    root: null,
+    job: null,
+    skill: null,
+}
+
+function getQuickTaskRefs(taskType) {
+    const root = document.getElementById("quickTaskDisplay")
+    if (!root) return null
+    if (quickTaskDomCache.root !== root) {
+        quickTaskDomCache = { root, job: null, skill: null }
     }
-    const quickMaxXp = currentTask.getMaxXp()
-    const quickPct = quickMaxXp > 0 ? Math.max(0, Math.min(100, (currentTask.xp / quickMaxXp) * 100)) : 0
-    progressBar.getElementsByClassName("progressFill")[0].style.width = quickPct + "%"
+    let refs = quickTaskDomCache[taskType]
+    if (refs && refs.bar && refs.bar.isConnected) return refs
+    const bar = root.getElementsByClassName(taskType)[0]
+    if (!bar) return null
+    refs = {
+        bar,
+        name: bar.getElementsByClassName("name")[0] || null,
+        fill: bar.getElementsByClassName("progressFill")[0] || null,
+        lastLabelKey: "",
+    }
+    quickTaskDomCache[taskType] = refs
+    return refs
+}
+
+function updateQuickTaskDisplay(taskType) {
+    const currentTask = taskType == "job" ? gameData.currentJob : gameData.currentSkill
+    if (!currentTask) return
+    const refs = getQuickTaskRefs(taskType)
+    if (!refs || !refs.name || !refs.fill) return
+    if (currentTask.name === "Evil control" && typeof window.createBloodQiLabelElement === "function") {
+        const key = `blood:${format(currentTask.level)}`
+        if (refs.lastLabelKey !== key) {
+            refs.name.replaceChildren(window.createBloodQiLabelElement(" Control"), document.createTextNode(" · " + format(currentTask.level)))
+            refs.lastLabelKey = key
+        }
+    } else {
+        const txt = getCultivationName(currentTask.name) + " · " + format(currentTask.level)
+        if (refs.lastLabelKey !== txt) {
+            setTextDirty(refs.name, txt)
+            refs.lastLabelKey = txt
+        }
+    }
+    setWidthDirty(refs.fill, computeTaskFillWidth(currentTask))
 }
 
 function updateRequiredRows(data, categoryType) {
@@ -5197,8 +4943,39 @@ const taskRowDomCache = new Map()
 const itemRowDomCache = new Map()
 const headerRowDomCache = new Map()
 
+const domTextCache = new WeakMap()
+const domWidthCache = new WeakMap()
+const domColorCache = new WeakMap()
+const domDisplayCache = new WeakMap()
+const domTitleCache = new WeakMap()
+
 function setTextDirty(el, text) {
-    if (el && el.textContent !== text) el.textContent = text
+    if (!el) return
+    const str = String(text)
+    if (domTextCache.get(el) === str) return
+    domTextCache.set(el, str)
+    el.textContent = str
+}
+
+function setWidthDirty(el, widthStr) {
+    if (!el) return
+    if (domWidthCache.get(el) === widthStr) return
+    domWidthCache.set(el, widthStr)
+    el.style.width = widthStr
+}
+
+function setColorDirty(el, colorStr) {
+    if (!el) return
+    if (domColorCache.get(el) === colorStr) return
+    domColorCache.set(el, colorStr)
+    el.style.color = colorStr
+}
+
+function setTitleDirty(el, titleStr) {
+    if (!el) return
+    if (domTitleCache.get(el) === titleStr) return
+    domTitleCache.set(el, titleStr)
+    el.title = titleStr
 }
 
 function setClassDirty(el, cls, active) {
@@ -5206,7 +4983,24 @@ function setClassDirty(el, cls, active) {
 }
 
 function setDisplayDirty(el, val) {
-    if (el && el.style.display !== val) el.style.display = val
+    if (!el) return
+    if (domDisplayCache.get(el) === val) return
+    domDisplayCache.set(el, val)
+    el.style.display = val
+}
+
+function computeTaskFillWidth(task) {
+    const taskMaxXp = task.getMaxXp()
+    if (!(taskMaxXp > 0)) return "0%"
+    const isActive = task == gameData.currentJob || task == gameData.currentSkill
+    if (isActive && !isEffectivelyPaused()) {
+        const daysPerSec = typeof getGameSpeed === "function" ? getGameSpeed() : baseGameSpeed
+        const xpPerSec = Math.max(0, Number(task.getXpGain()) || 0) * Math.max(0, daysPerSec)
+        // Lock ultra-fast "blur" progress bars (>= 10 completions/sec) to solid 100% fill
+        if (xpPerSec / taskMaxXp >= 10) return "100%"
+    }
+    const pct = Math.max(0, Math.min(100, (task.xp / taskMaxXp) * 100))
+    return `${pct.toFixed(1)}%`
 }
 
 function getTaskRowRefs(taskName) {
@@ -5280,10 +5074,7 @@ function updateTaskRows(filterKind = null) {
         setTextDirty(refs.maxLevel, format(task.maxLevel))
         setClassDirty(refs.maxLevel, "hidden", !showMaxLevel)
 
-        const taskMaxXp = task.getMaxXp()
-        const taskPct = taskMaxXp > 0 ? Math.max(0, Math.min(100, (task.xp / taskMaxXp) * 100)) : 0
-        const widthStr = taskPct + "%"
-        if (refs.progressFill.style.width !== widthStr) refs.progressFill.style.width = widthStr
+        setWidthDirty(refs.progressFill, computeTaskFillWidth(task))
         setClassDirty(refs.progressFill, "current", task == gameData.currentJob || task == gameData.currentSkill)
 
         setDisplayDirty(refs.income, isJob ? "" : "none")
@@ -5294,7 +5085,7 @@ function updateTaskRows(filterKind = null) {
         const nextUpkeepTitle = isJob
             ? "Daily food and supply upkeep scales with job income."
             : "Daily cultivation upkeep scales with path stage and your current job bracket."
-        if (refs.upkeep.title !== nextUpkeepTitle) refs.upkeep.title = nextUpkeepTitle
+        setTitleDirty(refs.upkeep, nextUpkeepTitle)
 
         if (refs.skipSkill) {
             setDisplayDirty(refs.skipSkill, "table-cell")
@@ -5614,68 +5405,118 @@ function updateHeaderRows(categories) {
     }
 }
 
+let hudRefsCache = null
+function getHudRefs() {
+    if (hudRefsCache && hudRefsCache.ageDisplay?.isConnected) return hudRefsCache
+    const timeWarpingButton = document.getElementById("timeWarpingButton")
+    hudRefsCache = {
+        ageDisplay: document.getElementById("ageDisplay"),
+        dayDisplay: document.getElementById("dayDisplay"),
+        lifespanDisplay: document.getElementById("lifespanDisplay"),
+        pauseButton: document.getElementById("pauseButton"),
+        mobilePauseButton: document.getElementById("mobilePauseButton"),
+        coinDisplay: document.getElementById("coinDisplay"),
+        netDisplay: document.getElementById("netDisplay"),
+        incomeDisplay: document.getElementById("incomeDisplay"),
+        expenseDisplay: document.getElementById("expenseDisplay"),
+        signDisplay: document.getElementById("signDisplay"),
+        sectMeritDisplay: document.getElementById("sectMeritDisplay"),
+        focusDisplay: document.getElementById("focusDisplay"),
+        evilStatGroup: document.getElementById("evilStatGroup"),
+        evilRateStatGroup: document.getElementById("evilRateStatGroup"),
+        mEvilRow: document.getElementById("mEvilRow"),
+        evilDisplay: document.getElementById("evilDisplay"),
+        mEvilDisplay: document.getElementById("mEvilDisplay"),
+        evilRateDisplay: document.getElementById("evilRateDisplay"),
+        mEvilRateDisplay: document.getElementById("mEvilRateDisplay"),
+        evilGainDisplay: document.getElementById("evilGainDisplay"),
+        daoEssenceDisplay: document.getElementById("daoEssenceDisplay"),
+        foundationTabButton: document.getElementById("foundationTabButton"),
+        foundationPartDialog: document.getElementById("foundationPartDialog"),
+        timeWarpingDisplay: document.getElementById("timeWarpingDisplay"),
+        timeWarpingButton,
+        timeWarpingDesktopLabel: timeWarpingButton?.querySelector(".array-label-desktop") || null,
+        timeWarpingMobileLabel: timeWarpingButton?.querySelector(".array-label-mobile") || null,
+        realmName: document.getElementById("realmName"),
+        realmLandscapeProgress: document.getElementById("realmLandscapeProgress"),
+        qiDisplay: document.getElementById("qiDisplay"),
+        daoDisplay: document.getElementById("daoDisplay"),
+        stageDisplay: document.getElementById("stageDisplay"),
+        qiRateDisplay: document.getElementById("qiRateDisplay"),
+        qiFlatRateDisplay: document.getElementById("qiFlatRateDisplay"),
+        mStageDisplay: document.getElementById("mStageDisplay"),
+        mDaoDisplay: document.getElementById("mDaoDisplay"),
+        mQiDisplay: document.getElementById("mQiDisplay"),
+        mQiRateDisplay: document.getElementById("mQiRateDisplay"),
+        epiphanyDisplay: document.getElementById("epiphanyDisplay"),
+        realmProgress: document.getElementById("realmProgress"),
+        strengthDisplay: document.getElementById("strengthDisplay"),
+        vitalityDisplay: document.getElementById("vitalityDisplay"),
+        dodgeDisplay: document.getElementById("dodgeDisplay"),
+        healthDisplay: document.getElementById("healthDisplay"),
+        mobileAgeDisplay: document.getElementById("mobileAgeDisplay"),
+        mobileAgeShortDisplay: document.getElementById("mobileAgeShortDisplay"),
+        mobileDayDisplay: document.getElementById("mobileDayDisplay"),
+        mobileLifespanDisplay: document.getElementById("mobileLifespanDisplay"),
+        mobileFocusDisplay: document.getElementById("mobileFocusDisplay"),
+        mobileStrengthDisplay: document.getElementById("mobileStrengthDisplay"),
+        mobileVitalityDisplay: document.getElementById("mobileVitalityDisplay"),
+        mobileDodgeDisplay: document.getElementById("mobileDodgeDisplay"),
+        mobileHealthDisplay: document.getElementById("mobileHealthDisplay"),
+    }
+    return hudRefsCache
+}
+
 function updateText() {
-    //Sidebar
+    const r = getHudRefs()
+    // Sidebar
     const ageYearsText = format(daysToYears(gameData.days))
     const dayText = format(getDay())
-    document.getElementById("ageDisplay").textContent = ageYearsText
-    document.getElementById("dayDisplay").textContent = dayText
+    setTextDirty(r.ageDisplay, ageYearsText)
+    setTextDirty(r.dayDisplay, dayText)
     const lifespan = getLifespan()
     const lifespanText = Number.isFinite(lifespan) ? format(daysToYears(lifespan)) : "∞"
-    document.getElementById("lifespanDisplay").textContent = lifespanText
+    setTextDirty(r.lifespanDisplay, lifespanText)
     const pauseLabel = gameData.paused ? "PLAY" : "PAUSE"
-    document.getElementById("pauseButton").textContent = pauseLabel
-    document.getElementById("mobilePauseButton").textContent = pauseLabel
+    setTextDirty(r.pauseButton, pauseLabel)
+    setTextDirty(r.mobilePauseButton, pauseLabel)
 
-    document.getElementById("coinDisplay").textContent = format(Number(gameData.coins.toFixed(1)))
+    setTextDirty(r.coinDisplay, format(Number(gameData.coins.toFixed(1))))
     setSignDisplay()
-    formatCoins(getNet(), document.getElementById("netDisplay"))
-    formatCoins(getIncome(), document.getElementById("incomeDisplay"))
-    formatCoins(getExpense(), document.getElementById("expenseDisplay"))
-    const sectMeritEl = document.getElementById("sectMeritDisplay")
-    if (sectMeritEl) {
+    formatCoins(getNet(), r.netDisplay)
+    formatCoins(getIncome(), r.incomeDisplay)
+    formatCoins(getExpense(), r.expenseDisplay)
+    if (r.sectMeritDisplay) {
         const curMerit = (typeof window.getMeritForSect === "function" && gameData.currentSectId)
             ? window.getMeritForSect(gameData.currentSectId)
             : (gameData.currentSectId ? Math.floor(gameData.sectMerit || 0) : 0)
-        sectMeritEl.textContent = format(curMerit)
+        setTextDirty(r.sectMeritDisplay, format(curMerit))
     }
 
     const focus = getCultivationFocus()
     const focusText = "x" + (focus >= 1000 ? format(focus) : focus.toFixed(1))
-    document.getElementById("focusDisplay").textContent = focusText
+    setTextDirty(r.focusDisplay, focusText)
 
     const showDemonic = isBreaksealUnlocked() || gameData.evil > 0
-    const evilStatGroup = document.getElementById("evilStatGroup")
-    if (evilStatGroup) evilStatGroup.classList.toggle("hidden", !showDemonic)
-    const evilRateStatGroup = document.getElementById("evilRateStatGroup")
-    if (evilRateStatGroup) evilRateStatGroup.classList.toggle("hidden", !showDemonic)
-    const mEvilRow = document.getElementById("mEvilRow")
-    if (mEvilRow) mEvilRow.classList.toggle("hidden", !showDemonic)
+    setClassDirty(r.evilStatGroup, "hidden", !showDemonic)
+    setClassDirty(r.evilRateStatGroup, "hidden", !showDemonic)
+    setClassDirty(r.mEvilRow, "hidden", !showDemonic)
     const evilAmountText = gameData.evil >= 1000 ? format(gameData.evil) : gameData.evil.toFixed(2)
-    const evilDisplayEl = document.getElementById("evilDisplay")
-    if (evilDisplayEl) evilDisplayEl.textContent = evilAmountText
-    const mEvilDisplayEl = document.getElementById("mEvilDisplay")
-    if (mEvilDisplayEl) mEvilDisplayEl.textContent = evilAmountText
+    setTextDirty(r.evilDisplay, evilAmountText)
+    setTextDirty(r.mEvilDisplay, evilAmountText)
     const dRate = getDemonicQiPerDay()
     const dRateNumText = `+${dRate >= 1000 ? format(dRate) : dRate.toFixed(3).replace(/\.?0+$/, "")}`
-    const evilRateDisplayEl = document.getElementById("evilRateDisplay")
-    if (evilRateDisplayEl) evilRateDisplayEl.textContent = `(${dRateNumText}/d)`
-    const mEvilRateDisplayEl = document.getElementById("mEvilRateDisplay")
-    if (mEvilRateDisplayEl) mEvilRateDisplayEl.textContent = dRateNumText
-    const evilGainEl = document.getElementById("evilGainDisplay")
-    if (evilGainEl) {
+    setTextDirty(r.evilRateDisplay, `(${dRateNumText}/d)`)
+    setTextDirty(r.mEvilRateDisplay, dRateNumText)
+    if (r.evilGainDisplay) {
         const evilGain = getEvilGain()
-        evilGainEl.textContent = evilGain >= 1000 ? format(evilGain) : evilGain.toFixed(1)
+        setTextDirty(r.evilGainDisplay, evilGain >= 1000 ? format(evilGain) : evilGain.toFixed(1))
     }
-    document.getElementById("daoEssenceDisplay").textContent = format(gameData.daoEssence)
-    const foundationTabButton = document.getElementById("foundationTabButton")
-    if (foundationTabButton) {
-        foundationTabButton.classList.toggle("hidden", !isFoundationUnlocked())
-    }
+    setTextDirty(r.daoEssenceDisplay, format(gameData.daoEssence))
+    setClassDirty(r.foundationTabButton, "hidden", !isFoundationUnlocked())
     if (isFoundationUnlocked() && !isFoundationDialogDragging) {
         renderFoundation()
-        const partDialog = document.getElementById("foundationPartDialog")
-        if (partDialog?.open && activeFoundationPartId) {
+        if (r.foundationPartDialog?.open && activeFoundationPartId) {
             populateFoundationDialog(activeFoundationPartId)
         }
     }
@@ -5684,82 +5525,74 @@ function updateText() {
     }
 
     const warpSpeed = getEffectiveTimeArraySpeed()
-    document.getElementById("timeWarpingDisplay").textContent = "x" + (warpSpeed >= 1000 ? format(warpSpeed) : warpSpeed.toFixed(2))
-    const timeWarpingButton = document.getElementById("timeWarpingButton")
-    if (timeWarpingButton) {
+    setTextDirty(r.timeWarpingDisplay, "x" + (warpSpeed >= 1000 ? format(warpSpeed) : warpSpeed.toFixed(2)))
+    if (r.timeWarpingButton) {
         const enabled = Boolean(gameData.timeWarpingEnabled)
-        timeWarpingButton.classList.toggle("is-active", enabled)
-        const desktopLabel = timeWarpingButton.querySelector(".array-label-desktop")
-        const mobileLabel = timeWarpingButton.querySelector(".array-label-mobile")
-        if (desktopLabel && mobileLabel) {
-            desktopLabel.textContent = enabled ? "Deactivate" : "Activate Array"
-            mobileLabel.textContent = enabled ? "Off" : "On"
+        setClassDirty(r.timeWarpingButton, "is-active", enabled)
+        if (r.timeWarpingDesktopLabel && r.timeWarpingMobileLabel) {
+            setTextDirty(r.timeWarpingDesktopLabel, enabled ? "Deactivate" : "Activate Array")
+            setTextDirty(r.timeWarpingMobileLabel, enabled ? "Off" : "On")
         } else {
-            timeWarpingButton.textContent = enabled ? "Deactivate" : "Activate Array"
+            setTextDirty(r.timeWarpingButton, enabled ? "Deactivate" : "Activate Array")
         }
     }
 
     const cultivationProfile = getCultivationProfile()
-    document.getElementById("realmName").textContent = cultivationProfile.realm.name
-    document.getElementById("realmLandscapeProgress").textContent = `${cultivationProfile.progressPercent}%`
+    setTextDirty(r.realmName, cultivationProfile.realm.name)
+    setTextDirty(r.realmLandscapeProgress, `${cultivationProfile.progressPercent}%`)
     const qiAmountText = format(Number(cultivationProfile.qi.toFixed(1)))
     const daoText = format(cultivationProfile.daoInsight)
     const stageText = format(gameData.stage)
-    document.getElementById("qiDisplay").textContent = qiAmountText
-    document.getElementById("daoDisplay").textContent = daoText
-    document.getElementById("stageDisplay").textContent = stageText
+    setTextDirty(r.qiDisplay, qiAmountText)
+    setTextDirty(r.daoDisplay, daoText)
+    setTextDirty(r.stageDisplay, stageText)
     const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
     const totalQiPerDay = stopPreBreakthroughQi ? 0 : getQiPerDay()
     const qiRateText = format(Number(totalQiPerDay.toFixed(2)))
-    document.getElementById("qiRateDisplay").textContent = `(+${qiRateText}/d)`
-    const qiFlatRateEl = document.getElementById("qiFlatRateDisplay")
-    if (qiFlatRateEl) {
-        qiFlatRateEl.textContent = ""
-    }
-    const mStageEl = document.getElementById("mStageDisplay")
-    if (mStageEl) mStageEl.textContent = stageText
-    const mDaoEl = document.getElementById("mDaoDisplay")
-    if (mDaoEl) mDaoEl.textContent = daoText
-    const mQiEl = document.getElementById("mQiDisplay")
-    if (mQiEl) mQiEl.textContent = qiAmountText
-    const mQiRateEl = document.getElementById("mQiRateDisplay")
-    if (mQiRateEl) mQiRateEl.textContent = `+${qiRateText}`
+    setTextDirty(r.qiRateDisplay, `(+${qiRateText}/d)`)
+    setTextDirty(r.qiFlatRateDisplay, "")
+    setTextDirty(r.mStageDisplay, stageText)
+    setTextDirty(r.mDaoDisplay, daoText)
+    setTextDirty(r.mQiDisplay, qiAmountText)
+    setTextDirty(r.mQiRateDisplay, `+${qiRateText}`)
     const epiphanyPercent = Math.round((getEpiphanyMultiplier() - 1) * 100)
-    const epiphanyDisplay = document.getElementById("epiphanyDisplay")
-    if (epiphanyDisplay) epiphanyDisplay.textContent = `+${format(epiphanyPercent)}%`
-    document.getElementById("realmProgress").style.width = cultivationProfile.progress + "%"
+    setTextDirty(r.epiphanyDisplay, `+${format(epiphanyPercent)}%`)
+    setWidthDirty(r.realmProgress, `${Number(cultivationProfile.progress || 0).toFixed(1)}%`)
     const attributes = getAttributes()
     const strText = format(Math.round(attributes.strength))
     const vitText = format(Math.round(attributes.vitality))
     const dodgeText = Math.round(attributes.dodge * 100) + "%"
     const hpText = `${format(Math.round(gameData.playerHp))} / ${format(Math.round(attributes.maxHealth))}`
-    document.getElementById("strengthDisplay").textContent = strText
-    document.getElementById("vitalityDisplay").textContent = vitText
-    document.getElementById("dodgeDisplay").textContent = dodgeText
-    document.getElementById("healthDisplay").textContent = hpText
-    document.getElementById("mobileAgeDisplay").textContent = ageYearsText
-    document.getElementById("mobileAgeShortDisplay").textContent = ageYearsText
-    document.getElementById("mobileDayDisplay").textContent = dayText
-    document.getElementById("mobileLifespanDisplay").textContent = lifespanText
-    document.getElementById("mobileFocusDisplay").textContent = focusText
-    document.getElementById("mobileStrengthDisplay").textContent = strText
-    document.getElementById("mobileVitalityDisplay").textContent = vitText
-    document.getElementById("mobileDodgeDisplay").textContent = dodgeText
-    document.getElementById("mobileHealthDisplay").textContent = hpText
+    setTextDirty(r.strengthDisplay, strText)
+    setTextDirty(r.vitalityDisplay, vitText)
+    setTextDirty(r.dodgeDisplay, dodgeText)
+    setTextDirty(r.healthDisplay, hpText)
+    setTextDirty(r.mobileAgeDisplay, ageYearsText)
+    setTextDirty(r.mobileAgeShortDisplay, ageYearsText)
+    setTextDirty(r.mobileDayDisplay, dayText)
+    setTextDirty(r.mobileLifespanDisplay, lifespanText)
+    setTextDirty(r.mobileFocusDisplay, focusText)
+    setTextDirty(r.mobileStrengthDisplay, strText)
+    setTextDirty(r.mobileVitalityDisplay, vitText)
+    setTextDirty(r.mobileDodgeDisplay, dodgeText)
+    setTextDirty(r.mobileHealthDisplay, hpText)
     updateMajorEventReadout()
 }
 
 function setSignDisplay() {
-    var signDisplay = document.getElementById("signDisplay")
-    if (getIncome() > getExpense()) {
-        signDisplay.textContent = "+"
-        signDisplay.style.color = "green"
-    } else if (getExpense() > getIncome()) {
-        signDisplay.textContent = "-"
-        signDisplay.style.color = "red"
+    const signDisplay = getHudRefs().signDisplay
+    if (!signDisplay) return
+    const inc = getIncome()
+    const exp = getExpense()
+    if (inc > exp) {
+        setTextDirty(signDisplay, "+")
+        setColorDirty(signDisplay, "green")
+    } else if (exp > inc) {
+        setTextDirty(signDisplay, "-")
+        setColorDirty(signDisplay, "red")
     } else {
-        signDisplay.textContent = ""
-        signDisplay.style.color = "gray"
+        setTextDirty(signDisplay, "")
+        setColorDirty(signDisplay, "gray")
     }
 }
 
@@ -5802,7 +5635,8 @@ function doCurrentTask(task) {
 function getIncome() {
     var income = 0
     income += gameData.currentJob.getIncome()
-    return income
+    const alchemyIncomeMult = 1 + (gameData.consumableBonuses?.incomeMultiplier || 0)
+    return income * alchemyIncomeMult
 }
 
 function increaseCoins() {
@@ -5954,7 +5788,7 @@ function formatCoins(coins, element) {
     if (!element) return
     const unit = window.matchMedia(mobileLayoutQuery).matches ? " SS" : " spirit stones"
     const nextText = format(Number(coins.toFixed(1))) + unit
-    if (element.textContent !== nextText) element.textContent = nextText
+    setTextDirty(element, nextText)
 }
 
 function getTaskElement(taskName) {
@@ -6254,6 +6088,16 @@ function rebirthReset() {
     gameData.lifespanBonus = 0
     gameData.lifespanStagesGranted = 0
     gameData.lifespanPenalty = 0
+    gameData.currentCycleConsumableBonuses = {
+        strength: 0,
+        vitality: 0,
+        dodge: 0,
+        xpMultiplier: 0,
+        qiMultiplier: 0,
+        incomeMultiplier: 0,
+        epiphanyBonus: 0,
+        lifespanBonus: 0,
+    };
     gameData.playerHp = 300
     gameData.recoveryUntil = 0
     gameData.activeEventId = null
@@ -6310,12 +6154,13 @@ function getLifespan() {
         .reduce((bonus, item) => bonus + (item.stats?.maxAge || 0), 0)
     const ascendantBonus = gameData.realmIndex >= 6 ? 10000 : 0
     const organsBonus = isFoundationUnlocked() ? getFoundationEffects().organsLifespanPct : 0
+    const alchemyLifeBonus = gameData.consumableBonuses?.lifespanBonus || 0
     var lifespan = baseLifespan * immortality.getEffect() * superImmortality.getEffect()
         * (goldenElixir ? goldenElixir.getEffect() : 1)
         * (starlightMarrow ? starlightMarrow.getEffect() : 1)
         * (verdantVitality ? verdantVitality.getEffect() : 1)
         * (upperLongevity ? upperLongevity.getEffect() : 1)
-        + yearsToDays(ageBonus + gameData.lifespanBonus + ascendantBonus - gameData.lifespanPenalty)
+        + yearsToDays(ageBonus + gameData.lifespanBonus + alchemyLifeBonus + ascendantBonus - gameData.lifespanPenalty)
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectLife = sectP ? sectP.lifespanPct || 0 : 0
     return lifespan * (1 + organsBonus) * (1 + sectLife)
@@ -6414,884 +6259,11 @@ function replaceSaveDict(dict, saveDict) {
     }
 }
 
-function openSaveDatabase() {
-    if (!saveDatabasePromise) {
-        saveDatabasePromise = new Promise((resolve, reject) => {
-            const request = indexedDB.open(saveDatabaseName, 1)
-
-            request.onupgradeneeded = () => {
-                if (!request.result.objectStoreNames.contains(saveStoreName)) {
-                    request.result.createObjectStore(saveStoreName)
-                }
-            }
-            request.onsuccess = () => resolve(request.result)
-            request.onerror = () => reject(request.error || new Error("Unable to open the save database."))
-        })
-        saveDatabasePromise = saveDatabasePromise.catch(error => {
-            saveDatabasePromise = undefined
-            throw error
-        })
-    }
-
-    return saveDatabasePromise
-}
-
-async function readSavedGameData() {
-    const database = await openSaveDatabase()
-    const savedData = await new Promise((resolve, reject) => {
-        const request = database.transaction(saveStoreName, "readonly")
-            .objectStore(saveStoreName)
-            .get(saveRecordKey)
-
-        request.onsuccess = () => resolve(request.result ?? null)
-        request.onerror = () => reject(request.error || new Error("Unable to read the saved game."))
-    })
-    if (savedData !== null) return savedData
-
-    return readLegacySavedGameData()
-}
-
-async function readLegacySavedGameData() {
-    if (typeof indexedDB.databases !== "function") return null
-
-    const databases = await indexedDB.databases()
-    if (!databases.some(database => database.name === "progress-knight")) return null
-
-    const legacyDatabase = await new Promise((resolve, reject) => {
-        const request = indexedDB.open("progress-knight")
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error || new Error("Unable to open the previous save database."))
-    })
-
-    try {
-        if (!legacyDatabase.objectStoreNames.contains("game-saves")) return null
-        return await new Promise((resolve, reject) => {
-            const request = legacyDatabase.transaction("game-saves", "readonly")
-                .objectStore("game-saves")
-                .get("current")
-
-            request.onsuccess = () => resolve(request.result ?? null)
-            request.onerror = () => reject(request.error || new Error("Unable to read the previous save."))
-        })
-    } finally {
-        legacyDatabase.close()
-    }
-}
-
-async function writeSavedGameData(saveData) {
-    const encodedSave = await encodeSaveCode(saveData)
-    const database = await openSaveDatabase()
-    return new Promise((resolve, reject) => {
-        const transaction = database.transaction(saveStoreName, "readwrite")
-        transaction.objectStore(saveStoreName).put(encodedSave, saveRecordKey)
-        transaction.oncomplete = resolve
-        transaction.onerror = () => reject(transaction.error || new Error("Unable to write the saved game."))
-        transaction.onabort = () => reject(transaction.error || new Error("The save transaction was aborted."))
-    })
-}
-
-async function deleteSavedGameData() {
-    const database = await openSaveDatabase()
-    return new Promise((resolve, reject) => {
-        const transaction = database.transaction(saveStoreName, "readwrite")
-        transaction.objectStore(saveStoreName).delete(saveRecordKey)
-        transaction.oncomplete = resolve
-        transaction.onerror = () => reject(transaction.error || new Error("Unable to reset the saved game."))
-        transaction.onabort = () => reject(transaction.error || new Error("The reset transaction was aborted."))
-    })
-}
-
-function isRecord(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value)
-}
-
-function validateGameSave(data) {
-    if (!isRecord(data) || !isRecord(data.taskData) || !isRecord(data.itemData)) {
-        throw new Error("This is not a valid cultivation save state.")
-    }
-    if (!isRecord(data.requirements)) {
-        throw new Error("The save is missing its unlock data.")
-    }
-    for (const [name, requirement] of Object.entries(data.requirements)) {
-        if (!isRecord(requirement) || typeof requirement.completed !== "boolean"
-            || !["task", "coins", "age", "evil", "cultivation", "rebirth"].includes(requirement.type)) {
-            throw new Error(`The save has invalid unlock data for ${name}.`)
-        }
-    }
-
-    for (const field of ["coins", "days", "evil", "daoEssence", "rebirthOneCount", "rebirthTwoCount"]) {
-        if (!Number.isFinite(data[field])) {
-            throw new Error(`The save has an invalid ${field} value.`)
-        }
-        if (data[field] < 0) throw new Error(`The save has an invalid ${field} value.`)
-    }
-    for (const field of ["paused", "timeWarpingEnabled"]) {
-        if (typeof data[field] !== "boolean") {
-            throw new Error(`The save has an invalid ${field} setting.`)
-        }
-    }
-    for (const field of ["qi", "totalQi", "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount",
-        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeEvilGained", "lifetimeDays", "lifetimePlaySeconds", "minorEventCooldownDays"]) {
-        if (field in data && (!Number.isFinite(data[field]) || data[field] < 0)) {
-            throw new Error(`The save has an invalid ${field} value.`)
-        }
-    }
-    for (const [field, minimum, maximum] of [
-        ["stage", 1, 12],
-        ["realmIndex", 0, cultivationRealms.length - 1],
-    ]) {
-        if (field in data && (!Number.isInteger(data[field]) || data[field] < minimum || data[field] > maximum)) {
-            throw new Error(`The save has an invalid ${field} value.`)
-        }
-    }
-    if ("playerHp" in data && (!Number.isFinite(data.playerHp) || data.playerHp < 0)) {
-        throw new Error("The save has invalid player health.")
-    }
-    if ("recoveryUntil" in data && (!Number.isFinite(data.recoveryUntil) || data.recoveryUntil < 0)) {
-        throw new Error("The save has an invalid recovery timer.")
-    }
-    if ("activeEventId" in data && data.activeEventId !== null
-        && !majorEventData.some(event => event.id === data.activeEventId)) {
-        throw new Error("The save has an invalid major event.")
-    }
-    for (const field of ["eventStartedAtDay", "eventEndsAtDay"]) {
-        if (field in data && (!Number.isInteger(data[field]) || data[field] < 0)) {
-            throw new Error(`The save has an invalid ${field} value.`)
-        }
-    }
-    if (data.activeEventId
-        && ![majorEventInterval, legacyMajorEventInterval]
-            .includes(data.eventEndsAtDay - data.eventStartedAtDay)) {
-        throw new Error("The save has an invalid major event duration.")
-    }
-    if ("autoSellDuplicates" in data && typeof data.autoSellDuplicates !== "boolean") {
-        throw new Error("The save has an invalid duplicate-sale setting.")
-    }
-    if ("selectedEnemy" in data && data.selectedEnemy !== null
-        && !enemyData.some(enemy => enemy.name === data.selectedEnemy)) {
-        throw new Error("The save has an invalid hunting target.")
-    }
-    if ("currentCity" in data && !worldCityData.some(city => city.id === data.currentCity)) {
-        throw new Error("The save has an invalid current region.")
-    }
-    if ("travelDestination" in data && data.travelDestination !== null
-        && !worldCityData.some(city => city.id === data.travelDestination)) {
-        throw new Error("The save has an invalid travel destination.")
-    }
-    if ("travelDaysRemaining" in data && (!Number.isFinite(data.travelDaysRemaining)
-        || data.travelDaysRemaining < 0
-        || data.travelDestination === null && data.travelDaysRemaining !== 0
-        || data.travelDestination && data.travelDaysRemaining > data.travelDaysTotal)) {
-        throw new Error("The save has an invalid travel duration.")
-    }
-    if ("travelDaysTotal" in data && (!Number.isFinite(data.travelDaysTotal)
-        || data.travelDaysTotal < 0
-        || data.travelDaysTotal > 1000
-        || data.travelDestination === null && data.travelDaysTotal !== 0
-        || data.travelDestination && data.travelDaysTotal < data.travelDaysRemaining)) {
-        throw new Error("The save has an invalid total travel duration.")
-    }
-    if ("cityProgress" in data && (!isRecord(data.cityProgress)
-        || Object.entries(data.cityProgress).some(([cityId, progress]) =>
-            !worldCityData.some(city => city.id === cityId)
-            || !Number.isInteger(progress) || progress < 0 || progress > 3))) {
-        throw new Error("The save has invalid region exploration progress.")
-    }
-    if ("enemyDefeats" in data && (!isRecord(data.enemyDefeats)
-        || Object.entries(data.enemyDefeats).some(([enemyName, count]) =>
-            !enemyData.some(enemy => enemy.name === enemyName)
-            || !Number.isInteger(count) || count < 0))) {
-        throw new Error("The save has invalid enemy defeat counts.")
-    }
-    if ("majorRebirthsCompleted" in data && (!Array.isArray(data.majorRebirthsCompleted)
-        || data.majorRebirthsCompleted.some(id => !majorRebirthTiers.some(tier => tier.id === id && !tier.repeatable)))) {
-        throw new Error("The save has invalid major rebirth records.")
-    }
-    if ("foundation" in data && (!isRecord(data.foundation)
-        || foundationPartData.some(part => !Number.isInteger(data.foundation[part.id])
-            || data.foundation[part.id] < 0
-            || data.foundation[part.id] > maxFoundationTier))) {
-        throw new Error("The save has invalid Foundation records.")
-    }
-    if ("activeWorldMap" in data && !["mortal", "sects", "sanctum"].includes(data.activeWorldMap)) {
-        throw new Error("The save has an invalid active world map.")
-    }
-    if ("sectMerit" in data && (!Number.isFinite(data.sectMerit) || data.sectMerit < 0)) {
-        throw new Error("The save has an invalid sect merit value.")
-    }
-    if ("sectMeritBySect" in data && !isRecord(data.sectMeritBySect)) {
-        throw new Error("The save has invalid per-sect merit records.")
-    }
-    if ("sectLeaveCooldownUntilDay" in data && (!Number.isFinite(data.sectLeaveCooldownUntilDay) || data.sectLeaveCooldownUntilDay < 0)) {
-        throw new Error("The save has an invalid sect leave cooldown.")
-    }
-    if ("sectRejoinCooldowns" in data && !isRecord(data.sectRejoinCooldowns)) {
-        throw new Error("The save has invalid sect rejoin cooldowns.")
-    }
-    if ("currentSectId" in data && data.currentSectId !== null && typeof data.currentSectId !== "string") {
-        throw new Error("The save has an invalid sect selection.")
-    }
-    if ("currentSectLocationId" in data && typeof data.currentSectLocationId !== "string") {
-        throw new Error("The save has an invalid sect location.")
-    }
-    if ("materials" in data && (!isRecord(data.materials))) {
-        throw new Error("The save has invalid material records.")
-    }
-    if ("activeQuests" in data && !Array.isArray(data.activeQuests)) {
-        throw new Error("The save has invalid active quests.")
-    }
-    if ("completedQuestIds" in data && !isRecord(data.completedQuestIds)) {
-        throw new Error("The save has invalid completed quest records.")
-    }
-    if ("dialogueTipsClaimed" in data && !isRecord(data.dialogueTipsClaimed)) {
-        throw new Error("The save has invalid dialogue tip records.")
-    }
-    if ("currentProvinceId" in data && typeof data.currentProvinceId !== "string") {
-        throw new Error("The save has an invalid current province.")
-    }
-    if ("bossDefeated" in data && typeof data.bossDefeated !== "boolean") {
-        throw new Error("The save has an invalid boss defeat record.")
-    }
-    if ("bossCooldownUntil" in data && (!Number.isFinite(data.bossCooldownUntil) || data.bossCooldownUntil < 0)) {
-        throw new Error("The save has an invalid boss cooldown timer.")
-    }
-    if ("gameCompleted" in data && typeof data.gameCompleted !== "boolean") {
-        throw new Error("The save has an invalid completion state.")
-    }
-    if ("rebirthUpgrades" in data && (!isRecord(data.rebirthUpgrades)
-        || rebirthUpgradeData.some(upgrade => !Number.isInteger(data.rebirthUpgrades[upgrade.id])
-            || data.rebirthUpgrades[upgrade.id] < 0
-            || data.rebirthUpgrades[upgrade.id] > maxRebirthUpgradeLevel))) {
-        throw new Error("The save has invalid permanent upgrades.")
-    }
-    if ("marketRefreshAt" in data && (!Number.isFinite(data.marketRefreshAt) || data.marketRefreshAt < 0)) {
-        throw new Error("The save has an invalid market refresh time.")
-    }
-    if ("marketOffers" in data && (!Array.isArray(data.marketOffers) || data.marketOffers.length > maxMarketOffers
-        || data.marketOffers.some(offer => !isRecord(offer) || typeof offer.id !== "string"
-            || !huntItemData.some(item => item.name === offer.itemName)
-            || ("purchased" in offer && typeof offer.purchased !== "boolean"))
-        || new Set(data.marketOffers.map(offer => offer.itemName)).size !== data.marketOffers.length)) {
-        throw new Error("The save has invalid market offers.")
-    }
-    const attributeNames = [
-        "strength",
-        "vitality",
-        "dodge",
-        "maxAge",
-        "practiceMultiplier",
-        "xpMultiplier",
-        "epiphany",
-        "flatQiPerSec",
-        "flatQiPerSecPerAge",
-    ]
-    if ("inventory" in data && (!Array.isArray(data.inventory)
-        || data.inventory.filter(item => item?.equipped === true).length > maxEquippedItems
-        || data.inventory.some(item =>
-            !isRecord(item) || !huntItemData.some(definition => definition.name === (item.forged?.baseName || item.name))
-            || typeof item.id !== "string" || typeof item.equipped !== "boolean"
-            || !isRecord(item.stats) || typeof item.description !== "string"
-            || Object.entries(item.stats).some(([name, value]) =>
-                !attributeNames.includes(name) || !Number.isFinite(value))
-            || ("sellPrice" in item && (!Number.isFinite(item.sellPrice) || item.sellPrice < 0))))) {
-        throw new Error("The save has invalid inventory data.")
-    }
-    for (const field of ["storyLog", "battleLog"]) {
-        if (field in data && (!Array.isArray(data[field]) || data[field].some(entry =>
-            !isRecord(entry) || !Number.isFinite(entry.year) || typeof entry.message !== "string"))) {
-            throw new Error(`The save has invalid ${field} entries.`)
-        }
-    }
-    if ("battleLog" in data && data.battleLog.some(entry =>
-        !["victory", "defeat"].includes(entry.result)
-        || !(entry.item === null || typeof entry.item === "string"))) {
-        throw new Error("The save has invalid battle results.")
-    }
-
-    for (const [name, task] of Object.entries(data.taskData)) {
-        if (!isRecord(task) || task.name !== name
-            || !(Object.hasOwn(jobBaseData, name) || Object.hasOwn(skillBaseData, name))) {
-            throw new Error("The save contains an unknown job or skill.")
-        }
-        for (const field of ["level", "maxLevel", "xp"]) {
-            if (!Number.isFinite(task[field]) || task[field] < 0) {
-                throw new Error(`The save has invalid ${field} data for ${name}.`)
-            }
-        }
-    }
-    for (const [name, item] of Object.entries(data.itemData)) {
-        if (!isRecord(item) || item.name !== name || !Object.hasOwn(itemBaseData, name)) {
-            throw new Error("The save contains an unknown shop item.")
-        }
-    }
-
-    const currentTaskNames = [
-        data.currentJob && data.currentJob.name,
-        data.currentSkill && data.currentSkill.name,
-    ]
-    if (!currentTaskNames[0] || !Object.hasOwn(jobBaseData, currentTaskNames[0])
-        || !currentTaskNames[1] || !Object.hasOwn(skillBaseData, currentTaskNames[1])) {
-        throw new Error("The save has an invalid current job or skill.")
-    }
-    if (!data.currentProperty || !Object.hasOwn(itemBaseData, data.currentProperty.name)
-        || !Array.isArray(data.currentMisc)
-        || data.currentMisc.some(item => !item || !Object.hasOwn(itemBaseData, item.name))) {
-        throw new Error("The save has invalid equipped items.")
-    }
-}
-
-function serializeGameData(source = gameData) {
-    const saveData = JSON.parse(JSON.stringify(source))
-    for (const requirement of Object.values(saveData.requirements || {})) {
-        delete requirement.elements
-    }
-    return saveData
-}
-
-function normalizeGameSave(data) {
-    if (!isRecord(data)) throw new Error("This is not a valid cultivation save state.")
-
-    const defaults = serializeGameData(freshGameData || gameData)
-    let repaired = false
-    const markRepaired = () => { repaired = true }
-    const normalized = {...defaults, ...data}
-    const sourceTasks = isRecord(data.taskData) ? data.taskData : {}
-    const sourceItems = isRecord(data.itemData) ? data.itemData : {}
-    const sourceRequirements = isRecord(data.requirements) ? data.requirements : {}
-    if (!isRecord(data.taskData) || !isRecord(data.itemData) || !isRecord(data.requirements)) markRepaired()
-
-    normalized.taskData = {}
-    for (const [name, defaultTask] of Object.entries(defaults.taskData)) {
-        const savedTask = sourceTasks[name]
-        const task = isRecord(savedTask) ? {...defaultTask, ...savedTask, name} : {...defaultTask}
-        if (!isRecord(savedTask)) markRepaired()
-        for (const field of ["level", "maxLevel", "xp"]) {
-            if (!Number.isFinite(task[field]) || task[field] < 0) {
-                task[field] = defaultTask[field]
-                markRepaired()
-            }
-        }
-        task.isSkipped = Boolean(task.isSkipped)
-        normalized.taskData[name] = task
-    }
-
-    normalized.itemData = {}
-    for (const [name, defaultItem] of Object.entries(defaults.itemData)) {
-        const savedItem = sourceItems[name]
-        normalized.itemData[name] = isRecord(savedItem) ? {...defaultItem, ...savedItem, name} : {...defaultItem}
-        if (!isRecord(savedItem)) markRepaired()
-    }
-
-    normalized.requirements = {}
-    for (const [name, defaultRequirement] of Object.entries(defaults.requirements)) {
-        const savedRequirement = sourceRequirements[name]
-        const savedCompleted = isRecord(savedRequirement) && savedRequirement.completed === true
-        normalized.requirements[name] = {
-            ...defaultRequirement,
-            type: defaultRequirement.type,
-            completed: permanentUnlocks.includes(name) && savedCompleted,
-        }
-        if (!isRecord(savedRequirement) || savedRequirement.type !== defaultRequirement.type) markRepaired()
-        if (savedCompleted && !permanentUnlocks.includes(name)) markRepaired()
-    }
-
-    const validCurrentTask = (task, baseData) =>
-        isRecord(task) && typeof task.name === "string" && Object.hasOwn(baseData, task.name)
-    if (!validCurrentTask(data.currentJob, jobBaseData)) {
-        normalized.currentJob = defaults.currentJob
-        markRepaired()
-    }
-    if (!validCurrentTask(data.currentSkill, skillBaseData)) {
-        normalized.currentSkill = defaults.currentSkill
-        markRepaired()
-    }
-    if (!isRecord(data.currentProperty) || !Object.hasOwn(itemBaseData, data.currentProperty.name)) {
-        normalized.currentProperty = defaults.currentProperty
-        markRepaired()
-    }
-    normalized.currentMisc = Array.isArray(data.currentMisc)
-        ? data.currentMisc.filter(item => isRecord(item) && Object.hasOwn(itemBaseData, item.name))
-        : []
-    if (!Array.isArray(data.currentMisc) || normalized.currentMisc.length !== data.currentMisc.length) markRepaired()
-
-    for (const field of ["coins", "days", "evil", "daoEssence", "rebirthOneCount", "rebirthTwoCount", "qi", "totalQi",
-        "lifespanBonus", "lifespanStagesGranted", "lifespanPenalty", "huntCount", "marketRefreshAt", "playerHp", "recoveryUntil",
-        "lifetimeCoinsGained", "lifetimeQiGained", "lifetimeEvilGained", "lifetimeDays", "lifetimePlaySeconds"]) {
-        if (!Number.isFinite(normalized[field]) || normalized[field] < 0) {
-            normalized[field] = defaults[field]
-            markRepaired()
-        }
-    }
-    if (!("lifetimeCoinsGained" in data)) normalized.lifetimeCoinsGained = Math.max(0, normalized.coins || 0)
-    if (!("lifetimeQiGained" in data)) normalized.lifetimeQiGained = Math.max(0, normalized.totalQi || 0)
-    if (!("lifetimeEvilGained" in data)) normalized.lifetimeEvilGained = Math.max(0, normalized.evil || 0)
-    if (!("lifetimeDays" in data)) normalized.lifetimeDays = Math.max(0, (normalized.days || 0) - 365 * 14)
-    for (const field of ["paused", "timeWarpingEnabled"]) {
-        if (typeof normalized[field] !== "boolean") {
-            normalized[field] = defaults[field]
-            markRepaired()
-        }
-    }
-    if (!Number.isInteger(normalized.stage) || normalized.stage < 1 || normalized.stage > 12) {
-        normalized.stage = defaults.stage
-        markRepaired()
-    }
-    if (!Number.isInteger(normalized.realmIndex) || normalized.realmIndex < 0
-        || normalized.realmIndex >= cultivationRealms.length) {
-        normalized.realmIndex = defaults.realmIndex
-        markRepaired()
-    }
-    if (!worldCityData.some(city => city.id === normalized.currentCity)) {
-        normalized.currentCity = worldCityData[0].id
-        markRepaired()
-    }
-    if (normalized.travelDestination !== null
-        && !worldCityData.some(city => city.id === normalized.travelDestination)) {
-        normalized.travelDestination = null
-        markRepaired()
-    }
-    if (!Number.isFinite(normalized.travelDaysRemaining) || normalized.travelDaysRemaining < 0
-        || !normalized.travelDestination && normalized.travelDaysRemaining !== 0) {
-        normalized.travelDaysRemaining = 0
-        normalized.travelDestination = null
-        markRepaired()
-    }
-    if (!normalized.travelDestination) {
-        if (normalized.travelDaysTotal !== 0) markRepaired()
-        normalized.travelDaysTotal = 0
-    } else {
-        if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 1000) {
-            const routeDuration = getTravelDays(
-                getCity(normalized.currentCity),
-                getCity(normalized.travelDestination),
-            )
-            normalized.travelDaysTotal = routeDuration
-            normalized.travelDaysRemaining = Math.min(normalized.travelDaysRemaining, routeDuration)
-            markRepaired()
-        } else if (normalized.travelDaysRemaining > normalized.travelDaysTotal) {
-            normalized.travelDaysRemaining = normalized.travelDaysTotal
-            markRepaired()
-        }
-    }
-    if (!isRecord(data.cityProgress)) {
-        normalized.cityProgress = {...defaults.cityProgress}
-        markRepaired()
-    } else {
-        normalized.cityProgress = {...defaults.cityProgress}
-        worldCityData.forEach(city => {
-            const progress = data.cityProgress[city.id]
-            if (Number.isInteger(progress) && progress >= 0) {
-                normalized.cityProgress[city.id] = Math.min(3, progress)
-                if (progress > 3) markRepaired()
-            } else if (progress !== undefined) {
-                markRepaired()
-            }
-        })
-    }
-    if (!isRecord(data.enemyDefeats)) {
-        normalized.enemyDefeats = {}
-        if ("enemyDefeats" in data) markRepaired()
-    } else {
-        normalized.enemyDefeats = {}
-        Object.entries(data.enemyDefeats).forEach(([enemyName, count]) => {
-            if (enemyData.some(enemy => enemy.name === enemyName) && Number.isInteger(count) && count >= 0) {
-                normalized.enemyDefeats[enemyName] = count
-            } else {
-                markRepaired()
-            }
-        })
-    }
-    if (!Array.isArray(data.majorRebirthsCompleted)) {
-        normalized.majorRebirthsCompleted = []
-        if ("majorRebirthsCompleted" in data) markRepaired()
-    } else {
-        const validIds = new Set(majorRebirthTiers.filter(tier => !tier.repeatable).map(tier => tier.id))
-        normalized.majorRebirthsCompleted = [...new Set(data.majorRebirthsCompleted.filter(id => validIds.has(id)))]
-        if (normalized.majorRebirthsCompleted.length !== data.majorRebirthsCompleted.length) markRepaired()
-    }
-    if (!isRecord(data.foundation)) {
-        normalized.foundation = {skin: 0, bone: 0, organs: 0, dantian: 0}
-        if ("foundation" in data) markRepaired()
-    } else {
-        normalized.foundation = {}
-        foundationPartData.forEach(part => {
-            const tier = data.foundation[part.id]
-            if (Number.isInteger(tier) && tier >= 0) {
-                normalized.foundation[part.id] = Math.min(maxFoundationTier, tier)
-                if (tier > maxFoundationTier) markRepaired()
-            } else {
-                normalized.foundation[part.id] = 0
-                if (tier !== undefined) markRepaired()
-            }
-        })
-    }
-    if (!["mortal", "sects", "sanctum"].includes(data.activeWorldMap)) {
-        normalized.activeWorldMap = "mortal"
-        if ("activeWorldMap" in data) markRepaired()
-    }
-    if (!Number.isFinite(normalized.sectMerit) || normalized.sectMerit < 0) {
-        normalized.sectMerit = 0
-        if ("sectMerit" in data) markRepaired()
-    }
-    if (!isRecord(normalized.sectMeritBySect)) {
-        normalized.sectMeritBySect = {}
-        if ("sectMeritBySect" in data) markRepaired()
-    }
-    if (!Number.isFinite(normalized.sectLeaveCooldownUntilDay) || normalized.sectLeaveCooldownUntilDay < 0) {
-        normalized.sectLeaveCooldownUntilDay = 0
-        if ("sectLeaveCooldownUntilDay" in data) markRepaired()
-    }
-    if (!isRecord(normalized.sectRejoinCooldowns)) {
-        normalized.sectRejoinCooldowns = {}
-        if ("sectRejoinCooldowns" in data) markRepaired()
-    }
-    if (normalized.currentSectId !== null && typeof normalized.currentSectId !== "string") {
-        normalized.currentSectId = null
-        markRepaired()
-    }
-    if (typeof normalized.currentSectLocationId !== "string") {
-        normalized.currentSectLocationId = "lotus-pavilion"
-        if ("currentSectLocationId" in data) markRepaired()
-    }
-    if (!isRecord(normalized.materials)) {
-        normalized.materials = {}
-        if ("materials" in data) markRepaired()
-    }
-    if (!Array.isArray(normalized.activeQuests)) {
-        normalized.activeQuests = []
-        if ("activeQuests" in data) markRepaired()
-    }
-    if (!isRecord(normalized.completedQuestIds)) {
-        normalized.completedQuestIds = {}
-        if ("completedQuestIds" in data) markRepaired()
-    }
-    if (!isRecord(normalized.dialogueTipsClaimed)) {
-        normalized.dialogueTipsClaimed = {}
-        if ("dialogueTipsClaimed" in data) markRepaired()
-    }
-    if (typeof normalized.currentProvinceId !== "string") {
-        normalized.currentProvinceId = normalized.currentCity || "mortal-village"
-        if ("currentProvinceId" in data) markRepaired()
-    }
-    if (typeof data.bossDefeated !== "boolean") {
-        normalized.bossDefeated = false
-        if ("bossDefeated" in data) markRepaired()
-    }
-    if (!Number.isFinite(data.bossCooldownUntil) || data.bossCooldownUntil < 0) {
-        normalized.bossCooldownUntil = 0
-        if ("bossCooldownUntil" in data) markRepaired()
-    }
-    if (typeof data.gameCompleted !== "boolean") {
-        normalized.gameCompleted = false
-        if ("gameCompleted" in data) markRepaired()
-    }
-    if (!Number.isInteger(data.extremeEventWindow) || data.extremeEventWindow < -1) {
-        normalized.extremeEventWindow = -1
-    }
-    if (!Array.isArray(data.extremeEventQueue)) {
-        normalized.extremeEventQueue = []
-    } else {
-        normalized.extremeEventQueue = data.extremeEventQueue
-            .filter(entry => isRecord(entry) && Number.isFinite(entry.day) && typeof entry.fired === "boolean")
-            .slice(0, 4)
-    }
-    if (!["dark-merchant", "trickster-cultivator", "senior-cultivator"].includes(data.pendingExtremeEncounter)) {
-        normalized.pendingExtremeEncounter = null
-    } else {
-        normalized.pendingExtremeEncounter = data.pendingExtremeEncounter
-    }
-    if (!Number.isFinite(data.extremeGapDaysRemaining) || data.extremeGapDaysRemaining < 0) {
-        normalized.extremeGapDaysRemaining = 0
-    }
-    if (!Number.isFinite(data.minorEventCooldownDays) || data.minorEventCooldownDays < 0) {
-        normalized.minorEventCooldownDays = 0
-    }
-    if (!isRecord(data.extremeEventCooldowns)) {
-        normalized.extremeEventCooldowns = {}
-    } else {
-        normalized.extremeEventCooldowns = {}
-        for (const [key, val] of Object.entries(data.extremeEventCooldowns)) {
-            if (Number.isFinite(val) && val >= 0) normalized.extremeEventCooldowns[key] = val
-        }
-    }
-    for (const key of ["tricksterXpBonus", "tricksterStrengthBonus", "tricksterVitalityBonus", "tricksterDodgeBonus"]) {
-        if (!Number.isFinite(data[key]) || data[key] < 0) normalized[key] = 0
-    }
-    if (!Array.isArray(data.tricksterAnsweredRiddles)) {
-        normalized.tricksterAnsweredRiddles = []
-    } else {
-        const seen = new Set()
-        normalized.tricksterAnsweredRiddles = data.tricksterAnsweredRiddles
-            .filter(idx => Number.isInteger(idx) && idx >= 0 && idx < 5000 && !seen.has(idx) && seen.add(idx))
-    }
-    if (!Number.isInteger(data.tricksterRiddleLoopCount) || data.tricksterRiddleLoopCount < 0) {
-        normalized.tricksterRiddleLoopCount = 0
-    }
-    if (!Number.isInteger(data.darkMerchantDeclineCount) || data.darkMerchantDeclineCount < 0) {
-        normalized.darkMerchantDeclineCount = 0
-    } else if (data.darkMerchantDeclineCount > 7) {
-        normalized.darkMerchantDeclineCount = 7
-    }
-    if (!isRecord(data.rebirthUpgrades)) {
-        normalized.rebirthUpgrades = {...defaults.rebirthUpgrades}
-        markRepaired()
-    } else {
-        normalized.rebirthUpgrades = {}
-        rebirthUpgradeData.forEach(upgrade => {
-            const level = data.rebirthUpgrades[upgrade.id]
-            if (Number.isInteger(level) && level >= 0) {
-                normalized.rebirthUpgrades[upgrade.id] = Math.min(maxRebirthUpgradeLevel, level)
-                if (level > maxRebirthUpgradeLevel) markRepaired()
-            } else {
-                normalized.rebirthUpgrades[upgrade.id] = 0
-                if (level !== undefined) markRepaired()
-            }
-        })
-    }
-    if (!Number.isInteger(data.lifespanStagesGranted) || data.lifespanStagesGranted < 0) {
-        normalized.lifespanStagesGranted = normalized.realmIndex * 11 + normalized.stage - 1
-        normalized.lifespanBonus += normalized.lifespanStagesGranted * 2
-        if (normalized.lifespanStagesGranted > 0) markRepaired()
-    }
-    if (!Array.isArray(data.inventory)) {
-        normalized.inventory = []
-        markRepaired()
-    } else {
-        normalized.inventory = data.inventory.flatMap((item, index) => {
-            const baseLookupName = (isRecord(item) && isRecord(item.forged) && typeof item.forged.baseName === "string")
-                ? item.forged.baseName
-                : item?.name
-            const definition = isRecord(item) && huntItemData.find(candidate => candidate.name === baseLookupName)
-            if (!definition) {
-                markRepaired()
-                return []
-            }
-            const stats = isRecord(item.stats) ? item.stats : {}
-            const isForged = isRecord(item.forged) && Number.isFinite(item.forged.level) && item.forged.level >= 1
-            return [{
-                ...item,
-                id: typeof item.id === "string" ? item.id : `${definition.name}-${index}-${Date.now()}`,
-                equipped: item.equipped === true,
-                description: typeof item.description === "string" ? item.description : definition.description,
-                stats: {
-                    strength: Number.isFinite(stats.strength) ? stats.strength : 0,
-                    vitality: Number.isFinite(stats.vitality) ? stats.vitality : 0,
-                    dodge: isForged && Number.isFinite(stats.dodge) ? stats.dodge : (definition.dodge || 0),
-                    maxAge: Number.isFinite(stats.maxAge) ? stats.maxAge : 0,
-                    xpMultiplier: isForged && Number.isFinite(stats.xpMultiplier) ? stats.xpMultiplier : (definition.xpMultiplier || 0),
-                    epiphany: isForged && Number.isFinite(stats.epiphany) ? stats.epiphany : (definition.epiphany || 0),
-                    flatQiPerSec: Number.isFinite(stats.flatQiPerSec) ? stats.flatQiPerSec : 0,
-                    flatQiPerSecPerAge: Number.isFinite(stats.flatQiPerSecPerAge) ? stats.flatQiPerSecPerAge : 0,
-                },
-                tier: typeof item.tier === "string" ? item.tier : definition.tier,
-                sellPrice: Number.isFinite(item.sellPrice) && item.sellPrice >= 0 ? item.sellPrice : definition.sellPrice,
-            }]
-        })
-    }
-    let equippedCount = 0
-    normalized.inventory.forEach(item => {
-        if (!item.equipped) return
-        equippedCount += 1
-        if (equippedCount > maxEquippedItems) {
-            item.equipped = false
-            markRepaired()
-        }
-    })
-    for (const field of ["storyLog", "battleLog"]) {
-        const entries = Array.isArray(data[field]) ? data[field] : []
-        const filtered = entries.filter(entry => isRecord(entry) && Number.isFinite(entry.year)
-            && typeof entry.message === "string"
-            && (field !== "battleLog" || ["victory", "defeat"].includes(entry.result)))
-            .map(entry => field === "battleLog" ? {...entry, item: typeof entry.item === "string" ? entry.item : null} : entry)
-        normalized[field] = filtered.slice(0, maxLogEntries)
-        if (normalized[field].length !== entries.length) markRepaired()
-    }
-    if (!Number.isFinite(data.nextRewardEventDay) || data.nextRewardEventDay < 0) {
-        normalized.nextRewardEventDay = 0
-        if ("nextRewardEventDay" in data) markRepaired()
-    }
-    if (!Array.isArray(data.marketOffers)) {
-        normalized.marketOffers = []
-        markRepaired()
-    } else {
-        const offeredItems = new Set()
-        normalized.marketOffers = data.marketOffers.filter(offer => {
-            if (!isRecord(offer) || typeof offer.id !== "string"
-                || !huntItemData.some(item => item.name === offer.itemName)
-                || ("purchased" in offer && typeof offer.purchased !== "boolean")
-                || offeredItems.has(offer.itemName)) return false
-            offeredItems.add(offer.itemName)
-            return {...offer, purchased: offer.purchased === true}
-        }).slice(0, maxMarketOffers)
-        if (normalized.marketOffers.length !== data.marketOffers.length) markRepaired()
-    }
-    if (normalized.days < firstMajorEventDay) {
-        if (normalized.activeEventId || normalized.eventStartedAtDay || normalized.eventEndsAtDay) {
-            normalized.activeEventId = null
-            normalized.eventStartedAtDay = 0
-            normalized.eventEndsAtDay = 0
-            markRepaired()
-        }
-    } else if (normalized.activeEventId !== null
-        && !majorEventData.some(event => event.id === normalized.activeEventId)) {
-        normalized.activeEventId = null
-        normalized.eventStartedAtDay = 0
-        normalized.eventEndsAtDay = 0
-        markRepaired()
-    } else if (normalized.activeEventId) {
-        if (!Number.isInteger(normalized.eventStartedAtDay)
-            || !Number.isInteger(normalized.eventEndsAtDay)
-            || normalized.eventStartedAtDay < 0
-            || ![majorEventInterval, legacyMajorEventInterval]
-                .includes(normalized.eventEndsAtDay - normalized.eventStartedAtDay)) {
-            normalized.activeEventId = null
-            normalized.eventStartedAtDay = 0
-            normalized.eventEndsAtDay = 0
-            markRepaired()
-        } else if (normalized.eventEndsAtDay - normalized.eventStartedAtDay === legacyMajorEventInterval) {
-            normalized.eventEndsAtDay = normalized.eventStartedAtDay + majorEventInterval
-            markRepaired()
-        }
-    } else {
-        normalized.eventStartedAtDay = 0
-        normalized.eventEndsAtDay = 0
-    }
-    if (typeof normalized.autoSellDuplicates !== "boolean") {
-        normalized.autoSellDuplicates = defaults.autoSellDuplicates
-        markRepaired()
-    }
-    if (normalized.selectedEnemy !== null
-        && (!enemyData.some(enemy => enemy.name === normalized.selectedEnemy)
-            || !getCity(normalized.currentCity)?.enemies.includes(normalized.selectedEnemy)
-            || normalized.travelDestination)) {
-        normalized.selectedEnemy = null
-        markRepaired()
-    }
-    delete normalized.activePath
-    delete normalized.autoRecover
-
-    return {data: normalized, repaired}
-}
-
-const SAVE_AES_PREFIX = "CR-AES1:"
-const SAVE_AES_KEY_SEED = "CultivationRebirth::AshenSovereign::SaveKey::v1"
-let saveCryptoKeyPromise = null
-
-function bytesToBase64(bytes) {
-    let binary = ""
-    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
-    }
-    return btoa(binary)
-}
-
-function base64ToBytes(base64) {
-    const binary = atob(base64)
-    return Uint8Array.from(binary, character => character.charCodeAt(0))
-}
-
-async function getSaveCryptoKey() {
-    if (!globalThis.crypto?.subtle) {
-        throw new Error("AES-256-GCM encryption requires a secure browser context (HTTPS or localhost).")
-    }
-    if (!saveCryptoKeyPromise) {
-        const seedBytes = new TextEncoder().encode(SAVE_AES_KEY_SEED)
-        saveCryptoKeyPromise = globalThis.crypto.subtle.digest("SHA-256", seedBytes)
-            .then(hash => globalThis.crypto.subtle.importKey(
-                "raw",
-                hash,
-                {name: "AES-GCM", length: 256},
-                false,
-                ["encrypt", "decrypt"],
-            ))
-    }
-    return saveCryptoKeyPromise
-}
-
-async function encodeSaveCode(saveData) {
-    const envelope = {
-        format: saveFormatName,
-        version: saveFormatVersion,
-        data: saveData,
-    }
-    const plaintext = new TextEncoder().encode(JSON.stringify(envelope))
-    const key = await getSaveCryptoKey()
-    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12))
-    const ciphertext = new Uint8Array(await globalThis.crypto.subtle.encrypt(
-        {name: "AES-GCM", iv},
-        key,
-        plaintext,
-    ))
-    const payload = new Uint8Array(iv.length + ciphertext.length)
-    payload.set(iv, 0)
-    payload.set(ciphertext, iv.length)
-    return `${SAVE_AES_PREFIX}${bytesToBase64(payload)}`
-}
-
-async function decodeSaveCode(saveCode) {
-    if (typeof saveCode !== "string" || !saveCode.trim()) {
-        throw new Error("Select or paste a save backup first.")
-    }
-
-    const trimmed = saveCode.replace(/^\uFEFF/, "").trim()
-    let decoded
-    if (trimmed.startsWith(SAVE_AES_PREFIX)) {
-        try {
-            const payload = base64ToBytes(trimmed.slice(SAVE_AES_PREFIX.length).replace(/\s/g, ""))
-            if (payload.length <= 12) {
-                throw new Error("Corrupted AES payload.")
-            }
-            const iv = payload.subarray(0, 12)
-            const ciphertext = payload.subarray(12)
-            const key = await getSaveCryptoKey()
-            const decrypted = await globalThis.crypto.subtle.decrypt(
-                {name: "AES-GCM", iv},
-                key,
-                ciphertext,
-            )
-            decoded = JSON.parse(new TextDecoder().decode(new Uint8Array(decrypted)))
-        } catch (error) {
-            throw new Error("Unable to decrypt this AES-256-GCM save backup.")
-        }
-    } else if (trimmed.startsWith("{")) {
-        try {
-            decoded = JSON.parse(trimmed)
-        } catch (error) {
-            throw new Error("This is not a valid JSON save backup.")
-        }
-    } else {
-        const base64 = trimmed.replace(/\s/g, "")
-        try {
-            const bytes = base64ToBytes(base64)
-            decoded = JSON.parse(new TextDecoder().decode(bytes))
-        } catch (error) {
-            throw new Error("This is not a valid encrypted or legacy Base64 save backup.")
-        }
-    }
-
-    if (isRecord(decoded) && decoded.format === saveFormatName) {
-        if (decoded.version !== saveFormatVersion) {
-            throw new Error(`Unsupported save format version: ${decoded.version}.`)
-        }
-        const normalized = normalizeGameSave(decoded.data)
-        validateGameSave(normalized.data)
-        return normalized.data
-    }
-
-    const normalized = normalizeGameSave(decoded)
-    validateGameSave(normalized.data)
-    return normalized.data
-}
-
-function setSaveStatus(message, isError = false) {
-    const status = document.getElementById("saveStatus")
-    if (!status) return
-    status.textContent = message
-    status.classList.toggle("error", isError)
-}
 
 function showToast(message, isError = false) {
+    if (!toastNotificationsEnabled) return
     const toast = document.getElementById("toast")
+    if (!toast) return
     toast.textContent = message
     toast.classList.toggle("error", isError)
     toast.classList.add("visible")
@@ -7365,6 +6337,13 @@ function configureInventoryControls() {
             updateAutoSellDuplicatesUI()
         })
     }
+    if (autoActivitiesElement) {
+        autoActivitiesElement.checked = Boolean(gameData.autoActivities)
+        autoActivitiesElement.addEventListener("change", () => {
+            gameData.autoActivities = autoActivitiesElement.checked
+            if (typeof saveGameData === "function") saveGameData()
+        })
+    }
     updateAutoSellDuplicatesUI()
     updateSortButtonLabel()
 }
@@ -7398,12 +6377,6 @@ function configureMajorEventDialog() {
     })
 }
 
-function reportSaveError(action, error) {
-    console.error(`Cultivation Rebirth could not ${action}:`, error)
-    const message = error.message || "An unexpected storage error occurred."
-    setSaveStatus(`Save error: ${message}`, true)
-    showToast(`Save error: ${message}`, true)
-}
 
 function restoreGameData(savedGameData) {
     const needsYearMigration = !Number.isFinite(savedGameData.lastLoggedYear)
@@ -7445,57 +6418,13 @@ function restoreGameData(savedGameData) {
         item.sellPrice ||= definition.sellPrice
     })
     gameData.playerHp = Math.min(gameData.playerHp, getAttributes().maxHealth)
+    if (typeof window.rebuildApothecaryHistoryIndex === "function") window.rebuildApothecaryHistoryIndex()
     enforceRegionalTaskConstraints(false)
 }
 
-async function saveGameData() {
-    if (saveBlocked) return
-
-    try {
-        await writeSavedGameData(serializeGameData())
-        setSaveStatus("Saved in this browser.")
-    } catch (error) {
-        reportSaveError("save your game", error)
-    }
-}
-
-async function loadGameData() {
-    try {
-        const savedGameData = await readSavedGameData()
-        if (savedGameData === null) {
-            assignMethods()
-            setSaveStatus("New game. Progress autosaves in this browser.")
-            return
-        }
-
-        let parsedGameData
-        if (typeof savedGameData === "string" && savedGameData.trimStart().startsWith("{")) {
-            parsedGameData = JSON.parse(savedGameData)
-        } else if (isRecord(savedGameData)) {
-            parsedGameData = savedGameData
-        } else {
-            parsedGameData = await decodeSaveCode(savedGameData)
-        }
-        const normalized = normalizeGameSave(parsedGameData)
-        validateGameSave(normalized.data)
-        restoreGameData(normalized.data)
-        if (typeof window.initBlacksmithState === "function") window.initBlacksmithState()
-        if (normalized.repaired) {
-            showToast("Recovered an older save and recalculated its unlock requirements.")
-        }
-        if (typeof savedGameData !== "string" || !savedGameData.trimStart().startsWith(SAVE_AES_PREFIX)) {
-            await writeSavedGameData(serializeGameData())
-        }
-        setSaveStatus("Encrypted save loaded from this browser.")
-    } catch (error) {
-        saveBlocked = true
-        if (freshGameData) gameData = JSON.parse(JSON.stringify(freshGameData))
-        assignMethods()
-        reportSaveError("load the saved game; import a valid save or reset the game to continue saving", error)
-    }
-}
 
 function updateUI(forceAll = false) {
+    lastUiUpdate = performance.now()
     const currentTab = forceAll ? null : (activeTabId || document.querySelector(".tab.tab-active")?.id || null)
     if (forceAll || currentTab === "jobs") {
         updateTaskRows("job")
@@ -7912,6 +6841,8 @@ function update() {
     advanceRewardEvents()
     if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(deltaDays)
     advanceTravel(deltaDays)
+    if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(deltaDays)
+    if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(deltaDays)
     enforceRegionalTaskConstraints(true)
     updateYearlyChronicle()
     gainCultivationQi()
@@ -7922,8 +6853,9 @@ function update() {
     doCurrentTask(gameData.currentSkill)
     applyExpenses()
     checkAchievements()
-    if (performance.now() - lastUiUpdate >= 200) {
-        lastUiUpdate = performance.now()
+    const perfNow = performance.now()
+    if (perfNow - lastUiUpdate >= 67) {
+        lastUiUpdate = perfNow
         updateUI()
     }
 }
@@ -7979,6 +6911,7 @@ function applyFreshResetInPlace() {
     addMultipliers()
     if (autoPromoteElement) autoPromoteElement.checked = false
     if (autoLearnElement) autoLearnElement.checked = false
+    if (autoActivitiesElement) autoActivitiesElement.checked = false
     const autoSellEl = document.getElementById("autoSellDuplicates")
     if (autoSellEl) autoSellEl.checked = Boolean(gameData.autoSellDuplicates)
     updateAutoSellDuplicatesUI()
@@ -7996,394 +6929,10 @@ function applyFreshResetInPlace() {
     updateFullscreenButtonLabel()
 }
 
-async function resetGameData() {
-    const previousSaveBlocked = saveBlocked
-    saveBlocked = true
-    try {
-        await deleteSavedGameData()
-        try {
-            window.localStorage.removeItem(INTRO_STORY_SEEN_KEY)
-            window.localStorage.removeItem("cultivationIntroStorySeen_v1")
-        } catch (e) {
-            // ignore storage restrictions
-        }
-        applyFreshResetInPlace()
-    } catch (error) {
-        saveBlocked = previousSaveBlocked
-        reportSaveError("reset your game", error)
-    }
-}
 
-let pendingImportSaveData = null
-
-function configureSaveImport() {
-    const fileInput = document.getElementById("saveFileInput")
-    if (!fileInput) return
-    fileInput.addEventListener("change", async () => {
-        const [file] = fileInput.files || []
-        try {
-            if (file) await importGameData(file)
-        } finally {
-            fileInput.value = ""
-            scheduleStaleFullscreenCheck()
-        }
-    })
-    fileInput.addEventListener("cancel", () => {
-        scheduleStaleFullscreenCheck()
-    })
-    const dialog = document.getElementById("importConfirmDialog")
-    if (dialog) {
-        dialog.addEventListener("close", () => {
-            pendingImportSaveData = null
-        })
-    }
-}
-
-function openImportConfirmDialog(importedGameData) {
-    pendingImportSaveData = importedGameData
-    const dialog = document.getElementById("importConfirmDialog")
-    const summary = document.getElementById("importConfirmSummary")
-    if (!dialog || !summary) {
-        confirmPendingImport()
-        return
-    }
-    const realmName = cultivationRealms[importedGameData.realmIndex]?.name || "Qi Gathering"
-    const ageYears = Math.max(0, Math.floor((importedGameData.days || 0) / 365))
-    const rows = [
-        ["Realm", realmName],
-        ["Stage", `${importedGameData.stage || 1} / 12`],
-        ["Mortal Age", `${format(ageYears)} yrs`],
-        ["Dao Essence", format(Math.floor(importedGameData.daoEssence || 0))],
-    ]
-    summary.replaceChildren()
-    rows.forEach(([label, value]) => {
-        const cell = document.createElement("div")
-        cell.className = "import-summary-cell"
-        const labelEl = document.createElement("span")
-        labelEl.className = "import-summary-label"
-        labelEl.textContent = label
-        const valueEl = document.createElement("span")
-        valueEl.className = "import-summary-value"
-        valueEl.textContent = value
-        cell.append(labelEl, valueEl)
-        summary.appendChild(cell)
-    })
-    if (typeof dialog.showModal === "function") {
-        dialog.showModal()
-    } else {
-        dialog.setAttribute("open", "")
-    }
-}
-
-function cancelPendingImport() {
-    pendingImportSaveData = null
-    const dialog = document.getElementById("importConfirmDialog")
-    if (dialog?.open) dialog.close()
-}
-
-async function confirmPendingImport() {
-    if (!pendingImportSaveData) return
-    const importedGameData = pendingImportSaveData
-    pendingImportSaveData = null
-    const dialog = document.getElementById("importConfirmDialog")
-    if (dialog?.open) dialog.close()
-    const previousSaveBlocked = saveBlocked
-    try {
-        saveBlocked = true
-        await writeSavedGameData(importedGameData)
-        setSaveStatus("Save imported. Reloading…")
-        showToast("Save imported. Reloading…")
-        location.reload()
-    } catch (error) {
-        saveBlocked = previousSaveBlocked
-        reportSaveError("import this save backup", error)
-    }
-}
-
-async function importGameData(file) {
-    const previousSaveBlocked = saveBlocked
-    try {
-        const saveCode = await file.text()
-        const importedGameData = await decodeSaveCode(saveCode)
-        openImportConfirmDialog(importedGameData)
-    } catch (error) {
-        saveBlocked = previousSaveBlocked
-        reportSaveError("import this save backup", error)
-    }
-}
-
-function recordFileTransferStart() {
-    if (!getFullscreenElement()) return
-    fileTransferAt = Date.now()
-    fileTransferPreWidth = window.innerWidth
-    fileTransferPreHeight = window.innerHeight
-}
-
-function openSaveFileImport() {
-    recordFileTransferStart()
-    document.getElementById("saveFileInput")?.click()
-    scheduleStaleFullscreenCheck()
-}
-
-async function exportGameData() {
-    recordFileTransferStart()
-    try {
-        const saveData = serializeGameData()
-        await writeSavedGameData(saveData)
-        const encryptedSave = await encodeSaveCode(saveData)
-        const saveFile = new Blob([encryptedSave], {type: "text/plain"})
-        const fileUrl = URL.createObjectURL(saveFile)
-        const download = document.createElement("a")
-        download.href = fileUrl
-        download.download = `cultivation-rebirth-save-${new Date().toISOString().slice(0, 10)}.txt`
-        document.body.appendChild(download)
-        download.click()
-        download.remove()
-        setTimeout(() => URL.revokeObjectURL(fileUrl), 1000)
-        setSaveStatus("Save exported successfully as a .txt backup.")
-        scheduleStaleFullscreenCheck()
-    } catch (error) {
-        reportSaveError("export your game", error)
-    }
-}
-
-const UI_ZOOM_KEY_DESKTOP = "cultivationRebirthUiZoomDesktop"
-const UI_ZOOM_KEY_MOBILE = "cultivationRebirthUiZoomMobileV4"
-const UI_ZOOM_MIN = 0.5
-const UI_ZOOM_MAX = 1.5
-const UI_ZOOM_DEFAULT_DESKTOP = 1.2
-const UI_ZOOM_DEFAULT_MOBILE = 0.7
-let currentUiZoom = UI_ZOOM_DEFAULT_DESKTOP
-let hasCustomUiZoom = false
-
-function isMobileViewport() {
-    return window.matchMedia(mobileLayoutQuery).matches
-}
-
-function getDefaultUiZoom() {
-    if (isMobileViewport()) {
-        return UI_ZOOM_DEFAULT_MOBILE
-    }
-    const w = window.innerWidth
-    const h = window.innerHeight
-    if (w >= 1920 && h >= 1200) return 1.2
-    if (w >= 1920 && h >= 1080) return 1.1
-    return 1.0
-}
-
-function getUiZoomStorageKey() {
-    return isMobileViewport() ? UI_ZOOM_KEY_MOBILE : UI_ZOOM_KEY_DESKTOP
-}
-
-function clampUiZoom(value) {
-    if (!Number.isFinite(value)) return getDefaultUiZoom()
-    const rounded = Math.round(value * 20) / 20
-    return Math.min(UI_ZOOM_MAX, Math.max(UI_ZOOM_MIN, rounded))
-}
-
-function formatUiZoomLabel(value) {
-    const rounded = Math.round(value * 100) / 100
-    return Number.isInteger(Math.round(rounded * 100) / 10)
-        ? `${rounded.toFixed(1)}x`
-        : `${rounded.toFixed(2)}x`
-}
-
-function applyUiZoom(value, persist = true) {
-    currentUiZoom = clampUiZoom(value)
-    document.documentElement.style.setProperty("--ui-zoom", String(currentUiZoom))
-    document.documentElement.style.setProperty("--ui-inv-zoom", String(1 / (currentUiZoom || 1)))
-    document.documentElement.style.zoom = String(currentUiZoom)
-    const display = document.getElementById("uiZoomDisplay")
-    if (display) display.textContent = formatUiZoomLabel(currentUiZoom)
-    const outButton = document.getElementById("zoomOutButton")
-    if (outButton) outButton.disabled = currentUiZoom <= UI_ZOOM_MIN
-    const inButton = document.getElementById("zoomInButton")
-    if (inButton) inButton.disabled = currentUiZoom >= UI_ZOOM_MAX
-    if (persist) {
-        hasCustomUiZoom = true
-        try {
-            localStorage.setItem(getUiZoomStorageKey(), String(currentUiZoom))
-        } catch {
-            // Ignore storage errors in restricted contexts.
-        }
-    }
-}
-
-function loadUiZoom() {
-    let saved = getDefaultUiZoom()
-    hasCustomUiZoom = false
-    try {
-        const raw = localStorage.getItem(getUiZoomStorageKey())
-        if (raw !== null && Number.isFinite(Number(raw))) {
-            saved = Number(raw)
-            hasCustomUiZoom = true
-        }
-    } catch {
-        // Ignore storage errors in restricted contexts.
-    }
-    applyUiZoom(saved, false)
-}
-
-function syncAutoUiZoomIfUnset() {
-    if (hasCustomUiZoom) return
-    try {
-        if (localStorage.getItem(getUiZoomStorageKey()) !== null) {
-            hasCustomUiZoom = true
-            return
-        }
-    } catch {
-        // Ignore storage errors in restricted contexts.
-    }
-    const target = getDefaultUiZoom()
-    if (Math.abs(target - currentUiZoom) >= 0.01) {
-        applyUiZoom(target, false)
-    }
-}
-
-function stepUiZoom(delta) {
-    applyUiZoom(currentUiZoom + delta, true)
-}
-
-function resetUiZoom() {
-    hasCustomUiZoom = false
-    try {
-        localStorage.removeItem(getUiZoomStorageKey())
-    } catch {
-        // Ignore storage errors in restricted contexts.
-    }
-    applyUiZoom(getDefaultUiZoom(), false)
-}
-
-let fileTransferAt = 0
-let fileTransferPreWidth = 0
-let fileTransferPreHeight = 0
-
-function getFullscreenElement() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null
-}
-
-function resetFileTransferTracking() {
-    fileTransferAt = 0
-    fileTransferPreWidth = 0
-    fileTransferPreHeight = 0
-}
-
-function isStaleFullscreenAfterFileTransfer() {
-    if (!getFullscreenElement()) return false
-    if (!fileTransferAt || Date.now() - fileTransferAt >= 300000) return false
-    if (fileTransferPreHeight <= 0) return false
-    const preLandscape = fileTransferPreWidth >= fileTransferPreHeight
-    const currentLandscape = window.innerWidth >= window.innerHeight
-    return preLandscape === currentLandscape && window.innerHeight < fileTransferPreHeight - 24
-}
-
-function scheduleStaleFullscreenCheck() {
-    if (!fileTransferAt) return
-    window.setTimeout(clearStaleFullscreenIfNeeded, 300)
-    window.setTimeout(clearStaleFullscreenIfNeeded, 850)
-    window.setTimeout(clearStaleFullscreenIfNeeded, 1600)
-}
-
-async function exitDocumentFullscreenQuietly() {
-    if (!getFullscreenElement()) return
-    try {
-        if (document.exitFullscreen) {
-            await document.exitFullscreen()
-        } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen()
-        }
-    } catch {
-        // Ignore stale fullscreen exit errors.
-    }
-}
-
-function clearStaleFullscreenIfNeeded() {
-    if (!isStaleFullscreenAfterFileTransfer()) return
-    resetFileTransferTracking()
-    exitDocumentFullscreenQuietly().finally(() => {
-        updateFullscreenButtonLabel()
-    })
-}
-
-function updateFullscreenButtonLabel() {
-    const fullscreenButton = document.getElementById("fullscreenButton")
-    if (!fullscreenButton) return
-    if (getFullscreenElement() && !isStaleFullscreenAfterFileTransfer()) {
-        fullscreenButton.textContent = "Exit fullscreen"
-    } else {
-        fullscreenButton.textContent = isMobileViewport() ? "Fullscreen · landscape" : "Fullscreen"
-    }
-}
-
-async function requestDocumentFullscreen() {
-    const root = document.documentElement
-    if (root.requestFullscreen) {
-        try {
-            await root.requestFullscreen({navigationUI: "hide"})
-            return
-        } catch (error) {
-            if (error?.name !== "TypeError") throw error
-        }
-        await root.requestFullscreen()
-        return
-    }
-    if (root.webkitRequestFullscreen) {
-        root.webkitRequestFullscreen()
-        return
-    }
-    throw new Error("Fullscreen is unavailable in this browser.")
-}
-
-async function toggleFullscreen() {
-    try {
-        const currentFs = getFullscreenElement()
-        const staleFs = isStaleFullscreenAfterFileTransfer()
-        if (!currentFs || staleFs) {
-            if (staleFs) {
-                resetFileTransferTracking()
-                await exitDocumentFullscreenQuietly()
-            }
-            await requestDocumentFullscreen()
-            if (window.matchMedia("(max-width: 1100px)").matches) {
-                if (typeof screen.orientation?.lock === "function") {
-                    try {
-                        await screen.orientation.lock("landscape")
-                    } catch {
-                        showToast("Fullscreen is on. Rotate your phone to landscape if it did not rotate automatically.")
-                    }
-                } else {
-                    showToast("Fullscreen is on. Rotate your phone to landscape to use the wide layout.")
-                }
-            }
-        } else if (document.exitFullscreen) {
-            await document.exitFullscreen()
-        } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen()
-        }
-    } catch (error) {
-        const message = String(error?.message || "")
-        if (error?.name === "SecurityError" || /permission|disallow/i.test(message)) {
-            showToast("Embedded view blocked fullscreen. Press F11 on desktop or open in a standalone tab.", true)
-        } else {
-            reportSaveError("change display mode", error)
-        }
-    }
-}
 
 //Init
 
-function handleFullscreenChange() {
-    resetFileTransferTracking()
-    updateFullscreenButtonLabel()
-    syncAutoUiZoomIfUnset()
-    if (!getFullscreenElement()) {
-        try {
-            screen.orientation?.unlock?.()
-        } catch {
-            // Ignore unlock errors.
-        }
-    }
-}
 
 document.addEventListener("fullscreenchange", handleFullscreenChange)
 document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
@@ -8710,6 +7259,7 @@ async function initializeGame() {
     configureSaveImport()
     loadBreakthroughFxSetting()
     loadEventNotificationsSetting()
+    loadToastNotificationsSetting()
     loadSidebarAutoScrollSetting()
     initSidebarAutoScroll()
     if (typeof initAmbientMusic === "function") initAmbientMusic()
@@ -9487,29 +8037,29 @@ function upgradeFoundationPart(partId) {
 // Ashen Sovereign Sanctum (2nd Map), Monk Duel Arena & Game Complete Modal
 // ============================================================================
 
-const MONK_READY_IMG = "assets/images/monk_player_ready.png?v=2"
-const MONK_STRIKE_IMG = "assets/images/monk_player_strike.png?v=2"
-const MONK_KICK_IMG = "assets/images/monk_player_kick.png?v=2"
-const MONK_MUDRA_IMG = "assets/images/monk_player_mudra.png?v=2"
-const MONK_SWORD_FINGER_IMG = "assets/images/monk_player_sword_finger.png?v=1"
-const MONK_WHIRLWIND_IMG = "assets/images/monk_player_whirlwind.png?v=1"
-const MONK_SEVERANCE_IMG = "assets/images/monk_player_severance.png?v=1"
-const MONK_MOUNTAIN_PALM_IMG = "assets/images/monk_player_mountain_palm.png?v=1"
-const MONK_LOTUS_MUDRA_IMG = "assets/images/monk_player_lotus_mudra.png?v=1"
-const MONK_EARTH_SHAKER_IMG = "assets/images/monk_player_earth_shaker.png?v=1"
-const MONK_CRIMSON_COUNTER_IMG = "assets/images/monk_player_crimson_counter.png?v=1"
-const MONK_NEEDLE_VOLLEY_IMG = "assets/images/monk_player_needle_volley.png?v=1"
-const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.png?v=2"
-const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.png?v=2"
-const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.png?v=2"
-const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.png?v=2"
-const BOSS_BEAD_FLURRY_IMG = "assets/images/boss_patriarch_bead_flurry.png?v=1"
-const BOSS_SIPHON_IMG = "assets/images/boss_patriarch_siphon.png?v=1"
-const BOSS_BRUSH_CLEAVE_IMG = "assets/images/boss_patriarch_brush_cleave.png?v=1"
-const BOSS_SLEEVE_WAVE_IMG = "assets/images/boss_patriarch_sleeve_wave.png?v=1"
-const BOSS_IRON_STANCE_IMG = "assets/images/boss_patriarch_iron_stance.png?v=1"
-const BOSS_STAMP_DROP_IMG = "assets/images/boss_patriarch_stamp_drop.png?v=1"
-const BOSS_SOUL_GAZE_IMG = "assets/images/boss_patriarch_soul_gaze.png?v=1"
+const MONK_READY_IMG = "assets/images/monk_player_ready.webp?v=2"
+const MONK_STRIKE_IMG = "assets/images/monk_player_strike.webp?v=2"
+const MONK_KICK_IMG = "assets/images/monk_player_kick.webp?v=2"
+const MONK_MUDRA_IMG = "assets/images/monk_player_mudra.webp?v=2"
+const MONK_SWORD_FINGER_IMG = "assets/images/monk_player_sword_finger.webp?v=1"
+const MONK_WHIRLWIND_IMG = "assets/images/monk_player_whirlwind.webp?v=1"
+const MONK_SEVERANCE_IMG = "assets/images/monk_player_severance.webp?v=1"
+const MONK_MOUNTAIN_PALM_IMG = "assets/images/monk_player_mountain_palm.webp?v=1"
+const MONK_LOTUS_MUDRA_IMG = "assets/images/monk_player_lotus_mudra.webp?v=1"
+const MONK_EARTH_SHAKER_IMG = "assets/images/monk_player_earth_shaker.webp?v=1"
+const MONK_CRIMSON_COUNTER_IMG = "assets/images/monk_player_crimson_counter.webp?v=1"
+const MONK_NEEDLE_VOLLEY_IMG = "assets/images/monk_player_needle_volley.webp?v=1"
+const BOSS_READY_IMG = "assets/images/boss_patriarch_ready.webp?v=2"
+const BOSS_STRIKE_IMG = "assets/images/boss_patriarch_strike.webp?v=2"
+const BOSS_CHAINS_IMG = "assets/images/boss_patriarch_chains.webp?v=2"
+const BOSS_ULT_IMG = "assets/images/boss_patriarch_ult.webp?v=2"
+const BOSS_BEAD_FLURRY_IMG = "assets/images/boss_patriarch_bead_flurry.webp?v=1"
+const BOSS_SIPHON_IMG = "assets/images/boss_patriarch_siphon.webp?v=1"
+const BOSS_BRUSH_CLEAVE_IMG = "assets/images/boss_patriarch_brush_cleave.webp?v=1"
+const BOSS_SLEEVE_WAVE_IMG = "assets/images/boss_patriarch_sleeve_wave.webp?v=1"
+const BOSS_IRON_STANCE_IMG = "assets/images/boss_patriarch_iron_stance.webp?v=1"
+const BOSS_STAMP_DROP_IMG = "assets/images/boss_patriarch_stamp_drop.webp?v=1"
+const BOSS_SOUL_GAZE_IMG = "assets/images/boss_patriarch_soul_gaze.webp?v=1"
 const BOSS_DEFEAT_COOLDOWN_MS = 15 * 60 * 1000
 const BOSS_BASE_MAX_HP = 1125000
 const BOSS_BASE_ATTACK = 84000

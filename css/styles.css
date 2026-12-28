@@ -6576,7 +6576,7 @@ dialog.boss-battle-dialog {
     border-radius: 8px;
     background:
         linear-gradient(180deg, rgb(10 14 13 / 30%) 0%, rgb(10 14 13 / 46%) 100%),
-        url("../assets/images/duel_arena_bg_1797879358078.jpg") center / cover no-repeat;
+        url("../assets/images/duel_arena_bg_1797879358078.webp") center / cover no-repeat;
 }
 
 .battle-hud-plate {
@@ -11035,7 +11035,6 @@ dialog.boss-battle-dialog {
 .enc-reveal-up { animation: encRevealUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 .enc-step-in { animation: encStepIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
 
-@keyframes dmMistPulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
 @keyframes dmRiseFromSmoke { 0% { opacity: 0; transform: translate(-50%, 48px) scale(0.88); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 @keyframes dmBreathFloat { 0%, 100% { transform: translate(-50%, 0) rotate(0deg); } 50% { transform: translate(-50%, -7px) rotate(0.8deg); } }
 @keyframes dmReactPulse { 0% { transform: translate(-50%, 0) scale(0.97); } 45% { transform: translate(-50%, -4px) scale(1.03); } 100% { transform: translate(-50%, 0) scale(1); } }
@@ -11045,16 +11044,13 @@ dialog.boss-battle-dialog {
 
 @keyframes dmPeekSlideLeft { 0% { opacity: 0; transform: translate(-36px, 8px) rotate(-6deg); } 100% { opacity: 1; transform: translate(0, 0) rotate(0deg); } }
 @keyframes dmPeekSlideRight { 0% { opacity: 0; transform: translate(36px, 8px) rotate(6deg); } 100% { opacity: 1; transform: translate(0, 0) rotate(0deg); } }
-@keyframes dmPeekDropTop { 0% { opacity: 0; transform: translateY(-28px) scale(0.9); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes dmPeekRiseLow { 0% { opacity: 0; transform: translate(-24px, 34px); } 100% { opacity: 1; transform: translate(0, 0); } }
 @keyframes dmPeekSwayL { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-4px, -5px) rotate(-1.8deg); } }
 @keyframes dmPeekSwayR { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(4px, -5px) rotate(1.8deg); } }
-@keyframes dmPeekSwayTop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes dmPeekTwitch { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-6px, -4px) rotate(-3deg); } 65% { transform: translate(4px, 2px) rotate(2deg); } }
 
 @keyframes dmSmokeDriftL { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-20px, -16px) scale(1.1); } }
 @keyframes dmSmokeDriftR { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(22px, -18px) scale(1.08); } }
-@keyframes dmSmokeRise { 0%, 100% { transform: translateY(0) scale(0.95); opacity: 0.65; } 50% { transform: translateY(-24px) scale(1.12); opacity: 0.95; } }
 @keyframes dmPouchBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes pouchSparkL { 0% { opacity: 1; transform: translate(0, 0) scale(0.7); } 100% { opacity: 0; transform: translate(-30px, -42px) scale(1.35); } }
 @keyframes pouchSparkU { 0% { opacity: 1; transform: translate(0, 0) scale(0.7); } 100% { opacity: 0; transform: translate(0, -56px) scale(1.45); } }
@@ -11077,8 +11073,6 @@ dialog.boss-battle-dialog {
 @keyframes trMistShimmer { 0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.5; } 50% { transform: translate(-46%, -8px) scale(1.08); opacity: 0.85; } }
 @keyframes trOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-@keyframes srFullDescend { 0% { opacity: 0; transform: scale(1.06) translateY(-18px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-@keyframes srIdleBreathe { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.014) translateY(-4px); } }
 @keyframes srReactShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px) scale(1.03); } 45% { transform: translateX(10px) scale(1.03); } 75% { transform: translateX(-6px); } }
 @keyframes srReactGlare { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
 @keyframes srBtnRecoil { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(6px); } }
@@ -12656,8 +12650,8 @@ dialog.boss-battle-dialog {
 }
 
 .sect-node-thumb {
-    width: clamp(96px, 11vw, 136px);
-    height: clamp(68px, 7.5vw, 98px);
+    width: clamp(88px, 10vw, 124px);
+    height: clamp(62px, 6.8vw, 88px);
     border-radius: 10px;
     overflow: hidden;
     display: block;
@@ -12672,7 +12666,7 @@ dialog.boss-battle-dialog {
 }
 
 .sect-node-label {
-    font: 700 15px/1.25 "Cormorant Garamond", Georgia, serif;
+    font: 700 14px/1.25 "Cormorant Garamond", Georgia, serif;
     color: #f7ebd0;
     white-space: nowrap;
     letter-spacing: 0.03em;
@@ -12741,7 +12735,7 @@ dialog.boss-battle-dialog {
 
 .sect-detail-shell {
     display: grid;
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     width: 100%;
     height: 100%;
     min-height: 0;
@@ -13363,9 +13357,11 @@ body:not(.is-mobile-layout) .province-req-btn {
         padding: 10px 12px;
     }
     .sect-banner-frame {
-        max-width: 220px;
-        max-height: 118px;
-        margin: 0 auto;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-width: none;
+        max-height: none;
+        margin: 0;
     }
     .sect-left-actions {
         display: grid;
@@ -13380,11 +13376,11 @@ body:not(.is-mobile-layout) .province-req-btn {
         right: 92px;
     }
     .sect-node-thumb {
-        width: 38px;
-        height: 26px;
+        width: 44px;
+        height: 31px;
     }
     .sect-node-label {
-        font-size: 9.5px;
+        font-size: 10.5px;
     }
     .sect-node-badge {
         display: none;
@@ -13445,11 +13441,11 @@ body:not(.is-mobile-layout) .province-req-btn {
         right: 106px;
     }
     .sect-node-thumb {
-        width: 38px;
-        height: 26px;
+        width: 44px;
+        height: 31px;
     }
     .sect-node-label {
-        font-size: 9.5px;
+        font-size: 10.5px;
     }
     .sect-node-badge {
         display: none;
@@ -13485,7 +13481,7 @@ body:not(.is-mobile-layout) .province-req-btn {
    ======================================================== */
 .misc-subtab-bar {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 14px;
 }
@@ -14131,8 +14127,8 @@ body:not(.is-mobile-layout) .province-req-btn {
 }
 
 .province-node-thumb {
-    width: 54px;
-    height: 54px;
+    width: 62px;
+    height: 62px;
     border-radius: 10px;
     overflow: hidden;
     border: 2px solid rgba(232, 200, 122, 0.88);
@@ -14154,7 +14150,7 @@ body:not(.is-mobile-layout) .province-req-btn {
     background: rgba(13, 20, 17, 0.92);
     border: 1px solid rgba(214, 186, 122, 0.5);
     color: #f6e7be;
-    font: 700 11px/1.2 system-ui, sans-serif;
+    font: 700 11.5px/1.2 system-ui, sans-serif;
     white-space: nowrap;
 }
 
@@ -14191,12 +14187,18 @@ body:not(.is-mobile-layout) .province-req-btn {
     pointer-events: none;
 }
 
-/* Remove inner rounded border/padding gap on village & sect portrait frames */
+/* Full-width village & sect portrait frames matching square 1:1 artwork */
 .province-banner-frame,
 .sect-banner-frame {
+    width: 100%;
+    max-width: none;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--sect-accent, #c7a860) 55%, transparent);
     background: transparent;
+}
+
+.province-banner-frame {
+    aspect-ratio: 1 / 1;
 }
 
 .province-banner-frame img,
@@ -14204,7 +14206,7 @@ body:not(.is-mobile-layout) .province-req-btn {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scale(1.07);
+    transform: scale(1.04);
     display: block;
 }
 
@@ -14529,13 +14531,13 @@ body:not(.is-mobile-layout) .province-req-btn {
     }
 
     .province-node-thumb {
-        width: 38px;
-        height: 38px;
+        width: 44px;
+        height: 44px;
         border-radius: 8px;
     }
 
     .province-node-name {
-        font-size: 9.5px;
+        font-size: 10.5px;
         padding: 1px 5px;
     }
 
@@ -14562,19 +14564,55 @@ body:not(.is-mobile-layout) .province-req-btn {
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
     .province-node-thumb {
-        width: 38px;
-        height: 38px;
+        width: 44px;
+        height: 44px;
         border-radius: 8px;
     }
 
     .province-node-name {
-        font-size: 9.5px;
+        font-size: 10.5px;
         padding: 1px 5px;
     }
 
     .mortal-player-token {
         width: 24px;
         height: 24px;
+    }
+}
+
+@media (max-width: 820px) and (orientation: portrait), (max-width: 600px) {
+    .province-detail-overlay .province-banner-frame {
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: 4 / 3;
+        margin: 0;
+    }
+
+    .province-detail-overlay .province-banner-frame img {
+        object-fit: cover;
+        transform: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .province-detail-overlay .sect-detail-left {
+        gap: 6px;
+        padding: 8px;
+        overflow-y: auto;
+    }
+
+    .province-detail-overlay .province-banner-frame {
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: 1 / 1;
+        margin: 0;
+    }
+
+    .province-detail-overlay .province-banner-frame img {
+        object-fit: cover;
+        transform: none;
     }
 }
 
@@ -16399,4 +16437,943 @@ dialog.bs-confirm-dialog {
     }
 }
 
+/* ==========================================================================
+   Materials Filters, Search & Pagination
+   ========================================================================== */
+.mat-top-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px 12px;
+}
 
+.mat-top-heading-row .inventory-title-group {
+    flex: 0 0 auto;
+}
+
+.mat-top-heading-row .inventory-title-group h2 {
+    white-space: nowrap;
+}
+
+.mat-filter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    margin-top: 0;
+}
+
+.mat-filter-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.mat-filter-tab {
+    padding: 5px 11px !important;
+    border-radius: 7px !important;
+    font: 600 12px/1.2 system-ui, sans-serif !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(206, 178, 108, 0.25) !important;
+    color: #d7ded7 !important;
+    white-space: nowrap;
+}
+
+.mat-filter-tab.is-active {
+    background: rgba(215, 183, 106, 0.18) !important;
+    border-color: #e4c675 !important;
+    color: #fff2cc !important;
+}
+
+.apo-search-group.mat-search-group {
+    flex: 0 0 auto;
+    margin-left: auto;
+    gap: 5px;
+    max-width: 100%;
+}
+
+.apo-search-group.mat-search-group .apo-search-input {
+    flex: 0 1 145px;
+    width: 145px;
+    min-width: 96px;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+.apo-search-group.mat-search-group .apo-search-go-btn {
+    height: 30px;
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+}
+
+@media (max-width: 640px) {
+    .mat-top-heading-row {
+        gap: 6px 8px;
+    }
+
+    .mat-filter-tabs {
+        gap: 4px;
+    }
+
+    .mat-filter-tab {
+        padding: 4px 7px !important;
+        font-size: 11px !important;
+    }
+
+    .apo-search-group.mat-search-group {
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+
+    .apo-search-group.mat-search-group .apo-search-input {
+        flex: 0 1 160px;
+        width: 160px;
+    }
+}
+
+.apo-search-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.apo-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(206, 178, 108, 0.36);
+    background: rgba(11, 18, 15, 0.92);
+    color: #f3ecda;
+    font: 500 12.5px/1.2 system-ui, sans-serif;
+}
+
+.apo-search-input::placeholder {
+    color: rgba(214, 224, 215, 0.56);
+}
+
+.apo-search-go-btn,
+.apo-page-btn {
+    height: 32px;
+    padding: 0 13px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(215, 183, 106, 0.52) !important;
+    background: rgba(24, 42, 34, 0.95) !important;
+    color: #fae6ac !important;
+    font: 700 12px/1 system-ui, sans-serif !important;
+    white-space: nowrap;
+}
+
+.apo-search-go-btn:hover:not(:disabled),
+.apo-page-btn:hover:not(:disabled) {
+    background: rgba(34, 58, 46, 0.98) !important;
+    border-color: #f5d882 !important;
+}
+
+.apo-history-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 6px 4px;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: #dce5dc;
+}
+
+.apo-history-pager.hidden {
+    display: none;
+}
+
+.apo-page-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Village Activities (Herb Gathering Expeditions)
+   ========================================================================== */
+.act-panel-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.act-head-row .sect-subheading {
+    margin: 0 0 4px;
+}
+
+.act-lead-note {
+    margin: 0;
+    font: 500 12.5px/1.4 system-ui, sans-serif;
+    color: #cfdacd;
+}
+
+.act-active-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(114, 214, 152, 0.62);
+    background: rgba(16, 31, 24, 0.94);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.act-active-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: #edf5ea;
+}
+
+.act-active-top strong {
+    display: block;
+    color: #96ebb6;
+}
+
+.act-active-loc {
+    display: block;
+    font: 500 11.5px/1.3 system-ui, sans-serif;
+    color: #cfe0d2;
+    margin-top: 2px;
+}
+
+.act-progress-bar {
+    position: relative;
+    height: 26px;
+    border-radius: 7px;
+    overflow: hidden;
+    background: rgba(8, 14, 11, 0.94);
+    border: 1px solid rgba(114, 214, 152, 0.45);
+}
+
+.act-progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: linear-gradient(90deg, #27734d, #48b87b);
+    transition: width 0.25s linear;
+}
+
+.act-progress-label {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font: 700 12px/1 system-ui, sans-serif;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.act-sites-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.act-site-card {
+    padding: 12px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(206, 178, 108, 0.34);
+    background: rgba(16, 25, 21, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.act-site-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.act-site-days {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(114, 214, 152, 0.45);
+    background: rgba(20, 48, 35, 0.85);
+    font: 700 11px/1.2 system-ui, sans-serif;
+    color: #9de0aa;
+}
+
+.act-site-desc {
+    margin: 0;
+    font: 500 12px/1.36 system-ui, sans-serif;
+    color: #dce5dc;
+}
+
+.act-site-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font: 600 11.5px/1.2 system-ui, sans-serif;
+    color: #e8c97a;
+}
+
+.act-tier-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 4px;
+}
+
+.act-start-btn {
+    margin-top: auto;
+    width: 100%;
+    padding: 8px 12px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(114, 214, 152, 0.72) !important;
+    background: rgba(24, 58, 42, 0.94) !important;
+    color: #e8fff0 !important;
+    font: 700 12.5px/1.2 system-ui, sans-serif !important;
+}
+
+.act-start-btn:hover:not(:disabled) {
+    background: rgba(34, 78, 56, 0.98) !important;
+}
+
+.act-start-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.act-cancel-btn {
+    align-self: flex-start;
+    padding: 6px 12px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(235, 146, 118, 0.68) !important;
+    background: rgba(58, 22, 18, 0.9) !important;
+    color: #ffd7ce !important;
+    font: 700 11.5px/1.2 system-ui, sans-serif !important;
+}
+
+/* ==========================================================================
+   Apothecary Workshop, 4 Herb Slots, History Dialog & Favorite Button
+   ========================================================================== */
+.apo-controls-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.apo-slot-hint {
+    font: 600 11.5px/1.2 system-ui, sans-serif;
+    color: #d7e2d9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.apo-history-btn {
+    padding: 5px 12px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(232, 202, 130, 0.72) !important;
+    background: rgba(14, 21, 18, 0.94) !important;
+    color: #fae6ac !important;
+    font: 700 11.5px/1.2 system-ui, sans-serif !important;
+}
+
+.apo-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.apo-herb-slot {
+    min-height: 64px;
+    padding: 7px 9px;
+}
+
+.bs-slot-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.apo-herb-slot.has-selection {
+    border-style: solid;
+    border-color: rgba(232, 202, 130, 0.86);
+}
+
+.apo-herb-slot.tier-uncommon { border-color: rgba(110, 231, 183, 0.78); }
+.apo-herb-slot.tier-rare { border-color: rgba(96, 165, 250, 0.82); }
+.apo-herb-slot.tier-epic { border-color: rgba(192, 132, 252, 0.85); }
+.apo-herb-slot.tier-legendary { border-color: rgba(251, 191, 36, 0.9); }
+.apo-herb-slot.tier-mythic { border-color: rgba(251, 113, 133, 0.92); }
+
+.apo-batch-stepper {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(232, 202, 130, 0.56);
+}
+
+.apo-batch-stepper .bs-qty-val b {
+    margin: 0 3px;
+    color: #fae6ac;
+}
+
+.apo-outcome-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.apo-outcome-title-row h3 {
+    margin: 0;
+}
+
+.apo-outcome-fav-btn {
+    padding: 5px 11px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(232, 202, 130, 0.58) !important;
+    background: rgba(18, 28, 24, 0.94) !important;
+    color: #e6ddc4 !important;
+    font: 700 12px/1.1 system-ui, sans-serif !important;
+    cursor: pointer;
+}
+
+.apo-outcome-fav-btn.is-active {
+    border-color: #fbbf24 !important;
+    background: rgba(78, 56, 14, 0.95) !important;
+    color: #fef08a !important;
+}
+
+.apo-outcome-seal {
+    margin: 0;
+    font: 500 12px/1.35 system-ui, sans-serif;
+    color: #cad7cc;
+}
+
+.apo-picker-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.apo-picker-filters,
+.apo-history-toolbar,
+.con-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.apo-select-ctrl {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(206, 178, 108, 0.36);
+    background: rgba(11, 18, 15, 0.94);
+    color: #f3ecda;
+    font: 600 12px/1.2 system-ui, sans-serif;
+}
+
+.apo-history-dialog {
+    width: min(760px, 94vw);
+    max-height: 86vh;
+}
+
+.apo-history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 9px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.apo-history-card {
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(206, 178, 108, 0.32);
+    background: rgba(14, 21, 18, 0.94);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.apo-history-card:hover {
+    border-color: rgba(246, 216, 136, 0.88);
+    background: rgba(24, 36, 30, 0.96);
+}
+
+.apo-history-card.is-pinned {
+    border-color: rgba(251, 191, 36, 0.78);
+    background: rgba(34, 30, 14, 0.94);
+}
+
+.apo-hist-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.apo-hist-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.apo-hist-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.apo-hist-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.apo-hist-meta strong {
+    font: 700 12px/1.2 "Cinzel", Georgia, serif;
+    color: #fae6ac;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.apo-hist-meta span {
+    font: 500 11px/1.2 system-ui, sans-serif;
+    color: #cfe0d2;
+}
+
+.apo-fav-btn {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(206, 178, 108, 0.35) !important;
+    background: rgba(12, 18, 15, 0.92) !important;
+    color: #cbbd94 !important;
+    font-size: 14px !important;
+}
+
+.apo-fav-btn.is-active {
+    border-color: #fbbf24 !important;
+    color: #fde047 !important;
+    background: rgba(68, 52, 14, 0.94) !important;
+}
+
+.apo-hist-herbs {
+    margin: 0;
+    font: 500 11px/1.3 system-ui, sans-serif;
+    color: #b4c7b8;
+}
+
+/* ==========================================================================
+   MISC Consumables Summary Bar & Action Cards
+   ========================================================================== */
+.consumables-bonus-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(206, 178, 108, 0.32);
+    background: rgba(13, 21, 18, 0.88);
+}
+
+.con-sum-label {
+    font: 700 12px/1.2 system-ui, sans-serif;
+    color: #f4d685;
+}
+
+.con-sum-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.con-sum-chip {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(206, 178, 108, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    font: 600 11.5px/1.2 system-ui, sans-serif;
+    color: #9eb2a2;
+}
+
+.con-sum-chip.is-active {
+    border-color: rgba(110, 231, 183, 0.52);
+    background: rgba(24, 54, 40, 0.72);
+    color: #e6fff0;
+}
+
+.con-sum-chip.is-active b {
+    color: #8df2b8;
+}
+
+.con-tag-first {
+    background: rgba(34, 92, 62, 0.42) !important;
+    border-color: rgba(110, 231, 183, 0.56) !important;
+    color: #bdf7d3 !important;
+}
+
+.con-tag-repeat {
+    background: rgba(42, 54, 72, 0.42) !important;
+    border-color: rgba(147, 197, 253, 0.42) !important;
+    color: #dbeafe !important;
+}
+
+.con-use-btn,
+.con-use-all-btn {
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(110, 231, 183, 0.62) !important;
+    background: rgba(20, 56, 40, 0.94) !important;
+    color: #e8fff1 !important;
+    font: 700 12px/1.2 system-ui, sans-serif !important;
+}
+
+.con-use-btn:hover,
+.con-use-all-btn:hover {
+    background: rgba(30, 76, 54, 0.98) !important;
+}
+
+.is-pinned-consumable {
+    border-color: rgba(251, 191, 36, 0.68) !important;
+}
+
+@media (min-width: 901px) {
+    .apo-herb-slot {
+        min-height: 78px;
+        padding: 9px 12px;
+    }
+
+    .apo-controls-topbar {
+        margin-bottom: 2px;
+    }
+
+    .apo-slot-hint {
+        font-size: 13px;
+    }
+
+    .apo-history-btn {
+        padding: 7px 15px !important;
+        font-size: 13px !important;
+    }
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .apo-slots-grid {
+        gap: 6px;
+    }
+
+    .apo-herb-slot {
+        min-height: 52px;
+        padding: 5px 7px;
+    }
+
+    .act-sites-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.con-top-heading-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+.con-heading-title {
+    margin: 0;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.con-toolbar-inline {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.con-search-desktop {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.con-search-input {
+    width: 145px;
+    max-width: 100%;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(206, 178, 108, 0.36);
+    background: rgba(11, 18, 15, 0.94);
+    color: #f3ecda;
+    font: 500 12px/1.2 system-ui, sans-serif;
+}
+
+.con-search-mobile-btn {
+    display: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.con-ctrl-btn,
+.con-sort-select {
+    height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.con-bonuses-btn {
+    border-color: rgba(110, 231, 183, 0.65) !important;
+    color: #d6ffe5 !important;
+}
+
+.con-mobile-search-panel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(206, 178, 108, 0.36);
+    background: rgba(13, 21, 18, 0.96);
+}
+
+.con-mobile-search-panel .con-search-input {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .con-heading-title {
+        font-size: 16px !important;
+    }
+
+    .con-search-desktop {
+        display: none;
+    }
+
+    .con-search-mobile-btn {
+        display: inline-flex;
+    }
+
+    .con-search-mobile-btn span {
+        display: none;
+    }
+
+    .con-ctrl-btn,
+    .con-sort-select {
+        height: 28px !important;
+        padding: 0 7px !important;
+        font-size: 11px !important;
+    }
+
+    .con-sort-select {
+        max-width: 96px;
+    }
+}
+
+/* Activity Realm Requirement Badges */
+.act-site-req {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.act-req-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font: 700 10.5px/1.25 system-ui, sans-serif;
+    border: 1px solid transparent;
+}
+
+.act-req-badge.is-met {
+    background: rgba(24, 64, 44, 0.85);
+    border-color: rgba(114, 214, 152, 0.55);
+    color: #9de8b6;
+}
+
+.act-req-badge.is-unmet {
+    background: rgba(66, 26, 22, 0.88);
+    border-color: rgba(235, 134, 112, 0.62);
+    color: #ffb8a8;
+}
+
+/* Apothecary Dialogue Header Row (History button above head beside name) */
+.apo-dialogue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.apo-dialogue-head .bs-dialogue-name {
+    margin-right: 0;
+}
+
+.apo-dialogue-head .apo-history-btn {
+    padding: 3px 9px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Belt-and-suspenders icon-beside-name preview row */
+.bs-result-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* Centered Apothecary Picker & History Modals */
+dialog.apo-picker-dialog,
+dialog.apo-history-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 2600;
+    width: min(740px, calc(100vw - 24px));
+    max-width: min(740px, calc(100vw - 24px));
+    max-height: min(86vh, 680px);
+    padding: 15px;
+    overflow: auto;
+}
+
+.apo-picker-dialog .bs-picker-head,
+.apo-history-dialog .bs-picker-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.apo-picker-dialog .bs-picker-head h3,
+.apo-history-dialog .bs-picker-head h3 {
+    margin: 0;
+    font: 700 15px/1.2 "Cinzel", Georgia, serif;
+    color: #f6e2a5;
+}
+
+.apo-picker-dialog .bs-picker-head p,
+.apo-history-dialog .bs-picker-head p {
+    margin: 3px 0 0;
+    font: 500 11px/1.3 system-ui, sans-serif;
+    color: #cad5cc;
+}
+
+.apo-search-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.apo-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(206, 178, 108, 0.36);
+    background: rgba(11, 18, 15, 0.94);
+    color: #f3ecda;
+    font: 500 12px/1.2 system-ui, sans-serif;
+}
+
+.apo-search-go-btn,
+.apo-page-btn {
+    height: 32px;
+    padding: 0 11px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(206, 178, 108, 0.56) !important;
+    background: rgba(20, 32, 27, 0.95) !important;
+    color: #f4df9e !important;
+    font: 700 12px/1.2 system-ui, sans-serif !important;
+    cursor: pointer;
+}
+
+.apo-history-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: #d6e0d7;
+}
+
+/* Centered Cancel Simmer button below progress bar */
+.apo-cancel-brew-btn {
+    align-self: center !important;
+    margin: 2px auto 0 !important;
+}
+
+/* Ensure Apothecary outcome card & sprite never squish or overflow */
+.bs-outcome-view {
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.bs-outcome-card {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+/* Mobile GPU optimization: simplify heavy stacked drop-shadow filters on large encounter sprites only (items/materials/SVGs untouched) */
+@media (pointer: coarse) and (max-width: 900px) {
+    .enc-cutout,
+    .sr-stretch-cutout,
+    .battle-sprite-img {
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
+    }
+    .dm-scene .dm-ambient-mist,
+    .tr-scene .tr-ambient-aura,
+    .sr-scene .sr-ambient-aura {
+        will-change: auto;
+    }
+}

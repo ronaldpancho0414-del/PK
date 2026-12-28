@@ -5,7 +5,7 @@
     "use strict";
 
     // 5 core progression cities + 2 distinct side villages = 7 total
-    // Coordinates aligned to assets/maps/mortal-realm-map.jpg
+    // Coordinates aligned to assets/maps/mortal-realm-map.webp
     const PROVINCE_META = [
         {
             id: "mortal-village",
@@ -405,7 +405,10 @@
     function openProvincePanel(provId, tab = "history") {
         selectedProvinceId = PROVINCE_META.some(p => p.id === provId) ? provId : "mortal-village";
         const prov = getProvinceMeta(selectedProvinceId);
-        activeProvinceTab = (tab === "hunt" || tab === "villagers" || tab === "blacksmith") ? tab : "history";
+        const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
+        const allowedTabs = ["history", "hunt", "activities", "villagers", "blacksmith"];
+        if (hasApo) allowedTabs.push("apothecary");
+        activeProvinceTab = allowedTabs.includes(tab) ? tab : "history";
         activeVillagerIdx = -1;
         activeVillagerReply = "";
         provincePanelOpen = true;
@@ -414,6 +417,12 @@
         }
         if (typeof window.playUiSfx === "function") window.playUiSfx("details");
         if (typeof updateTravelReadout === "function") updateTravelReadout();
+        if (typeof window.preloadEncounterPool === "function") {
+            window.preloadEncounterPool("realm-events");
+            if (prov.id === "heavenly-capital") {
+                window.preloadEncounterPool("boss-patriarch");
+            }
+        }
         renderProvincePins();
         renderProvincePanel();
     }
@@ -440,7 +449,10 @@
     }
 
     function switchProvinceTab(tab) {
-        if (!["history", "hunt", "villagers", "blacksmith"].includes(tab)) return;
+        const prov = getProvinceMeta(selectedProvinceId);
+        const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
+        if (!["history", "hunt", "activities", "villagers", "blacksmith", "apothecary"].includes(tab)) return;
+        if (tab === "apothecary" && !hasApo) return;
         activeProvinceTab = tab;
         activeVillagerIdx = -1;
         activeVillagerReply = "";
@@ -527,6 +539,8 @@
         if (typeof enforceRegionalTaskConstraints === "function") enforceRegionalTaskConstraints(true);
         if (typeof resolveTravelEncounter === "function") resolveTravelEncounter(prov);
         if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", travelDays);
+        if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(travelDays);
+        if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(travelDays);
         if (typeof window.playUiSfx === "function") window.playUiSfx("travel");
         if (typeof addStoryEntry === "function") addStoryEntry(`Traveled from ${fromProv.name} to ${prov.name} (${travelDays} days passed).`);
         if (typeof showToast === "function") showToast(`Arrived at ${prov.name} (+${travelDays} days aged).`);
@@ -636,7 +650,7 @@
         const body = document.getElementById("provinceRightBody");
         if (!body) return;
         body.replaceChildren();
-        body.classList.toggle("is-blacksmith-tab", activeProvinceTab === "blacksmith");
+        body.classList.toggle("is-blacksmith-tab", activeProvinceTab === "blacksmith" || activeProvinceTab === "apothecary");
 
         const isMobile = document.body.classList.contains("is-mobile-layout") || window.matchMedia("(max-width: 760px)").matches;
         const coreCity = prov.core && typeof getCity === "function" ? getCity(prov.id) : null;
@@ -781,6 +795,18 @@
             return;
         }
 
+        if (activeProvinceTab === "activities") {
+            if (typeof window.renderActivitiesTab === "function") {
+                window.renderActivitiesTab(body, prov, isCurrentProvince(prov), unlocked);
+            } else {
+                const p = document.createElement("p");
+                p.className = "sect-layout-note";
+                p.textContent = "Village herb expeditions are preparing.";
+                body.appendChild(p);
+            }
+            return;
+        }
+
         if (activeProvinceTab === "villagers") {
             const villagers = prov.villagers || [];
             // Vertical messenger contact list view
@@ -859,13 +885,18 @@
             const topics = document.createElement("div");
             topics.className = "dlg-topics-grid";
             const isSmith = typeof window.isBlacksmithVillager === "function" && window.isBlacksmithVillager(prov.id, v.name);
+            const isApo = typeof window.isApothecaryVillager === "function" && window.isApothecaryVillager(prov.id, v.name);
             const topicList = [];
             if (isSmith) {
                 topicList.push({ label: "Make me a weapon", goBlacksmith: true, primary: true });
             }
+            if (isApo) {
+                topicList.push({ label: "Visit Apothecary", goApothecary: true, primary: true });
+            }
             topicList.push(
                 { label: "Ask for Local Advice", reply: v.reply },
                 { label: "About This Village", reply: prov.history },
+                { label: "Gather Wild Herbs", goActivities: true },
                 { label: "Visit Hunting Grounds", goHunt: true },
             );
             topicList.forEach(t => {
@@ -875,6 +906,8 @@
                 btn.textContent = t.label;
                 btn.onclick = () => {
                     if (t.goBlacksmith) { switchProvinceTab("blacksmith"); return; }
+                    if (t.goApothecary) { switchProvinceTab("apothecary"); return; }
+                    if (t.goActivities) { switchProvinceTab("activities"); return; }
                     if (t.goHunt) { switchProvinceTab("hunt"); return; }
                     activeVillagerReply = t.reply;
                     if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
@@ -895,6 +928,18 @@
                 const p = document.createElement("p");
                 p.className = "sect-layout-note";
                 p.textContent = "The blacksmith forge is warming up.";
+                body.appendChild(p);
+            }
+            return;
+        }
+
+        if (activeProvinceTab === "apothecary") {
+            if (typeof window.renderApothecaryTab === "function") {
+                window.renderApothecaryTab(body, prov, isCurrentProvince(prov), unlocked);
+            } else {
+                const p = document.createElement("p");
+                p.className = "sect-layout-note";
+                p.textContent = "The apothecary brazier is warming up.";
                 body.appendChild(p);
             }
             return;
@@ -951,7 +996,13 @@
             reqBtn.onclick = () => showProvinceReqDialog(reqBtn, prov);
         }
 
+        const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
+        if (activeProvinceTab === "apothecary" && !hasApo) activeProvinceTab = "history";
+
         ov.querySelectorAll(".prov-tab-btn").forEach(b => {
+            if (b.dataset.provTab === "apothecary") {
+                b.classList.toggle("hidden", !hasApo);
+            }
             b.classList.toggle("is-active", b.dataset.provTab === activeProvinceTab);
         });
         renderProvinceRightBody(prov);

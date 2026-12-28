@@ -12,12 +12,12 @@
     const MIN_CHANCE_PCT = 5;
 
     const SPRITES = {
-        idle: "assets/images/bs_idle_wait.png?v=2",
-        hammer1: "assets/images/bs_hammer_1.png?v=3",
-        hammer2: "assets/images/bs_hammer_2.png?v=3",
-        hammer3: "assets/images/bs_hammer_3.png?v=3",
-        success: "assets/images/bs_success.png?v=2",
-        failed: "assets/images/bs_failed.png?v=2",
+        idle: "assets/images/bs_idle_wait.webp?v=2",
+        hammer1: "assets/images/bs_hammer_1.webp?v=3",
+        hammer2: "assets/images/bs_hammer_2.webp?v=3",
+        hammer3: "assets/images/bs_hammer_3.webp?v=3",
+        success: "assets/images/bs_success.webp?v=2",
+        failed: "assets/images/bs_failed.webp?v=2",
     };
 
     // Preload all 6 sprites once so hammering frame swaps never flicker

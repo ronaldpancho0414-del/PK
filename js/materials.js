@@ -229,9 +229,42 @@
         }
     }
 
+    const MATERIALS_PAGE_SIZE = 25;
+    let matCategoryFilter = "all"; // "all" | "beast" | "herbs" | "dust"
+    let matSearchText = "";
+    let matPage = 1;
+
+    function resolveAnyMaterial(id) {
+        if (BY_ID.has(id)) return BY_ID.get(id);
+        if (typeof window.getHerbById === "function") {
+            const herb = window.getHerbById(id);
+            if (herb) return herb;
+        }
+        return null;
+    }
+
+    function getAllKnownMaterials() {
+        const herbs = Array.isArray(window.HERB_DATA) ? window.HERB_DATA : [];
+        const dust = window.MEDICINAL_DUST ? [window.MEDICINAL_DUST] : [];
+        return [...MATERIAL_DATA, ...herbs, ...dust];
+    }
+
     function getMaterialIconSvg(idOrName) {
-        const key = String(idOrName || "").toLowerCase().trim();
+        const raw = String(idOrName || "");
+        if (raw === "medicinal-dust" && typeof window.getDustIconSvg === "function") {
+            return window.getDustIconSvg();
+        }
+        if (raw.startsWith("herb-") && typeof window.getHerbIconSvg === "function") {
+            return window.getHerbIconSvg(raw);
+        }
+        const key = raw.toLowerCase().trim();
         if (SVG_CACHE.has(key)) return SVG_CACHE.get(key);
+        const byHerbName = Array.isArray(window.HERB_DATA)
+            ? window.HERB_DATA.find(h => h.name.toLowerCase() === key)
+            : null;
+        if (byHerbName && typeof window.getHerbIconSvg === "function") {
+            return window.getHerbIconSvg(byHerbName.id);
+        }
         const mat = BY_ID.get(idOrName) || MATERIAL_DATA.find(m => m.name.toLowerCase() === key) || MATERIAL_DATA[0];
         const svg = `<svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" class="custom-material-svg" aria-hidden="true">`
             + `<rect x="2" y="2" width="60" height="60" rx="14" fill="${mat.bg}" stroke="${mat.rim}" stroke-width="2"/>`
@@ -255,7 +288,7 @@
     }
 
     function getMaterialById(id) {
-        return BY_ID.get(id) || null;
+        return resolveAnyMaterial(id);
     }
 
     function getMaterialCount(id) {
@@ -271,7 +304,7 @@
 
     // Infinite stacking: no maximum limit
     function addMaterial(id, amount = 1) {
-        if (!BY_ID.has(id) || !Number.isFinite(amount) || amount <= 0) return 0;
+        if (!resolveAnyMaterial(id) || !Number.isFinite(amount) || amount <= 0) return 0;
         const map = ensureMaterialsMap();
         map[id] = Math.max(0, Math.floor((map[id] || 0) + amount));
         return map[id];
@@ -286,7 +319,7 @@
     }
 
     function sellMaterial(id, qty = 1) {
-        const mat = BY_ID.get(id);
+        const mat = resolveAnyMaterial(id);
         if (!mat) return;
         const owned = getMaterialCount(id);
         const amount = Math.min(owned, Math.max(1, Math.floor(qty)));
@@ -305,7 +338,7 @@
     }
 
     function openMaterialInfoDialog(id, triggerBtn) {
-        const mat = BY_ID.get(id);
+        const mat = resolveAnyMaterial(id);
         if (!mat) return;
         const dialog = document.getElementById("materialInfoDialog");
         if (!dialog) return;
@@ -317,7 +350,15 @@
         const titleEl = document.getElementById("materialInfoTitle");
         if (titleEl) titleEl.textContent = mat.name;
         const metaEl = document.getElementById("materialInfoMeta");
-        if (metaEl) metaEl.textContent = `${mat.tier} · From ${mat.enemy} · Owned: x${fmt(owned)} · Value: ${fmt(unitPrice)} SS each`;
+        const extraTag = mat.isHerb ? ` · Element: ${mat.element}` : "";
+        if (metaEl) {
+            if (mat.isHerb) {
+                const act = mat.activityName || mat.siteName ? ` · Activity: ${mat.activityName || mat.siteName}` : "";
+                metaEl.textContent = `${mat.tier} · Element: ${mat.element} · Found in: ${mat.biomeName || "Mortal Realm"}${act} · Owned: x${fmt(owned)} · Value: ${fmt(unitPrice)} SS each`;
+            } else {
+                metaEl.textContent = `${mat.tier}${extraTag} · From ${mat.enemy} · Owned: x${fmt(owned)} · Value: ${fmt(unitPrice)} SS each`;
+            }
+        }
         const loreEl = document.getElementById("materialInfoHistory");
         if (loreEl) loreEl.textContent = mat.history;
         const sellAllBtn = document.getElementById("materialInfoSellAllBtn");
@@ -341,86 +382,159 @@
         }
     }
 
+    function renderMaterialCard(mat, qty, fmt) {
+        const tierSlug = (mat.tier || "common").toLowerCase();
+        const unitPrice = getMaterialSellPrice(mat);
+
+        const card = document.createElement("article");
+        card.className = `inventory-card tier-${tierSlug}`;
+
+        const header = document.createElement("div");
+        header.className = "inventory-card-header";
+        const title = document.createElement("h4");
+        title.className = "inventory-card-title";
+        title.textContent = qty > 1 ? `${mat.name} x${fmt(qty)}` : mat.name;
+        title.title = `${mat.name} (x${qty})`;
+        const headerMeta = document.createElement("div");
+        headerMeta.className = "inventory-card-header-meta";
+        const rarity = document.createElement("span");
+        rarity.className = "item-tier inventory-card-tier";
+        rarity.textContent = mat.tier || "Common";
+        headerMeta.appendChild(rarity);
+        header.append(title, headerMeta);
+
+        const body = document.createElement("div");
+        body.className = "inventory-card-body";
+        const iconCol = document.createElement("div");
+        iconCol.className = "inventory-card-icon-col";
+        const iconBox = document.createElement("div");
+        iconBox.className = `inventory-card-icon-box tier-${tierSlug}`;
+        iconBox.innerHTML = getMaterialIconSvg(mat.id);
+        iconCol.appendChild(iconBox);
+
+        const infoCol = document.createElement("div");
+        infoCol.className = "inventory-card-info-col";
+        const desc = document.createElement("p");
+        desc.className = "inventory-card-description";
+        if (mat.isHerb) {
+            const act = mat.activityName || mat.siteName ? ` · Activity: ${mat.activityName || mat.siteName}` : "";
+            desc.textContent = `Found in: ${mat.biomeName || "Mortal Realm"}${act} · ${mat.element} herb.`;
+        } else if (mat.isDust) {
+            desc.textContent = "Residue from failed alchemy brews. Sell to peddlers for modest Spirit Stones.";
+        } else {
+            desc.textContent = `Dropped by ${mat.enemy}. Used for forging, sect commissions, and trading.`;
+        }
+        const tags = document.createElement("div");
+        tags.className = "inventory-card-effects";
+        const qtyTag = document.createElement("span");
+        qtyTag.className = "effect-tag effect-qi";
+        qtyTag.textContent = `Owned: x${fmt(qty)}`;
+        tags.appendChild(qtyTag);
+        if (mat.isHerb) {
+            const elTag = document.createElement("span");
+            elTag.className = "effect-tag";
+            elTag.textContent = mat.element;
+            tags.appendChild(elTag);
+        }
+        infoCol.append(desc, tags);
+        body.append(iconCol, infoCol);
+
+        const actions = document.createElement("div");
+        actions.className = "inventory-card-actions";
+        const infoBtn = document.createElement("button");
+        infoBtn.type = "button";
+        infoBtn.className = "w3-button equip-button material-info-btn";
+        infoBtn.textContent = "Info";
+        infoBtn.onclick = () => openMaterialInfoDialog(mat.id, infoBtn);
+
+        const sellBtn = document.createElement("button");
+        sellBtn.type = "button";
+        sellBtn.className = "w3-button sell-button";
+        sellBtn.textContent = `Sell: ${fmt(unitPrice)}`;
+        sellBtn.onclick = () => sellMaterial(mat.id, 1);
+
+        actions.append(infoBtn, sellBtn);
+        card.append(header, body, actions);
+        return card;
+    }
+
     function renderInventoryMaterials() {
         const grid = document.getElementById("materialsInventoryGrid");
         if (!grid) return;
         const map = ensureMaterialsMap();
-        const owned = MATERIAL_DATA.filter(m => (map[m.id] || 0) > 0);
-        const totalQty = owned.reduce((sum, m) => sum + Math.floor(map[m.id] || 0), 0);
-        grid.replaceChildren();
+        const allItems = getAllKnownMaterials();
+        const ownedAll = allItems.filter(m => (map[m.id] || 0) > 0);
         const fmt = typeof format === "function" ? format : (n => String(n));
-        const heading = document.getElementById("materialsInventoryCount");
-        if (heading) heading.textContent = `${owned.length} types · ${fmt(totalQty)} total`;
-        if (!owned.length) {
+
+        const toolbar = document.getElementById("materialsFilterToolbar");
+        if (toolbar) {
+            toolbar.querySelectorAll(".mat-filter-tab").forEach(btn => {
+                btn.classList.toggle("is-active", btn.getAttribute("data-mat-filter") === matCategoryFilter);
+            });
+        }
+
+        let filtered = ownedAll;
+        if (matCategoryFilter === "beast") filtered = filtered.filter(m => !m.isHerb && !m.isDust);
+        else if (matCategoryFilter === "herbs") filtered = filtered.filter(m => m.isHerb);
+        else if (matCategoryFilter === "dust") filtered = filtered.filter(m => m.isDust);
+
+        const q = matSearchText.trim().toLowerCase();
+        if (q) {
+            filtered = filtered.filter(m =>
+                m.name.toLowerCase().includes(q)
+                || String(m.tier || "").toLowerCase().includes(q)
+                || String(m.element || "").toLowerCase().includes(q)
+                || String(m.biomeName || m.enemy || "").toLowerCase().includes(q)
+            );
+        }
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / MATERIALS_PAGE_SIZE));
+        if (matPage > totalPages) matPage = totalPages;
+        if (matPage < 1) matPage = 1;
+        const start = (matPage - 1) * MATERIALS_PAGE_SIZE;
+        const visible = filtered.slice(start, start + MATERIALS_PAGE_SIZE);
+
+        grid.replaceChildren();
+        if (!filtered.length) {
             const empty = document.createElement("div");
             empty.className = "inventory-empty-notice materials-empty-note";
-            empty.textContent = "No materials collected yet. Hunt beasts on the World map to gather infinite stacking drops.";
+            empty.textContent = ownedAll.length
+                ? "No owned materials match that filter or search query."
+                : "No materials collected yet. Hunt beasts or join herb gathering Activities on the World map.";
             grid.appendChild(empty);
-            return;
+        } else {
+            visible.forEach(mat => {
+                grid.appendChild(renderMaterialCard(mat, Math.floor(map[mat.id] || 0), fmt));
+            });
         }
-        owned.forEach(mat => {
-            const qty = Math.floor(map[mat.id] || 0);
-            const tierSlug = (mat.tier || "common").toLowerCase();
-            const unitPrice = getMaterialSellPrice(mat);
 
-            const card = document.createElement("article");
-            card.className = `inventory-card tier-${tierSlug}`;
+        const pager = document.getElementById("materialsPaginationBar");
+        if (pager) {
+            pager.classList.toggle("hidden", filtered.length <= MATERIALS_PAGE_SIZE);
+            const info = pager.querySelector(".pager-info");
+            if (info) info.textContent = `Showing ${visible.length ? start + 1 : 0}-${start + visible.length} of ${filtered.length} · Page ${matPage}/${totalPages}`;
+            const prevBtn = pager.querySelector("[data-pager='prev']");
+            const nextBtn = pager.querySelector("[data-pager='next']");
+            if (prevBtn) prevBtn.disabled = matPage <= 1;
+            if (nextBtn) nextBtn.disabled = matPage >= totalPages;
+        }
+    }
 
-            const header = document.createElement("div");
-            header.className = "inventory-card-header";
-            const title = document.createElement("h4");
-            title.className = "inventory-card-title";
-            title.textContent = qty > 1 ? `${mat.name} x${fmt(qty)}` : mat.name;
-            title.title = `${mat.name} (x${qty})`;
-            const headerMeta = document.createElement("div");
-            headerMeta.className = "inventory-card-header-meta";
-            const rarity = document.createElement("span");
-            rarity.className = "item-tier inventory-card-tier";
-            rarity.textContent = mat.tier || "Common";
-            headerMeta.appendChild(rarity);
-            header.append(title, headerMeta);
+    function setMaterialsCategoryFilter(cat) {
+        matCategoryFilter = cat || "all";
+        matPage = 1;
+        renderInventoryMaterials();
+    }
 
-            const body = document.createElement("div");
-            body.className = "inventory-card-body";
-            const iconCol = document.createElement("div");
-            iconCol.className = "inventory-card-icon-col";
-            const iconBox = document.createElement("div");
-            iconBox.className = `inventory-card-icon-box tier-${tierSlug}`;
-            iconBox.innerHTML = getMaterialIconSvg(mat.id);
-            iconCol.appendChild(iconBox);
+    function searchMaterials(query) {
+        matSearchText = String(query ?? "");
+        matPage = 1;
+        renderInventoryMaterials();
+    }
 
-            const infoCol = document.createElement("div");
-            infoCol.className = "inventory-card-info-col";
-            const desc = document.createElement("p");
-            desc.className = "inventory-card-description";
-            desc.textContent = `Dropped by ${mat.enemy}. Used for sect commissions and trading.`;
-            const tags = document.createElement("div");
-            tags.className = "inventory-card-effects";
-            const qtyTag = document.createElement("span");
-            qtyTag.className = "effect-tag effect-qi";
-            qtyTag.textContent = `Owned: x${fmt(qty)}`;
-            tags.appendChild(qtyTag);
-            infoCol.append(desc, tags);
-            body.append(iconCol, infoCol);
-
-            const actions = document.createElement("div");
-            actions.className = "inventory-card-actions";
-            const infoBtn = document.createElement("button");
-            infoBtn.type = "button";
-            infoBtn.className = "w3-button equip-button material-info-btn";
-            infoBtn.textContent = "Info";
-            infoBtn.onclick = () => openMaterialInfoDialog(mat.id, infoBtn);
-
-            const sellBtn = document.createElement("button");
-            sellBtn.type = "button";
-            sellBtn.className = "w3-button sell-button";
-            sellBtn.textContent = `Sell: ${fmt(unitPrice)}`;
-            sellBtn.onclick = () => sellMaterial(mat.id, 1);
-
-            actions.append(infoBtn, sellBtn);
-            card.append(header, body, actions);
-            grid.appendChild(card);
-        });
+    function stepMaterialsPage(delta) {
+        matPage += Number(delta) || 0;
+        renderInventoryMaterials();
     }
 
     window.MATERIAL_DATA = MATERIAL_DATA;
@@ -433,4 +547,7 @@
     window.sellMaterial = sellMaterial;
     window.openMaterialInfoDialog = openMaterialInfoDialog;
     window.renderInventoryMaterials = renderInventoryMaterials;
+    window.setMaterialsCategoryFilter = setMaterialsCategoryFilter;
+    window.searchMaterials = searchMaterials;
+    window.stepMaterialsPage = stepMaterialsPage;
 })();

@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=89">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=95">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,12 +19,18 @@
     <link rel="preload" as="script" href="js/item_icons.js?v=6">
     <link rel="preload" as="script" href="js/custom_icons.js?v=3">
     <link rel="preload" as="script" href="js/audio.js?v=14">
-    <link rel="preload" as="script" href="js/encounters.js?v=23">
-    <link rel="preload" as="script" href="js/materials.js?v=4">
+    <link rel="preload" as="script" href="js/encounters.js?v=24">
+    <link rel="preload" as="script" href="js/herbs.js?v=2">
+    <link rel="preload" as="script" href="js/materials.js?v=8">
     <link rel="preload" as="script" href="js/sects.js?v=11">
-    <link rel="preload" as="script" href="js/blacksmith.js?v=8">
-    <link rel="preload" as="script" href="js/provinces.js?v=10">
-    <link rel="preload" as="script" href="js/main.js?v=94">
+    <link rel="preload" as="script" href="js/blacksmith.js?v=9">
+    <link rel="preload" as="script" href="js/activities.js?v=3">
+    <link rel="preload" as="script" href="js/apothecary.js?v=5">
+    <link rel="preload" as="script" href="js/consumables.js?v=3">
+    <link rel="preload" as="script" href="js/provinces.js?v=12">
+    <link rel="preload" as="script" href="js/settings.js?v=1">
+    <link rel="preload" as="script" href="js/save_system.js?v=1">
+    <link rel="preload" as="script" href="js/main.js?v=98">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -555,7 +561,7 @@
                 <div class="tab" id="hunting">
                     <section id="huntingGrounds" class="world-panel" aria-label="World map and hunting">
                         <div id="cityRoute" class="world-map" aria-label="Clickable map of the seven mortal realm villages">
-                            <img class="world-map-art world-map-biome-img" src="assets/maps/mortal-realm-map.jpg" alt="Illustrated Mortal Realm biome map" draggable="false">
+                            <img class="world-map-art world-map-biome-img" src="assets/maps/mortal-realm-map.webp" alt="Illustrated Mortal Realm biome map" draggable="false">
                             <div id="mortalProvincePins" class="mortal-province-pins" role="group" aria-label="Seven Mortal Realm villages"></div>
                             <div id="sanctumMapLayer" class="sanctum-map-layer hidden" aria-label="Ashen Sovereign Sanctum second map">
                                 <svg class="sanctum-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Dark Elden-inspired sanctum realm map">
@@ -597,14 +603,14 @@
                                     <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% <span class="blood-qi-badge" title="Blood Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="blood-qi-icon" aria-hidden="true"><path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/><path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/><path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/><path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/><ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/><circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/><polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/></svg><span class="blood-qi-text">Qi</span></span>/day</div>
                                 </div>
                                 <button id="sanctumBossNode" class="sanctum-boss-node" type="button" onclick="openBossDossier()">
-                                    <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.png?v=2" alt="" referrerPolicy="no-referrer"></span>
+                                    <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.webp?v=2" alt="" referrerPolicy="no-referrer"></span>
                                     <span class="sanctum-boss-name">Ashen Dao Patriarch</span>
                                     <span id="sanctumBossStatus" class="sanctum-boss-status">Click to inspect</span>
                                 </button>
                                 <aside id="bossDossierPanel" class="boss-dossier-panel hidden" aria-label="Ashen Dao Patriarch dossier">
                                     <div id="bossDossierContent" class="boss-dossier-content">
                                         <div class="boss-dossier-header">
-                                            <img class="boss-dossier-portrait" src="assets/images/boss_patriarch_ready.png?v=2" alt="Ashen Dao Patriarch hand-inked monk portrait" referrerPolicy="no-referrer">
+                                            <img class="boss-dossier-portrait" src="assets/images/boss_patriarch_ready.webp?v=2" alt="Ashen Dao Patriarch hand-inked monk portrait" referrerPolicy="no-referrer">
                                             <div class="boss-dossier-title-group">
                                                 <div class="boss-dossier-kicker">FINAL SANCTUM MONK</div>
                                                 <h3>Ashen Dao Patriarch</h3>
@@ -740,8 +746,10 @@
                                             <div class="sect-tab-bar" role="tablist" aria-label="Village sections">
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn is-active" data-prov-tab="history" onclick="switchProvinceTab('history')">History</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="hunt" onclick="switchProvinceTab('hunt')">Hunt</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="activities" onclick="switchProvinceTab('activities')">Activities</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="villagers" onclick="switchProvinceTab('villagers')">Villagers</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="blacksmith" onclick="switchProvinceTab('blacksmith')">Blacksmith</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="apothecary" onclick="switchProvinceTab('apothecary')">Apothecary</button>
                                             </div>
                                             <button type="button" class="w3-button sect-close-btn" aria-label="Close province panel" onclick="closeProvincePanel()">×</button>
                                         </div>
@@ -767,6 +775,7 @@
                     <div class="misc-subtab-bar" role="tablist" aria-label="Misc sections">
                         <button type="button" class="w3-button misc-subtab-btn is-active" data-misc-tab="inventory" onclick="switchMiscSubTab('inventory')">Inventory</button>
                         <button type="button" class="w3-button misc-subtab-btn" data-misc-tab="materials" onclick="switchMiscSubTab('materials')">Materials</button>
+                        <button type="button" class="w3-button misc-subtab-btn" data-misc-tab="consumables" onclick="switchMiscSubTab('consumables')">Consumables</button>
                         <button type="button" class="w3-button misc-subtab-btn" data-misc-tab="quests" onclick="switchMiscSubTab('quests')">Quests</button>
                     </div>
                     <section id="miscInventorySection" class="misc-subtab-pane" aria-label="Main equipment inventory">
@@ -793,15 +802,32 @@
                         </div>
                         <div id="inventoryList" class="inventory-list"></div>
                     </section>
-                    <section id="miscMaterialsSection" class="misc-subtab-pane hidden" aria-label="Collected beast materials and drops">
-                        <div class="inventory-heading">
+                    <section id="miscMaterialsSection" class="misc-subtab-pane hidden" aria-label="Collected beast materials, herbs, and dust">
+                        <div class="inventory-heading mat-top-heading-row">
                             <div class="inventory-title-group">
                                 <h2>Materials</h2>
-                                <span id="materialsInventoryCount" class="muted">0 types · 0 total</span>
+                            </div>
+                            <div id="materialsFilterToolbar" class="mat-filter-toolbar">
+                                <div class="mat-filter-tabs" role="tablist" aria-label="Material categories">
+                                    <button type="button" class="w3-button mat-filter-tab is-active" data-mat-filter="all" onclick="setMaterialsCategoryFilter('all')">All</button>
+                                    <button type="button" class="w3-button mat-filter-tab" data-mat-filter="beast" onclick="setMaterialsCategoryFilter('beast')">Beast Drops</button>
+                                    <button type="button" class="w3-button mat-filter-tab" data-mat-filter="herbs" onclick="setMaterialsCategoryFilter('herbs')">Herbs</button>
+                                    <button type="button" class="w3-button mat-filter-tab" data-mat-filter="dust" onclick="setMaterialsCategoryFilter('dust')">Dust</button>
+                                </div>
+                                <div class="apo-search-group mat-search-group">
+                                    <input id="materialsSearchInput" type="search" class="apo-search-input" placeholder="Search..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchMaterials(this.value);}">
+                                    <button type="button" class="w3-button apo-search-go-btn" onclick="searchMaterials(document.getElementById('materialsSearchInput').value)">Search</button>
+                                </div>
                             </div>
                         </div>
                         <div id="materialsInventoryGrid" class="inventory-list materials-item-list"></div>
+                        <div id="materialsPaginationBar" class="apo-history-pager hidden">
+                            <button type="button" class="w3-button apo-page-btn" data-pager="prev" onclick="stepMaterialsPage(-1)">Prev 25</button>
+                            <span class="pager-info"></span>
+                            <button type="button" class="w3-button apo-page-btn" data-pager="next" onclick="stepMaterialsPage(1)">Next 25</button>
+                        </div>
                     </section>
+                    <section id="miscConsumablesSection" class="misc-subtab-pane hidden" aria-label="Brewed elixirs and pills"></section>
                     <section id="miscQuestsSection" class="misc-subtab-pane hidden" aria-label="Active quests tracker">
                         <div class="inventory-heading">
                             <div class="inventory-title-group">
@@ -921,6 +947,7 @@
                             <div id="settingsAutomation" class="hidden">
                                 <label class="auto-toggle"><input type="checkbox" id="autoPromote"><span>Automatically promote to the next eligible job</span></label>
                                 <label class="auto-toggle"><input type="checkbox" id="autoLearn"><span>Automatically train lowest level path</span></label>
+                                <label class="auto-toggle"><input type="checkbox" id="autoActivities"><span>Automatically repeat active herb gathering activity</span></label>
                             </div>
                         </li>
                         <li>
@@ -936,7 +963,6 @@
                             <div class="settings-display-controls">
                                 <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen</button>
                                 <button id="breakthroughFxToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleBreakthroughFx()">Breakthrough FX: On</button>
-                                <button id="eventNotificationsToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleEventNotifications()">Event Notices: On</button>
                                 <button id="sidebarAutoScrollToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleSidebarAutoScroll()">Sidebar Auto-Scroll: On</button>
                                 <button id="settingsTipsButton" class="w3-button button" type="button" onClick="openTipsDialog()">Tips &amp; Guide</button>
                                 <div class="settings-zoom-control" role="group" aria-label="Display zoom">
@@ -946,6 +972,13 @@
                                     <button id="zoomInButton" class="w3-button button zoom-step-btn" type="button" aria-label="Zoom in" onClick="stepUiZoom(0.05)">&gt;</button>
                                     <button id="zoomResetButton" class="w3-button button zoom-reset-btn" type="button" onClick="resetUiZoom()">Reset</button>
                                 </div>
+                            </div>
+                        </li>
+                        <li>
+                            <h2>Notifications</h2>
+                            <div class="settings-display-controls">
+                                <button id="toastNotificationsToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleToastNotifications()">Toast Notices: On</button>
+                                <button id="eventNotificationsToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleEventNotifications()">Event Notices: On</button>
                             </div>
                         </li>
                         <li>
@@ -1244,16 +1277,16 @@
                 <!-- Top-right Boss Monk platform & sprite -->
                 <div id="bossSpriteStage" class="battle-sprite-stage battle-stage-enemy">
                     <div class="battle-platform"></div>
-                    <img id="bossBattleSprite" class="battle-sprite-img" src="assets/images/boss_patriarch_ready.png?v=2" alt="Ashen Dao Patriarch combatant" referrerPolicy="no-referrer">
-                    <img id="bossVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true" referrerPolicy="no-referrer">
+                    <img id="bossBattleSprite" class="battle-sprite-img" src="assets/images/boss_patriarch_ready.webp?v=2" alt="Ashen Dao Patriarch combatant" referrerPolicy="no-referrer">
+                    <img id="bossVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.webp?v=2" alt="" aria-hidden="true" referrerPolicy="no-referrer">
                     <div id="bossVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                     <div id="bossDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                 </div>
                 <!-- Bottom-left Player Monk platform & sprite -->
                 <div id="playerSpriteStage" class="battle-sprite-stage battle-stage-player">
                     <div class="battle-platform"></div>
-                    <img id="playerBattleSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png?v=2" alt="Player cultivation monk" referrerPolicy="no-referrer">
-                    <img id="playerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true" referrerPolicy="no-referrer">
+                    <img id="playerBattleSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.webp?v=2" alt="Player cultivation monk" referrerPolicy="no-referrer">
+                    <img id="playerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.webp?v=2" alt="" aria-hidden="true" referrerPolicy="no-referrer">
                     <div id="playerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                     <div id="playerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                 </div>
@@ -1295,7 +1328,7 @@
     </dialog>
     <dialog id="gameCompleteDialog" class="ascension-dialog game-complete-dialog" aria-labelledby="gameCompleteTitle">
         <div class="game-complete-banner-wrap">
-            <img class="game-complete-art" src="assets/images/victory_immortal_scroll_1797876980298.jpg" alt="Lonely monk standing atop immortal ink-wash peaks at dawn" referrerPolicy="no-referrer">
+            <img class="game-complete-art" src="assets/images/victory_immortal_scroll_1797876980298.webp" alt="Lonely monk standing atop immortal ink-wash peaks at dawn" referrerPolicy="no-referrer">
             <div class="game-complete-scrim">
                 <p class="eyebrow">APEX CULTIVATION FINALE</p>
                 <h2 id="gameCompleteTitle">Game Complete</h2>
@@ -1645,7 +1678,7 @@
 
                 <!-- Dynamic expression shadow merchant cutout (idle / open / pleased / scoff) -->
                 <div class="dm-figure" id="darkMerchantFigure">
-                    <img id="darkMerchantImg" src="assets/images/dm_idle_v3.png?v=3" alt="Shadowy Dark Merchant" class="enc-cutout dm-cutout" draggable="false">
+                    <img id="darkMerchantImg" src="assets/images/dm_idle_v3.webp?v=3" alt="Shadowy Dark Merchant" class="enc-cutout dm-cutout" draggable="false">
                 </div>
 
                 <!-- Floating openable pouches in front of merchant -->
@@ -1732,16 +1765,16 @@
 
                     <div id="dmEnemyStage" class="battle-sprite-stage battle-stage-enemy">
                         <div class="battle-platform"></div>
-                        <img id="dmEnemySprite" src="assets/images/dm_battle_ready.png?v=2" alt="Dark Merchant" class="battle-sprite-img dm-duel-sprite" draggable="false">
-                        <img id="dmEnemyVfxOverlay" src="assets/images/ink_slash_fx.png?v=2" alt="" class="battle-vfx-img" aria-hidden="true">
+                        <img id="dmEnemySprite" src="assets/images/dm_battle_ready.webp?v=2" alt="Dark Merchant" class="battle-sprite-img dm-duel-sprite" draggable="false">
+                        <img id="dmEnemyVfxOverlay" src="assets/images/ink_slash_fx.webp?v=2" alt="" class="battle-vfx-img" aria-hidden="true">
                         <div id="dmEnemyVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                         <div id="dmEnemyDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                     </div>
 
                     <div id="dmPlayerStage" class="battle-sprite-stage battle-stage-player">
                         <div class="battle-platform"></div>
-                        <img id="dmPlayerSprite" src="assets/images/monk_player_ready.png?v=2" alt="Player cultivation monk" class="battle-sprite-img" draggable="false">
-                        <img id="dmPlayerVfxOverlay" src="assets/images/ink_slash_fx.png?v=2" alt="" class="battle-vfx-img" aria-hidden="true">
+                        <img id="dmPlayerSprite" src="assets/images/monk_player_ready.webp?v=2" alt="Player cultivation monk" class="battle-sprite-img" draggable="false">
+                        <img id="dmPlayerVfxOverlay" src="assets/images/ink_slash_fx.webp?v=2" alt="" class="battle-vfx-img" aria-hidden="true">
                         <div id="dmPlayerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                         <div id="dmPlayerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                     </div>
@@ -1813,7 +1846,7 @@
 
                 <!-- Dynamic expression figure (smirk / laugh / impressed / bow) -->
                 <div class="tr-figure" id="tricksterFigure">
-                    <img id="tricksterImg" src="assets/images/tr_smirk_v2.png?v=2" alt="Trickster Cultivator" class="enc-cutout tr-cutout" draggable="false">
+                    <img id="tricksterImg" src="assets/images/tr_smirk_v2.webp?v=2" alt="Trickster Cultivator" class="enc-cutout tr-cutout" draggable="false">
                 </div>
 
                 <div id="tricksterBody" class="tr-floating-ui"></div>
@@ -1829,7 +1862,7 @@
 
             <!-- Stretched full-height half-body figure behind calligraphy & challenge controls -->
             <div id="seniorPortraitWrap" class="sr-full-figure">
-                <img id="seniorChallengeImg" src="assets/images/sr_challenge_v2.png?v=2" alt="Senior Cultivator Challenger" class="sr-stretch-cutout" draggable="false">
+                <img id="seniorChallengeImg" src="assets/images/sr_challenge_v2.webp?v=2" alt="Senior Cultivator Challenger" class="sr-stretch-cutout" draggable="false">
             </div>
 
             <!-- Centered bottom overlay: Chinese calligraphy name -> "Will you fight me?" -> Left Decline / Right Accept -->
@@ -1860,16 +1893,16 @@
 
                     <div id="srEnemyStage" class="battle-sprite-stage battle-stage-enemy">
                         <div class="battle-platform"></div>
-                        <img id="srEnemySprite" class="battle-sprite-img sr-duel-sprite" src="assets/images/sr_battle_ready.png?v=1" alt="Senior Cultivator combatant" draggable="false">
-                        <img id="srEnemyVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true">
+                        <img id="srEnemySprite" class="battle-sprite-img sr-duel-sprite" src="assets/images/sr_battle_ready.webp?v=1" alt="Senior Cultivator combatant" draggable="false">
+                        <img id="srEnemyVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.webp?v=2" alt="" aria-hidden="true">
                         <div id="srEnemyVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                         <div id="srEnemyDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                     </div>
 
                     <div id="srPlayerStage" class="battle-sprite-stage battle-stage-player">
                         <div class="battle-platform"></div>
-                        <img id="srPlayerSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.png?v=2" alt="Player cultivation monk" draggable="false">
-                        <img id="srPlayerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.png?v=2" alt="" aria-hidden="true">
+                        <img id="srPlayerSprite" class="battle-sprite-img" src="assets/images/monk_player_ready.webp?v=2" alt="Player cultivation monk" draggable="false">
+                        <img id="srPlayerVfxOverlay" class="battle-vfx-img" src="assets/images/ink_slash_fx.webp?v=2" alt="" aria-hidden="true">
                         <div id="srPlayerVfxFx" class="battle-fx-layer" aria-hidden="true"></div>
                         <div id="srPlayerDamagePopup" class="battle-damage-popup" aria-live="off"></div>
                     </div>
@@ -1966,12 +1999,18 @@
     <script type="text/javascript" src="js/item_icons.js?v=6"></script>
     <script type="text/javascript" src="js/custom_icons.js?v=3"></script>
     <script type="text/javascript" src="js/audio.js?v=14"></script>
-    <script type="text/javascript" src="js/encounters.js?v=23"></script>
-    <script type="text/javascript" src="js/materials.js?v=4"></script>
+    <script type="text/javascript" src="js/encounters.js?v=24"></script>
+    <script type="text/javascript" src="js/herbs.js?v=2"></script>
+    <script type="text/javascript" src="js/materials.js?v=8"></script>
     <script type="text/javascript" src="js/sects.js?v=11"></script>
-    <script type="text/javascript" src="js/blacksmith.js?v=8"></script>
-    <script type="text/javascript" src="js/provinces.js?v=10"></script>
-    <script type="text/javascript" src="js/main.js?v=94"></script>
+    <script type="text/javascript" src="js/blacksmith.js?v=9"></script>
+    <script type="text/javascript" src="js/activities.js?v=3"></script>
+    <script type="text/javascript" src="js/apothecary.js?v=5"></script>
+    <script type="text/javascript" src="js/consumables.js?v=3"></script>
+    <script type="text/javascript" src="js/provinces.js?v=12"></script>
+    <script type="text/javascript" src="js/settings.js?v=1"></script>
+    <script type="text/javascript" src="js/save_system.js?v=1"></script>
+    <script type="text/javascript" src="js/main.js?v=98"></script>
 </body>
 
 </html>
