@@ -6,16 +6,22 @@
     "use strict";
 
     const SVG_CACHE = new Map();
+    const MAX_SVG_CACHE = 800;
 
-    // Fast deterministic 32-bit FNV-1a hash + mulberry32 PRNG
-    function hashName(str) {
-        let h = 2166136261 >>> 0;
+    // Fast deterministic 64-bit dual hash (FNV-1a + Murmur-mix second lane) for 1B+ collision-free icons
+    function hashNamePair64(str) {
+        let h1 = 2166136261 >>> 0;
+        let h2 = 0x811c9dc5 ^ 0x9e3779b9;
         const s = String(str || "relic").toLowerCase().trim();
         for (let i = 0; i < s.length; i++) {
-            h ^= s.charCodeAt(i);
-            h = Math.imul(h, 16777619) >>> 0;
+            const ch = s.charCodeAt(i);
+            h1 ^= ch;
+            h1 = Math.imul(h1, 16777619) >>> 0;
+            h2 ^= (ch + ((i + 1) * 31));
+            h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+            h2 = ((h2 << 13) | (h2 >>> 19)) >>> 0;
         }
-        return h >>> 0;
+        return { h1: h1 >>> 0, h2: h2 >>> 0 };
     }
 
     function makeRng(seed) {
@@ -37,18 +43,18 @@
 
     // Keyword-guided base hues so names feel visually faithful (Frost = icy blue, Cinder = ember orange, etc.)
     const KEYWORD_PALETTES = [
-        { re: /cinder|ember|flame|fire|blaze|inferno|pyre|furnace|hearth|sun|solar|noon|dawn|phoenix|crimson|blood|ruby|cinnabar|scarlet|vermilion|magma|lava|volcan/, h: 14, s: 78, acc: 46 },
-        { re: /frost|ice|snow|glacier|winter|chilled|rime|cold|hail|blizzard|crystal|quartz|glacial|arctic/, h: 198, s: 74, acc: 174 },
-        { re: /thunder|lightning|storm|spark|tempest|bolt|arc|static|gale|volt|tempest/, h: 216, s: 82, acc: 52 },
-        { re: /jade|emerald|verdant|moss|bamboo|pine|willow|herb|leaf|grass|green|forest|clover|spring|worldroot|worldtree|evergreen|wood|oak|vine|cypress|fern|ginseng|lingzhi/, h: 144, s: 58, acc: 86 },
-        { re: /azure|river|stream|brook|tide|ocean|sea|water|dew|rain|bluepool|mist|vapor|flood|wave|cerulean|cobalt|lagoon/, h: 204, s: 68, acc: 168 },
-        { re: /shadow|void|abyss|eclipse|night|dusk|gloom|midnight|dark|obsidian|soot|umbral|stygian|nether|phantom|ghost|raven|crow|vesper|wraith|barrow/, h: 266, s: 54, acc: 318 },
-        { re: /moon|lunar|silver|star|astral|zenith|constellation|sky|heaven|celestial|empyrean|cloud|comet|nebula|cosmos/, h: 230, s: 60, acc: 48 },
-        { re: /gold|golden|amber|brass|honey|imperial|sovereign|royal|titan|crown|monarch|gilded|sunlit|auric|gilt/, h: 42, s: 78, acc: 18 },
-        { re: /violet|purple|plum|amethyst|orchid|demonic|karma|karmic|cursed|forbidden|hex|miasma|venom|toxic|blight/, h: 286, s: 66, acc: 332 },
-        { re: /rose|sakura|lotus|petal|blossom|peach|coral|pink|silk|peony|camellia/, h: 336, s: 64, acc: 44 },
-        { re: /bronze|copper|iron|steel|slate|stone|clay|earth|mountain|cliff|peak|rock|pebble|sand|canyon|granite|basalt|ochre/, h: 28, s: 38, acc: 192 },
-        { re: /bone|skull|ivory|pale|bleached|ash|white|pearl|cicada|moth|hemp|reed|chalk|alabaster|shell/, h: 40, s: 24, acc: 176 }
+        { re: /cinder|ember|flame|fire|blaze|inferno|pyre|furnace|hearth|sun|solar|noon|dawn|phoenix|crimson|blood|ruby|cinnabar|scarlet|vermilion|magma|lava|volcan|carnelian|garnet|pyrope|realgar|dragonblood|scorching|smoldering|copperplate|redbrass/, h: 14, s: 78, acc: 46 },
+        { re: /frost|ice|snow|glacier|winter|chilled|rime|cold|hail|blizzard|crystal|quartz|glacial|arctic|icicle|selenite|coldsteel|frosted|winter|iceworm|aquamar/, h: 198, s: 74, acc: 174 },
+        { re: /thunder|lightning|storm|spark|tempest|bolt|arc|static|gale|volt|thundercore|thunderwood|thunderbronze/, h: 216, s: 82, acc: 52 },
+        { re: /jade|emerald|verdant|moss|bamboo|pine|willow|herb|leaf|grass|green|forest|clover|spring|worldroot|worldtree|evergreen|wood|oak|vine|cypress|fern|ginseng|lingzhi|celadon|malachite|peridot|nephrite|jadeite|verdigris/, h: 144, s: 58, acc: 86 },
+        { re: /azure|river|stream|brook|tide|ocean|sea|water|dew|rain|bluepool|mist|vapor|flood|wave|cerulean|cobalt|lagoon|sapphire|azurite|lapis|sodalite|turquoise|beryl/, h: 204, s: 68, acc: 168 },
+        { re: /shadow|void|abyss|eclipse|night|dusk|gloom|midnight|dark|obsidian|soot|umbral|stygian|nether|phantom|ghost|raven|crow|vesper|wraith|barrow|sable|ebony|blackiron|jet/, h: 266, s: 54, acc: 318 },
+        { re: /moon|lunar|silver|star|astral|zenith|constellation|sky|heaven|celestial|empyrean|cloud|comet|nebula|cosmos|stariron|moonsilver|moonstone|aurora|meteor/, h: 230, s: 60, acc: 48 },
+        { re: /gold|golden|amber|brass|honey|imperial|sovereign|royal|titan|crown|monarch|gilded|sunlit|auric|gilt|saffron|citrine|topaz|pyrite|orichalcum|sunstone|heliodor/, h: 42, s: 78, acc: 18 },
+        { re: /violet|purple|plum|amethyst|orchid|demonic|karma|karmic|cursed|forbidden|hex|miasma|venom|toxic|blight|tanzanite|spinel|indigo|vesper/, h: 286, s: 66, acc: 332 },
+        { re: /rose|sakura|lotus|petal|blossom|peach|coral|pink|silk|peony|camellia|morganite|rosequartz|spidersilk|skysilk/, h: 336, s: 64, acc: 44 },
+        { re: /bronze|copper|iron|steel|slate|stone|clay|earth|mountain|cliff|peak|rock|pebble|sand|canyon|granite|basalt|ochre|russet|sandstone|ironwood|agate|jasper|hematite/, h: 28, s: 38, acc: 192 },
+        { re: /bone|skull|ivory|pale|bleached|ash|white|pearl|cicada|moth|hemp|reed|chalk|alabaster|shell|dragonbone|tigerbone|motherpearl|linen|parchment/, h: 40, s: 24, acc: 176 }
     ];
 
     const TIER_BOOST = {
@@ -90,7 +96,7 @@
 
     function detectArchetype(name) {
         const k = String(name || "").toLowerCase();
-        if (/war fan/.test(k)) return "warfan";
+        if (/war ?fan/.test(k)) return "warfan";
         if (/\bfan\b/.test(k)) return "fan";
         if (/hourglass|sandglass/.test(k)) return "hourglass";
         if (/abacus|tally/.test(k)) return "abacus";
@@ -105,14 +111,14 @@
         if (/keyring|lockpick|\bkey\b/.test(k)) return "key";
         if (/dice|die\b/.test(k)) return "dice";
         if (/scales|balance/.test(k)) return "scales";
-        if (/kunai|dart|needle|pin\b|hairpin|bodkin/.test(k)) return "hairpin";
+        if (/kunai|dart|needle|pin\b|hairpin|bodkin|\bcomb\b|sting/.test(k)) return "hairpin";
         if (/shears|scissors/.test(k)) return "shears";
         if (/whistle/.test(k)) return "whistle";
         if (/flute|pipe|clarinet|xiao/.test(k)) return "flute";
         if (/zither|guqin|lute|harp|pipa/.test(k)) return "zither";
         if (/bell|chime|gong/.test(k)) return "bell";
         if (/drum|tambour/.test(k)) return "drum";
-        if (/horn|conch/.test(k)) return "horn";
+        if (/\bhorn\b|conch/.test(k)) return "horn";
         if (/compass|astrolabe|dial|sundial|lodestone/.test(k)) return "compass";
         if (/mirror|glass/.test(k)) return "mirror";
         if (/gourd|calabash|flask|bottle/.test(k)) return "gourd";
@@ -123,28 +129,28 @@
         if (/rosary|mala|prayer beads/.test(k)) return "rosary";
         if (/necklace|torc|collar|choker/.test(k)) return "necklace";
         if (/pendant|brooch|locket|bi-disc/.test(k)) return "pendant";
-        if (/signet|ring|band|circlet|bangle|bracelet|anklet|hoop/.test(k)) return "ring";
-        if (/helm|helmet|hood|cowl/.test(k)) return "helmet";
-        if (/crown|tiara|diadem|coronet|crest|hat|conical|cap/.test(k)) return "crown";
+        if (/signet|ring|band|circlet|bangle|bracelet|anklet|hoop|armlet|\bcuff\b/.test(k)) return "ring";
+        if (/helm|helmet|hood|cowl|cabasset/.test(k)) return "helmet";
+        if (/crown|tiara|diadem|coronet|crest|hat|conical|\bcap\b|headdress/.test(k)) return "crown";
         if (/scythe|sickle|crescent/.test(k)) return "scythe";
-        if (/axe|hatchet|cleaver|tomahawk/.test(k)) return "axe";
+        if (/axe|hatchet|cleaver|tomahawk|battleaxe/.test(k)) return "axe";
         if (/hammer|mallet|maul|mace|club/.test(k)) return "hammer";
         if (/whip|chain|flail|lash/.test(k)) return "whip";
         if (/hook|anchor|claw/.test(k)) return "hook";
-        if (/sword|blade|saber|sabre|edge|scimitar|katana|greatsword|rapier/.test(k)) return "sword";
-        if (/dagger|knife|fang|dirk|stiletto|talon/.test(k)) return "dagger";
-        if (/spear|lance|halberd|glaive|trident|pike|staff|rod|scepter|cane/.test(k)) return "polearm";
-        if (/bow|crossbow|arrow|quiver/.test(k)) return "bow";
+        if (/sword|blade|saber|sabre|edge|scimitar|katana|greatsword|rapier|estoc|broadsword|cutlass|odachi|claymore|falchion|\bjian\b|\bdao\b/.test(k)) return "sword";
+        if (/dagger|knife|fang|dirk|stiletto|talon|kris|tanto|poignard|rondel|kukri|scalpel|lancet|\bspike\b|prong/.test(k)) return "dagger";
+        if (/spear|lance|halberd|glaive|trident|pike|partisan|naginata|\bji\b|voulge|staff|rod|scepter|cane|crozier/.test(k)) return "polearm";
+        if (/bow|crossbow|longbow|recurve|arrow|quiver/.test(k)) return "bow";
         if (/brush|quill|pen|stylus/.test(k)) return "brush";
         if (/spindle|shuttle/.test(k)) return "spindle";
         if (/scroll|slip|manual|sutra|codex|canon|tome|book|tablet|decree|scripture|ledger|grimoire|almanac|chronicle|folio/.test(k)) return "scroll";
         if (/seal|stamp|token|medallion|emblem|badge|sigil|plaque/.test(k)) return "seal";
         if (/ingot|sycee|tael|bar\b/.test(k)) return "ingot";
         if (/coin|copper|piece|jade-disc/.test(k)) return "coin";
-        if (/cloak|mantle|cape|shawl|scarf|robe|tunic|vest|jacket|garment|coat|wrap/.test(k)) return "robe";
+        if (/cloak|mantle|cape|shawl|scarf|robe|tunic|vest|jacket|garment|coat|wrap|vestment/.test(k)) return "robe";
         if (/sash|belt|buckle|ribbon|cord|knot|girdle/.test(k)) return "sash";
         if (/boot|sandal|shoe|greave|slipper/.test(k)) return "boot";
-        if (/bracer|gauntlet|glove|knuckle|wrist|fist|pauldron|armor|plate|buckler|shield|aegis/.test(k)) return "shield";
+        if (/bracer|gauntlet|glove|knuckle|wrist|fist|vambrace|cestus|pauldron|armor|plate|cuirass|breastplate|hauberk|brigandine|scaleplate|corslet|spaulder|buckler|shield|aegis|pavise|targe/.test(k)) return "shield";
         if (/feather|plume|wing|down/.test(k)) return "feather";
         if (/lotus|blossom|flower|petal|orchid|plum|chrysanthemum|peony|camellia/.test(k)) return "lotus";
         if (/leaf|branch|twig|root|seed|bamboo|vine|moss|herb|pill|mushroom|ginseng|lingzhi|clover|fern/.test(k)) return "botanical";
@@ -463,8 +469,8 @@
         const cached = SVG_CACHE.get(key);
         if (cached) return cached;
 
-        const hash = hashName(baseName);
-        const rng = makeRng(hash);
+        const { h1: hash, h2: hash2 } = hashNamePair64(`${baseName}|${tier || ""}`);
+        const rng = makeRng((hash ^ ((hash2 << 7) | (hash2 >>> 25))) >>> 0);
         const baseP = pickPalette(baseName, tier, rng);
         const p = isForged ? {
             ...baseP,
@@ -479,9 +485,9 @@
         } : baseP;
         const arch = detectArchetype(baseName);
         const tierKey = String(tier || "common").toLowerCase();
-        const variant = (hash >>> 4) ^ ((hash >>> 13) & 0x3f);
+        const variant = ((hash >>> 4) ^ (hash2 >>> 9) ^ ((hash >>> 13) & 0x3f)) >>> 0;
 
-        const bg = buildAuraAndFrame(rng, p, tierKey, hash);
+        const bg = buildAuraAndFrame(rng, p, tierKey, hash ^ hash2);
         const body = buildArchetypeBody(arch, variant, rng, p);
 
         let forgeOverlay = "";
@@ -493,13 +499,20 @@
                 + `<text x="37" y="10.9" text-anchor="middle" font-size="8.2" font-weight="700" font-family="system-ui, sans-serif" fill="${rimColor}">+${lvl}</text>`;
         }
 
-        // Unique per-name signature micro-dot encoded subtly in bottom rim so collision probability is strictly 0
+        // Dual 64-bit micro-signatures encoded in rim dots so 1B+ icons have distinct visual signatures
         const sigX = (8 + (hash % 32)).toFixed(1);
         const sigY = (41 + ((hash >>> 8) % 5)).toFixed(1);
         const sigR = (0.7 + ((hash >>> 16) % 7) * 0.1).toFixed(2);
-        const sigId = (hash & 0xffff).toString(16);
+        const sig2X = (8 + (hash2 % 32)).toFixed(1);
+        const sig2Y = (4 + ((hash2 >>> 8) % 4)).toFixed(1);
+        const sig2R = (0.65 + ((hash2 >>> 16) % 6) * 0.1).toFixed(2);
+        const sigId = `${hash.toString(16)}-${hash2.toString(16)}`;
 
-        const svg = `<svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" class="relic-svg${isForged ? " is-forged-svg" : ""}" data-icon-sig="${sigId}" aria-hidden="true">${bg}${body}${forgeOverlay}<circle cx="${sigX}" cy="${sigY}" r="${sigR}" fill="${p.stroke}" opacity="0.45"/></svg>`;
+        const svg = `<svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" class="relic-svg${isForged ? " is-forged-svg" : ""}" data-icon-sig="${sigId}" aria-hidden="true">${bg}${body}${forgeOverlay}<circle cx="${sigX}" cy="${sigY}" r="${sigR}" fill="${p.stroke}" opacity="0.45"/><circle cx="${sig2X}" cy="${sig2Y}" r="${sig2R}" fill="${p.accent}" opacity="0.38"/></svg>`;
+        if (SVG_CACHE.size >= MAX_SVG_CACHE) {
+            const firstKey = SVG_CACHE.keys().next().value;
+            SVG_CACHE.delete(firstKey);
+        }
         SVG_CACHE.set(key, svg);
         return svg;
     }

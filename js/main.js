@@ -1539,8 +1539,12 @@ function triggerRandomRewardEvent() {
         rewardText = `Full health & +${format(qiGain)} qi`
     } else {
         const allowedTiers = ["Common", "Uncommon", "Rare"]
-        const pool = huntItemData.filter(item => allowedTiers.includes(item.tier) && !item.eventExclusive)
-        const picked = pool[Math.floor(Math.random() * pool.length)]
+        const picked = typeof window.rollRandomRelic === "function"
+            ? window.rollRandomRelic({ source: "general", tiers: allowedTiers, staticChance: 0.05 })
+            : (() => {
+                const pool = huntItemData.filter(item => allowedTiers.includes(item.tier) && !item.eventExclusive)
+                return pool[Math.floor(Math.random() * pool.length)]
+            })()
         if (picked) {
             const added = addInventoryItem(picked, true)
             renderInventory()
@@ -2673,12 +2677,24 @@ function addInventoryItem(itemDefinition, fromHunt = false) {
         stats: getItemStatObject(itemDefinition),
         equipped: false,
     }
+    if (itemDefinition.procRef) item.procRef = itemDefinition.procRef
     gameData.inventory.push(item)
     return {...item, sold: false}
 }
 
+function findRelicDefinition(refOrNameOrObj) {
+    if (typeof window.resolveRelicItem === "function") {
+        const resolved = window.resolveRelicItem(refOrNameOrObj)
+        if (resolved) return resolved
+    }
+    const key = typeof refOrNameOrObj === "object" && refOrNameOrObj !== null
+        ? (refOrNameOrObj.forged?.baseName || refOrNameOrObj.name)
+        : refOrNameOrObj
+    return huntItemData.find(entry => entry.name === key) || null
+}
+
 function getSellPrice(item) {
-    const basePrice = item.sellPrice || huntItemData.find(entry => entry.name === item.name)?.sellPrice || 1
+    const basePrice = item.sellPrice || findRelicDefinition(item)?.sellPrice || 1
     return Math.max(1, Math.floor(basePrice * spiritStoneEarningsMultiplier))
 }
 
@@ -2755,7 +2771,7 @@ function resolveHuntBattle(enemy) {
         })
         const matText = droppedMats.length ? ` Dropped ${droppedMats.join(", ")}.` : ""
         if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("hunt", 1, enemy.name)
-        const candidates = huntItemData.filter(item => enemy.drops.includes(item.name))
+        const candidates = (enemy.drops || []).map(dropName => findRelicDefinition(dropName)).filter(Boolean)
         const droppedItem = candidates[Math.floor(Math.random() * candidates.length)]
         const reward = droppedItem && Math.random() < droppedItem.dropChance
             ? addInventoryItem(droppedItem, true)
@@ -2963,7 +2979,7 @@ function buyMarketOffer(offerId) {
     if (offerIndex < 0) return
     const offer = gameData.marketOffers[offerIndex]
     if (offer.purchased) return
-    const item = huntItemData.find(candidate => candidate.name === offer.itemName)
+    const item = findRelicDefinition(offer.procRef || offer.itemName)
     if (!item || gameData.coins < item.marketPrice) {
         if (typeof window.playUiSfx === "function") window.playUiSfx("error")
         return
@@ -2983,16 +2999,29 @@ function initializeMarket() {
         ? gameData.marketOffers.slice(0, maxMarketOffers)
         : []
     if (currentOffers.length === maxMarketOffers) return
-    const previousItems = new Set(gameData.marketOffers.map(offer => offer.itemName))
-    const marketEligibleItems = huntItemData.filter(item => !item.eventExclusive)
-    const availableItems = marketEligibleItems.filter(item => !previousItems.has(item.name))
-    const pool = availableItems.length >= maxMarketOffers - currentOffers.length
-        ? availableItems
-        : marketEligibleItems.filter(item => !currentOffers.some(offer => offer.itemName === item.name))
-    const additionalOffers = [...pool]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, maxMarketOffers - currentOffers.length)
-        .map(item => ({id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, itemName: item.name, purchased: false}))
+    const excludeNames = new Set([
+        ...gameData.marketOffers.map(offer => offer.itemName),
+        ...currentOffers.map(offer => offer.itemName),
+    ])
+    const additionalOffers = []
+    const needed = maxMarketOffers - currentOffers.length
+    for (let i = 0; i < needed; i++) {
+        let picked = null
+        if (typeof window.rollRandomRelic === "function") {
+            picked = window.rollRandomRelic({ source: "general", excludeNames, staticChance: 0.06 })
+        } else {
+            const fallbackPool = huntItemData.filter(it => !it.eventExclusive && !excludeNames.has(it.name))
+            picked = fallbackPool[Math.floor(Math.random() * fallbackPool.length)]
+        }
+        if (!picked) continue
+        excludeNames.add(picked.name)
+        additionalOffers.push({
+            id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2)}`,
+            itemName: picked.name,
+            procRef: picked.procRef || null,
+            purchased: false,
+        })
+    }
     gameData.marketOffers = currentOffers.concat(additionalOffers)
     if (!currentOffers.length) gameData.marketRefreshAt = Date.now() + marketRefreshInterval
     renderMarketItems()
@@ -3016,7 +3045,7 @@ function renderMarketItems() {
     const list = document.getElementById("marketItemList")
     list.replaceChildren()
     gameData.marketOffers.forEach(offer => {
-        const item = huntItemData.find(candidate => candidate.name === offer.itemName)
+        const item = findRelicDefinition(offer.procRef || offer.itemName)
         if (!item) return
         const tierLower = (item.tier || "common").toLowerCase()
         const card = document.createElement("article")
@@ -3079,7 +3108,7 @@ function renderMarketItems() {
         detailsButton.type = "button"
         detailsButton.textContent = "Details"
         detailsButton.setAttribute("aria-label", `View details for ${item.name}`)
-        detailsButton.onclick = () => openMarketItemDetails(item.name)
+        detailsButton.onclick = () => openMarketItemDetails(item.name, offer.procRef)
 
         const actions = document.createElement("div")
         actions.className = "market-item-actions"
@@ -3111,8 +3140,8 @@ function renderMarketItems() {
     })
 }
 
-function openMarketItemDetails(itemName) {
-    const item = huntItemData.find(candidate => candidate.name === itemName)
+function openMarketItemDetails(itemName, procRef = null) {
+    const item = findRelicDefinition(procRef || itemName)
     if (!item) return
     const content = document.getElementById("marketItemDetailsContent")
     content.replaceChildren()
@@ -3653,7 +3682,7 @@ function renderCityDetails(cityId) {
 
 function toggleInventoryItemDetails(button, item) {
     const dialog = document.getElementById("inventoryItemDetailsDialog")
-    const definition = huntItemData.find(candidate => candidate.name === item.name)
+    const definition = findRelicDefinition(item)
     const tierClass = item.tier ? ` tier-${item.tier.toLowerCase()}` : ""
     const iconName = item.icon || definition?.icon || "gem"
     const iconEl = document.getElementById("inventoryItemDetailsIcon")
@@ -4079,7 +4108,7 @@ function renderInventory() {
         const iconBox = document.createElement("div")
         iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}${item.forged ? " is-forged" : ""}`
         const baseItemName = item.forged?.baseName || item.name
-        const definition = huntItemData.find(candidate => candidate.name === baseItemName)
+        const definition = findRelicDefinition(item.forged ? baseItemName : (item.procRef || baseItemName))
         if (item.forged && typeof window.getForgeIconHtml === "function") {
             iconBox.innerHTML = window.getForgeIconHtml(item)
         } else if (typeof window.getUniqueItemIconSvg === "function") {
@@ -5968,7 +5997,7 @@ function toggleHuntDropsInfo(button, enemy) {
     const list = document.getElementById("huntDropsList")
     list.replaceChildren()
     enemy.drops.forEach(name => {
-        const item = huntItemData.find(candidate => candidate.name === name)
+        const item = findRelicDefinition(name)
         const entry = document.createElement("li")
         entry.textContent = item
             ? `${name} · ${(item.dropChance * 100).toFixed(item.dropChance < 0.01 ? 2 : 1)}%`
@@ -6421,9 +6450,11 @@ function restoreGameData(savedGameData) {
         }
     }
     gameData.inventory.forEach(item => {
-        const definition = huntItemData.find(candidate => candidate.name === item.name)
-        item.tier ||= definition.tier
-        item.sellPrice ||= definition.sellPrice
+        const definition = findRelicDefinition(item)
+        if (definition) {
+            item.tier ||= definition.tier
+            item.sellPrice ||= definition.sellPrice
+        }
     })
     gameData.playerHp = Math.min(gameData.playerHp, getAttributes().maxHealth)
     if (typeof window.rebuildApothecaryHistoryIndex === "function") window.rebuildApothecaryHistoryIndex()

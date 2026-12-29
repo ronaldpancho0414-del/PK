@@ -1475,8 +1475,8 @@
             <circle cx="400" cy="185" r="118" fill="none" stroke="rgba(220,230,222,0.13)" stroke-width="1.5"/>
             <circle cx="400" cy="185" r="96" fill="none" stroke="rgba(220,230,222,0.08)" stroke-width="1"/>
             <path d="M270 185h260M400 55v260" stroke="rgba(220,230,222,0.08)" stroke-width="1"/>
-            <path d="M0 360h800v140H0z" fill="rgba(16,24,20,0.9)" stroke="rgba(206,178,108,0.28)" stroke-width="1.5"/>
-            <path d="M0 378h800" stroke="rgba(206,178,108,0.16)" stroke-width="1"/>
+            <path d="M0 364h800v136H0z" fill="rgba(16,24,20,0.9)" stroke="rgba(206,178,108,0.28)" stroke-width="1.5"/>
+            <path d="M0 382h800" stroke="rgba(206,178,108,0.16)" stroke-width="1"/>
         </svg>`;
     }
 

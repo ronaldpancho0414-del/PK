@@ -10,6 +10,17 @@ const saveFormatVersion = 1
 let saveDatabasePromise
 let saveBlocked = false
 
+function resolveSaveRelicDefinition(refOrName) {
+    if (!refOrName) return null
+    if (typeof window !== "undefined" && typeof window.resolveRelicItem === "function") {
+        const resolved = window.resolveRelicItem(refOrName)
+        if (resolved) return resolved
+    }
+    return typeof huntItemData !== "undefined"
+        ? (huntItemData.find(item => item.name === refOrName) || null)
+        : null
+}
+
 function openSaveDatabase() {
     if (!saveDatabasePromise) {
         saveDatabasePromise = new Promise((resolve, reject) => {
@@ -268,7 +279,7 @@ function validateGameSave(data) {
     }
     if ("marketOffers" in data && (!Array.isArray(data.marketOffers) || data.marketOffers.length > maxMarketOffers
         || data.marketOffers.some(offer => !isRecord(offer) || typeof offer.id !== "string"
-            || !huntItemData.some(item => item.name === offer.itemName)
+            || !resolveSaveRelicDefinition(offer.procRef || offer.itemName)
             || ("purchased" in offer && typeof offer.purchased !== "boolean"))
         || new Set(data.marketOffers.map(offer => offer.itemName)).size !== data.marketOffers.length)) {
         throw new Error("The save has invalid market offers.")
@@ -287,7 +298,7 @@ function validateGameSave(data) {
     if ("inventory" in data && (!Array.isArray(data.inventory)
         || data.inventory.filter(item => item?.equipped === true).length > maxEquippedItems
         || data.inventory.some(item =>
-            !isRecord(item) || !huntItemData.some(definition => definition.name === (item.forged?.baseName || item.name))
+            !isRecord(item) || !resolveSaveRelicDefinition(item.forged?.baseName || item.procRef || item.name)
             || typeof item.id !== "string" || typeof item.equipped !== "boolean"
             || !isRecord(item.stats) || typeof item.description !== "string"
             || Object.entries(item.stats).some(([name, value]) =>
@@ -782,10 +793,10 @@ function normalizeGameSave(data) {
         markRepaired()
     } else {
         normalized.inventory = data.inventory.flatMap((item, index) => {
-            const baseLookupName = (isRecord(item) && isRecord(item.forged) && typeof item.forged.baseName === "string")
+            const baseLookupRef = (isRecord(item) && isRecord(item.forged) && typeof item.forged.baseName === "string")
                 ? item.forged.baseName
-                : item?.name
-            const definition = isRecord(item) && huntItemData.find(candidate => candidate.name === baseLookupName)
+                : (item?.procRef || item?.name)
+            const definition = isRecord(item) && resolveSaveRelicDefinition(baseLookupRef)
             if (!definition) {
                 markRepaired()
                 return []
@@ -794,6 +805,7 @@ function normalizeGameSave(data) {
             const isForged = isRecord(item.forged) && Number.isFinite(item.forged.level) && item.forged.level >= 1
             return [{
                 ...item,
+                procRef: typeof item.procRef === "string" ? item.procRef : definition.procRef,
                 id: typeof item.id === "string" ? item.id : `${definition.name}-${index}-${Date.now()}`,
                 equipped: item.equipped === true,
                 description: typeof item.description === "string" ? item.description : definition.description,
@@ -841,12 +853,12 @@ function normalizeGameSave(data) {
         const offeredItems = new Set()
         normalized.marketOffers = data.marketOffers.filter(offer => {
             if (!isRecord(offer) || typeof offer.id !== "string"
-                || !huntItemData.some(item => item.name === offer.itemName)
+                || !resolveSaveRelicDefinition(offer.procRef || offer.itemName)
                 || ("purchased" in offer && typeof offer.purchased !== "boolean")
                 || offeredItems.has(offer.itemName)) return false
             offeredItems.add(offer.itemName)
-            return {...offer, purchased: offer.purchased === true}
-        }).slice(0, maxMarketOffers)
+            return true
+        }).map(offer => ({...offer, purchased: offer.purchased === true})).slice(0, maxMarketOffers)
         if (normalized.marketOffers.length !== data.marketOffers.length) markRepaired()
     }
     if (normalized.days < firstMajorEventDay) {

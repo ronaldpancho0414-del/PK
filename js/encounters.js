@@ -1473,19 +1473,31 @@
             preloadEncounterPool("dark-merchant-battle")
         }
 
-        const allMerchantItems = huntItemData.filter(item => item.eventSource === "dark-merchant")
-        const unowned = allMerchantItems.filter(item => !gameData.inventory.some(inv => inv.name === item.name))
-        const ownedPool = allMerchantItems.filter(item => gameData.inventory.some(inv => inv.name === item.name))
-
-        // Guarantee a balanced mix of rarities when possible (lower/mid + high tiers)
-        const lowMid = unowned.filter(i => ["Common", "Uncommon", "Rare"].includes(i.tier)).sort(() => Math.random() - 0.5)
-        const high = unowned.filter(i => ["Epic", "Legendary", "Mythical"].includes(i.tier)).sort(() => Math.random() - 0.5)
+        const ownedNames = new Set((gameData.inventory || []).map(inv => inv?.forged?.baseName || inv?.name).filter(Boolean))
         const picked = []
-        picked.push(...lowMid.slice(0, 2), ...high.slice(0, 2))
-        const remaining = [...unowned, ...ownedPool]
-            .filter(item => !picked.includes(item))
-            .sort(() => Math.random() - 0.5)
-        while (picked.length < 4 && remaining.length > 0) picked.push(remaining.shift())
+        if (typeof window.rollRandomRelic === "function") {
+            const lowTiers = ["Common", "Uncommon", "Rare"]
+            const highTiers = ["Epic", "Legendary", "Mythical"]
+            for (let i = 0; i < 2; i++) {
+                const it = window.rollRandomRelic({ source: "dark-merchant", tiers: lowTiers, excludeNames: ownedNames, staticChance: 0.05 })
+                if (it) { ownedNames.add(it.name); picked.push(it) }
+            }
+            for (let i = 0; i < 2; i++) {
+                const it = window.rollRandomRelic({ source: "dark-merchant", tiers: highTiers, excludeNames: ownedNames, staticChance: 0.05 })
+                if (it) { ownedNames.add(it.name); picked.push(it) }
+            }
+        } else {
+            const allMerchantItems = huntItemData.filter(item => item.eventSource === "dark-merchant")
+            const unowned = allMerchantItems.filter(item => !ownedNames.has(item.name))
+            const ownedPool = allMerchantItems.filter(item => ownedNames.has(item.name))
+            const lowMid = unowned.filter(i => ["Common", "Uncommon", "Rare"].includes(i.tier)).sort(() => Math.random() - 0.5)
+            const high = unowned.filter(i => ["Epic", "Legendary", "Mythical"].includes(i.tier)).sort(() => Math.random() - 0.5)
+            picked.push(...lowMid.slice(0, 2), ...high.slice(0, 2))
+            const remaining = [...unowned, ...ownedPool]
+                .filter(item => !picked.includes(item))
+                .sort(() => Math.random() - 0.5)
+            while (picked.length < 4 && remaining.length > 0) picked.push(remaining.shift())
+        }
         merchantStock = picked.slice(0, 4).sort(() => Math.random() - 0.5)
 
         const stageEl = document.getElementById("darkMerchantStage")
@@ -3375,17 +3387,23 @@
         if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("senior")
         if (typeof window.playEncounterSfx === "function") window.playEncounterSfx("senior-win")
 
-        const seniorItems = huntItemData.filter(item => item.eventSource === "senior-cultivator")
-        const unowned = seniorItems.filter(item => !gameData.inventory.some(inv => inv.name === item.name))
-        if (unowned.length > 0) {
-            const picked = unowned[Math.floor(Math.random() * unowned.length)]
+        const ownedSeniorNames = new Set((gameData.inventory || []).map(inv => inv?.forged?.baseName || inv?.name).filter(Boolean))
+        let picked = null
+        if (typeof window.rollRandomRelic === "function") {
+            picked = window.rollRandomRelic({ source: "senior-cultivator", excludeNames: ownedSeniorNames, staticChance: 0.05 })
+        } else {
+            const seniorItems = huntItemData.filter(item => item.eventSource === "senior-cultivator")
+            const unowned = seniorItems.filter(item => !ownedSeniorNames.has(item.name))
+            picked = unowned.length > 0 ? unowned[Math.floor(Math.random() * unowned.length)] : null
+        }
+        if (picked) {
             addInventoryItem(picked, false)
             s.victoryItem = picked
         } else {
             const bonusCoins = Math.max(50000, Math.round((gameData.currentJob?.getIncome() || 50) * 120))
             gameData.coins += bonusCoins
             addLifetimeCoins(bonusCoins)
-            s.victoryItem = { name: `${format(bonusCoins)} Spirit Stones`, description: `You already hold all ${seniorItems.length} Senior relics, so he rewards you in stones.` }
+            s.victoryItem = { name: `${format(bonusCoins)} Spirit Stones`, description: "You hold every Senior relic in the archive, so he rewards you in stones." }
         }
         s.stageResult = adjustStages(2)
         renderInventory()

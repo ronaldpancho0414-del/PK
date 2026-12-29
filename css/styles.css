@@ -17393,7 +17393,7 @@ dialog.apo-history-dialog {
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 8px 12px;
     background: linear-gradient(180deg, #101916 0%, #141f1b 68%, #0e1613 100%);
-    padding: 12px 14px 12px;
+    padding: 12px 12px 12px;
     box-sizing: border-box;
     isolation: isolate;
 }
@@ -17472,7 +17472,7 @@ dialog.apo-history-dialog {
 .brk-stage:not(.is-panel-open) .brk-sprite-img {
     grid-column: 2;
     max-height: 100%;
-    height: clamp(210px, 98%, 420px);
+    height: clamp(200px, 95%, 380px);
     width: auto;
     max-width: 100%;
     object-fit: contain;
@@ -17569,11 +17569,11 @@ dialog.apo-history-dialog {
 }
 
 .brk-stage.is-panel-open .brk-sprite-img {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
     max-height: 100%;
     height: auto;
-    width: 100%;
+    width: auto;
     max-width: 100%;
     object-fit: contain;
     object-position: bottom center;
@@ -17612,8 +17612,8 @@ dialog.apo-history-dialog {
     grid-row: 3;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
-    padding-top: 8px;
+    gap: 10px;
+    padding-top: 10px;
     border-top: 1px solid rgba(206, 178, 108, 0.34);
 }
 
@@ -17622,9 +17622,10 @@ dialog.apo-history-dialog {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 76px;
-    padding: 8px 4px !important;
+    gap: 6px;
+    width: 100%;
+    min-height: 112px;
+    padding: 12px 8px !important;
     border-radius: 9px !important;
     background: rgba(20, 31, 26, 0.94) !important;
     border: 1px solid rgba(206, 178, 108, 0.34) !important;
@@ -17655,8 +17656,8 @@ dialog.apo-history-dialog {
 }
 
 .brk-box-svg {
-    width: 40px;
-    height: 32px;
+    width: 54px;
+    height: 44px;
     flex: 0 0 auto;
     transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -17666,7 +17667,7 @@ dialog.apo-history-dialog {
 }
 
 .brk-crate-title {
-    font: 700 11.5px/1.15 "Cinzel", Georgia, serif;
+    font: 700 13px/1.15 "Cinzel", Georgia, serif;
     color: #f6e2a5;
     letter-spacing: 0.01em;
     max-width: 100%;
@@ -17675,7 +17676,7 @@ dialog.apo-history-dialog {
 }
 
 .brk-crate-sub {
-    font: 500 10.5px/1.15 system-ui, sans-serif;
+    font: 500 11.5px/1.15 system-ui, sans-serif;
     color: #cad5cc;
     font-variant-numeric: tabular-nums;
 }
