@@ -88,8 +88,23 @@ var gameData = {
     broker: {
         standingXp: 0,
         cratesOpened: 0,
+        salesCompleted: 0,
+        bartersCompleted: 0,
         cities: {},
     },
+    shrine: {
+        bloodlineId: null,
+        talentId: null,
+        bloodlineRerolledThisLife: false,
+        talentRerolledThisLife: false,
+        pendingChoice: null,
+        blessings: {},
+    },
+    blacksmithForges: 0,
+    apothecaryBrewsCount: 0,
+    shrineBlessingsCount: 0,
+    shrineRerollsCount: 0,
+    sectDeliveriesCompleted: 0,
     gameCompleted: false,
     lifetimeCoinsGained: 0,
     lifetimeQiGained: 0,
@@ -1311,7 +1326,9 @@ function getDemonicQiPerDay() {
     const sanctumMult = isInSanctumMap() ? 1.5 : 1
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.demonicMult || 0 : 0)
-    return (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const lineageBloodMult = 1 + (lin ? lin.bloodQiMult || 0 : 0)
+    return (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult * lineageBloodMult
 }
 
 function getFoundationMasteryProgress() {
@@ -1327,7 +1344,9 @@ function getEpiphanyMultiplier() {
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.epiphanyMult || 0 : 0)
     const alchemyEpiphany = 1 + (gameData.consumableBonuses?.epiphanyBonus || 0)
-    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult * alchemyEpiphany
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const lineageEpiphany = 1 + (lin ? lin.epiphanyMult || 0 : 0)
+    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult * alchemyEpiphany * lineageEpiphany
 }
 
 function getEquippedXpMultiplier() {
@@ -1382,10 +1401,12 @@ function getQiPerDay() {
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectQiMult = 1 + (sectP ? sectP.qiMult || 0 : 0)
     const alchemyQiMult = 1 + (gameData.consumableBonuses?.qiMultiplier || 0)
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const lineageQiMult = 1 + (lin ? lin.qiMult || 0 : 0)
     const flatGearQiPerDay = getFlatQiPerDay()
     return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
-        * confluenceQiBonus * sovereignQiBonus * sectQiMult * alchemyQiMult
+        * confluenceQiBonus * sovereignQiBonus * sectQiMult * alchemyQiMult * lineageQiMult
         * getMajorEventMultiplier("qiMultiplier")
         + flatGearQiPerDay
 }
@@ -1842,7 +1863,9 @@ function getCultivationFocus() {
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectXpBonus = sectP ? sectP.xpMult || 0 : 0
     const alchemyXpBonus = gameData.consumableBonuses?.xpMultiplier || 0
-    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus + alchemyXpBonus
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const lineageXpBonus = lin ? lin.xpMult || 0 : 0
+    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus + alchemyXpBonus + lineageXpBonus
     return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
         * legacyStudyBonus * combinedXpPool
 }
@@ -1867,7 +1890,9 @@ function applySpeed(value) {
 function getEvilGain() {
     var evilControl = gameData.taskData["Evil control"]
     var bloodMeditation = gameData.taskData["Blood meditation"]
-    var evil = evilControl.getEffect() * bloodMeditation.getEffect()
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const lineageBloodMult = 1 + (lin ? lin.bloodQiMult || 0 : 0)
+    var evil = evilControl.getEffect() * bloodMeditation.getEffect() * lineageBloodMult
     return evil
 }
 
@@ -2556,14 +2581,15 @@ function getAttributes() {
     const tDodge = Number.isFinite(gameData.tricksterDodgeBonus) ? gameData.tricksterDodgeBonus : 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const cBon = gameData.consumableBonuses || {}
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
         + (f ? f.skinStrength + f.boneStrength : 0) + tStr + (cBon.strength || 0))
-        * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0))
+        * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0)) * (1 + (lin ? lin.strMult || 0 : 0))
     const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
         + (f ? f.boneVitality : 0) + tVit + (cBon.vitality || 0))
-        * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0))
-    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0))
-    const maxHealth = Math.round((100 + vitality * 20) * (1 + (sectP ? sectP.hpMult || 0 : 0)))
+        * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0)) * (1 + (lin ? lin.vitMult || 0 : 0))
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0) + (lin ? lin.dodgeAdd || 0 : 0))
+    const maxHealth = Math.round((100 + vitality * 20) * (1 + (sectP ? sectP.hpMult || 0 : 0)) * (1 + (lin ? lin.hpMult || 0 : 0)))
     return {strength, vitality, dodge, maxHealth}
 }
 
@@ -2761,9 +2787,12 @@ function resolveHuntBattle(enemy) {
             const fallback = window.getEnemyMaterial(enemy.name)
             if (fallback) matPool.push(fallback)
         }
+        const linDrop = typeof window.getLineageBonuses === "function" ? (window.getLineageBonuses().dropLuck || 0) : 0
+        const dropMult = 1 + Math.max(0, linDrop)
         const droppedMats = []
         matPool.forEach((mat, idx) => {
-            const chance = idx === 0 ? (mat.dropChance || 0.72) : Math.min(0.45, (mat.dropChance || 0.6) * 0.55)
+            const baseChance = idx === 0 ? (mat.dropChance || 0.72) : Math.min(0.45, (mat.dropChance || 0.6) * 0.55)
+            const chance = Math.min(0.98, baseChance * dropMult)
             if (typeof window.addMaterial === "function" && Math.random() < chance) {
                 window.addMaterial(mat.id, 1)
                 droppedMats.push(mat.name)
@@ -2773,7 +2802,8 @@ function resolveHuntBattle(enemy) {
         if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("hunt", 1, enemy.name)
         const candidates = (enemy.drops || []).map(dropName => findRelicDefinition(dropName)).filter(Boolean)
         const droppedItem = candidates[Math.floor(Math.random() * candidates.length)]
-        const reward = droppedItem && Math.random() < droppedItem.dropChance
+        const itemDropChance = droppedItem ? Math.min(0.95, droppedItem.dropChance * dropMult) : 0
+        const reward = droppedItem && Math.random() < itemDropChance
             ? addInventoryItem(droppedItem, true)
             : null
         let rewardText = ""
@@ -3907,17 +3937,24 @@ function renderMiscActiveQuests() {
     }
     const tierClasses = ["common", "uncommon", "rare", "epic", "legendary", "mythical"]
     active.forEach(q => {
-        const currentVal = q.type === "deliver_material"
-            ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0)
-            : (q.type === "deliver_item"
-                ? (gameData.inventory || []).filter(item => item.name === q.itemName && !item.equipped).length
-                : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0)))
+        const isDelivery = q.requiresDelivery === true
+        const currentVal = isDelivery
+            ? (q.delivered ? 1 : (q.type === "deliver_herb"
+                ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.herbId) : 0)
+                : (q.type === "deliver_elixir"
+                    ? (typeof window.getEligibleElixirCount === "function" ? window.getEligibleElixirCount(q.minTierRank || 0) : 0)
+                    : 0)))
+            : (q.type === "deliver_material"
+                ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0)
+                : (q.type === "deliver_item"
+                    ? (gameData.inventory || []).filter(item => item.name === q.itemName && !item.equipped).length
+                    : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0))))
         const target = Math.max(1, q.target || 1)
-        const ready = currentVal >= target
+        const ready = isDelivery ? Boolean(q.delivered) : currentVal >= target
         const tierSlug = tierClasses[Math.max(0, Math.min(tierClasses.length - 1, q.rankTier || 0))]
         const card = document.createElement("article")
         card.className = `inventory-card quest-inv-card misc-quest-card tier-${tierSlug}${ready ? " is-ready" : " is-active"}`
-        const fmtVal = typeof format === "function" ? format(Math.min(currentVal, target)) : String(Math.min(currentVal, target))
+        const fmtVal = typeof format === "function" ? format(Math.min(currentVal, isDelivery && q.delivered ? target : target)) : String(Math.min(currentVal, target))
         const fmtTgt = typeof format === "function" ? format(target) : String(target)
 
         const header = document.createElement("div")
@@ -3951,9 +3988,19 @@ function renderMiscActiveQuests() {
 
         const effectsEl = document.createElement("div")
         effectsEl.className = "inventory-card-effects quest-inv-rewards"
+        if (isDelivery && q.recipientName && q.recipientLocName) {
+            const targetPill = document.createElement("span")
+            targetPill.className = `quest-reward-pill is-target${q.delivered ? " is-done" : ""}`
+            targetPill.textContent = q.delivered
+                ? `Delivered to ${q.recipientName}`
+                : `To: ${q.recipientName} · ${q.recipientLocName}`
+            effectsEl.appendChild(targetPill)
+        }
         const progPill = document.createElement("span")
         progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`
-        progPill.textContent = `${fmtVal} / ${fmtTgt}`
+        progPill.textContent = isDelivery
+            ? (q.delivered ? "Delivered" : (q.type === "deliver_sect_parcel" ? "Parcel Ready" : `${fmtVal} / ${fmtTgt}`))
+            : `${fmtVal} / ${fmtTgt}`
         effectsEl.appendChild(progPill)
         if (q.meritReward > 0) {
             const meritPill = document.createElement("span")
@@ -3975,7 +4022,12 @@ function renderMiscActiveQuests() {
         const claimBtn = document.createElement("button")
         claimBtn.type = "button"
         claimBtn.className = `w3-button quest-tile-btn${ready ? " is-ready" : ""}`
-        claimBtn.textContent = ready ? (q.type.startsWith("deliver") ? "Deliver" : "Claim") : "Progress"
+        claimBtn.textContent = ready
+            ? (isDelivery || !q.type.startsWith("deliver") ? "Claim" : "Deliver")
+            : (isDelivery ? "Deliver at NPC" : "Progress")
+        if (isDelivery && !q.delivered) {
+            claimBtn.title = `Visit ${q.recipientName} at ${q.recipientLocName} and use their Deliver dialogue option.`
+        }
         claimBtn.disabled = !ready
         claimBtn.onclick = () => { if (typeof window.claimQuest === "function") window.claimQuest(q.id) }
 
@@ -4424,6 +4476,24 @@ const gameTipsData = [
         badge: "Progression",
         title: "Using Mobile & Desktop Tips",
         text: "On mobile, the left sidebar gently auto-scrolls after 30 seconds of inactivity to hint at more stats below. You can toggle Sidebar Auto-Scroll on or off anytime inside Settings."
+    },
+    {
+        category: "shrine",
+        badge: "Shrine & Lineage",
+        title: "Emberlands Shrine & Medicinal Dust",
+        text: "Unlock Emberlands at Qi Gathering Stage 5 to enter the Emberlands Shrine. Spend Medicinal Dust (from failed Apothecary brews, Broker crates, or Barter Chest trades) to kindle temporary timed blessings boosting Qi, XP, Strength, Vitality, Dodge, Max HP, Blood Qi, Drop Luck, and Shrine cost cuts."
+    },
+    {
+        category: "shrine",
+        badge: "Shrine & Lineage",
+        title: "Bloodlines (700) & Talents (1,000) Tiers 7 to 1",
+        text: "Offer both Medicinal Dust and Blood Qi at the Shrine to awaken 1 Bloodline (out of 700) and 1 Talent (out of 1,000) across Tier 7 (lowest) up to Tier 1 (highest Primordial). Higher tiers grant stronger multi-stat multipliers, and every Talent carries its own unique vector emblem (shown beside its name on desktop and inside the ! panel on mobile)."
+    },
+    {
+        category: "shrine",
+        badge: "Shrine & Lineage",
+        title: "Rebirth Retention & 1x Per-Life Rerolls",
+        text: "Awakened Bloodlines and Talents stay permanently bound across all rebirths. Each lifetime allows one reroll per slot at the Emberlands Shrine; re-rolling opens a comparison window so you can Keep Current or Equip New without ever losing a prized roll."
     }
 ]
 
@@ -5318,6 +5388,10 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
         if (dialog.id === "foundationPartDialog" && dialog._hasDragOffset) {
             return
         }
+        if (!dialog.open) {
+            if (typeof dialog.showModal === "function") dialog.showModal()
+            else dialog.show()
+        }
         const zoom = currentUiZoom || 1
         const triggerRect = button.getBoundingClientRect()
         const triggerLeft = triggerRect.left / zoom
@@ -5327,13 +5401,11 @@ function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
         const triggerHeight = triggerRect.height / zoom
         const viewportWidth = window.innerWidth / zoom
         const viewportHeight = window.innerHeight / zoom
-        dialog.style.right = "auto"
-        dialog.style.bottom = "auto"
-        dialog.style.left = "12px"
-        dialog.style.top = "12px"
         const dialogRect = dialog.getBoundingClientRect()
         const dialogWidth = dialogRect.width / zoom
         const dialogHeight = dialogRect.height / zoom
+        dialog.style.right = "auto"
+        dialog.style.bottom = "auto"
         const gap = 8
         const margin = 12
         let left
@@ -5591,6 +5663,9 @@ function updateText() {
     setTextDirty(r.mQiRateDisplay, `+${qiRateText}`)
     const epiphanyPercent = Math.round((getEpiphanyMultiplier() - 1) * 100)
     setTextDirty(r.epiphanyDisplay, `+${format(epiphanyPercent)}%`)
+    if (typeof window.updateLineageHud === "function") {
+        window.updateLineageHud()
+    }
     setWidthDirty(r.realmProgress, `${Number(cultivationProfile.progress || 0).toFixed(1)}%`)
     const attributes = getAttributes()
     const strText = format(Math.round(attributes.strength))
@@ -6176,6 +6251,9 @@ function rebirthReset() {
     if (typeof window.resetBrokerCycleState === "function") {
         window.resetBrokerCycleState()
     }
+    if (typeof window.resetShrineCycleState === "function") {
+        window.resetShrineCycleState()
+    }
 }
 
 function getLifespan() {
@@ -6200,7 +6278,9 @@ function getLifespan() {
         + yearsToDays(ageBonus + gameData.lifespanBonus + alchemyLifeBonus + ascendantBonus - gameData.lifespanPenalty)
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectLife = sectP ? sectP.lifespanPct || 0 : 0
-    return lifespan * (1 + organsBonus) * (1 + sectLife)
+    const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const lineageLife = lin ? lin.lifespanPct || 0 : 0
+    return lifespan * (1 + organsBonus) * (1 + sectLife) * (1 + lineageLife)
 }
 
 function isAlive() {
@@ -6882,6 +6962,9 @@ function update() {
     advanceTravel(deltaDays)
     if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(deltaDays)
     if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(deltaDays)
+    if (!isEffectivelyPaused() && isAlive() && typeof window.advanceShrineBlessings === "function") {
+        window.advanceShrineBlessings(realDeltaSec)
+    }
     enforceRegionalTaskConstraints(true)
     updateYearlyChronicle()
     gainCultivationQi()
@@ -7546,6 +7629,197 @@ const milestoneAchievements = [
         check: () => gameData.bossDefeated === true,
         progress: () => ({current: gameData.bossDefeated ? 1 : 0, target: 1}),
     },
+    {
+        id: "feat_bs_first",
+        category: "features",
+        icon: "fa-hammer",
+        title: "First Tempering",
+        desc: "Forge 1 item at any village blacksmith.",
+        check: () => (gameData.blacksmithForges || 0) >= 1,
+        progress: () => ({current: gameData.blacksmithForges || 0, target: 1}),
+    },
+    {
+        id: "feat_blacksmith",
+        category: "features",
+        icon: "fa-hammer",
+        title: "Master Blacksmith",
+        desc: "Forge 5 items at the blacksmith.",
+        check: () => (gameData.blacksmithForges || 0) >= 5,
+        progress: () => ({current: gameData.blacksmithForges || 0, target: 5}),
+    },
+    {
+        id: "feat_bs_20",
+        category: "features",
+        icon: "fa-gavel",
+        title: "Grand Artificer",
+        desc: "Successfully forge 20 items at the blacksmith.",
+        check: () => (gameData.blacksmithForges || 0) >= 20,
+        progress: () => ({current: gameData.blacksmithForges || 0, target: 20}),
+    },
+    {
+        id: "feat_bs_plus5",
+        category: "features",
+        icon: "fa-shield-halved",
+        title: "Spirit-Tempered Edge",
+        desc: "Own a forged weapon or relic refined to +5 or higher.",
+        check: () => (gameData.inventory || []).some(it => Number(it?.forged?.level || 0) >= 5),
+        progress: () => {
+            const best = (gameData.inventory || []).reduce((m, it) => Math.max(m, Number(it?.forged?.level || 0)), 0)
+            return {current: Math.min(5, best), target: 5}
+        },
+    },
+    {
+        id: "feat_apo_first",
+        category: "features",
+        icon: "fa-flask",
+        title: "First Decoction",
+        desc: "Brew 1 pill or elixir at the apothecary.",
+        check: () => (gameData.apothecaryBrewsCount || 0) >= 1,
+        progress: () => ({current: gameData.apothecaryBrewsCount || 0, target: 1}),
+    },
+    {
+        id: "feat_apothecary",
+        category: "features",
+        icon: "fa-flask",
+        title: "Master Alchemist",
+        desc: "Brew 5 potions or elixirs at the apothecary.",
+        check: () => (gameData.apothecaryBrewsCount || 0) >= 5,
+        progress: () => ({current: gameData.apothecaryBrewsCount || 0, target: 5}),
+    },
+    {
+        id: "feat_apo_25",
+        category: "features",
+        icon: "fa-vial",
+        title: "Cauldron Virtuoso",
+        desc: "Brew 25 pills or elixirs across your journeys.",
+        check: () => (gameData.apothecaryBrewsCount || 0) >= 25,
+        progress: () => ({current: gameData.apothecaryBrewsCount || 0, target: 25}),
+    },
+    {
+        id: "feat_apo_recipes",
+        category: "features",
+        icon: "fa-book-open",
+        title: "Recipe Chronicler",
+        desc: "Discover 5 unique elixir formulas in the apothecary.",
+        check: () => (gameData.apothecaryHistory || []).length >= 5,
+        progress: () => ({current: (gameData.apothecaryHistory || []).length, target: 5}),
+    },
+    {
+        id: "feat_brk_sales",
+        category: "features",
+        icon: "fa-coins",
+        title: "First Consignment",
+        desc: "Complete 5 sell orders at any broker.",
+        check: () => (gameData.broker?.salesCompleted || 0) >= 5,
+        progress: () => ({current: gameData.broker?.salesCompleted || 0, target: 5}),
+    },
+    {
+        id: "feat_brk_barters",
+        category: "features",
+        icon: "fa-scale-balanced",
+        title: "Balanced Scales",
+        desc: "Complete 5 barter trades at any broker.",
+        check: () => (gameData.broker?.bartersCompleted || 0) >= 5,
+        progress: () => ({current: gameData.broker?.bartersCompleted || 0, target: 5}),
+    },
+    {
+        id: "feat_broker",
+        category: "features",
+        icon: "fa-box-open",
+        title: "Imperial Broker Tycoon",
+        desc: "Open 10 mystery crates at the broker.",
+        check: () => (gameData.broker?.cratesOpened || 0) >= 10,
+        progress: () => ({current: gameData.broker?.cratesOpened || 0, target: 10}),
+    },
+    {
+        id: "feat_brk_rank",
+        category: "features",
+        icon: "fa-crown",
+        title: "Trusted Merchant",
+        desc: "Reach 1,600 Broker Standing XP.",
+        check: () => (gameData.broker?.standingXp || 0) >= 1600,
+        progress: () => ({current: gameData.broker?.standingXp || 0, target: 1600}),
+    },
+    {
+        id: "feat_shrine",
+        category: "features",
+        icon: "fa-fire",
+        title: "Ancestral Awakening",
+        desc: "Awaken a permanent Bloodline or Talent at the Emberlands Shrine.",
+        check: () => {
+            const sh = gameData.shrine;
+            return sh && (sh.bloodlineId !== null || sh.talentId !== null);
+        },
+        progress: () => {
+            const sh = gameData.shrine;
+            const done = (sh?.bloodlineId !== null ? 1 : 0) + (sh?.talentId !== null ? 1 : 0);
+            return {current: done, target: 1};
+        },
+    },
+    {
+        id: "feat_shrine_both",
+        category: "features",
+        icon: "fa-yin-yang",
+        title: "Twin Destinies",
+        desc: "Hold both an awakened Bloodline and Talent at the same time.",
+        check: () => {
+            const sh = gameData.shrine;
+            return Boolean(sh && sh.bloodlineId !== null && sh.talentId !== null);
+        },
+        progress: () => {
+            const sh = gameData.shrine;
+            const done = (sh?.bloodlineId !== null ? 1 : 0) + (sh?.talentId !== null ? 1 : 0);
+            return {current: done, target: 2};
+        },
+    },
+    {
+        id: "feat_shrine_bless",
+        category: "features",
+        icon: "fa-wand-magic-sparkles",
+        title: "Incense Keeper",
+        desc: "Light 5 Shrine blessings with Medicinal Dust.",
+        check: () => (gameData.shrineBlessingsCount || 0) >= 5,
+        progress: () => ({current: gameData.shrineBlessingsCount || 0, target: 5}),
+    },
+    {
+        id: "feat_shrine_high",
+        category: "features",
+        icon: "fa-star",
+        title: "Chosen Vessel",
+        desc: "Awaken a Tier 3 or higher Bloodline or Talent.",
+        check: () => {
+            const sh = gameData.shrine;
+            if (!sh) return false;
+            const bl = sh.bloodlineId !== null && typeof window.getBloodlineById === "function" ? window.getBloodlineById(sh.bloodlineId) : null;
+            const tl = sh.talentId !== null && typeof window.getTalentById === "function" ? window.getTalentById(sh.talentId) : null;
+            return Boolean((bl && bl.tier <= 3) || (tl && tl.tier <= 3));
+        },
+        progress: () => {
+            const sh = gameData.shrine;
+            const bl = sh?.bloodlineId !== null && typeof window.getBloodlineById === "function" ? window.getBloodlineById(sh.bloodlineId) : null;
+            const tl = sh?.talentId !== null && typeof window.getTalentById === "function" ? window.getTalentById(sh.talentId) : null;
+            const ok = Boolean((bl && bl.tier <= 3) || (tl && tl.tier <= 3));
+            return {current: ok ? 1 : 0, target: 1};
+        },
+    },
+    {
+        id: "feat_delivery_1",
+        category: "features",
+        icon: "fa-scroll",
+        title: "First Dispatch",
+        desc: "Complete 1 sect delivery quest in person to an NPC.",
+        check: () => (gameData.sectDeliveriesCompleted || 0) >= 1,
+        progress: () => ({current: gameData.sectDeliveriesCompleted || 0, target: 1}),
+    },
+    {
+        id: "feat_delivery_5",
+        category: "features",
+        icon: "fa-route",
+        title: "Realm Courier",
+        desc: "Deliver 5 sect courier quests in person to village or sect NPCs.",
+        check: () => (gameData.sectDeliveriesCompleted || 0) >= 5,
+        progress: () => ({current: gameData.sectDeliveriesCompleted || 0, target: 5}),
+    },
 ]
 
 function getAchievementDesc(ach) {
@@ -7553,7 +7827,7 @@ function getAchievementDesc(ach) {
 }
 
 function setAchievementFilter(filter) {
-    if (!["all", "realm", "wealth", "hunt"].includes(filter)) return
+    if (!["all", "realm", "wealth", "hunt", "features"].includes(filter)) return
     selectedAchievementFilter = filter
     renderAchievements()
 }

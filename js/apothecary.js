@@ -989,7 +989,9 @@
 
             const key = String(elixir.recipeId);
             gameData.consumables[key] = (gameData.consumables[key] || 0) + totalYield;
+            gameData.apothecaryBrewsCount = (gameData.apothecaryBrewsCount || 0) + totalYield;
             recordDiscoveryInHistory(elixir.recipeId, brew.herbIds, totalYield, elixir, brew.provId);
+            if (typeof checkAchievements === "function") checkAchievements();
 
             outcome = {
                 isDust: false,

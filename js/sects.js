@@ -545,11 +545,215 @@
         { key: "days_study", type: "days", title: "Meridian Reflection", desc: n => `Remain in steady cultivation for ${n} days.`, scale: r => Math.round(60 * Math.pow(3.2, r)) },
         { key: "item_order", type: "deliver_item", title: "Armament Delivery Order", desc: (n, it) => `Deliver ${n}x ${it.name} (${it.tier}).`, scale: r => Math.round(1 + Math.floor(r / 2)) },
         { key: "item_relic", type: "deliver_item", title: "Artifact Sourcing Commission", desc: (n, it) => `Provide ${n}x ${it.name} (${it.tier}) for the archive.`, scale: r => Math.round(1 + Math.floor(r / 3)) },
+        { key: "dlv_herb_vil", type: "deliver_herb", requiresDelivery: true, recipientType: "village", title: "Village Herb Courier", desc: (n, h, r) => `Deliver ${n}x ${h.name} in person to ${r.name} in ${r.locName}.`, scale: r => Math.max(1, Math.min(8, Math.round(2 + r * 1.1))) },
+        { key: "dlv_herb_sec", type: "deliver_herb", requiresDelivery: true, recipientType: "sect", title: "Inter-Sect Herb Dispatch", desc: (n, h, r) => `Deliver ${n}x ${h.name} in person to ${r.name} at ${r.locName}.`, scale: r => Math.max(1, Math.min(8, Math.round(2 + r * 1.1))) },
+        { key: "dlv_elix_vil", type: "deliver_elixir", requiresDelivery: true, recipientType: "village", title: "Village Elixir Relief", desc: (n, label, r) => `Bring ${n}x ${label} in person to ${r.name} in ${r.locName}.`, scale: r => (r >= 3 ? 2 : 1) },
+        { key: "dlv_elix_sec", type: "deliver_elixir", requiresDelivery: true, recipientType: "sect", title: "Sect Medicine Tribute", desc: (n, label, r) => `Hand ${n}x ${label} in person to ${r.name} at ${r.locName}.`, scale: r => (r >= 3 ? 2 : 1) },
+        { key: "dlv_prcl_vil", type: "deliver_sect_parcel", requiresDelivery: true, recipientType: "village", title: "Sealed Village Parcel", desc: (n, parcel, r) => `Carry ${parcel} to ${r.name} in ${r.locName} and hand it over.`, scale: () => 1 },
+        { key: "dlv_prcl_sec", type: "deliver_sect_parcel", requiresDelivery: true, recipientType: "sect", title: "Envoy Dispatch Parcel", desc: (n, parcel, r) => `Carry ${parcel} to ${r.name} at ${r.locName} and deliver it personally.`, scale: () => 1 },
     ];
+
+    const SECT_PARCEL_NAMES = [
+        "Sealed Herb Satchel",
+        "Jade Dispatch Scroll",
+        "Elder's Medicine Box",
+        "Ancestral Incense Case",
+        "Tribute Jade Slip",
+        "Warm Spirit Lantern",
+        "Cinnabar Letter Tube",
+        "Silk-Bound Ledger",
+    ];
+    const ELIXIR_TIER_LABELS = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
+
+    function resolveBrewedElixirInfo(recipeId) {
+        const numericId = Number(recipeId);
+        let rec = null;
+        if (typeof window.getApothecaryHistoryEntry === "function") {
+            rec = window.getApothecaryHistoryEntry(numericId);
+        } else if (typeof gameData !== "undefined" && Array.isArray(gameData.apothecaryHistory)) {
+            rec = gameData.apothecaryHistory.find(e => e && Number(e.recipeId) === numericId) || null;
+        }
+        if (rec && typeof window.decodeRecordedElixir === "function") {
+            return window.decodeRecordedElixir(rec);
+        }
+        if (typeof window.decodeRecipeFromId === "function") {
+            return window.decodeRecipeFromId(numericId);
+        }
+        return null;
+    }
+
+    function getEligibleElixirsList(minTierRank = 0) {
+        const bag = gameData?.consumables;
+        if (!bag || typeof bag !== "object") return [];
+        const entries = [];
+        for (const [key, rawCount] of Object.entries(bag)) {
+            const count = Math.floor(Number(rawCount) || 0);
+            if (count <= 0) continue;
+            const meta = resolveBrewedElixirInfo(key);
+            const tierIdx = Number.isInteger(meta?.tierIdx) ? meta.tierIdx : 0;
+            if (tierIdx >= minTierRank) {
+                entries.push({ key, count, tierIdx, name: meta?.name || "Brewed Elixir" });
+            }
+        }
+        // Spend lowest-tier eligible elixirs first so rare brews stay safe
+        entries.sort((a, b) => a.tierIdx - b.tierIdx || a.key.localeCompare(b.key));
+        return entries;
+    }
+
+    function getEligibleElixirCount(minTierRank = 0) {
+        return getEligibleElixirsList(minTierRank).reduce((sum, e) => sum + e.count, 0);
+    }
+
+    function consumeEligibleElixirs(qtyNeeded, minTierRank = 0) {
+        const list = getEligibleElixirsList(minTierRank);
+        const total = list.reduce((sum, e) => sum + e.count, 0);
+        if (total < qtyNeeded) return null;
+        let rem = qtyNeeded;
+        const consumedNames = [];
+        for (const entry of list) {
+            if (rem <= 0) break;
+            const take = Math.min(rem, entry.count);
+            gameData.consumables[entry.key] = Math.max(0, entry.count - take);
+            if (gameData.consumables[entry.key] === 0) delete gameData.consumables[entry.key];
+            consumedNames.push(`${take}x ${entry.name}`);
+            rem -= take;
+        }
+        return consumedNames.join(", ");
+    }
+
+    function pickDeliveryRecipient(recipientType, sourceId, seed) {
+        if (recipientType === "village" && Array.isArray(window.PROVINCE_META) && window.PROVINCE_META.length > 0) {
+            const provList = window.PROVINCE_META.filter(p => p && Array.isArray(p.villagers) && p.villagers.length > 0);
+            if (provList.length > 0) {
+                const prov = provList[seed % provList.length];
+                const villager = prov.villagers[(seed >>> 3) % prov.villagers.length];
+                return {
+                    type: "village",
+                    locId: prov.id,
+                    locName: prov.name,
+                    name: villager.name,
+                    role: villager.role || "Villager",
+                };
+            }
+        }
+        const otherSects = SECT_DATA.filter(s => s.id !== sourceId && Array.isArray(s.members) && s.members.length > 0);
+        const sectPool = otherSects.length > 0 ? otherSects : SECT_DATA;
+        const targetSect = sectPool[seed % sectPool.length];
+        const member = targetSect.members[(seed >>> 3) % targetSect.members.length];
+        return {
+            type: "sect",
+            locId: targetSect.id,
+            locName: targetSect.name,
+            name: member.name,
+            role: member.title || "Sect Member",
+        };
+    }
+
+    function getDeliveryActionLabel(q) {
+        if (!q) return "Deliver Item";
+        if (q.type === "deliver_herb") return `Deliver ${q.target}x ${q.herbName || "Herb"}`;
+        if (q.type === "deliver_elixir") {
+            const tierLbl = ELIXIR_TIER_LABELS[Math.max(0, Math.min(5, q.minTierRank || 0))] || "Common";
+            return `Deliver ${q.target}x ${tierLbl}+ Elixir`;
+        }
+        return `Deliver ${q.parcelName || "Sect Parcel"}`;
+    }
+
+    function isPlayerAtDeliveryLocation(q) {
+        if (!q || !q.recipientLocId) return false;
+        if (q.recipientType === "village") {
+            return gameData.currentProvinceId === q.recipientLocId && !gameData.travelDestination;
+        }
+        return gameData.currentSectLocationId === q.recipientLocId;
+    }
+
+    function getPendingDeliveriesForNpc(locType, locId, npcName) {
+        ensureSectState();
+        return (gameData.activeQuests || []).filter(q =>
+            q && q.requiresDelivery && !q.delivered
+            && q.recipientType === locType
+            && q.recipientLocId === locId
+            && q.recipientName === npcName
+        );
+    }
+
+    function hasPendingDeliveryAtLocation(locType, locId) {
+        ensureSectState();
+        return (gameData.activeQuests || []).some(q =>
+            q && q.requiresDelivery && !q.delivered
+            && q.recipientType === locType
+            && q.recipientLocId === locId
+        );
+    }
+
+    function deliverQuestToNpc(questId) {
+        ensureSectState();
+        const q = (gameData.activeQuests || []).find(item => item && item.id === questId);
+        if (!q || !q.requiresDelivery || q.delivered) {
+            return { ok: false, message: "No matching delivery is pending." };
+        }
+        if (!isPlayerAtDeliveryLocation(q)) {
+            const msg = `Travel to ${q.recipientLocName} to deliver this in person to ${q.recipientName}.`;
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") showToast(msg, true);
+            return { ok: false, message: msg };
+        }
+
+        let handedDesc = q.parcelName || "the parcel";
+        if (q.type === "deliver_herb") {
+            const owned = typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.herbId) : 0;
+            if (owned < q.target) {
+                const msg = `Need ${q.target}x ${q.herbName} in your bag (${owned} owned).`;
+                if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+                if (typeof showToast === "function") showToast(msg, true);
+                return { ok: false, message: msg };
+            }
+            if (typeof window.consumeMaterial !== "function" || !window.consumeMaterial(q.herbId, q.target)) {
+                return { ok: false, message: "Could not remove the herbs from your bag." };
+            }
+            handedDesc = `${q.target}x ${q.herbName}`;
+        } else if (q.type === "deliver_elixir") {
+            const minTier = Math.max(0, Math.min(5, q.minTierRank || 0));
+            const owned = getEligibleElixirCount(minTier);
+            if (owned < q.target) {
+                const tierLbl = ELIXIR_TIER_LABELS[minTier] || "Common";
+                const msg = `Need ${q.target}x ${tierLbl}+ brewed pill or elixir (${owned} owned).`;
+                if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+                if (typeof showToast === "function") showToast(msg, true);
+                return { ok: false, message: msg };
+            }
+            const usedSummary = consumeEligibleElixirs(q.target, minTier);
+            if (!usedSummary) return { ok: false, message: "Could not remove the elixirs from your bag." };
+            handedDesc = usedSummary;
+        }
+
+        q.delivered = true;
+        q.progress = q.target;
+        gameData.sectDeliveriesCompleted = (gameData.sectDeliveriesCompleted || 0) + 1;
+
+        const reply = `"Thank you for bringing ${handedDesc} all the way from ${q.sourceName}. Tell them it arrived safely so you can claim your reward."`;
+        if (typeof addStoryEntry === "function") {
+            addStoryEntry(`Delivered ${handedDesc} to ${q.recipientName} in ${q.recipientLocName} (${q.title}).`);
+        }
+        if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
+        if (typeof showToast === "function") {
+            showToast(`Delivered to ${q.recipientName}! Claim your reward in Sect Quests or MISC Quests.`);
+        }
+        if (typeof checkAchievements === "function") checkAchievements();
+        if (typeof updateUI === "function") updateUI();
+        if (typeof window.renderInventoryMaterials === "function") window.renderInventoryMaterials();
+        if (typeof window.renderInventoryConsumables === "function") window.renderInventoryConsumables();
+        renderSectPanel();
+        if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
+        if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
+        if (typeof saveGameData === "function") saveGameData();
+        return { ok: true, reply };
+    }
 
     function generateQuestBoard(sourceId, sourceName, isSect = true) {
         const win = getCurrentQuestWindow();
         const mats = Array.isArray(window.MATERIAL_DATA) ? window.MATERIAL_DATA : [];
+        const herbs = Array.isArray(window.HERB_DATA) ? window.HERB_DATA : [];
         const itemsPool = typeof huntItemData !== "undefined" && Array.isArray(huntItemData) ? huntItemData : [];
         const realmIdx = gameData.realmIndex || 0;
         const beasts = typeof enemyData !== "undefined" && Array.isArray(enemyData)
@@ -562,6 +766,7 @@
         });
         const matPool = eligibleMats.length >= 6 ? eligibleMats : mats;
         const usedMatIds = new Set();
+        const usedHerbIds = new Set();
         const usedItemNames = new Set();
         const usedBeastNames = new Set();
         const usedTitles = new Set();
@@ -571,6 +776,8 @@
         const playerRank = getSectRankForMerit(merit);
         const rankTier = playerRank.tier;
         const rankObj = playerRank;
+        const herbPool = herbs.filter(h => (h.tierRank || 0) <= Math.min(5, rankTier + 1));
+        const finalHerbPool = herbPool.length >= 6 ? herbPool : herbs;
 
         const activeForSource = gameData.activeQuests.filter(q => q.sourceId === sourceId);
         activeForSource.forEach(aq => {
@@ -584,6 +791,7 @@
                 slots[targetSlot] = { ...aq, slotIndex: targetSlot, rankTier };
                 if (aq.title) usedTitles.add(aq.title);
                 if (aq.materialId) usedMatIds.add(aq.materialId);
+                if (aq.herbId) usedHerbIds.add(aq.herbId);
                 if (aq.itemName) usedItemNames.add(aq.itemName);
                 if (aq.targetEnemy) usedBeastNames.add(aq.targetEnemy);
             }
@@ -598,7 +806,16 @@
             [pool[i], pool[j]] = [pool[j], pool[i]];
         }
 
-        const availableTemplates = pool.filter(tpl => !usedTitles.has(tpl.title));
+        // Guarantee at least 2 NPC delivery quests on every sect board when available
+        const deliveryTpls = pool.filter(tpl => tpl.requiresDelivery && !usedTitles.has(tpl.title));
+        const otherTpls = pool.filter(tpl => !tpl.requiresDelivery && !usedTitles.has(tpl.title));
+        const activeDeliveryCount = slots.filter(sl => sl && sl.requiresDelivery).length;
+        const neededDeliveries = isSect ? Math.max(0, 2 - activeDeliveryCount) : 0;
+        const availableTemplates = [
+            ...deliveryTpls.slice(0, neededDeliveries),
+            ...otherTpls,
+            ...deliveryTpls.slice(neededDeliveries),
+        ];
         let nextTplIdx = 0;
 
         for (let i = 0; i < QUESTS_PER_BOARD; i++) {
@@ -611,6 +828,85 @@
                 ? 0
                 : Math.round((400 * Math.pow(3.5, rankTier) + (seed % 300)) * (1 + realmIdx * 0.35));
             const id = `${sourceId}:w${win}:${tpl.key}:${rankTier}:${i}`;
+
+            if (tpl.requiresDelivery) {
+                const recipient = pickDeliveryRecipient(tpl.recipientType, sourceId, seed + i * 7);
+                const target = tpl.scale(rankTier);
+                if (tpl.type === "deliver_herb" && finalHerbPool.length > 0) {
+                    let herb = finalHerbPool[(seed + i * 11) % finalHerbPool.length];
+                    for (let tries = 0; tries < finalHerbPool.length && usedHerbIds.has(herb.id); tries++) {
+                        herb = finalHerbPool[(seed + i * 11 + tries + 1) % finalHerbPool.length];
+                    }
+                    usedHerbIds.add(herb.id);
+                    slots[i] = {
+                        id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
+                        meritReq: isSect ? rankObj.meritReq : 0,
+                        type: "deliver_herb",
+                        requiresDelivery: true,
+                        delivered: false,
+                        herbId: herb.id,
+                        herbName: herb.name,
+                        recipientType: recipient.type,
+                        recipientLocId: recipient.locId,
+                        recipientLocName: recipient.locName,
+                        recipientName: recipient.name,
+                        recipientRole: recipient.role,
+                        target,
+                        progress: 0,
+                        title: tpl.title,
+                        desc: tpl.desc(target, herb, recipient),
+                        meritReward: Math.round(meritReward * 1.25),
+                        stoneReward: Math.round(stoneReward * 1.25),
+                    };
+                    continue;
+                }
+                if (tpl.type === "deliver_elixir") {
+                    const minTierRank = Math.min(2, Math.max(0, Math.floor(rankTier / 2)));
+                    const tierLbl = ELIXIR_TIER_LABELS[minTierRank] || "Common";
+                    const label = `${tierLbl}+ brewed pill/elixir`;
+                    slots[i] = {
+                        id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
+                        meritReq: isSect ? rankObj.meritReq : 0,
+                        type: "deliver_elixir",
+                        requiresDelivery: true,
+                        delivered: false,
+                        minTierRank,
+                        recipientType: recipient.type,
+                        recipientLocId: recipient.locId,
+                        recipientLocName: recipient.locName,
+                        recipientName: recipient.name,
+                        recipientRole: recipient.role,
+                        target,
+                        progress: 0,
+                        title: tpl.title,
+                        desc: tpl.desc(target, label, recipient),
+                        meritReward: Math.round(meritReward * 1.35),
+                        stoneReward: Math.round(stoneReward * 1.35),
+                    };
+                    continue;
+                }
+                const parcelName = SECT_PARCEL_NAMES[(seed + i * 3) % SECT_PARCEL_NAMES.length];
+                slots[i] = {
+                    id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
+                    meritReq: isSect ? rankObj.meritReq : 0,
+                    type: "deliver_sect_parcel",
+                    requiresDelivery: true,
+                    delivered: false,
+                    parcelName,
+                    recipientType: recipient.type,
+                    recipientLocId: recipient.locId,
+                    recipientLocName: recipient.locName,
+                    recipientName: recipient.name,
+                    recipientRole: recipient.role,
+                    target: 1,
+                    progress: 0,
+                    title: tpl.title,
+                    desc: tpl.desc(1, parcelName, recipient),
+                    meritReward: Math.round(meritReward * 1.15),
+                    stoneReward: Math.round(stoneReward * 1.15),
+                };
+                continue;
+            }
 
             if (tpl.targeted && beasts.length > 0) {
                 let beast = beasts[(seed + i * 5) % beasts.length];
@@ -721,9 +1017,14 @@
             if (typeof showToast === "function") showToast(`Max ${MAX_ACTIVE_QUESTS} active quests reached. Finish or abandon one first.`, true);
             return;
         }
-        gameData.activeQuests.push({ ...quest, progress: 0 });
+        gameData.activeQuests.push(quest.requiresDelivery ? { ...quest, progress: 0, delivered: false } : { ...quest, progress: 0 });
         if (typeof window.playUiSfx === "function") window.playUiSfx("task-select");
-        if (typeof showToast === "function") showToast(`Accepted: ${quest.title} (${gameData.activeQuests.length}/${MAX_ACTIVE_QUESTS})`);
+        if (typeof showToast === "function") {
+            const msg = quest.requiresDelivery
+                ? `Accepted: ${quest.title}. Visit ${quest.recipientName} in ${quest.recipientLocName} to deliver.`
+                : `Accepted: ${quest.title} (${gameData.activeQuests.length}/${MAX_ACTIVE_QUESTS})`;
+            showToast(msg);
+        }
         renderSectPanel();
         if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
         if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
@@ -742,6 +1043,9 @@
 
     function isQuestReady(q) {
         if (!q) return false;
+        if (q.requiresDelivery) {
+            return Boolean(q.delivered);
+        }
         if (q.type === "deliver_material") {
             return (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0) >= q.target;
         }
@@ -759,25 +1063,34 @@
         const idx = gameData.activeQuests.findIndex(q => q.id === questId);
         if (idx === -1) return;
         const q = gameData.activeQuests[idx];
+        if (q.requiresDelivery && !q.delivered) {
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") {
+                showToast(`Travel to ${q.recipientLocName} and deliver to ${q.recipientName} first.`, true);
+            }
+            return;
+        }
         if (!isQuestReady(q)) {
             if (typeof showToast === "function") showToast("Quest requirements not met yet.", true);
             return;
         }
-        if (q.type === "deliver_material") {
-            if (typeof window.consumeMaterial !== "function" || !window.consumeMaterial(q.materialId, q.target)) return;
-        } else if (q.type === "deliver_item") {
-            let removed = 0;
-            gameData.inventory = (gameData.inventory || []).filter(item => {
-                if (removed < q.target && item.name === q.itemName && !item.equipped) {
-                    removed++;
-                    return false;
-                }
-                return true;
-            });
-            if (removed < q.target) return;
-        } else if (q.type === "deliver_ss") {
-            if ((gameData.coins || 0) < q.target) return;
-            gameData.coins -= q.target;
+        if (!q.requiresDelivery) {
+            if (q.type === "deliver_material") {
+                if (typeof window.consumeMaterial !== "function" || !window.consumeMaterial(q.materialId, q.target)) return;
+            } else if (q.type === "deliver_item") {
+                let removed = 0;
+                gameData.inventory = (gameData.inventory || []).filter(item => {
+                    if (removed < q.target && item.name === q.itemName && !item.equipped) {
+                        removed++;
+                        return false;
+                    }
+                    return true;
+                });
+                if (removed < q.target) return;
+            } else if (q.type === "deliver_ss") {
+                if ((gameData.coins || 0) < q.target) return;
+                gameData.coins -= q.target;
+            }
         }
         gameData.activeQuests.splice(idx, 1);
         gameData.completedQuestIds[q.id] = true;
@@ -819,8 +1132,40 @@
         if (q.targetEnemy && typeof window.getBeastIconSvg === "function") {
             return window.getBeastIconSvg(q.targetEnemy);
         }
+        if (q.herbId && typeof window.getHerbIconSvg === "function") {
+            return window.getHerbIconSvg(q.herbId);
+        }
         if (q.materialId && typeof window.getMaterialIconSvg === "function") {
             return window.getMaterialIconSvg(q.materialId);
+        }
+        if (q.type === "deliver_elixir") {
+            return `<svg viewBox="0 0 64 64" class="relic-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="qelG" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#c6ffdf"/>
+                        <stop offset="55%" stop-color="#48c48d"/>
+                        <stop offset="100%" stop-color="#175c43"/>
+                    </linearGradient>
+                </defs>
+                <rect x="25" y="10" width="14" height="7" rx="2" fill="#d9b468" stroke="#fff0c2" stroke-width="1.5"/>
+                <path d="M27 17 L37 17 L37 24 L48 44 C50 48 47 54 42 54 L22 54 C17 54 14 48 16 44 L27 24 Z" fill="rgba(18,38,30,0.85)" stroke="#d9f2e4" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M21 41 L43 41 L46 46 C47 49 45 52 42 52 L22 52 C19 52 17 49 18 46 Z" fill="url(#qelG)"/>
+                <circle cx="28" cy="46" r="2.2" fill="#effff5" opacity="0.85"/>
+                <circle cx="36" cy="49" r="1.6" fill="#effff5" opacity="0.7"/>
+            </svg>`;
+        }
+        if (q.type === "deliver_sect_parcel") {
+            return `<svg viewBox="0 0 64 64" class="relic-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="qpcG" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#f7dfb0"/>
+                        <stop offset="100%" stop-color="#b9863a"/>
+                    </linearGradient>
+                </defs>
+                <rect x="12" y="18" width="40" height="28" rx="4" fill="url(#qpcG)" stroke="#fff0c6" stroke-width="2"/>
+                <path d="M12 22 L32 36 L52 22" fill="none" stroke="#6c4514" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="32" cy="36" r="6" fill="#c94038" stroke="#ffe1b0" stroke-width="1.6"/>
+            </svg>`;
         }
         if (q.itemName && typeof window.getUniqueItemIconSvg === "function") {
             const itemDef = typeof huntItemData !== "undefined" ? huntItemData.find(it => it.name === q.itemName) : null;
@@ -900,14 +1245,21 @@
             const card = document.createElement("article");
             card.className = `inventory-card quest-inv-card tier-${tierSlug}${active ? " is-active" : ""}${done ? " is-done" : ""}${!meritOk && !active ? " is-locked" : ""}`;
 
+            const isDelivery = q.requiresDelivery === true;
             const curProg = active
-                ? (active.type === "deliver_material"
-                    ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(active.materialId) : 0)
-                    : active.type === "deliver_item"
-                        ? (gameData.inventory || []).filter(item => item.name === active.itemName && !item.equipped).length
-                        : active.type === "deliver_ss"
-                            ? Math.floor(gameData.coins || 0)
-                            : Math.floor(active.progress || 0))
+                ? (isDelivery
+                    ? (active.delivered ? 1 : (active.type === "deliver_herb"
+                        ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(active.herbId) : 0)
+                        : active.type === "deliver_elixir"
+                            ? getEligibleElixirCount(active.minTierRank || 0)
+                            : 0))
+                    : (active.type === "deliver_material"
+                        ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(active.materialId) : 0)
+                        : active.type === "deliver_item"
+                            ? (gameData.inventory || []).filter(item => item.name === active.itemName && !item.equipped).length
+                            : active.type === "deliver_ss"
+                                ? Math.floor(gameData.coins || 0)
+                                : Math.floor(active.progress || 0)))
                 : 0;
             const ready = active && isQuestReady(active);
             if (ready) card.classList.add("is-ready");
@@ -954,10 +1306,20 @@
                 ssPill.textContent = `+${fmt(q.stoneReward)} SS`;
                 effectsEl.appendChild(ssPill);
             }
+            if (isDelivery && q.recipientName && q.recipientLocName) {
+                const targetPill = document.createElement("span");
+                targetPill.className = `quest-reward-pill is-target${active?.delivered ? " is-done" : ""}`;
+                targetPill.textContent = active?.delivered
+                    ? `Delivered to ${q.recipientName}`
+                    : `To: ${q.recipientName} · ${q.recipientLocName}`;
+                effectsEl.appendChild(targetPill);
+            }
             if (active) {
                 const progPill = document.createElement("span");
                 progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`;
-                progPill.textContent = `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`;
+                progPill.textContent = isDelivery
+                    ? (active.delivered ? "Delivered" : (active.type === "deliver_sect_parcel" ? "Parcel Ready" : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`))
+                    : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`;
                 effectsEl.appendChild(progPill);
             }
             infoCol.append(descEl, effectsEl);
@@ -973,8 +1335,19 @@
                 btn.disabled = true;
             } else if (active) {
                 if (ready) {
-                    btn.textContent = q.type.startsWith("deliver") ? "Deliver" : "Claim";
+                    btn.textContent = isDelivery || !q.type.startsWith("deliver") ? "Claim" : "Deliver";
                     btn.onclick = () => claimQuest(active.id);
+                } else if (isDelivery) {
+                    actions.classList.remove("is-single");
+                    btn.textContent = "Visit NPC";
+                    btn.disabled = true;
+                    btn.title = `Go to ${q.recipientLocName} and speak with ${q.recipientName} to deliver.`;
+                    const dropBtn = document.createElement("button");
+                    dropBtn.type = "button";
+                    dropBtn.className = "w3-button quest-tile-btn is-abandon";
+                    dropBtn.textContent = "Drop";
+                    dropBtn.onclick = () => abandonQuest(active.id);
+                    actions.append(btn, dropBtn);
                 } else {
                     btn.textContent = "Drop";
                     btn.classList.add("is-abandon");
@@ -990,7 +1363,7 @@
                 btn.textContent = "Accept";
                 btn.onclick = () => acceptQuest(q);
             }
-            actions.appendChild(btn);
+            if (!btn.parentNode) actions.appendChild(btn);
             card.append(header, bodyEl, actions);
             grid.appendChild(card);
         });
@@ -1451,9 +1824,13 @@
                     if (typeof window.getSectMemberIconSvg === "function") {
                         avatar.innerHTML = window.getSectMemberIconSvg(sect.id, m.name, m.rankTier);
                     }
+                    const pendingDeliveries = getPendingDeliveriesForNpc("sect", sect.id, m.name);
                     const info = document.createElement("span");
                     info.className = "messenger-contact-info";
-                    info.innerHTML = `<strong class="messenger-contact-name">${m.name}</strong><span class="messenger-contact-desc">${m.title}: ${formatQiTextToHtml(m.greeting)}</span>`;
+                    const badgeHtml = pendingDeliveries.length > 0
+                        ? ` <span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`
+                        : "";
+                    info.innerHTML = `<strong class="messenger-contact-name">${m.name}${badgeHtml}</strong><span class="messenger-contact-desc">${m.title}: ${formatQiTextToHtml(m.greeting)}</span>`;
                     const chev = document.createElement("span");
                     chev.className = "messenger-contact-chevron";
                     chev.textContent = ">";
@@ -1514,9 +1891,28 @@
             `;
             stage.append(portrait, speech);
 
+            const pendingDeliveries = getPendingDeliveriesForNpc("sect", sect.id, member.name);
             const options = getFixedDialogueOptions(sect, member, merit);
             const topics = document.createElement("div");
             topics.className = "dlg-topics-grid";
+            pendingDeliveries.forEach(dq => {
+                const delivBtn = document.createElement("button");
+                delivBtn.type = "button";
+                delivBtn.className = "w3-button dlg-topic-btn is-delivery";
+                const atLoc = isPlayerAtDeliveryLocation(dq);
+                delivBtn.innerHTML = `<span>${getDeliveryActionLabel(dq)}</span><small>${atLoc ? "Quest" : "Travel First"}</small>`;
+                delivBtn.onclick = () => {
+                    const res = deliverQuestToNpc(dq.id);
+                    if (res.ok) {
+                        activeDialogueReply = res.reply;
+                        renderSectRightBody(sect);
+                    } else if (res.message) {
+                        activeDialogueReply = res.message;
+                        renderSectRightBody(sect);
+                    }
+                };
+                topics.appendChild(delivBtn);
+            });
             options.forEach(opt => {
                 const chip = document.createElement("button");
                 chip.type = "button";
@@ -1665,4 +2061,9 @@
     window.getSectJoinStatus = getSectJoinStatus;
     window.toggleSectMeritInfo = toggleSectMeritInfo;
     window.formatQiTextToHtml = formatQiTextToHtml;
+    window.getPendingDeliveriesForNpc = getPendingDeliveriesForNpc;
+    window.hasPendingDeliveryAtLocation = hasPendingDeliveryAtLocation;
+    window.deliverQuestToNpc = deliverQuestToNpc;
+    window.getEligibleElixirCount = getEligibleElixirCount;
+    window.getDeliveryActionLabel = getDeliveryActionLabel;
 })();

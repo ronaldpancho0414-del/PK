@@ -407,9 +407,11 @@
         const prov = getProvinceMeta(selectedProvinceId);
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
         const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
+        const hasShrine = typeof window.hasVillageShrine === "function" && window.hasVillageShrine(prov.id);
         const allowedTabs = ["history", "hunt", "activities", "villagers", "blacksmith"];
         if (hasApo) allowedTabs.push("apothecary");
         if (hasBroker) allowedTabs.push("broker");
+        if (hasShrine) allowedTabs.push("shrine");
         activeProvinceTab = allowedTabs.includes(tab) ? tab : "history";
         activeVillagerIdx = -1;
         activeVillagerReply = "";
@@ -457,9 +459,15 @@
         const prov = getProvinceMeta(selectedProvinceId);
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
         const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
-        if (!["history", "hunt", "activities", "villagers", "blacksmith", "apothecary", "broker"].includes(tab)) return;
+        const hasShrine = typeof window.hasVillageShrine === "function" && window.hasVillageShrine(prov.id);
+        const allowedTabs = ["history", "hunt", "activities", "villagers", "blacksmith"];
+        if (hasApo) allowedTabs.push("apothecary");
+        if (hasBroker) allowedTabs.push("broker");
+        if (hasShrine) allowedTabs.push("shrine");
+        if (!allowedTabs.includes(tab)) return;
         if (tab === "apothecary" && !hasApo) return;
         if (tab === "broker" && !hasBroker) return;
+        if (tab === "shrine" && !hasShrine) return;
         activeProvinceTab = tab;
         activeVillagerIdx = -1;
         activeVillagerReply = "";
@@ -829,9 +837,15 @@
                     avatar.innerHTML = typeof window.getSectMemberIconSvg === "function"
                         ? window.getSectMemberIconSvg("emerald-bamboo", p.name, idx % 6)
                         : "";
+                    const pendingDeliveries = typeof window.getPendingDeliveriesForNpc === "function"
+                        ? window.getPendingDeliveriesForNpc("village", prov.id, p.name)
+                        : [];
+                    const badgeHtml = pendingDeliveries.length > 0
+                        ? ` <span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`
+                        : "";
                     const info = document.createElement("span");
                     info.className = "messenger-contact-info";
-                    info.innerHTML = `<strong class="messenger-contact-name">${p.name}</strong><span class="messenger-contact-desc">${p.role}: ${p.greeting}</span>`;
+                    info.innerHTML = `<strong class="messenger-contact-name">${p.name}${badgeHtml}</strong><span class="messenger-contact-desc">${p.role}: ${p.greeting}</span>`;
                     const chev = document.createElement("span");
                     chev.className = "messenger-contact-chevron";
                     chev.textContent = ">";
@@ -893,7 +907,16 @@
             topics.className = "dlg-topics-grid";
             const isSmith = typeof window.isBlacksmithVillager === "function" && window.isBlacksmithVillager(prov.id, v.name);
             const isApo = typeof window.isApothecaryVillager === "function" && window.isApothecaryVillager(prov.id, v.name);
+            const pendingDeliveries = typeof window.getPendingDeliveriesForNpc === "function"
+                ? window.getPendingDeliveriesForNpc("village", prov.id, v.name)
+                : [];
             const topicList = [];
+            pendingDeliveries.forEach(dq => {
+                const label = typeof window.getDeliveryActionLabel === "function"
+                    ? window.getDeliveryActionLabel(dq)
+                    : "Deliver Item";
+                topicList.push({ label, deliverQuestId: dq.id, isDelivery: true });
+            });
             if (isSmith) {
                 topicList.push({ label: "Make me a weapon", goBlacksmith: true, primary: true });
             }
@@ -909,9 +932,22 @@
             topicList.forEach(t => {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = `w3-button dlg-topic-btn${t.primary ? " is-primary" : ""}`;
-                btn.textContent = t.label;
+                btn.className = `w3-button dlg-topic-btn${t.isDelivery ? " is-delivery" : (t.primary ? " is-primary" : "")}`;
+                if (t.isDelivery) {
+                    const here = isCurrentProvince(prov);
+                    btn.innerHTML = `<span>${t.label}</span><small>${here ? "Quest" : "Travel First"}</small>`;
+                } else {
+                    btn.textContent = t.label;
+                }
                 btn.onclick = () => {
+                    if (t.deliverQuestId) {
+                        if (typeof window.deliverQuestToNpc === "function") {
+                            const res = window.deliverQuestToNpc(t.deliverQuestId);
+                            activeVillagerReply = res.ok ? res.reply : (res.message || "Unable to deliver right now.");
+                            renderProvinceRightBody(prov);
+                        }
+                        return;
+                    }
                     if (t.goBlacksmith) { switchProvinceTab("blacksmith"); return; }
                     if (t.goApothecary) { switchProvinceTab("apothecary"); return; }
                     if (t.goActivities) { switchProvinceTab("activities"); return; }
@@ -959,6 +995,18 @@
                 const p = document.createElement("p");
                 p.className = "sect-layout-note";
                 p.textContent = "The broker counter is setting up.";
+                body.appendChild(p);
+            }
+            return;
+        }
+
+        if (activeProvinceTab === "shrine") {
+            if (typeof window.renderShrineTab === "function") {
+                window.renderShrineTab(body, prov, isCurrentProvince(prov), unlocked);
+            } else {
+                const p = document.createElement("p");
+                p.className = "sect-layout-note";
+                p.textContent = "The Emberlands Shrine altar is kindling.";
                 body.appendChild(p);
             }
             return;
@@ -1017,8 +1065,10 @@
 
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
         const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
+        const hasShrine = typeof window.hasVillageShrine === "function" && window.hasVillageShrine(prov.id);
         if (activeProvinceTab === "apothecary" && !hasApo) activeProvinceTab = "history";
         if (activeProvinceTab === "broker" && !hasBroker) activeProvinceTab = "history";
+        if (activeProvinceTab === "shrine" && !hasShrine) activeProvinceTab = "history";
 
         ov.querySelectorAll(".prov-tab-btn").forEach(b => {
             if (b.dataset.provTab === "apothecary") {
@@ -1026,6 +1076,9 @@
             }
             if (b.dataset.provTab === "broker") {
                 b.classList.toggle("hidden", !hasBroker);
+            }
+            if (b.dataset.provTab === "shrine") {
+                b.classList.toggle("hidden", !hasShrine);
             }
             b.classList.toggle("is-active", b.dataset.provTab === activeProvinceTab);
         });

@@ -1,6 +1,6 @@
 :root {
     color-scheme: dark;
-    --ink: #e8dfc7;
+    --ink: #ffffff;
     --muted: #ffffff;
     --panel: #1c2724;
     --panel-raised: #24312c;
@@ -136,9 +136,9 @@ button {
 .cultivation-header {
     display: grid;
     min-height: 92px;
-    grid-template-columns: auto minmax(220px, 1fr) minmax(250px, 380px);
+    grid-template-columns: auto minmax(180px, 1fr) minmax(240px, 340px) minmax(250px, 380px);
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     padding: 12px 18px;
     border: 1px solid var(--line);
     border-bottom: 2px solid var(--gold);
@@ -547,7 +547,7 @@ input[type="checkbox"] {
 }
 
 .economy-list .net-label {
-    color: #b6c5dc;
+    color: #ffffff;
 }
 
 .economy-list .income-label {
@@ -2790,7 +2790,7 @@ tr.regional-locked .progressBar {
 }
 
 .foundation-part-layer {
-    color: #e5e7eb;
+    color: #ffffff;
     transition: color 220ms ease;
 }
 
@@ -3026,7 +3026,7 @@ tr.regional-locked .progressBar {
     border: 0;
     border-bottom: 2px solid #e5e7eb;
     background: transparent;
-    color: #e5e7eb;
+    color: #ffffff;
     font: 700 13px/1.2 "Palatino Linotype", Palatino, Georgia, serif;
     letter-spacing: 0.04em;
     cursor: pointer;
@@ -5204,7 +5204,7 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .cultivation-app.dark {
-        --ink: #f0ead8;
+        --ink: #ffffff;
         --muted: #ffffff;
         --panel: #18251f;
         --panel-raised: #26372e;
@@ -8198,6 +8198,11 @@ dialog.boss-battle-dialog {
     color: #f0958d;
 }
 
+.achievement-card.unlocked .achievement-emblem.cat-features {
+    border-color: rgb(138 197 242 / 60%);
+    color: #9ed4ff;
+}
+
 .achievement-body {
     display: grid;
     flex: 1 1 auto;
@@ -10301,7 +10306,7 @@ dialog.boss-battle-dialog {
 }
 
 .enc-pop-stats li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
-.enc-pop-label { color: var(--muted, #9eaba5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enc-pop-label { color: var(--muted, #ffffff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .enc-pop-val { color: var(--jade, #74e2b8); font-weight: 700; text-align: right; white-space: nowrap; }
 
 .enc-pop-foot {
@@ -10568,7 +10573,7 @@ dialog.boss-battle-dialog {
 
 .dm-buy-chip:hover:not(:disabled) { background: rgba(68, 38, 108, 0.96); border-color: rgba(255, 224, 130, 0.9); transform: translateY(-1px); }
 .dm-buy-chip:disabled { opacity: 0.55; cursor: not-allowed; color: #ffffff; border-color: rgba(180, 160, 210, 0.28); }
-.dm-pouch-slot.is-pricey .dm-buy-chip { color: #d8c2a6; border-color: rgba(210, 130, 130, 0.45); }
+.dm-pouch-slot.is-pricey .dm-buy-chip { color: #ffffff; border-color: rgba(210, 130, 130, 0.45); }
 .dm-buy-chip.is-owned { opacity: 0.85; color: #84ecc4; border-color: rgba(102, 218, 172, 0.45); background: rgba(14, 34, 28, 0.85); }
 
 .dm-hud-bar {
@@ -10584,7 +10589,7 @@ dialog.boss-battle-dialog {
 
 .dm-balance-readout {
     font: 600 12.5px/1 system-ui, sans-serif;
-    color: #d9cfe8;
+    color: #ffffff;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     font-variant-numeric: tabular-nums;
 }
@@ -10832,7 +10837,7 @@ dialog.boss-battle-dialog {
 .tr-orb-title { font: 700 13px/1.15 "Cinzel", Georgia, serif; text-shadow: 0 2px 10px #000; }
 .orb-left .tr-orb-title { color: #96f4d0; }
 .orb-right .tr-orb-title { color: #ffe08a; }
-.tr-orb-sub { font: 600 11px/1.15 system-ui, sans-serif; color: #dbe2de; text-shadow: 0 2px 8px #000; }
+.tr-orb-sub { font: 600 11px/1.15 system-ui, sans-serif; color: #ffffff; text-shadow: 0 2px 8px #000; }
 
 /* =========================================================================
    3. SENIOR CULTIVATOR - Stretched Full-Screen Challenge & Auto Boss-Style Duel
@@ -11026,7 +11031,7 @@ dialog.boss-battle-dialog {
 
 .battle-btn-locked {
     background: rgba(42, 28, 28, 0.68);
-    color: rgba(230, 200, 195, 0.62);
+    color: #ffffff;
     border-color: rgba(160, 100, 100, 0.25);
     cursor: not-allowed;
 }
@@ -11588,7 +11593,7 @@ dialog.boss-battle-dialog {
 .enc-pop-hint {
     width: 100%;
     font: 500 10.5px/1.25 system-ui, sans-serif;
-    color: rgba(214, 198, 236, 0.72);
+    color: #ffffff;
     letter-spacing: 0.01em;
 }
 
@@ -11650,7 +11655,7 @@ dialog.boss-battle-dialog {
 }
 .dm-decline-label {
     font: 600 10.5px/1.2 system-ui, sans-serif;
-    color: #d8c2cc;
+    color: #ffffff;
     white-space: nowrap;
 }
 .dm-decline-label strong {
@@ -11941,7 +11946,7 @@ dialog.boss-battle-dialog {
 .dm-surcharge-copy {
     margin: 0 0 12px;
     font: 400 12.5px/1.45 system-ui, sans-serif;
-    color: #d6cddc;
+    color: #ffffff;
 }
 .dm-surcharge-compare {
     display: grid;
@@ -11958,7 +11963,7 @@ dialog.boss-battle-dialog {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.12);
     font: 600 11.5px/1.25 system-ui, sans-serif;
-    color: #c9c0d0;
+    color: #ffffff;
 }
 .dm-surcharge-col strong { color: #f0d7a0; font-size: 12.5px; }
 .dm-surcharge-col.is-alt {
@@ -11969,7 +11974,7 @@ dialog.boss-battle-dialog {
 .dm-surcharge-bal {
     margin: 0 0 14px;
     font: 600 12px/1.2 system-ui, sans-serif;
-    color: #c7bed0;
+    color: #ffffff;
 }
 .dm-surcharge-bal strong { color: #f6d176; }
 .dm-surcharge-bal strong.is-short { color: #ff7e8d; }
@@ -12022,7 +12027,7 @@ dialog.boss-battle-dialog {
 .dm-outcome-quote {
     margin: 0;
     font: italic 13.5px/1.4 Georgia, serif;
-    color: #d6c8e4;
+    color: #ffffff;
     max-width: 440px;
 }
 .dm-loot-grid {
@@ -12078,7 +12083,7 @@ dialog.boss-battle-dialog {
 }
 .dm-loot-meta span {
     font: 600 10.5px/1.2 system-ui, sans-serif;
-    color: #b8aec8;
+    color: #ffffff;
 }
 .dm-outcome-reset {
     margin: 2px 0 4px;
@@ -12556,7 +12561,7 @@ dialog.boss-battle-dialog {
 }
 .enc-reward-item-meta span {
     font: 600 11px/1.2 system-ui, sans-serif;
-    color: #c2b8cf;
+    color: #ffffff;
 }
 
 /* ========================================================
@@ -12610,7 +12615,7 @@ dialog.boss-battle-dialog {
 
 .sect-map-plaque-sub {
     font: 500 11px/1.25 system-ui, sans-serif;
-    color: rgba(218, 224, 212, 0.82);
+    color: #ffffff;
     margin-top: 2px;
 }
 
@@ -12931,7 +12936,7 @@ dialog.boss-battle-dialog {
 .sect-tenet-list {
     margin: 0;
     padding-left: 18px;
-    color: #dce3d5;
+    color: #ffffff;
     font: 500 12.5px/1.55 system-ui, sans-serif;
 }
 
@@ -12981,7 +12986,7 @@ dialog.boss-battle-dialog {
 
 .sect-rank-card-meta {
     font: 600 11px/1.2 system-ui, sans-serif;
-    color: #dce6dd;
+    color: #ffffff;
 }
 
 .sect-rank-card-status {
@@ -12990,7 +12995,7 @@ dialog.boss-battle-dialog {
     border-radius: 99px;
     font: 700 9.5px/1.2 system-ui, sans-serif;
     border: 1px solid rgba(182, 196, 184, 0.35);
-    color: #cfd8d1;
+    color: #ffffff;
     background: rgba(255, 255, 255, 0.05);
 }
 
@@ -13739,6 +13744,18 @@ body:not(.is-mobile-layout) .province-req-btn {
     color: #ffe28a;
 }
 
+.quest-reward-pill.is-target {
+    border-color: rgba(245, 194, 79, 0.6);
+    background: rgba(58, 42, 16, 0.72);
+    color: #ffe5a2;
+}
+
+.quest-reward-pill.is-target.is-done {
+    border-color: rgba(114, 212, 160, 0.7);
+    background: rgba(19, 48, 34, 0.8);
+    color: #9df5c2;
+}
+
 .quest-inv-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -13878,6 +13895,19 @@ body:not(.is-mobile-layout) .province-req-btn {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.messenger-quest-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(244, 210, 122, 0.75);
+    background: rgba(120, 82, 22, 0.55);
+    color: #ffe9a8;
+    font: 700 10px/1.3 system-ui, sans-serif;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
 }
 
 .messenger-contact-desc {
@@ -14059,6 +14089,18 @@ body:not(.is-mobile-layout) .province-req-btn {
     background: rgba(38, 60, 49, 0.95);
     border-color: rgba(236, 204, 122, 0.78);
     transform: translateY(-1px);
+}
+
+.dlg-topic-btn.is-delivery {
+    grid-column: 1 / -1;
+    border-color: rgba(244, 210, 122, 0.85);
+    background: linear-gradient(90deg, rgba(84, 58, 18, 0.92), rgba(44, 62, 42, 0.92));
+    color: #fff2c2;
+}
+
+.dlg-topic-btn.is-delivery:hover {
+    border-color: #ffe08a;
+    background: linear-gradient(90deg, rgba(108, 76, 24, 0.96), rgba(54, 78, 52, 0.96));
 }
 
 .dlg-topic-btn small {
@@ -15210,7 +15252,7 @@ button.bs-slot-box:hover,
 
 .bs-slot-sub {
     font: 500 10px/1.15 system-ui, sans-serif;
-    color: #dce6de;
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -15335,7 +15377,7 @@ button.bs-slot-box:hover,
 
 .bs-result-sub {
     font: 500 10.5px/1.2 system-ui, sans-serif;
-    color: #dce6de;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
 }
 
@@ -15378,7 +15420,7 @@ button.bs-slot-box:hover,
     margin: 6px 0;
     text-align: center;
     font: 500 11px/1.3 system-ui, sans-serif;
-    color: #e6eee7;
+    color: #ffffff;
 }
 
 .bs-forge-btn {
@@ -15550,7 +15592,7 @@ button.bs-slot-box:hover,
 .bs-outcome-sub {
     margin: 0;
     font: 500 12px/1.38 system-ui, sans-serif;
-    color: #e4ede6;
+    color: #ffffff;
 }
 
 .bs-outcome-item-row {
@@ -15594,7 +15636,7 @@ button.bs-slot-box:hover,
 
 .bs-outcome-item-meta span {
     font: 500 10.5px/1.2 system-ui, sans-serif;
-    color: #c8d2ca;
+    color: #ffffff;
 }
 
 .bs-outcome-continue-btn {
@@ -15651,7 +15693,7 @@ dialog.bs-confirm-dialog {
 .bs-modal-sub {
     margin: 3px 0 0;
     font: 500 11px/1.35 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
 }
 
 .bs-picker-grid {
@@ -15737,7 +15779,7 @@ dialog.bs-confirm-dialog {
 
 .bs-picker-line {
     font: 500 10.5px/1.2 system-ui, sans-serif;
-    color: #c7d2c9;
+    color: #ffffff;
 }
 
 .bs-preview-head-left {
@@ -15762,7 +15804,7 @@ dialog.bs-confirm-dialog {
 .bs-preview-desc {
     margin: 0 0 10px;
     font: 500 12px/1.42 system-ui, sans-serif;
-    color: #d8e1da;
+    color: #ffffff;
 }
 
 .bs-stat-compare-list {
@@ -15786,7 +15828,7 @@ dialog.bs-confirm-dialog {
     font: 500 12px/1.25 system-ui, sans-serif;
 }
 
-.bs-stat-name { color: #d3dfd5; }
+.bs-stat-name { color: #ffffff; }
 
 .bs-stat-vals {
     display: inline-flex;
@@ -15795,7 +15837,7 @@ dialog.bs-confirm-dialog {
     font-variant-numeric: tabular-nums;
 }
 
-.bs-stat-old { color: #aeb8b0; }
+.bs-stat-old { color: #ffffff; }
 .bs-stat-arrow { color: var(--gold, #d7b76a); }
 .bs-stat-new { color: #fff5d9; }
 .bs-stat-diff { color: #8fc89a; font-weight: 700; font-size: 11px; }
@@ -15806,7 +15848,7 @@ dialog.bs-confirm-dialog {
     justify-content: space-between;
     gap: 10px;
     font: 500 12px/1.2 system-ui, sans-serif;
-    color: #d7e1d8;
+    color: #ffffff;
 }
 
 .bs-confirm-stats {
@@ -15829,7 +15871,7 @@ dialog.bs-confirm-dialog {
 
 .bs-confirm-stats span {
     font: 500 10px/1.15 system-ui, sans-serif;
-    color: #b7c4ba;
+    color: #ffffff;
 }
 
 .bs-confirm-stats strong {
@@ -16481,7 +16523,7 @@ dialog.bs-confirm-dialog {
     font: 600 12px/1.2 system-ui, sans-serif !important;
     background: rgba(255, 255, 255, 0.04) !important;
     border: 1px solid rgba(206, 178, 108, 0.25) !important;
-    color: #d7ded7 !important;
+    color: #ffffff !important;
     white-space: nowrap;
 }
 
@@ -16559,7 +16601,7 @@ dialog.bs-confirm-dialog {
 }
 
 .apo-search-input::placeholder {
-    color: rgba(214, 224, 215, 0.56);
+    color: #ffffff;
 }
 
 .apo-search-go-btn,
@@ -16588,7 +16630,7 @@ dialog.bs-confirm-dialog {
     margin-top: 12px;
     padding: 6px 4px;
     font: 600 12px/1.2 system-ui, sans-serif;
-    color: #dce5dc;
+    color: #ffffff;
 }
 
 .apo-history-pager.hidden {
@@ -16616,7 +16658,7 @@ dialog.bs-confirm-dialog {
 .act-lead-note {
     margin: 0;
     font: 500 12.5px/1.4 system-ui, sans-serif;
-    color: #cfdacd;
+    color: #ffffff;
 }
 
 .act-active-banner {
@@ -16646,7 +16688,7 @@ dialog.bs-confirm-dialog {
 .act-active-loc {
     display: block;
     font: 500 11.5px/1.3 system-ui, sans-serif;
-    color: #cfe0d2;
+    color: #ffffff;
     margin-top: 2px;
 }
 
@@ -16714,7 +16756,7 @@ dialog.bs-confirm-dialog {
 .act-site-desc {
     margin: 0;
     font: 500 12px/1.36 system-ui, sans-serif;
-    color: #dce5dc;
+    color: #ffffff;
 }
 
 .act-site-stats {
@@ -16774,7 +16816,7 @@ dialog.bs-confirm-dialog {
 
 .apo-slot-hint {
     font: 600 11.5px/1.2 system-ui, sans-serif;
-    color: #d7e2d9;
+    color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 
@@ -16858,7 +16900,7 @@ dialog.bs-confirm-dialog {
 .apo-outcome-seal {
     margin: 0;
     font: 500 12px/1.35 system-ui, sans-serif;
-    color: #cad7cc;
+    color: #ffffff;
 }
 
 .apo-picker-head-actions {
@@ -16960,7 +17002,7 @@ dialog.bs-confirm-dialog {
 
 .apo-hist-meta span {
     font: 500 11px/1.2 system-ui, sans-serif;
-    color: #cfe0d2;
+    color: #ffffff;
 }
 
 .apo-fav-btn {
@@ -16984,7 +17026,7 @@ dialog.bs-confirm-dialog {
 .apo-hist-herbs {
     margin: 0;
     font: 500 11px/1.3 system-ui, sans-serif;
-    color: #b4c7b8;
+    color: #ffffff;
 }
 
 /* ==========================================================================
@@ -17019,7 +17061,7 @@ dialog.bs-confirm-dialog {
     border: 1px solid rgba(206, 178, 108, 0.22);
     background: rgba(255, 255, 255, 0.03);
     font: 600 11.5px/1.2 system-ui, sans-serif;
-    color: #9eb2a2;
+    color: #ffffff;
 }
 
 .con-sum-chip.is-active {
@@ -17299,7 +17341,7 @@ dialog.apo-history-dialog {
 .apo-history-dialog .bs-picker-head p {
     margin: 3px 0 0;
     font: 500 11px/1.3 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
 }
 
 .apo-search-group {
@@ -17341,7 +17383,7 @@ dialog.apo-history-dialog {
     gap: 10px;
     margin-top: 10px;
     font: 600 12px/1.2 system-ui, sans-serif;
-    color: #d6e0d7;
+    color: #ffffff;
 }
 
 /* Centered Cancel Simmer button below progress bar */
@@ -17435,7 +17477,7 @@ dialog.apo-history-dialog {
 .brk-header-meta {
     margin: 0 0 0 auto;
     font: 500 11.5px/1.25 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
@@ -17677,7 +17719,7 @@ dialog.apo-history-dialog {
 
 .brk-crate-sub {
     font: 500 11.5px/1.15 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
 }
 
@@ -17752,7 +17794,7 @@ dialog.apo-history-dialog {
 .brk-drawer-sub {
     margin: 2px 0 0;
     font: 500 11.5px/1.3 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
 }
 
@@ -17791,7 +17833,7 @@ dialog.apo-history-dialog {
     border-radius: 6px !important;
     border: 1px solid transparent !important;
     background: transparent !important;
-    color: #cad5cc !important;
+    color: #ffffff !important;
     font: 600 11.5px/1 system-ui, sans-serif !important;
     white-space: nowrap;
     cursor: pointer;
@@ -17863,7 +17905,7 @@ dialog.apo-history-dialog {
 .brk-row-meta {
     margin-top: 2px;
     font: 500 11px/1.3 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
 }
 
@@ -17914,7 +17956,7 @@ dialog.apo-history-dialog {
 
 .brk-foot-note {
     font: 500 11.5px/1.2 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
 }
 
@@ -17997,7 +18039,7 @@ dialog.apo-history-dialog {
 
 .brk-xp-label {
     font: 600 11px/1.2 system-ui, sans-serif;
-    color: #cad5cc;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
 }
 
@@ -18033,7 +18075,7 @@ dialog.apo-history-dialog {
 .brk-guide-text {
     margin: 0;
     font: 400 11.5px/1.4 system-ui, sans-serif;
-    color: #d6dfd8;
+    color: #ffffff;
 }
 
 /* Mobile (both landscape phone via body.is-mobile-layout and narrow/short viewports):
@@ -18249,6 +18291,710 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
         display: none !important;
     }
 }
+
+/* ==========================================================================
+   Bloodline & Talent Header Cards (Desktop & Mobile)
+   ========================================================================== */
+
+.lineage-header-card {
+    min-width: 0;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel-deep);
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.lineage-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.lineage-header-heading {
+    color: #e5d19b;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.lineage-header-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.lineage-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+.lineage-label {
+    color: #ffffff;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.desktop-talent-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+.desktop-talent-svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.lineage-value {
+    color: #ffffff;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lineage-info-btn {
+    flex-shrink: 0;
+}
+
+@media (max-width: 1220px) {
+    .cultivation-header {
+        grid-template-columns: auto minmax(140px, 1fr) minmax(210px, 280px) minmax(230px, 320px);
+        gap: 10px;
+        padding: 10px 12px;
+    }
+    .lineage-header-card {
+        padding: 8px 10px;
+    }
+    .lineage-row {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 980px) {
+    .cultivation-header {
+        grid-template-columns: auto minmax(105px, 1fr) minmax(168px, 230px) minmax(205px, 275px);
+        gap: 8px;
+        padding: 8px 10px;
+    }
+}
+
+.realm-mobile-stats .rm-row-split {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px 8px;
+}
+
+.realm-mobile-stats .rm-lineage-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 56%;
+    color: #ffffff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.realm-mobile-stats .rm-talent-mobile {
+    margin-left: auto;
+}
+
+.realm-mobile-stats .rm-lineage-val {
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   Lineage Detail Popover & Reroll Comparison Modal
+   ========================================================================== */
+
+.lineage-detail-dialog {
+    width: min(370px, calc(100vw - 24px));
+    padding: 14px 16px;
+}
+
+.lineage-detail-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.lineage-detail-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.lineage-detail-kicker {
+    font: 700 10.5px/1 system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.lineage-detail-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.lineage-detail-icon-box {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 16, 14, 0.88);
+}
+
+.lineage-detail-svg,
+.bloodline-sigil-svg,
+.shrine-altar-svg,
+.shrine-compare-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.lineage-empty-sigil,
+.shrine-altar-empty-icon {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font: 700 22px/1 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.lineage-detail-titles {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.lineage-detail-titles h3 {
+    margin: 0;
+    font: 700 16px/1.2 "Cinzel", Georgia, serif;
+    color: #ffffff;
+}
+
+.lineage-detail-lore {
+    margin: 0;
+    font: 400 12.5px/1.45 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.lineage-detail-meta {
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font: 500 11px/1.35 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-tier-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.shrine-mod-list {
+    margin: 0;
+    padding-left: 16px;
+    display: grid;
+    gap: 4px;
+    font: 600 12px/1.35 system-ui, sans-serif;
+    color: #84e6ae;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Emberlands Shrine Tab & Compare Dialog
+   ========================================================================== */
+
+.shrine-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 2px 0 8px;
+}
+
+.shrine-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(226, 128, 96, 0.42);
+    background: linear-gradient(135deg, rgba(36, 19, 17, 0.92), rgba(18, 25, 22, 0.94));
+}
+
+.shrine-title-wrap {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.shrine-title {
+    margin: 0 0 4px;
+    font: 700 16px/1.2 "Cinzel", Georgia, serif;
+    color: #ffd47c;
+}
+
+.shrine-subtitle {
+    margin: 0;
+    font: 400 12px/1.4 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-balance-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.shrine-bal-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 18, 16, 0.84);
+    font: 600 11px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.shrine-bal-item strong {
+    font-size: 13.5px;
+    color: #84e6ae;
+}
+
+.shrine-bal-item.is-blood strong {
+    color: #ef6f66;
+}
+
+.shrine-bal-item.is-cut strong {
+    color: #ffd47c;
+}
+
+.shrine-travel-notice,
+.shrine-pending-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(215, 183, 106, 0.45);
+    background: rgba(34, 27, 14, 0.78);
+    font: 600 12px/1.35 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-altars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.shrine-altar-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(206, 178, 108, 0.34);
+    background: rgba(15, 22, 19, 0.92);
+}
+
+.shrine-altar-card.is-bloodline {
+    border-color: rgba(232, 112, 98, 0.42);
+}
+
+.shrine-altar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.shrine-altar-kicker {
+    font: 700 11px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffd47c;
+}
+
+.shrine-altar-status {
+    font: 600 11px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-altar-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.shrine-altar-icon {
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(10, 16, 14, 0.92);
+}
+
+.shrine-altar-title-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.shrine-altar-name {
+    font: 700 14.5px/1.2 "Cinzel", Georgia, serif;
+    color: #ffffff;
+}
+
+.shrine-altar-lore {
+    margin: 0;
+    font: 400 12px/1.4 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-cost-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.shrine-cost-row strong.is-ok,
+.shrine-bless-cost.is-ok {
+    color: #84e6ae;
+}
+
+.shrine-cost-row strong.is-short,
+.shrine-bless-cost.is-short {
+    color: #ff8c8c;
+}
+
+.shrine-action-btn,
+.shrine-mini-btn {
+    border-radius: 7px !important;
+    border: 1px solid rgba(215, 183, 106, 0.45) !important;
+    background: rgba(24, 34, 29, 0.92) !important;
+    color: #ffffff !important;
+    font: 700 12px/1.2 system-ui, sans-serif !important;
+    padding: 8px 12px !important;
+}
+
+.shrine-action-btn.is-primary {
+    border-color: rgba(235, 168, 76, 0.72) !important;
+    background: linear-gradient(180deg, rgba(110, 62, 24, 0.94), rgba(66, 36, 14, 0.96)) !important;
+}
+
+.shrine-action-btn:disabled,
+.shrine-mini-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.shrine-blessings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.shrine-bless-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.shrine-bless-head h4 {
+    margin: 0;
+    font: 700 14px/1.2 "Cinzel", Georgia, serif;
+    color: #ffd47c;
+}
+
+.shrine-bless-head span {
+    font: 500 11.5px/1.3 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-blessings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.shrine-blessing-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 22, 19, 0.88);
+}
+
+.shrine-blessing-card.is-blessing-active {
+    border-color: rgba(132, 230, 174, 0.65);
+    background: rgba(20, 42, 31, 0.9);
+}
+
+.shrine-bless-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.shrine-bless-card-top strong {
+    font: 700 12.5px/1.2 system-ui, sans-serif;
+}
+
+.shrine-bless-timer {
+    font: 700 11px/1.2 system-ui, sans-serif;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.shrine-blessing-card.is-blessing-active .shrine-bless-timer {
+    color: #84e6ae;
+}
+
+.shrine-bless-summary {
+    font: 700 11.5px/1.3 system-ui, sans-serif;
+    color: #8bc2ff;
+}
+
+.shrine-bless-desc {
+    margin: 0;
+    font: 400 11.5px/1.35 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-bless-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font: 600 11px/1.2 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+.shrine-mini-btn {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+}
+
+.shrine-compare-dialog {
+    width: min(640px, calc(100vw - 24px));
+    padding: 16px 18px;
+}
+
+.shrine-compare-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.shrine-compare-top h2 {
+    margin: 0 0 4px;
+    font: 700 17px/1.2 "Cinzel", Georgia, serif;
+    color: #ffd47c;
+}
+
+.shrine-compare-sub {
+    margin: 0;
+    font: 400 12px/1.4 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.shrine-compare-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(13, 19, 17, 0.92);
+}
+
+.shrine-compare-card.is-candidate {
+    border-color: rgba(255, 212, 124, 0.65);
+    background: rgba(28, 22, 14, 0.92);
+}
+
+.shrine-compare-label {
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffd47c;
+}
+
+.shrine-compare-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.shrine-compare-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 16, 14, 0.9);
+}
+
+.shrine-compare-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.shrine-compare-name {
+    font: 700 14px/1.2 "Cinzel", Georgia, serif;
+}
+
+.shrine-compare-lore {
+    margin: 0;
+    font: 400 11.5px/1.4 system-ui, sans-serif;
+    color: #ffffff;
+}
+
+.shrine-compare-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tip-badge-shrine {
+    background: rgba(224, 114, 92, 0.16);
+    color: #ff9c8a;
+    border: 1px solid rgba(224, 114, 92, 0.48);
+}
+
+@media (max-width: 900px) {
+    .shrine-altars-grid,
+    .shrine-blessings-grid,
+    .shrine-compare-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .shrine-topbar {
+        display: none !important;
+    }
+    .shrine-mobile-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+    .shrine-mobile-switch button {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font: 700 12px/1.2 system-ui, sans-serif;
+        background: rgba(24, 37, 31, 0.92);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        cursor: pointer;
+    }
+    .shrine-mobile-switch button.is-active {
+        background: rgba(82, 196, 106, 0.22);
+        border-color: var(--jade);
+        color: var(--jade);
+    }
+    .shrine-shell {
+        gap: 6px;
+        padding: 0;
+    }
+    .shrine-altars-grid {
+        gap: 6px;
+        margin: 0;
+    }
+    .shrine-altar-card {
+        padding: 8px 10px;
+        gap: 4px;
+        margin-bottom: 0;
+    }
+    .shrine-altar-lore {
+        margin: 0;
+    }
+    .shrine-action-btn {
+        margin-top: auto;
+        padding: 5px 8px;
+    }
+}
+
 
 
 

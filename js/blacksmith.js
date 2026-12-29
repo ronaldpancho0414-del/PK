@@ -1085,6 +1085,8 @@
             }
             af.status = "success";
             af.resultItemSnapshot = forgedItem;
+            gameData.blacksmithForges = (gameData.blacksmithForges || 0) + 1;
+            if (typeof checkAchievements === "function") checkAchievements();
             if (typeof window.playUiSfx === "function") window.playUiSfx("bsSuccess");
             if (typeof addStoryEntry === "function") {
                 addStoryEntry(`Forged ${forgedItem.name} (${af.chancePct}% odds) at ${getSmithProfile(af.villageId).smithName}'s anvil.`);

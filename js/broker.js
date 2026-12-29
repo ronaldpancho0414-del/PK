@@ -314,6 +314,8 @@
         return {
             standingXp: 0,
             cratesOpened: 0,
+            salesCompleted: 0,
+            bartersCompleted: 0,
             cities: {},
         };
     }
@@ -328,6 +330,12 @@
         }
         if (!Number.isFinite(gameData.broker.cratesOpened) || gameData.broker.cratesOpened < 0) {
             gameData.broker.cratesOpened = 0;
+        }
+        if (!Number.isFinite(gameData.broker.salesCompleted) || gameData.broker.salesCompleted < 0) {
+            gameData.broker.salesCompleted = 0;
+        }
+        if (!Number.isFinite(gameData.broker.bartersCompleted) || gameData.broker.bartersCompleted < 0) {
+            gameData.broker.bartersCompleted = 0;
         }
         if (!gameData.broker.cities || typeof gameData.broker.cities !== "object" || Array.isArray(gameData.broker.cities)) {
             gameData.broker.cities = {};
@@ -868,8 +876,11 @@
         gameData.coins = (Number(gameData.coins) || 0) + totalSS;
         if (typeof addLifetimeCoins === "function") addLifetimeCoins(totalSS);
         else if (typeof gameData.lifetimeCoinsGained === "number") gameData.lifetimeCoinsGained += totalSS;
-        ensureBrokerState().standingXp += Number(order.xp) || 0;
+        const bState = ensureBrokerState();
+        bState.standingXp += Number(order.xp) || 0;
+        bState.salesCompleted = (bState.salesCompleted || 0) + 1;
         order.claimed = true;
+        if (typeof checkAchievements === "function") checkAchievements();
 
         const isEcstatic = totalSS >= cityCfg.ecstaticThresholdSS || isHighTier(mat.tier);
         setSprite(
@@ -941,7 +952,10 @@
         }
         window.addMaterial(deal.outMatId, deal.outQty);
         deal.used += 1;
-        ensureBrokerState().standingXp += Number(deal.xp) || 0;
+        const bState = ensureBrokerState();
+        bState.standingXp += Number(deal.xp) || 0;
+        bState.bartersCompleted = (bState.bartersCompleted || 0) + 1;
+        if (typeof checkAchievements === "function") checkAchievements();
 
         const isEcstatic = isHighTier(outMat.tier);
         setSprite(
@@ -1034,6 +1048,7 @@
         b.standingXp += crate.xp;
         b.cratesOpened += 1;
         isOpeningCrate = false;
+        if (typeof checkAchievements === "function") checkAchievements();
 
         const hasHigh = rewards.some(r => isHighTier(r.tier));
         lastReveal = { crateId: crate.id, crateName: crate.name, rewards, xp: crate.xp, isHigh: hasHigh };

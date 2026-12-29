@@ -700,13 +700,57 @@ function normalizeGameSave(data) {
             : fallbackUnpackApothecaryHistory(normalized.apothecaryHistory)
     }
     if (!isRecord(normalized.broker)) {
-        normalized.broker = { standingXp: 0, cratesOpened: 0, cities: {} }
+        normalized.broker = { standingXp: 0, cratesOpened: 0, salesCompleted: 0, bartersCompleted: 0, cities: {} }
     } else {
         const bSrc = normalized.broker
         const standingXp = Number.isFinite(Number(bSrc.standingXp)) && Number(bSrc.standingXp) >= 0 ? Math.floor(Number(bSrc.standingXp)) : 0
         const cratesOpened = Number.isFinite(Number(bSrc.cratesOpened)) && Number(bSrc.cratesOpened) >= 0 ? Math.floor(Number(bSrc.cratesOpened)) : 0
+        const salesCompleted = Number.isFinite(Number(bSrc.salesCompleted)) && Number(bSrc.salesCompleted) >= 0 ? Math.floor(Number(bSrc.salesCompleted)) : 0
+        const bartersCompleted = Number.isFinite(Number(bSrc.bartersCompleted)) && Number(bSrc.bartersCompleted) >= 0 ? Math.floor(Number(bSrc.bartersCompleted)) : 0
         const cities = isRecord(bSrc.cities) ? bSrc.cities : {}
-        normalized.broker = { standingXp, cratesOpened, cities }
+        normalized.broker = { standingXp, cratesOpened, salesCompleted, bartersCompleted, cities }
+    }
+    ["blacksmithForges", "apothecaryBrewsCount", "shrineBlessingsCount", "shrineRerollsCount", "sectDeliveriesCompleted"].forEach(key => {
+        const val = Number(data[key])
+        normalized[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0
+    })
+    if (!isRecord(normalized.shrine)) {
+        normalized.shrine = {
+            bloodlineId: null,
+            talentId: null,
+            bloodlineRerolledThisLife: false,
+            talentRerolledThisLife: false,
+            pendingChoice: null,
+            blessings: {},
+        }
+    } else {
+        const sh = normalized.shrine
+        const blId = Number.isInteger(sh.bloodlineId) && sh.bloodlineId >= 0 && sh.bloodlineId < 700 ? sh.bloodlineId : null
+        const tlId = Number.isInteger(sh.talentId) && sh.talentId >= 0 && sh.talentId < 1000 ? sh.talentId : null
+        const pending = isRecord(sh.pendingChoice)
+            && ["bloodline", "talent"].includes(sh.pendingChoice.kind)
+            && Number.isInteger(sh.pendingChoice.candidateId)
+            && sh.pendingChoice.candidateId >= 0
+            && ((sh.pendingChoice.kind === "bloodline" && sh.pendingChoice.candidateId < 700)
+                || (sh.pendingChoice.kind === "talent" && sh.pendingChoice.candidateId < 1000))
+            ? { kind: sh.pendingChoice.kind, candidateId: sh.pendingChoice.candidateId }
+            : null
+        const blessings = {}
+        if (isRecord(sh.blessings)) {
+            for (const [bId, rem] of Object.entries(sh.blessings)) {
+                if (Number.isFinite(Number(rem)) && Number(rem) > 0) {
+                    blessings[bId] = Number(rem)
+                }
+            }
+        }
+        normalized.shrine = {
+            bloodlineId: blId,
+            talentId: tlId,
+            bloodlineRerolledThisLife: Boolean(sh.bloodlineRerolledThisLife),
+            talentRerolledThisLife: Boolean(sh.talentRerolledThisLife),
+            pendingChoice: pending,
+            blessings,
+        }
     }
     if (typeof data.bossDefeated !== "boolean") {
         normalized.bossDefeated = false
