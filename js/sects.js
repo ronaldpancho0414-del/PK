@@ -1099,6 +1099,7 @@
             gameData.coins += q.stoneReward;
             if (typeof addLifetimeCoins === "function") addLifetimeCoins(q.stoneReward);
         }
+        if (typeof checkAchievements === "function") checkAchievements();
         if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
         const fmt = typeof format === "function" ? format : (n => String(n));
         if (typeof showToast === "function") {
@@ -1609,6 +1610,7 @@
         gameData.currentSectId = sect.id;
         gameData.currentSectLocationId = sect.id;
         syncCurrentSectMerit();
+        if (typeof checkAchievements === "function") checkAchievements();
         if (typeof window.playUiSfx === "function") window.playUiSfx("equip");
         renderSectMapPins();
         populateSectDropdown();

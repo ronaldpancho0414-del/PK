@@ -217,6 +217,11 @@
         }
 
         if (typeof window.playUiSfx === "function") window.playUiSfx("details");
+        dialog.style.left = "";
+        dialog.style.top = "";
+        dialog.style.right = "";
+        dialog.style.bottom = "";
+        dialog.classList.add("is-centered");
         if (!dialog.open) {
             if (typeof dialog.showModal === "function") dialog.showModal();
             else dialog.show();
@@ -498,10 +503,18 @@
 
         if (typeof window.playUiSfx === "function") window.playUiSfx("details");
         if (triggerBtn && typeof toggleAnchoredInfo === "function") {
+            dialog.classList.remove("is-centered");
             toggleAnchoredInfo(triggerBtn, dialog, "right");
-        } else if (!dialog.open) {
-            if (typeof dialog.showModal === "function") dialog.showModal();
-            else dialog.show();
+        } else {
+            dialog.style.left = "";
+            dialog.style.top = "";
+            dialog.style.right = "";
+            dialog.style.bottom = "";
+            dialog.classList.add("is-centered");
+            if (!dialog.open) {
+                if (typeof dialog.showModal === "function") dialog.showModal();
+                else dialog.show();
+            }
         }
     }
 

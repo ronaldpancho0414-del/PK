@@ -1113,6 +1113,15 @@
             dlg = document.createElement("dialog");
             dlg.id = "apoHerbPickerDialog";
             dlg.className = "bs-modal bs-picker-dialog apo-picker-dialog";
+            dlg.addEventListener("click", event => {
+                if (event.detail === 0 || event.target !== dlg) return;
+                const rect = dlg.getBoundingClientRect();
+                const outside = event.clientX < rect.left
+                    || event.clientX > rect.right
+                    || event.clientY < rect.top
+                    || event.clientY > rect.bottom;
+                if (outside) dlg.close();
+            });
             document.body.appendChild(dlg);
         }
         dlg.dataset.provId = provId;
@@ -1301,6 +1310,15 @@
             dlg = document.createElement("dialog");
             dlg.id = "apoHistoryDialog";
             dlg.className = "bs-modal bs-picker-dialog apo-history-dialog";
+            dlg.addEventListener("click", event => {
+                if (event.detail === 0 || event.target !== dlg) return;
+                const rect = dlg.getBoundingClientRect();
+                const outside = event.clientX < rect.left
+                    || event.clientX > rect.right
+                    || event.clientY < rect.top
+                    || event.clientY > rect.bottom;
+                if (outside) dlg.close();
+            });
             document.body.appendChild(dlg);
         }
         dlg.dataset.provId = provId;

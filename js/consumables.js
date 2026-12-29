@@ -126,6 +126,7 @@
         if (gameData.consumables[key] <= 0) delete gameData.consumables[key];
         gameData.consumablesConsumed[key] = prior + toConsume;
         gameData.consumableBonuses[elixir.statType] = (gameData.consumableBonuses[elixir.statType] || 0) + gain;
+        if (typeof checkAchievements === "function") checkAchievements();
         if (!gameData.currentCycleConsumableBonuses) gameData.currentCycleConsumableBonuses = { strength: 0, vitality: 0, dodge: 0, xpMultiplier: 0, qiMultiplier: 0, incomeMultiplier: 0, epiphanyBonus: 0, lifespanBonus: 0 };
         gameData.currentCycleConsumableBonuses[elixir.statType] = (gameData.currentCycleConsumableBonuses[elixir.statType] || 0) + gain;
 

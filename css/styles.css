@@ -18435,6 +18435,18 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
     padding: 14px 16px;
 }
 
+.lineage-detail-dialog.is-centered {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.72);
+}
+
+.lineage-detail-dialog.is-centered::backdrop {
+    background: rgba(5, 9, 8, 0.62);
+}
+
 .lineage-detail-shell {
     display: flex;
     flex-direction: column;
@@ -18842,8 +18854,18 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
 }
 
 .shrine-compare-dialog {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
     width: min(640px, calc(100vw - 24px));
+    max-height: calc(100dvh - 28px);
     padding: 16px 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+}
+
+.shrine-compare-dialog::backdrop {
+    background: rgba(5, 9, 8, 0.68);
 }
 
 .shrine-compare-shell {
