@@ -18244,5 +18244,11 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
     }
 }
 
+@media (min-width: 901px) and (min-height: 561px) {
+    body:not(.is-mobile-layout) .brk-close-btn {
+        display: none !important;
+    }
+}
+
 
 

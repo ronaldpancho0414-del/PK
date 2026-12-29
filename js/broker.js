@@ -9,6 +9,17 @@
     "use strict";
 
     const ROTATION_DAYS = 548; // 1.5 in-game years (365 * 1.5)
+    const DESKTOP_MEDIA_EXCLUDE = "(max-width: 900px), (max-height: 560px)";
+
+    function isDesktopBrokerMode() {
+        if (typeof document !== "undefined" && document.body && document.body.classList.contains("is-mobile-layout")) {
+            return false;
+        }
+        if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+            if (window.matchMedia(DESKTOP_MEDIA_EXCLUDE).matches) return false;
+        }
+        return true;
+    }
     const BROKER_SPRITES = {
         idle: "assets/images/brk_idle_wait.webp?v=1",
         check1: "assets/images/brk_check_1.webp?v=1",
@@ -726,7 +737,9 @@
     function openBrokerBox(boxId) {
         if (!["orders", "barter", "crates", "standing", "guide"].includes(boxId)) return;
         if (activeBoxId === boxId) {
-            closeBrokerBox();
+            if (!isDesktopBrokerMode()) {
+                closeBrokerBox();
+            }
             return;
         }
         activeBoxId = boxId;
@@ -768,6 +781,9 @@
     }
 
     function closeBrokerBox() {
+        if (isDesktopBrokerMode()) {
+            return;
+        }
         if (crateAnimTimer) {
             clearTimeout(crateAnimTimer);
             crateAnimTimer = null;
@@ -1049,12 +1065,16 @@
             p.textContent = subtitle;
             left.appendChild(p);
         }
-        const closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.className = "w3-button brk-close-btn";
-        closeBtn.textContent = "Close";
-        closeBtn.onclick = closeBrokerBox;
-        head.append(left, closeBtn);
+        if (!isDesktopBrokerMode()) {
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "w3-button brk-close-btn";
+            closeBtn.textContent = "Close";
+            closeBtn.onclick = closeBrokerBox;
+            head.append(left, closeBtn);
+        } else {
+            head.append(left);
+        }
         return head;
     }
 
@@ -1487,10 +1507,13 @@
         preloadBrokerSprites();
         activeCityId = prov.id;
         ensureCityState(activeCityId);
-        spriteState = "idle";
-        activeBoxId = null;
+        const startInDesktop = isDesktopBrokerMode();
+        spriteState = startInDesktop ? "check1" : "idle";
+        activeBoxId = startInDesktop ? "guide" : null;
         lastReveal = null;
-        dialogueText = `"${cityCfg.greeting}"`;
+        dialogueText = startInDesktop
+            ? "\"Each box on this counter serves a different purpose.\""
+            : `"${cityCfg.greeting}"`;
 
         const stage = document.createElement("div");
         stage.id = "brokerWorkshopRoot";
@@ -1518,7 +1541,7 @@
         const img = document.createElement("img");
         img.id = "brkCharacterImg";
         img.className = "brk-sprite-img";
-        img.src = BROKER_SPRITES.idle;
+        img.src = BROKER_SPRITES[spriteState];
         img.alt = cityCfg.brokerName;
         img.draggable = false;
         const rightSpacer = document.createElement("div");
@@ -1545,7 +1568,7 @@
             btn.type = "button";
             btn.className = "w3-button brk-crate-btn";
             btn.dataset.boxId = def.id;
-            btn.disabled = !isUnlocked || !isHere;
+            btn.disabled = def.id !== "guide" && (!isUnlocked || !isHere);
             btn.innerHTML = `${def.svg}<span class="brk-crate-title">${def.label}</span><span class="brk-crate-sub"></span>`;
             btn.onclick = () => openBrokerBox(def.id);
             counter.appendChild(btn);
@@ -1564,11 +1587,43 @@
 
         container.replaceChildren(stage);
         syncStageLayoutClasses();
+        if (activeBoxId) {
+            renderDrawer();
+        }
         updateBoxActiveStates();
     }
 
+    let lastRenderedDesktopMode = null;
+
+    function syncDesktopOpenOnResize() {
+        const root = document.getElementById("brokerWorkshopRoot");
+        if (!root || !document.body.contains(root)) return;
+        const nowDesktop = isDesktopBrokerMode();
+        if (nowDesktop === lastRenderedDesktopMode) return;
+        lastRenderedDesktopMode = nowDesktop;
+        if (nowDesktop && !activeBoxId) {
+            activeBoxId = "guide";
+            setSprite("check1", "\"Each box on this counter serves a different purpose.\"");
+            syncStageLayoutClasses();
+            renderDrawer();
+            updateBoxActiveStates();
+        } else if (activeBoxId) {
+            renderDrawer();
+        }
+    }
+
+    if (typeof window !== "undefined") {
+        window.addEventListener("resize", syncDesktopOpenOnResize);
+        if (typeof window.matchMedia === "function") {
+            const mq = window.matchMedia(DESKTOP_MEDIA_EXCLUDE);
+            if (typeof mq.addEventListener === "function") {
+                mq.addEventListener("change", syncDesktopOpenOnResize);
+            }
+        }
+    }
+
     document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && activeBoxId) {
+        if (e.key === "Escape" && activeBoxId && !isDesktopBrokerMode()) {
             const root = document.getElementById("brokerWorkshopRoot");
             if (root && document.body.contains(root)) {
                 closeBrokerBox();
