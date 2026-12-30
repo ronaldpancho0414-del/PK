@@ -1418,7 +1418,9 @@ function getDemonicQiPerDay() {
     const sectMult = 1 + (sectP ? sectP.demonicMult || 0 : 0)
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const lineageBloodMult = 1 + (lin ? lin.bloodQiMult || 0 : 0)
-    const val = (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult * lineageBloodMult
+    const evilControlEffect = gameData.taskData["Evil control"]?.getEffect() || 1
+    const bloodMeditationEffect = gameData.taskData["Blood meditation"]?.getEffect() || 1
+    const val = (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult * lineageBloodMult * evilControlEffect * bloodMeditationEffect
     if (statMemoScopeDepth > 0) statCacheDemonicQi = val
     return val
 }
