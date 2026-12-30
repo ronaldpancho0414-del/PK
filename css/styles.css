@@ -136,8 +136,8 @@ button {
 .cultivation-header {
     display: grid;
     min-height: 92px;
-    grid-template-columns: auto minmax(180px, 1fr) minmax(240px, 340px) minmax(250px, 380px);
-    align-items: center;
+    grid-template-columns: auto minmax(180px, 1fr) minmax(250px, 380px) minmax(250px, 380px);
+    align-items: stretch;
     gap: 14px;
     padding: 12px 18px;
     border: 1px solid var(--line);
@@ -1264,6 +1264,10 @@ body.is-mobile-layout .array-label-desktop {
 
 .effect-info-dialog {
     width: min(320px, calc(100vw - 24px));
+}
+
+#effectInfoDialogDescription {
+    white-space: pre-line;
 }
 
 .major-event-dialog {
@@ -3997,6 +4001,22 @@ body.foundation-dragging .chakra-pulse-ring {
     color: #fff;
 }
 
+.inventory-card-actions .inventory-info-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 26px;
+    padding: 4px 8px;
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    border: 1px solid rgba(143, 200, 154, 0.34);
+    background: rgba(18, 30, 25, 0.9);
+    color: #cde3d4;
+}
+
+.inventory-card-actions .inventory-info-btn:hover {
+    border-color: var(--gold);
+    color: #ffe39a;
+}
+
 /* Tier Colors */
 .tier-common .inventory-card-tier, .tier-common.inventory-card-icon-box { color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
 .tier-uncommon .inventory-card-tier, .tier-uncommon.inventory-card-icon-box { color: #52c46a; border-color: rgba(82, 196, 106, 0.4); }
@@ -6149,7 +6169,10 @@ body.foundation-dragging .chakra-pulse-ring {
     }
 
     .inventory-card-description {
-        display: block;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .inventory-details-button {
@@ -13790,6 +13813,28 @@ body:not(.is-mobile-layout) .province-req-btn {
     cursor: pointer;
 }
 
+.quest-mobile-info-btn {
+    display: none;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 4px 2px;
+    font: 700 9.5px/1.2 system-ui, sans-serif;
+    text-align: center;
+    background: rgba(20, 32, 27, 0.9);
+    border-color: rgba(154, 212, 255, 0.45);
+    color: #bfe4ff;
+    box-sizing: border-box;
+}
+
+body.is-mobile-layout .quest-board-grid .quest-inv-rewards {
+    display: none;
+}
+
+body.is-mobile-layout .quest-board-grid .quest-mobile-info-btn {
+    display: block;
+}
+
 .quest-tile-btn.is-ready {
     background: linear-gradient(180deg, #b88c38, #8c6622);
     border-color: #f4d685;
@@ -14555,6 +14600,14 @@ body:not(.is-mobile-layout) .province-req-btn {
     .quest-inv-actions .quest-tile-btn {
         font-size: 9.5px;
         padding: 4px 2px;
+    }
+
+    .quest-board-grid .quest-inv-rewards {
+        display: none;
+    }
+
+    .quest-board-grid .quest-mobile-info-btn {
+        display: block;
     }
 
     .dlg-stage {
@@ -18298,6 +18351,7 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
 
 .lineage-header-card {
     min-width: 0;
+    height: 100%;
     padding: 10px 13px;
     border: 1px solid var(--line);
     border-radius: 7px;
@@ -18306,6 +18360,7 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
     font-weight: 700;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: 6px;
 }
 
@@ -18313,29 +18368,30 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
 }
 
 .lineage-header-heading {
     color: #e5d19b;
-    font-size: 12px;
-    letter-spacing: 0.08em;
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
 .lineage-header-rows {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
 }
 
 .lineage-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     min-width: 0;
-    font-size: 12px;
+    font-size: 13.5px;
     line-height: 1.25;
 }
 
@@ -18349,14 +18405,15 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
 }
 
+.desktop-talent-icon svg,
 .desktop-talent-svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     display: block;
 }
 
@@ -18375,21 +18432,24 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
 
 @media (max-width: 1220px) {
     .cultivation-header {
-        grid-template-columns: auto minmax(140px, 1fr) minmax(210px, 280px) minmax(230px, 320px);
+        grid-template-columns: auto minmax(140px, 1fr) minmax(230px, 320px) minmax(230px, 320px);
         gap: 10px;
         padding: 10px 12px;
     }
     .lineage-header-card {
-        padding: 8px 10px;
+        padding: 9px 11px;
+    }
+    .lineage-header-heading {
+        font-size: 13.5px;
     }
     .lineage-row {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 
 @media (max-width: 980px) {
     .cultivation-header {
-        grid-template-columns: auto minmax(105px, 1fr) minmax(168px, 230px) minmax(205px, 275px);
+        grid-template-columns: auto minmax(105px, 1fr) minmax(205px, 275px) minmax(205px, 275px);
         gap: 8px;
         padding: 8px 10px;
     }
@@ -18854,14 +18914,17 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
 }
 
 .shrine-compare-dialog {
-    inset: 0;
-    right: 0;
-    bottom: 0;
-    margin: auto;
     width: min(640px, calc(100vw - 24px));
     max-height: calc(100dvh - 28px);
     padding: 16px 18px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+}
+
+.shrine-compare-dialog.is-centered {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
 }
 
 .shrine-compare-dialog::backdrop {
@@ -19014,6 +19077,658 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
     .shrine-action-btn {
         margin-top: auto;
         padding: 5px 8px;
+    }
+}
+
+/* City Popularity, NPC Favorability & Rotating Villager Quests */
+.messenger-gift-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font: 700 9.5px/1.3 system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    background: rgba(244, 196, 84, 0.2);
+    border: 1px solid rgba(244, 196, 84, 0.65);
+    color: #ffe293;
+    vertical-align: middle;
+}
+
+.messenger-npc-quest-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font: 700 9.5px/1.3 system-ui, sans-serif;
+    letter-spacing: 0.03em;
+    background: rgba(94, 198, 134, 0.16);
+    border: 1px solid rgba(94, 198, 134, 0.52);
+    color: #96e6b3;
+    vertical-align: middle;
+}
+
+.dlg-favor-pill {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font: 700 10.5px/1.25 system-ui, sans-serif;
+    background: rgba(235, 190, 92, 0.14);
+    border: 1px solid rgba(235, 190, 92, 0.48);
+    color: #f4d68c;
+    white-space: nowrap;
+}
+
+.dlg-topic-btn.is-quest {
+    border-color: rgba(94, 198, 134, 0.62);
+    background: rgba(28, 56, 40, 0.88);
+    color: #c8f5d6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dlg-topic-btn.is-quest small {
+    font: 700 10px/1.2 system-ui, sans-serif;
+    color: #94e5b2;
+    opacity: 0.95;
+}
+
+.dlg-topic-btn.is-gift {
+    border-color: rgba(244, 196, 84, 0.72);
+    background: rgba(58, 44, 18, 0.9);
+    color: #ffe7a8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dlg-topic-btn.is-gift small {
+    font: 700 10px/1.2 system-ui, sans-serif;
+    color: #ffd573;
+}
+
+.quest-reward-pill.is-favor {
+    background: rgba(244, 196, 84, 0.14);
+    border-color: rgba(244, 196, 84, 0.46);
+    color: #f6d586;
+}
+
+.npc-quest-dialog {
+    width: min(440px, calc(100vw - 24px));
+    max-height: min(82dvh, 620px);
+    padding: 14px;
+    border: 2px solid rgba(215, 183, 106, 0.7);
+    border-radius: 10px;
+    background: #101915;
+    color: var(--ink);
+    overflow-y: auto;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+}
+
+.npc-quest-dialog.is-centered {
+    inset: 0;
+    margin: auto;
+}
+
+.npc-quest-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.npc-quest-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(143, 200, 154, 0.2);
+}
+
+.npc-quest-dialog-head h2 {
+    margin: 0 0 2px;
+    font: 700 16px/1.2 "Cinzel", Georgia, serif;
+    color: #f3d58d;
+}
+
+.npc-quest-dialog-sub {
+    margin: 0;
+    font: 500 11px/1.35 system-ui, sans-serif;
+    color: var(--muted);
+}
+
+.npc-quest-close {
+    flex: 0 0 auto;
+    min-width: 28px;
+    min-height: 28px;
+}
+
+.npc-quest-dialog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.npc-quest-card {
+    padding: 10px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(143, 200, 154, 0.26);
+    background: rgba(18, 29, 24, 0.94);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.npc-quest-card.is-ready {
+    border-color: rgba(114, 224, 146, 0.72);
+    background: rgba(20, 42, 30, 0.95);
+}
+
+.npc-quest-card.is-active {
+    border-color: rgba(224, 186, 98, 0.56);
+}
+
+.npc-quest-card.is-done {
+    opacity: 0.62;
+}
+
+.npc-quest-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.npc-quest-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.npc-quest-title {
+    font: 700 13px/1.25 "Cinzel", Georgia, serif;
+    color: var(--ink);
+}
+
+.npc-quest-tier {
+    flex: 0 0 auto;
+    font: 700 10px/1.2 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.npc-quest-desc {
+    margin: 0;
+    font: 400 11.5px/1.38 system-ui, sans-serif;
+    color: #d6e4da;
+}
+
+.npc-quest-rewards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.npc-quest-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2px;
+}
+
+.npc-quest-btn {
+    min-width: 82px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font: 700 11px/1.2 system-ui, sans-serif;
+    border: 1px solid rgba(143, 200, 154, 0.42);
+    background: rgba(30, 48, 39, 0.92);
+    color: var(--ink);
+}
+
+.npc-quest-btn.is-accept {
+    border-color: rgba(94, 198, 134, 0.65);
+    background: rgba(30, 68, 45, 0.95);
+    color: #c8f5d6;
+}
+
+.npc-quest-btn.is-ready {
+    border-color: rgba(244, 196, 84, 0.78);
+    background: rgba(74, 54, 18, 0.95);
+    color: #ffe9aa;
+}
+
+.npc-quest-btn.is-abandon {
+    border-color: rgba(196, 108, 98, 0.56);
+    color: #f3bbb4;
+}
+
+.npc-quest-btn.is-compact {
+    min-width: 60px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+}
+
+.npc-quest-mobile-row {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.npc-quest-mobile-name {
+    font: 700 11.5px/1.25 system-ui, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.npc-quest-info-btn {
+    padding: 5px 8px;
+    border-radius: 6px;
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    border: 1px solid rgba(215, 183, 106, 0.48);
+    background: rgba(36, 33, 22, 0.92);
+    color: #f0d797;
+}
+
+.npc-quest-info-btn.is-active {
+    border-color: rgba(244, 196, 84, 0.85);
+    background: rgba(74, 56, 22, 0.95);
+}
+
+.npc-quest-mobile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 6px;
+    margin-top: 2px;
+    border-top: 1px solid rgba(143, 200, 154, 0.18);
+}
+
+.npc-quest-mobile-details.hidden {
+    display: none;
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .npc-quest-dialog {
+        width: min(360px, calc(100vw - 18px));
+        padding: 10px;
+    }
+    .npc-quest-desktop {
+        display: none;
+    }
+    .npc-quest-mobile-row {
+        display: grid;
+    }
+    .dlg-favor-pill {
+        margin-left: 0;
+        font-size: 9.5px;
+    }
+}
+
+body.is-mobile-layout .npc-quest-dialog {
+    width: min(360px, calc(100vw - 18px));
+    padding: 10px;
+}
+
+body.is-mobile-layout .npc-quest-desktop {
+    display: none;
+}
+
+body.is-mobile-layout .npc-quest-mobile-row {
+    display: grid;
+}
+
+/* MISC Active Quests filter: side-by-side buttons on desktop, dropdown on mobile */
+.misc-quests-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.misc-quest-filter-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.misc-quest-filter-buttons {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.misc-quest-filter-btn {
+    padding: 5px 11px;
+    border-radius: 6px;
+    font: 700 11px/1.2 system-ui, sans-serif;
+    border: 1px solid rgba(143, 200, 154, 0.34);
+    background: rgba(20, 32, 27, 0.9);
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.misc-quest-filter-btn:hover {
+    border-color: rgba(215, 183, 106, 0.58);
+    color: var(--ink);
+}
+
+.misc-quest-filter-btn.is-active {
+    border-color: rgba(215, 183, 106, 0.85);
+    background: rgba(62, 50, 22, 0.94);
+    color: #ffe39a;
+}
+
+.misc-quest-filter-select {
+    display: none;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font: 700 11px/1.2 system-ui, sans-serif;
+    border: 1px solid rgba(215, 183, 106, 0.55);
+    background: #14201b;
+    color: #ffe39a;
+    max-width: 170px;
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .misc-quest-filter-buttons {
+        display: none;
+    }
+    .misc-quest-filter-select {
+        display: inline-block;
+    }
+}
+
+body.is-mobile-layout .misc-quest-filter-buttons {
+    display: none;
+}
+
+body.is-mobile-layout .misc-quest-filter-select {
+    display: inline-block;
+}
+
+/* Pickup Missions (attribute / insight prerequisite dialogue quests) */
+.messenger-pickup-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font: 700 9.5px/1.3 system-ui, sans-serif;
+    letter-spacing: 0.03em;
+    background: rgba(114, 184, 255, 0.18);
+    border: 1px solid rgba(114, 184, 255, 0.62);
+    color: #a9d6ff;
+    vertical-align: middle;
+}
+
+.dlg-topic-btn.is-pickup {
+    border-color: rgba(114, 184, 255, 0.68);
+    background: rgba(20, 42, 62, 0.9);
+    color: #c8e5ff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dlg-topic-btn.is-pickup small {
+    font: 700 10px/1.2 system-ui, sans-serif;
+    color: #9bd0ff;
+}
+
+.quest-reward-pill.is-prereq {
+    background: rgba(114, 184, 255, 0.14);
+    border-color: rgba(114, 184, 255, 0.45);
+    color: #b4dcff;
+}
+
+.quest-reward-pill.is-prereq.is-done {
+    background: rgba(94, 198, 134, 0.18);
+    border-color: rgba(94, 198, 134, 0.58);
+    color: #a6efc0;
+}
+
+/* Interactive Animated Hand Tutorial */
+.tutorial-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9600;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.tutorial-overlay.hidden {
+    display: none !important;
+}
+
+.tutorial-spotlight {
+    position: fixed;
+    border-radius: 10px;
+    border: 2px solid rgba(242, 209, 132, 0.95);
+    box-shadow:
+        0 0 0 9999px rgba(6, 12, 10, 0.68),
+        0 0 22px rgba(235, 198, 114, 0.45),
+        inset 0 0 12px rgba(235, 198, 114, 0.18);
+    pointer-events: none;
+    transition:
+        left 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        top 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: tutorialSpotPulse 1.9s ease-in-out infinite;
+}
+
+.tutorial-spotlight.is-instant,
+.tutorial-hand.is-instant {
+    transition: none !important;
+}
+
+.tutorial-spotlight.is-hidden,
+.tutorial-hand.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@keyframes tutorialSpotPulse {
+    0%, 100% { border-color: rgba(242, 209, 132, 0.95); }
+    50% { border-color: rgba(138, 224, 173, 0.95); }
+}
+
+.tutorial-hand {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 52px;
+    height: 52px;
+    pointer-events: none;
+    z-index: 9620;
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.tutorial-hand-inner {
+    display: block;
+    width: 52px;
+    height: 52px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    animation: tutorialHandTap 1.35s ease-in-out infinite;
+    transform-origin: 22px 8px;
+}
+
+@keyframes tutorialHandTap {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    40% { transform: translate3d(0, 8px, 0) scale(0.95); }
+    55% { transform: translate3d(0, 2px, 0) scale(0.98); }
+}
+
+.tutorial-tap-ripple {
+    position: absolute;
+    left: 11px;
+    top: -3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 232, 168, 0.92);
+    background: rgba(255, 226, 146, 0.2);
+    pointer-events: none;
+    animation: tutorialRipple 1.35s ease-out infinite;
+}
+
+@keyframes tutorialRipple {
+    0% { transform: scale(0.45); opacity: 0.95; }
+    65% { transform: scale(1.75); opacity: 0; }
+    100% { transform: scale(1.75); opacity: 0; }
+}
+
+.tutorial-card {
+    position: fixed;
+    width: min(350px, calc(100vw - 28px));
+    max-width: 350px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(226, 191, 114, 0.85);
+    background: linear-gradient(165deg, rgba(21, 35, 30, 0.97) 0%, rgba(12, 21, 18, 0.98) 100%);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(108, 178, 138, 0.16);
+    color: #eef3ec;
+    pointer-events: auto;
+    z-index: 9630;
+    transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tutorial-card.is-mobile {
+    width: calc(100% - 20px);
+    max-width: 440px;
+    padding: 12px 13px;
+}
+
+.tutorial-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.tutorial-kicker {
+    font: 700 10.5px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.11em;
+    color: #e4c171;
+    text-transform: uppercase;
+}
+
+.tutorial-counter {
+    font: 700 11px/1.2 system-ui, sans-serif;
+    color: #9dc5ae;
+    background: rgba(94, 170, 128, 0.14);
+    border: 1px solid rgba(114, 190, 146, 0.34);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.tutorial-title {
+    margin: 0 0 6px;
+    font: 700 16px/1.28 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0.01em;
+    color: #fff3d1;
+}
+
+.tutorial-body {
+    margin: 0;
+    font: 400 12.8px/1.48 system-ui, sans-serif;
+    color: #d6e2d8;
+}
+
+.tutorial-hint {
+    margin: 8px 0 0;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(226, 191, 114, 0.12);
+    border: 1px solid rgba(226, 191, 114, 0.35);
+    color: #f4dca2;
+    font: 600 11.5px/1.35 system-ui, sans-serif;
+}
+
+.tutorial-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.tutorial-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tutorial-btn {
+    border-radius: 7px;
+    padding: 6px 12px !important;
+    font: 700 12px/1.2 system-ui, sans-serif;
+    cursor: pointer;
+    border: 1px solid rgba(226, 191, 114, 0.45);
+    background: rgba(28, 46, 39, 0.92);
+    color: #e6efe8;
+    min-height: 32px;
+}
+
+.tutorial-btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+.tutorial-btn:disabled {
+    opacity: 0.42;
+    cursor: default;
+}
+
+.tutorial-btn-skip {
+    border-color: rgba(160, 178, 168, 0.32);
+    background: rgba(22, 32, 28, 0.78);
+    color: #b4c4b9;
+}
+
+.tutorial-btn-next {
+    border-color: rgba(235, 198, 114, 0.85);
+    background: linear-gradient(180deg, #b88b3a 0%, #866121 100%);
+    color: #fff8e6;
+    min-width: 72px;
+}
+
+@media (max-width: 760px) {
+    .tutorial-hand {
+        width: 44px;
+        height: 44px;
+    }
+    .tutorial-hand-inner,
+    .tutorial-hand-inner svg {
+        width: 44px;
+        height: 44px;
+    }
+    .tutorial-title {
+        font-size: 15px;
+    }
+    .tutorial-body {
+        font-size: 12px;
+        line-height: 1.42;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tutorial-spotlight,
+    .tutorial-hand,
+    .tutorial-card,
+    .tutorial-hand-inner,
+    .tutorial-tap-ripple {
+        animation: none !important;
+        transition: none !important;
     }
 }
 

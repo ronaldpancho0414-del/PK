@@ -105,6 +105,9 @@ var gameData = {
     shrineBlessingsCount: 0,
     shrineRerollsCount: 0,
     sectDeliveriesCompleted: 0,
+    villagerQuestsCompleted: 0,
+    popularity: {},
+    tutorialCompleted: false,
     gameCompleted: false,
     lifetimeCoinsGained: 0,
     lifetimeQiGained: 0,
@@ -3921,40 +3924,81 @@ function switchMiscSubTab(tab) {
 }
 window.switchMiscSubTab = switchMiscSubTab
 
+let miscQuestFilter = "sect"
+
+function setMiscQuestFilter(filter) {
+    if (filter !== "sect" && filter !== "village") return
+    miscQuestFilter = filter
+    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab")
+    renderMiscActiveQuests()
+}
+window.setMiscQuestFilter = setMiscQuestFilter
+
 function renderMiscActiveQuests() {
     const grid = document.getElementById("miscActiveQuestsGrid")
     const countEl = document.getElementById("miscQuestsCount")
     if (!grid) return
-    const active = Array.isArray(gameData.activeQuests) ? gameData.activeQuests : []
-    if (countEl) countEl.textContent = `${active.length} / 6 active`
+    const allActive = Array.isArray(gameData.activeQuests) ? gameData.activeQuests : []
+    const sectActive = allActive.filter(q => !q || !q.isVillagerQuest)
+    const villageActive = allActive.filter(q => q && q.isVillagerQuest)
+    const isVillage = miscQuestFilter === "village"
+    const active = isVillage ? villageActive : sectActive
+    const cap = isVillage ? (window.MAX_ACTIVE_VILLAGER_QUESTS || 25) : 6
+
+    if (countEl) countEl.textContent = `${active.length} / ${cap} active`
+
+    const btnVillage = document.getElementById("miscQuestBtnVillage")
+    const btnSect = document.getElementById("miscQuestBtnSect")
+    if (btnVillage) {
+        btnVillage.classList.toggle("is-active", isVillage)
+        btnVillage.textContent = `Village Quest (${villageActive.length}/25)`
+    }
+    if (btnSect) {
+        btnSect.classList.toggle("is-active", !isVillage)
+        btnSect.textContent = `Sect Quest (${sectActive.length}/6)`
+    }
+    const sel = document.getElementById("miscQuestFilterSelect")
+    if (sel) {
+        sel.value = miscQuestFilter
+        const optSect = sel.querySelector('option[value="sect"]')
+        const optVillage = sel.querySelector('option[value="village"]')
+        if (optSect) optSect.textContent = `Sect Quest (${sectActive.length}/6)`
+        if (optVillage) optVillage.textContent = `Village Quest (${villageActive.length}/25)`
+    }
+
     grid.replaceChildren()
     if (!active.length) {
         const empty = document.createElement("p")
         empty.className = "muted misc-quests-empty"
-        empty.textContent = "No active quests yet. Visit any Sect Quests tab to accept up to 6 missions."
+        empty.textContent = isVillage
+            ? "No active village quests yet. Talk to villagers to accept up to 25 missions."
+            : "No active sect quests yet. Visit any Sect Quests tab to accept up to 6 missions."
         grid.appendChild(empty)
         return
     }
     const tierClasses = ["common", "uncommon", "rare", "epic", "legendary", "mythical"]
     active.forEach(q => {
         const isDelivery = q.requiresDelivery === true
+        const isPickup = q.requiresPickup === true
         const currentVal = isDelivery
             ? (q.delivered ? 1 : (q.type === "deliver_herb"
                 ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.herbId) : 0)
                 : (q.type === "deliver_elixir"
                     ? (typeof window.getEligibleElixirCount === "function" ? window.getEligibleElixirCount(q.minTierRank || 0) : 0)
                     : 0)))
-            : (q.type === "deliver_material"
-                ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0)
-                : (q.type === "deliver_item"
-                    ? (gameData.inventory || []).filter(item => item.name === q.itemName && !item.equipped).length
-                    : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0))))
+            : (isPickup
+                ? (q.pickedUp ? 1 : 0)
+                : (q.type === "deliver_material"
+                    ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0)
+                    : (q.type === "deliver_item"
+                        ? (gameData.inventory || []).filter(item => item.name === q.itemName && !item.equipped).length
+                        : (q.type === "deliver_ss" ? Math.floor(gameData.coins || 0) : Math.floor(q.progress || 0)))))
         const target = Math.max(1, q.target || 1)
-        const ready = isDelivery ? Boolean(q.delivered) : currentVal >= target
+        const ready = isDelivery ? Boolean(q.delivered) : (isPickup ? Boolean(q.pickedUp) : currentVal >= target)
         const tierSlug = tierClasses[Math.max(0, Math.min(tierClasses.length - 1, q.rankTier || 0))]
         const card = document.createElement("article")
         card.className = `inventory-card quest-inv-card misc-quest-card tier-${tierSlug}${ready ? " is-ready" : " is-active"}`
-        const fmtVal = typeof format === "function" ? format(Math.min(currentVal, isDelivery && q.delivered ? target : target)) : String(Math.min(currentVal, target))
+        const fmtVal = typeof format === "function" ? format(Math.min(currentVal, (isDelivery && q.delivered) || (isPickup && q.pickedUp) ? target : target)) : String(Math.min(currentVal, target))
         const fmtTgt = typeof format === "function" ? format(target) : String(target)
 
         const header = document.createElement("div")
@@ -3996,17 +4040,38 @@ function renderMiscActiveQuests() {
                 : `To: ${q.recipientName} · ${q.recipientLocName}`
             effectsEl.appendChild(targetPill)
         }
+        if (isPickup && q.pickupName && q.pickupLocName) {
+            const targetPill = document.createElement("span")
+            targetPill.className = `quest-reward-pill is-target${q.pickedUp ? " is-done" : ""}`
+            targetPill.textContent = q.pickedUp
+                ? `Picked up from ${q.pickupName}`
+                : `From: ${q.pickupName} · ${q.pickupLocName}`
+            effectsEl.appendChild(targetPill)
+            if (q.prereqLabel && !q.pickedUp) {
+                const reqCheck = typeof window.meetsPickupPrereq === "function" ? window.meetsPickupPrereq(q) : { ok: false }
+                const reqPill = document.createElement("span")
+                reqPill.className = `quest-reward-pill is-prereq${reqCheck.ok ? " is-done" : ""}`
+                reqPill.textContent = `Req: ${q.prereqLabel}`
+                effectsEl.appendChild(reqPill)
+            }
+        }
         const progPill = document.createElement("span")
         progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`
         progPill.textContent = isDelivery
             ? (q.delivered ? "Delivered" : (q.type === "deliver_sect_parcel" ? "Parcel Ready" : `${fmtVal} / ${fmtTgt}`))
-            : `${fmtVal} / ${fmtTgt}`
+            : (isPickup ? (q.pickedUp ? "Retrieved" : "0 / 1") : `${fmtVal} / ${fmtTgt}`)
         effectsEl.appendChild(progPill)
         if (q.meritReward > 0) {
             const meritPill = document.createElement("span")
             meritPill.className = "quest-reward-pill is-merit"
             meritPill.textContent = `+${q.meritReward} Merit`
             effectsEl.appendChild(meritPill)
+        }
+        if (q.favorReward > 0) {
+            const favorPill = document.createElement("span")
+            favorPill.className = "quest-reward-pill is-favor"
+            favorPill.textContent = `+${Number(q.favorReward).toFixed(2)}% Favor`
+            effectsEl.appendChild(favorPill)
         }
         if (q.stoneReward > 0) {
             const ssPill = document.createElement("span")
@@ -4023,10 +4088,12 @@ function renderMiscActiveQuests() {
         claimBtn.type = "button"
         claimBtn.className = `w3-button quest-tile-btn${ready ? " is-ready" : ""}`
         claimBtn.textContent = ready
-            ? (isDelivery || !q.type.startsWith("deliver") ? "Claim" : "Deliver")
-            : (isDelivery ? "Deliver at NPC" : "Progress")
+            ? (isDelivery || isPickup || !q.type.startsWith("deliver") ? "Claim" : "Deliver")
+            : (isDelivery ? "Deliver at NPC" : (isPickup ? "Visit NPC" : "Progress"))
         if (isDelivery && !q.delivered) {
             claimBtn.title = `Visit ${q.recipientName} at ${q.recipientLocName} and use their Deliver dialogue option.`
+        } else if (isPickup && !q.pickedUp) {
+            claimBtn.title = `Visit ${q.pickupName} at ${q.pickupLocName} and retrieve the requested item.`
         }
         claimBtn.disabled = !ready
         claimBtn.onclick = () => { if (typeof window.claimQuest === "function") window.claimQuest(q.id) }
@@ -4193,7 +4260,7 @@ function renderInventory() {
         infoCol.append(description, effectsContainer)
         body.append(iconCol, infoCol)
 
-        // 3. Bottom: Equip & Sell buttons side-by-side (no details button)
+        // 3. Bottom: Equip & Sell buttons side-by-side + full-width Info button below
         const actions = document.createElement("div")
         actions.className = "inventory-card-actions"
         
@@ -4209,7 +4276,30 @@ function renderInventory() {
         sellButton.textContent = `Sell: ${format(getSellPrice(item))}`
         sellButton.onclick = () => sellInventoryItem(item.id)
 
-        actions.append(equipButton, sellButton)
+        const fullDesc = item.forged?.materialName
+            ? `Forged +${item.forged.level} (${item.forged.materialName}). ${item.description || ""}`
+            : (item.description || "No description available.")
+        const infoButton = document.createElement("button")
+        infoButton.className = "w3-button inventory-info-btn"
+        infoButton.type = "button"
+        infoButton.textContent = "Info"
+        infoButton.setAttribute("aria-haspopup", "dialog")
+        infoButton.setAttribute("aria-expanded", "false")
+        infoButton.onclick = () => {
+            const lines = [
+                `Tier: ${item.tier || "Common"}${item.equipped ? " (Equipped)" : ""}${qty > 1 ? ` | Owned: x${format(qty)}` : ""}`,
+                "",
+                fullDesc,
+            ]
+            if (effectsList.length > 0) {
+                lines.push("", "Effects:")
+                effectsList.forEach(eff => lines.push(`- ${eff.full || eff.label}`))
+            }
+            lines.push("", `Sell Value: ${format(getSellPrice(item))} Spirit Stones`)
+            showEffectInfo(item.name, lines.join("\n"), infoButton)
+        }
+
+        actions.append(equipButton, sellButton, infoButton)
         card.append(header, body, actions)
         inventoryList.appendChild(card)
     })
@@ -6920,7 +7010,15 @@ function closeChronicleScroll() {
         if (closingIntro) {
             introScrollActive = false
             updateUI()
-            showToast("Just click the scroll on the left side to access this again.")
+            if (typeof window.maybeStartFirstTimeTutorial === "function" && !gameData.tutorialCompleted) {
+                window.setTimeout(() => {
+                    if (typeof window.maybeStartFirstTimeTutorial === "function") {
+                        window.maybeStartFirstTimeTutorial()
+                    }
+                }, 260)
+            } else {
+                showToast("Just click the scroll on the left side to access this again.")
+            }
         } else {
             updateUI()
         }
@@ -8266,6 +8364,51 @@ const milestoneAchievements = [
         desc: "Complete 20 sect quests.",
         check: () => Object.keys(gameData.completedQuestIds || {}).length >= 20,
         progress: () => ({current: Object.keys(gameData.completedQuestIds || {}).length, target: 20}),
+    },
+    {
+        id: "feat_pop_first_quest",
+        category: "features",
+        icon: "fa-handshake",
+        title: "Helpful Neighbor",
+        desc: "Complete your first villager quest.",
+        check: () => (gameData.villagerQuestsCompleted || 0) >= 1,
+        progress: () => ({current: gameData.villagerQuestsCompleted || 0, target: 1}),
+    },
+    {
+        id: "feat_pop_quests_15",
+        category: "features",
+        icon: "fa-hands-helping",
+        title: "Friend of the Commons",
+        desc: "Complete 15 villager quests.",
+        check: () => (gameData.villagerQuestsCompleted || 0) >= 15,
+        progress: () => ({current: gameData.villagerQuestsCompleted || 0, target: 15}),
+    },
+    {
+        id: "feat_pop_favor_75",
+        category: "features",
+        icon: "fa-gift",
+        title: "Honored Guest",
+        desc: "Reach 75% favorability with any villager.",
+        check: () => (typeof window.getHighestVillagerFavor === "function" ? window.getHighestVillagerFavor() : 0) >= 75,
+        progress: () => ({current: Math.floor(typeof window.getHighestVillagerFavor === "function" ? window.getHighestVillagerFavor() : 0), target: 75}),
+    },
+    {
+        id: "feat_pop_favor_100",
+        category: "features",
+        icon: "fa-heart",
+        title: "Sworn Companion",
+        desc: "Reach 100% favorability with any villager.",
+        check: () => (typeof window.getHighestVillagerFavor === "function" ? window.getHighestVillagerFavor() : 0) >= 100,
+        progress: () => ({current: Math.floor(typeof window.getHighestVillagerFavor === "function" ? window.getHighestVillagerFavor() : 0), target: 100}),
+    },
+    {
+        id: "feat_pop_city_50",
+        category: "features",
+        icon: "fa-city",
+        title: "Beloved by the City",
+        desc: "Reach 50% average popularity in any city.",
+        check: () => (typeof window.getHighestCityPopularity === "function" ? window.getHighestCityPopularity() : 0) >= 50,
+        progress: () => ({current: Math.floor(typeof window.getHighestCityPopularity === "function" ? window.getHighestCityPopularity() : 0), target: 50}),
     },
 ]
 

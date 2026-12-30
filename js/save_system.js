@@ -710,10 +710,50 @@ function normalizeGameSave(data) {
         const cities = isRecord(bSrc.cities) ? bSrc.cities : {}
         normalized.broker = { standingXp, cratesOpened, salesCompleted, bartersCompleted, cities }
     }
-    ["blacksmithForges", "apothecaryBrewsCount", "shrineBlessingsCount", "shrineRerollsCount", "sectDeliveriesCompleted"].forEach(key => {
+    ["blacksmithForges", "apothecaryBrewsCount", "shrineBlessingsCount", "shrineRerollsCount", "sectDeliveriesCompleted", "villagerQuestsCompleted"].forEach(key => {
         const val = Number(data[key])
         normalized[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0
     })
+    const cleanPop = {}
+    if (isRecord(data.popularity)) {
+        for (const [cityId, villagersObj] of Object.entries(data.popularity)) {
+            if (!isRecord(villagersObj)) continue
+            const cleanCity = {}
+            for (const [vName, entry] of Object.entries(villagersObj)) {
+                if (!isRecord(entry)) continue
+                const rawFavor = Number(entry.favor)
+                const favor = Number.isFinite(rawFavor)
+                    ? Math.max(0, Math.min(100, Math.round(rawFavor * 100) / 100))
+                    : 0
+                const rawNext = Number(entry.next100GiftDay)
+                const next100GiftDay = Number.isFinite(rawNext) && rawNext >= 0 ? Math.floor(rawNext) : 0
+                let questSlots = null
+                if (Array.isArray(entry.questSlots) && entry.questSlots.length === 3) {
+                    const parsedSlots = entry.questSlots.map(s => {
+                        if (!isRecord(s) || typeof s.questId !== "string") return null
+                        const qIdx = Number.isInteger(s.qIdx) && s.qIdx >= 0 && s.qIdx < 1000 ? s.qIdx : 0
+                        const qWin = Number.isFinite(Number(s.questWindow)) ? Math.floor(Number(s.questWindow)) : 0
+                        const compWin = s.completedAtWindow !== null && s.completedAtWindow !== undefined && Number.isFinite(Number(s.completedAtWindow))
+                            ? Math.floor(Number(s.completedAtWindow))
+                            : null
+                        return { questId: s.questId, qIdx, questWindow: qWin, completedAtWindow: compWin }
+                    })
+                    if (parsedSlots.every(Boolean)) questSlots = parsedSlots
+                }
+                cleanCity[vName] = {
+                    favor,
+                    claimed25Gift: Boolean(entry.claimed25Gift),
+                    claimed50Gift: Boolean(entry.claimed50Gift),
+                    claimed75Gift: Boolean(entry.claimed75Gift),
+                    next100GiftDay,
+                    questSlots,
+                }
+            }
+            cleanPop[cityId] = cleanCity
+        }
+    }
+    normalized.popularity = cleanPop
+    normalized.tutorialCompleted = Boolean(data.tutorialCompleted)
     if (!isRecord(normalized.shrine)) {
         normalized.shrine = {
             bloodlineId: null,

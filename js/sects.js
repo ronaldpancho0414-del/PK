@@ -6,6 +6,7 @@
 
     const QUEST_REFRESH_MS = 30 * 60 * 1000;
     const MAX_ACTIVE_QUESTS = 6;
+    const MAX_ACTIVE_VILLAGER_QUESTS = 25;
     const QUESTS_PER_BOARD = 9;
     const LEAVE_COOLDOWN_DAYS = 3 * 365;
     const REJOIN_COOLDOWN_DAYS = 7 * 365;
@@ -551,6 +552,21 @@
         { key: "dlv_elix_sec", type: "deliver_elixir", requiresDelivery: true, recipientType: "sect", title: "Sect Medicine Tribute", desc: (n, label, r) => `Hand ${n}x ${label} in person to ${r.name} at ${r.locName}.`, scale: r => (r >= 3 ? 2 : 1) },
         { key: "dlv_prcl_vil", type: "deliver_sect_parcel", requiresDelivery: true, recipientType: "village", title: "Sealed Village Parcel", desc: (n, parcel, r) => `Carry ${parcel} to ${r.name} in ${r.locName} and hand it over.`, scale: () => 1 },
         { key: "dlv_prcl_sec", type: "deliver_sect_parcel", requiresDelivery: true, recipientType: "sect", title: "Envoy Dispatch Parcel", desc: (n, parcel, r) => `Carry ${parcel} to ${r.name} at ${r.locName} and deliver it personally.`, scale: () => 1 },
+        { key: "pkp_vil_str", type: "pickup_npc", requiresPickup: true, pickupType: "village", prereqStat: "strength", title: "Collect Forged Supply Crate", desc: (item, r, req) => `Retrieve ${item} from ${r.name} in ${r.locName} (${req}).`, scale: () => 1 },
+        { key: "pkp_sec_ins", type: "pickup_npc", requiresPickup: true, pickupType: "sect", prereqStat: "insight", title: "Retrieve Annotated Jade Slip", desc: (item, r, req) => `Visit ${r.name} at ${r.locName} to claim ${item} (${req}).`, scale: () => 1 },
+        { key: "pkp_vil_vit", type: "pickup_npc", requiresPickup: true, pickupType: "village", prereqStat: "vitality", title: "Gather Sealed Remedy Case", desc: (item, r, req) => `Pick up ${item} from ${r.name} in ${r.locName} (${req}).`, scale: () => 1 },
+        { key: "pkp_sec_ddg", type: "pickup_npc", requiresPickup: true, pickupType: "sect", prereqStat: "dodge", title: "Fetch Courier Signal Token", desc: (item, r, req) => `Meet ${r.name} at ${r.locName} to retrieve ${item} (${req}).`, scale: () => 1 },
+    ];
+
+    const PICKUP_ITEM_NAMES = [
+        "Annotated Jade Slip",
+        "Spirit Furnace Core",
+        "Sealed Remedy Case",
+        "Starmap Ledger Scroll",
+        "Courier Signal Token",
+        "Gilded Incense Urn",
+        "Cold Iron Talismans",
+        "Verdant Seed Coffer",
     ];
 
     const SECT_PARCEL_NAMES = [
@@ -680,10 +696,179 @@
     function hasPendingDeliveryAtLocation(locType, locId) {
         ensureSectState();
         return (gameData.activeQuests || []).some(q =>
-            q && q.requiresDelivery && !q.delivered
-            && q.recipientType === locType
-            && q.recipientLocId === locId
+            q && ((q.requiresDelivery && !q.delivered && q.recipientType === locType && q.recipientLocId === locId)
+                || (q.requiresPickup && !q.pickedUp && q.pickupType === locType && q.pickupLocId === locId))
         );
+    }
+
+    function getPlayerStatForPrereq(statKey) {
+        const attrs = typeof getAttributes === "function" ? getAttributes() : { strength: 0, vitality: 0, dodge: 0, maxHealth: 0 };
+        const insight = ((gameData?.taskData?.["Meditation"]?.level || 0) + (gameData?.taskData?.["Concentration"]?.level || 0));
+        if (statKey === "strength") return Math.floor(attrs.strength || 0);
+        if (statKey === "vitality") return Math.floor(attrs.vitality || 0);
+        if (statKey === "dodge") return Math.round((Number(attrs.dodge) || 0) * 100);
+        if (statKey === "insight") return Math.floor(insight);
+        if (statKey === "realm") return Math.floor(gameData?.realmIndex || 0);
+        return Math.floor(attrs.strength || 0);
+    }
+
+    function buildPickupPrereq(statKey, rankTier, seed) {
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        const cur = getPlayerStatForPrereq(statKey);
+        if (statKey === "dodge") {
+            const val = Math.min(45, Math.max(5, Math.min(cur, 10 + rankTier * 5 + (seed % 5))));
+            return { prereqStat: "dodge", prereqValue: val, prereqLabel: `Dodge >= ${val}%` };
+        }
+        if (statKey === "insight") {
+            const base = Math.max(10, Math.round(25 + rankTier * 45 + (seed % 20)));
+            const val = cur > 0 ? Math.max(10, Math.min(base, Math.round(cur * 0.9))) : base;
+            return { prereqStat: "insight", prereqValue: val, prereqLabel: `Insight >= ${fmt(val)}` };
+        }
+        if (statKey === "vitality") {
+            const base = Math.max(20, Math.round(50 + rankTier * 140 + (seed % 30)));
+            const val = cur > 0 ? Math.max(20, Math.min(base, Math.round(cur * 0.85))) : base;
+            return { prereqStat: "vitality", prereqValue: val, prereqLabel: `Vitality >= ${fmt(val)}` };
+        }
+        const base = Math.max(20, Math.round(45 + rankTier * 130 + (seed % 30)));
+        const val = cur > 0 ? Math.max(20, Math.min(base, Math.round(cur * 0.85))) : base;
+        return { prereqStat: "strength", prereqValue: val, prereqLabel: `Strength >= ${fmt(val)}` };
+    }
+
+    function meetsPickupPrereq(q) {
+        if (!q || !q.requiresPickup) return { ok: true, current: 0, needed: 0, label: "" };
+        const statKey = q.prereqStat || "strength";
+        const needed = Number(q.prereqValue) || 0;
+        const current = getPlayerStatForPrereq(statKey);
+        return {
+            ok: current >= needed,
+            current,
+            needed,
+            label: q.prereqLabel || `${statKey} >= ${needed}`,
+        };
+    }
+
+    function isPlayerAtPickupLocation(q) {
+        if (!q || !q.pickupLocId) return false;
+        if (q.pickupType === "village") {
+            return gameData.currentProvinceId === q.pickupLocId && !gameData.travelDestination;
+        }
+        return gameData.currentSectLocationId === q.pickupLocId;
+    }
+
+    function getPendingPickupsForNpc(locType, locId, npcName) {
+        ensureSectState();
+        return (gameData.activeQuests || []).filter(q =>
+            q && q.requiresPickup && !q.pickedUp
+            && q.pickupType === locType
+            && q.pickupLocId === locId
+            && q.pickupName === npcName
+        );
+    }
+
+    function getPickupActionLabel(q) {
+        if (!q) return "Retrieve Item";
+        return `Retrieve ${q.itemLabel || "Requested Item"}`;
+    }
+
+    function grantPickupBonusForStat(statKey, currentVal, rankTier) {
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        const realmIdx = gameData?.realmIndex || 0;
+        if (statKey === "insight") {
+            const dust = Math.max(4, Math.min(35, 5 + Math.floor(currentVal / 80) + rankTier * 2));
+            if (typeof window.addMaterial === "function") window.addMaterial("medicinal-dust", dust);
+            return `${dust}x Medicinal Dust`;
+        }
+        if (statKey === "vitality") {
+            const herbs = Array.isArray(window.HERB_DATA) ? window.HERB_DATA : [];
+            const elig = herbs.filter(h => (h.tierRank || 0) <= Math.min(5, rankTier + 1));
+            const pick = elig.length ? elig[Math.floor(Math.random() * elig.length)] : null;
+            if (pick && typeof window.addMaterial === "function") {
+                const qty = 2 + Math.floor(Math.random() * 3);
+                window.addMaterial(pick.id, qty);
+                return `${qty}x ${pick.name}`;
+            }
+        }
+        if (statKey === "strength") {
+            const mats = Array.isArray(window.MATERIAL_DATA) ? window.MATERIAL_DATA : [];
+            if (mats.length && typeof window.addMaterial === "function") {
+                const pick = mats[Math.floor(Math.random() * Math.min(mats.length, 6 + realmIdx * 2))];
+                const qty = 2 + Math.floor(Math.random() * 3);
+                window.addMaterial(pick.id, qty);
+                return `${qty}x ${pick.name}`;
+            }
+        }
+        const ss = Math.round((300 + rankTier * 450) * (1 + realmIdx * 0.4));
+        gameData.coins = (gameData.coins || 0) + ss;
+        if (typeof addLifetimeCoins === "function") addLifetimeCoins(ss);
+        return `${fmt(ss)} Spirit Stones`;
+    }
+
+    function pickupQuestFromNpc(questId) {
+        ensureSectState();
+        const q = (gameData.activeQuests || []).find(item => item && item.id === questId);
+        if (!q || !q.requiresPickup || q.pickedUp) {
+            return { ok: false, message: "No matching pickup request is active." };
+        }
+        if (!isPlayerAtPickupLocation(q)) {
+            const msg = `Travel to ${q.pickupLocName} to meet ${q.pickupName} in person.`;
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") showToast(msg, true);
+            return { ok: false, message: msg };
+        }
+        const req = meetsPickupPrereq(q);
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        if (!req.ok) {
+            const statNames = {
+                strength: "Strength",
+                vitality: "Vitality",
+                dodge: "Dodge",
+                insight: "Insight",
+                realm: "Realm",
+            };
+            const sName = statNames[q.prereqStat] || "Cultivation";
+            const unit = q.prereqStat === "dodge" ? "%" : "";
+            const reply = `"Hold on. I cannot entrust ${q.itemLabel} to just anyone. Come back once your ${sName} reaches ${fmt(req.needed)}${unit} (you have ${fmt(req.current)}${unit})."`;
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") {
+                showToast(`Need ${q.prereqLabel} before ${q.pickupName} hands over ${q.itemLabel}.`, true);
+            }
+            return { ok: false, message: reply };
+        }
+
+        q.pickedUp = true;
+        q.progress = q.target || 1;
+        const bonusText = grantPickupBonusForStat(q.prereqStat, req.current, q.rankTier || 0);
+        let favorNote = "";
+        if (q.pickupType === "village" && typeof window.addVillagerFavorability === "function") {
+            const gain = Number(window.SECT_DELIVERY_FAVOR_GAIN) || 0.05;
+            window.addVillagerFavorability(q.pickupLocId, q.pickupName, gain);
+            favorNote = ` (+${gain.toFixed(2)}% Favorability)`;
+        }
+
+        const statPraise = q.prereqStat === "insight"
+            ? "Your grasp of the Dao is sharp."
+            : q.prereqStat === "vitality"
+                ? "Your steady vitality proves you can carry this safely."
+                : q.prereqStat === "dodge"
+                    ? "Your swift footing puts me at ease."
+                    : "Your strength speaks for itself.";
+        const reply = `"${statPraise} Take ${q.itemLabel} back to ${q.sourceName}, and keep ${bonusText} for your trouble."${favorNote ? ` ${favorNote.trim()}` : ""}`;
+        if (typeof addStoryEntry === "function") {
+            addStoryEntry(`Retrieved ${q.itemLabel} from ${q.pickupName} in ${q.pickupLocName} and received ${bonusText}${favorNote}.`);
+        }
+        if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
+        if (typeof showToast === "function") {
+            showToast(`Picked up ${q.itemLabel}! Bonus: ${bonusText}.${favorNote}`);
+        }
+        if (typeof checkAchievements === "function") checkAchievements();
+        if (typeof updateUI === "function") updateUI();
+        if (typeof window.renderInventoryMaterials === "function") window.renderInventoryMaterials();
+        renderSectPanel();
+        if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
+        if (typeof window.refreshOpenNpcQuestDialog === "function") window.refreshOpenNpcQuestDialog();
+        if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
+        if (typeof saveGameData === "function") saveGameData();
+        return { ok: true, reply, bonusText };
     }
 
     function deliverQuestToNpc(questId) {
@@ -731,13 +916,20 @@
         q.progress = q.target;
         gameData.sectDeliveriesCompleted = (gameData.sectDeliveriesCompleted || 0) + 1;
 
-        const reply = `"Thank you for bringing ${handedDesc} all the way from ${q.sourceName}. Tell them it arrived safely so you can claim your reward."`;
+        let favorNote = "";
+        if (q.recipientType === "village" && typeof window.addVillagerFavorability === "function") {
+            const gain = Number(window.SECT_DELIVERY_FAVOR_GAIN) || 0.05;
+            window.addVillagerFavorability(q.recipientLocId, q.recipientName, gain);
+            favorNote = ` (+${gain.toFixed(2)}% Favorability)`;
+        }
+
+        const reply = `"Thank you for bringing ${handedDesc} all the way from ${q.sourceName}. Tell them it arrived safely so you can claim your reward."${favorNote ? ` ${favorNote.trim()}` : ""}`;
         if (typeof addStoryEntry === "function") {
-            addStoryEntry(`Delivered ${handedDesc} to ${q.recipientName} in ${q.recipientLocName} (${q.title}).`);
+            addStoryEntry(`Delivered ${handedDesc} to ${q.recipientName} in ${q.recipientLocName} (${q.title})${favorNote}.`);
         }
         if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
         if (typeof showToast === "function") {
-            showToast(`Delivered to ${q.recipientName}! Claim your reward in Sect Quests or MISC Quests.`);
+            showToast(`Delivered to ${q.recipientName}!${favorNote} Claim your reward in Sect Quests or MISC Quests.`);
         }
         if (typeof checkAchievements === "function") checkAchievements();
         if (typeof updateUI === "function") updateUI();
@@ -806,15 +998,20 @@
             [pool[i], pool[j]] = [pool[j], pool[i]];
         }
 
-        // Guarantee at least 2 NPC delivery quests on every sect board when available
+        // Guarantee at least 2 NPC delivery quests and 1 attribute-gated pickup quest on every sect board
         const deliveryTpls = pool.filter(tpl => tpl.requiresDelivery && !usedTitles.has(tpl.title));
-        const otherTpls = pool.filter(tpl => !tpl.requiresDelivery && !usedTitles.has(tpl.title));
+        const pickupTpls = pool.filter(tpl => tpl.requiresPickup && !usedTitles.has(tpl.title));
+        const otherTpls = pool.filter(tpl => !tpl.requiresDelivery && !tpl.requiresPickup && !usedTitles.has(tpl.title));
         const activeDeliveryCount = slots.filter(sl => sl && sl.requiresDelivery).length;
+        const activePickupCount = slots.filter(sl => sl && sl.requiresPickup).length;
         const neededDeliveries = isSect ? Math.max(0, 2 - activeDeliveryCount) : 0;
+        const neededPickups = isSect ? Math.max(0, 1 - activePickupCount) : 0;
         const availableTemplates = [
             ...deliveryTpls.slice(0, neededDeliveries),
+            ...pickupTpls.slice(0, neededPickups),
             ...otherTpls,
             ...deliveryTpls.slice(neededDeliveries),
+            ...pickupTpls.slice(neededPickups),
         ];
         let nextTplIdx = 0;
 
@@ -904,6 +1101,35 @@
                     desc: tpl.desc(1, parcelName, recipient),
                     meritReward: Math.round(meritReward * 1.15),
                     stoneReward: Math.round(stoneReward * 1.15),
+                };
+                continue;
+            }
+
+            if (tpl.requiresPickup) {
+                const contact = pickDeliveryRecipient(tpl.pickupType, sourceId, seed + i * 13);
+                const itemLabel = PICKUP_ITEM_NAMES[(seed + i * 5) % PICKUP_ITEM_NAMES.length];
+                const prereq = buildPickupPrereq(tpl.prereqStat, rankTier, seed + i * 3);
+                slots[i] = {
+                    id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
+                    meritReq: isSect ? rankObj.meritReq : 0,
+                    type: "pickup_npc",
+                    requiresPickup: true,
+                    pickedUp: false,
+                    itemLabel,
+                    pickupType: contact.type,
+                    pickupLocId: contact.locId,
+                    pickupLocName: contact.locName,
+                    pickupName: contact.name,
+                    pickupRole: contact.role,
+                    prereqStat: prereq.prereqStat,
+                    prereqValue: prereq.prereqValue,
+                    prereqLabel: prereq.prereqLabel,
+                    target: 1,
+                    progress: 0,
+                    title: tpl.title,
+                    desc: tpl.desc(itemLabel, contact, prereq.prereqLabel),
+                    meritReward: Math.round(meritReward * 1.3),
+                    stoneReward: Math.round(stoneReward * 1.3),
                 };
                 continue;
             }
@@ -1012,21 +1238,32 @@
         ensureSectState();
         if (gameData.completedQuestIds[quest.id]) return;
         if (gameData.activeQuests.some(q => q.id === quest.id)) return;
-        if (gameData.activeQuests.length >= MAX_ACTIVE_QUESTS) {
+        const isVillager = Boolean(quest && quest.isVillagerQuest);
+        const cap = isVillager ? MAX_ACTIVE_VILLAGER_QUESTS : MAX_ACTIVE_QUESTS;
+        const currentGroupCount = gameData.activeQuests.filter(q => Boolean(q && q.isVillagerQuest) === isVillager).length;
+        if (currentGroupCount >= cap) {
             if (typeof window.playUiSfx === "function") window.playUiSfx("error");
-            if (typeof showToast === "function") showToast(`Max ${MAX_ACTIVE_QUESTS} active quests reached. Finish or abandon one first.`, true);
+            const label = isVillager ? "village quests" : "sect quests";
+            if (typeof showToast === "function") showToast(`Max ${cap} active ${label} reached. Finish or abandon one first.`, true);
             return;
         }
-        gameData.activeQuests.push(quest.requiresDelivery ? { ...quest, progress: 0, delivered: false } : { ...quest, progress: 0 });
+        gameData.activeQuests.push(
+            quest.requiresDelivery
+                ? { ...quest, progress: 0, delivered: false }
+                : (quest.requiresPickup ? { ...quest, progress: 0, pickedUp: false } : { ...quest, progress: 0 })
+        );
         if (typeof window.playUiSfx === "function") window.playUiSfx("task-select");
         if (typeof showToast === "function") {
             const msg = quest.requiresDelivery
                 ? `Accepted: ${quest.title}. Visit ${quest.recipientName} in ${quest.recipientLocName} to deliver.`
-                : `Accepted: ${quest.title} (${gameData.activeQuests.length}/${MAX_ACTIVE_QUESTS})`;
+                : (quest.requiresPickup
+                    ? `Accepted: ${quest.title}. Visit ${quest.pickupName} in ${quest.pickupLocName} (${quest.prereqLabel}).`
+                    : `Accepted: ${quest.title} (${currentGroupCount + 1}/${cap})`);
             showToast(msg);
         }
         renderSectPanel();
         if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
+        if (typeof window.refreshOpenNpcQuestDialog === "function") window.refreshOpenNpcQuestDialog();
         if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
         if (typeof saveGameData === "function") saveGameData();
     }
@@ -1037,6 +1274,7 @@
         if (typeof window.playUiSfx === "function") window.playUiSfx("close");
         renderSectPanel();
         if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
+        if (typeof window.refreshOpenNpcQuestDialog === "function") window.refreshOpenNpcQuestDialog();
         if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
         if (typeof saveGameData === "function") saveGameData();
     }
@@ -1045,6 +1283,9 @@
         if (!q) return false;
         if (q.requiresDelivery) {
             return Boolean(q.delivered);
+        }
+        if (q.requiresPickup) {
+            return Boolean(q.pickedUp);
         }
         if (q.type === "deliver_material") {
             return (typeof window.getMaterialCount === "function" ? window.getMaterialCount(q.materialId) : 0) >= q.target;
@@ -1070,11 +1311,18 @@
             }
             return;
         }
+        if (q.requiresPickup && !q.pickedUp) {
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") {
+                showToast(`Travel to ${q.pickupLocName} and retrieve ${q.itemLabel || "the item"} from ${q.pickupName} first.`, true);
+            }
+            return;
+        }
         if (!isQuestReady(q)) {
             if (typeof showToast === "function") showToast("Quest requirements not met yet.", true);
             return;
         }
-        if (!q.requiresDelivery) {
+        if (!q.requiresDelivery && !q.requiresPickup) {
             if (q.type === "deliver_material") {
                 if (typeof window.consumeMaterial !== "function" || !window.consumeMaterial(q.materialId, q.target)) return;
             } else if (q.type === "deliver_item") {
@@ -1094,20 +1342,41 @@
         }
         gameData.activeQuests.splice(idx, 1);
         gameData.completedQuestIds[q.id] = true;
-        addMeritToSect(q.sourceId || gameData.currentSectId, q.meritReward || 0);
-        if (q.stoneReward > 0) {
-            gameData.coins += q.stoneReward;
-            if (typeof addLifetimeCoins === "function") addLifetimeCoins(q.stoneReward);
-        }
-        if (typeof checkAchievements === "function") checkAchievements();
-        if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
         const fmt = typeof format === "function" ? format : (n => String(n));
-        if (typeof showToast === "function") {
-            showToast(`Completed ${q.title}: +${q.meritReward} Merit${q.stoneReward > 0 ? `, +${fmt(q.stoneReward)} SS` : ""}`);
+        if (q.isVillagerQuest) {
+            gameData.villagerQuestsCompleted = (gameData.villagerQuestsCompleted || 0) + 1;
+            if (typeof window.markVillagerQuestSlotCompleted === "function") {
+                window.markVillagerQuestSlotCompleted(q.villageId, q.villagerName, q.id);
+            }
+            const favorGain = Number(q.favorReward) || 0;
+            if (favorGain > 0 && typeof window.addVillagerFavorability === "function") {
+                window.addVillagerFavorability(q.villageId, q.villagerName, favorGain);
+            }
+            if (q.stoneReward > 0) {
+                gameData.coins += q.stoneReward;
+                if (typeof addLifetimeCoins === "function") addLifetimeCoins(q.stoneReward);
+            }
+            if (typeof checkAchievements === "function") checkAchievements();
+            if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
+            if (typeof showToast === "function") {
+                showToast(`Completed ${q.title}: +${favorGain.toFixed(2)}% Favor${q.stoneReward > 0 ? `, +${fmt(q.stoneReward)} SS` : ""}`);
+            }
+        } else {
+            addMeritToSect(q.sourceId || gameData.currentSectId, q.meritReward || 0);
+            if (q.stoneReward > 0) {
+                gameData.coins += q.stoneReward;
+                if (typeof addLifetimeCoins === "function") addLifetimeCoins(q.stoneReward);
+            }
+            if (typeof checkAchievements === "function") checkAchievements();
+            if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade");
+            if (typeof showToast === "function") {
+                showToast(`Completed ${q.title}: +${q.meritReward} Merit${q.stoneReward > 0 ? `, +${fmt(q.stoneReward)} SS` : ""}`);
+            }
         }
         if (typeof updateUI === "function") updateUI();
         renderSectPanel();
         if (typeof window.renderProvincePanel === "function") window.renderProvincePanel();
+        if (typeof window.refreshOpenNpcQuestDialog === "function") window.refreshOpenNpcQuestDialog();
         if (typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
         if (typeof saveGameData === "function") saveGameData();
     }
@@ -1123,6 +1392,7 @@
             changed = true;
         });
         if (changed && sectPanelOpen && activeSectPanelTab === "quests") renderSectPanel();
+        if (changed && typeof window.refreshOpenNpcQuestDialog === "function") window.refreshOpenNpcQuestDialog();
         if (changed && typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
     }
 
@@ -1166,6 +1436,21 @@
                 <rect x="12" y="18" width="40" height="28" rx="4" fill="url(#qpcG)" stroke="#fff0c6" stroke-width="2"/>
                 <path d="M12 22 L32 36 L52 22" fill="none" stroke="#6c4514" stroke-width="2.2" stroke-linejoin="round"/>
                 <circle cx="32" cy="36" r="6" fill="#c94038" stroke="#ffe1b0" stroke-width="1.6"/>
+            </svg>`;
+        }
+        if (q.type === "pickup_npc") {
+            return `<svg viewBox="0 0 64 64" class="relic-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="qpkG" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#e3f6ff"/>
+                        <stop offset="55%" stop-color="#69b8e6"/>
+                        <stop offset="100%" stop-color="#22587c"/>
+                    </linearGradient>
+                </defs>
+                <rect x="14" y="20" width="36" height="26" rx="4" fill="url(#qpkG)" stroke="#e6f7ff" stroke-width="2"/>
+                <path d="M22 20 V15 C22 11 42 11 42 15 V20" fill="none" stroke="#e6f7ff" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M14 31 H50" stroke="#184360" stroke-width="2"/>
+                <circle cx="32" cy="31" r="5" fill="#f0c869" stroke="#fff3c4" stroke-width="1.6"/>
             </svg>`;
         }
         if (q.itemName && typeof window.getUniqueItemIconSvg === "function") {
@@ -1225,8 +1510,9 @@
         const win = getCurrentQuestWindow();
         const headerBar = document.createElement("div");
         headerBar.className = "quest-board-toolbar";
+        const sectActiveCount = gameData.activeQuests.filter(q => !q || !q.isVillagerQuest).length;
         headerBar.innerHTML = `
-            <span class="quest-board-info">Active: <strong>${gameData.activeQuests.length} / ${MAX_ACTIVE_QUESTS}</strong></span>
+            <span class="quest-board-info">Active: <strong>${sectActiveCount} / ${MAX_ACTIVE_QUESTS}</strong></span>
             <span class="quest-board-timer" data-quest-timer>Refreshes in ${getQuestRefreshCountdownText()}</span>
         `;
         container.appendChild(headerBar);
@@ -1247,6 +1533,7 @@
             card.className = `inventory-card quest-inv-card tier-${tierSlug}${active ? " is-active" : ""}${done ? " is-done" : ""}${!meritOk && !active ? " is-locked" : ""}`;
 
             const isDelivery = q.requiresDelivery === true;
+            const isPickup = q.requiresPickup === true;
             const curProg = active
                 ? (isDelivery
                     ? (active.delivered ? 1 : (active.type === "deliver_herb"
@@ -1254,13 +1541,15 @@
                         : active.type === "deliver_elixir"
                             ? getEligibleElixirCount(active.minTierRank || 0)
                             : 0))
-                    : (active.type === "deliver_material"
-                        ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(active.materialId) : 0)
-                        : active.type === "deliver_item"
-                            ? (gameData.inventory || []).filter(item => item.name === active.itemName && !item.equipped).length
-                            : active.type === "deliver_ss"
-                                ? Math.floor(gameData.coins || 0)
-                                : Math.floor(active.progress || 0)))
+                    : (isPickup
+                        ? (active.pickedUp ? 1 : 0)
+                        : (active.type === "deliver_material"
+                            ? (typeof window.getMaterialCount === "function" ? window.getMaterialCount(active.materialId) : 0)
+                            : active.type === "deliver_item"
+                                ? (gameData.inventory || []).filter(item => item.name === active.itemName && !item.equipped).length
+                                : active.type === "deliver_ss"
+                                    ? Math.floor(gameData.coins || 0)
+                                    : Math.floor(active.progress || 0))))
                 : 0;
             const ready = active && isQuestReady(active);
             if (ready) card.classList.add("is-ready");
@@ -1315,12 +1604,27 @@
                     : `To: ${q.recipientName} · ${q.recipientLocName}`;
                 effectsEl.appendChild(targetPill);
             }
+            if (isPickup && q.pickupName && q.pickupLocName) {
+                const targetPill = document.createElement("span");
+                targetPill.className = `quest-reward-pill is-target${active?.pickedUp ? " is-done" : ""}`;
+                targetPill.textContent = active?.pickedUp
+                    ? `Picked up from ${q.pickupName}`
+                    : `From: ${q.pickupName} · ${q.pickupLocName}`;
+                effectsEl.appendChild(targetPill);
+                if (q.prereqLabel && !active?.pickedUp) {
+                    const reqCheck = meetsPickupPrereq(q);
+                    const reqPill = document.createElement("span");
+                    reqPill.className = `quest-reward-pill is-prereq${reqCheck.ok ? " is-done" : ""}`;
+                    reqPill.textContent = `Req: ${q.prereqLabel}`;
+                    effectsEl.appendChild(reqPill);
+                }
+            }
             if (active) {
                 const progPill = document.createElement("span");
                 progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`;
                 progPill.textContent = isDelivery
                     ? (active.delivered ? "Delivered" : (active.type === "deliver_sect_parcel" ? "Parcel Ready" : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`))
-                    : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`;
+                    : (isPickup ? (active.pickedUp ? "Retrieved" : "0 / 1") : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`);
                 effectsEl.appendChild(progPill);
             }
             infoCol.append(descEl, effectsEl);
@@ -1336,13 +1640,15 @@
                 btn.disabled = true;
             } else if (active) {
                 if (ready) {
-                    btn.textContent = isDelivery || !q.type.startsWith("deliver") ? "Claim" : "Deliver";
+                    btn.textContent = isDelivery || isPickup || !q.type.startsWith("deliver") ? "Claim" : "Deliver";
                     btn.onclick = () => claimQuest(active.id);
-                } else if (isDelivery) {
+                } else if (isDelivery || isPickup) {
                     actions.classList.remove("is-single");
                     btn.textContent = "Visit NPC";
                     btn.disabled = true;
-                    btn.title = `Go to ${q.recipientLocName} and speak with ${q.recipientName} to deliver.`;
+                    btn.title = isPickup
+                        ? `Go to ${q.pickupLocName} and speak with ${q.pickupName} to retrieve ${q.itemLabel}.`
+                        : `Go to ${q.recipientLocName} and speak with ${q.recipientName} to deliver.`;
                     const dropBtn = document.createElement("button");
                     dropBtn.type = "button";
                     dropBtn.className = "w3-button quest-tile-btn is-abandon";
@@ -1365,7 +1671,37 @@
                 btn.onclick = () => acceptQuest(q);
             }
             if (!btn.parentNode) actions.appendChild(btn);
-            card.append(header, bodyEl, actions);
+
+            const infoBtn = document.createElement("button");
+            infoBtn.type = "button";
+            infoBtn.className = "w3-button quest-tile-btn quest-mobile-info-btn";
+            infoBtn.textContent = "Info";
+            infoBtn.setAttribute("aria-label", `Info for ${q.title}`);
+            infoBtn.onclick = () => {
+                const lines = [];
+                if (q.desc) lines.push(q.desc);
+                const rewardParts = [`+${q.meritReward} Merit`];
+                if (q.stoneReward > 0) rewardParts.push(`+${fmt(q.stoneReward)} SS`);
+                lines.push(`Reward: ${rewardParts.join(" · ")}`);
+                if (isDelivery && q.recipientName && q.recipientLocName) {
+                    lines.push(
+                        active?.delivered
+                            ? `Delivery: Delivered to ${q.recipientName} (${q.recipientLocName})`
+                            : `Deliver to: ${q.recipientName} (${q.recipientLocName})`
+                    );
+                }
+                if (active) {
+                    const progStr = isDelivery
+                        ? (active.delivered ? "Delivered (ready to claim)" : (active.type === "deliver_sect_parcel" ? "Parcel Ready (visit NPC)" : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`))
+                        : `${fmt(Math.min(curProg, active.target))} / ${fmt(active.target)}`;
+                    lines.push(`Progress: ${progStr}`);
+                }
+                if (typeof showEffectInfo === "function") {
+                    showEffectInfo(q.title, lines.join("\n"), infoBtn);
+                }
+            };
+
+            card.append(header, bodyEl, actions, infoBtn);
             grid.appendChild(card);
         });
         container.appendChild(grid);
@@ -1827,11 +2163,13 @@
                         avatar.innerHTML = window.getSectMemberIconSvg(sect.id, m.name, m.rankTier);
                     }
                     const pendingDeliveries = getPendingDeliveriesForNpc("sect", sect.id, m.name);
+                    const pendingPickups = getPendingPickupsForNpc("sect", sect.id, m.name);
                     const info = document.createElement("span");
                     info.className = "messenger-contact-info";
-                    const badgeHtml = pendingDeliveries.length > 0
-                        ? ` <span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`
-                        : "";
+                    const badgeParts = [];
+                    if (pendingDeliveries.length > 0) badgeParts.push(`<span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`);
+                    if (pendingPickups.length > 0) badgeParts.push(`<span class="messenger-pickup-badge">! Pickup (${pendingPickups.length})</span>`);
+                    const badgeHtml = badgeParts.length > 0 ? ` ${badgeParts.join(" ")}` : "";
                     info.innerHTML = `<strong class="messenger-contact-name">${m.name}${badgeHtml}</strong><span class="messenger-contact-desc">${m.title}: ${formatQiTextToHtml(m.greeting)}</span>`;
                     const chev = document.createElement("span");
                     chev.className = "messenger-contact-chevron";
@@ -1894,6 +2232,7 @@
             stage.append(portrait, speech);
 
             const pendingDeliveries = getPendingDeliveriesForNpc("sect", sect.id, member.name);
+            const pendingPickups = getPendingPickupsForNpc("sect", sect.id, member.name);
             const options = getFixedDialogueOptions(sect, member, merit);
             const topics = document.createElement("div");
             topics.className = "dlg-topics-grid";
@@ -1914,6 +2253,21 @@
                     }
                 };
                 topics.appendChild(delivBtn);
+            });
+            pendingPickups.forEach(pq => {
+                const pkpBtn = document.createElement("button");
+                pkpBtn.type = "button";
+                pkpBtn.className = "w3-button dlg-topic-btn is-pickup";
+                const atLoc = isPlayerAtPickupLocation(pq);
+                const req = meetsPickupPrereq(pq);
+                const subTxt = !atLoc ? "Travel First" : (req.ok ? "Ready" : pq.prereqLabel);
+                pkpBtn.innerHTML = `<span>${getPickupActionLabel(pq)}</span><small>${subTxt}</small>`;
+                pkpBtn.onclick = () => {
+                    const res = pickupQuestFromNpc(pq.id);
+                    activeDialogueReply = res.ok ? res.reply : (res.message || "Unable to retrieve item yet.");
+                    renderSectRightBody(sect);
+                };
+                topics.appendChild(pkpBtn);
             });
             options.forEach(opt => {
                 const chip = document.createElement("button");
@@ -2068,4 +2422,11 @@
     window.deliverQuestToNpc = deliverQuestToNpc;
     window.getEligibleElixirCount = getEligibleElixirCount;
     window.getDeliveryActionLabel = getDeliveryActionLabel;
+    window.getPendingPickupsForNpc = getPendingPickupsForNpc;
+    window.getPickupActionLabel = getPickupActionLabel;
+    window.pickupQuestFromNpc = pickupQuestFromNpc;
+    window.isPlayerAtPickupLocation = isPlayerAtPickupLocation;
+    window.meetsPickupPrereq = meetsPickupPrereq;
+    window.buildPickupPrereq = buildPickupPrereq;
+    window.PICKUP_ITEM_NAMES = PICKUP_ITEM_NAMES;
 })();

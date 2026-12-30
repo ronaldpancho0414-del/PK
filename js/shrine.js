@@ -159,7 +159,7 @@
         }
     }
 
-    function openShrineCompareDialog() {
+    function openShrineCompareDialog(triggerBtn = null) {
         const s = ensureShrineState();
         const pending = s.pendingChoice;
         const dialog = document.getElementById("shrineCompareDialog");
@@ -217,14 +217,23 @@
         }
 
         if (typeof window.playUiSfx === "function") window.playUiSfx("details");
-        dialog.style.left = "";
-        dialog.style.top = "";
-        dialog.style.right = "";
-        dialog.style.bottom = "";
-        dialog.classList.add("is-centered");
-        if (!dialog.open) {
-            if (typeof dialog.showModal === "function") dialog.showModal();
-            else dialog.show();
+        const liveBtn = triggerBtn && triggerBtn.isConnected
+            ? triggerBtn
+            : (document.querySelector(`[data-shrine-anchor="${pending.kind}"]`)
+                || document.querySelector(`[data-shrine-anchor="compare"]`));
+        if (liveBtn && liveBtn.isConnected && typeof toggleAnchoredInfo === "function") {
+            dialog.classList.remove("is-centered");
+            toggleAnchoredInfo(liveBtn, dialog, "left");
+        } else {
+            dialog.style.left = "";
+            dialog.style.top = "";
+            dialog.style.right = "";
+            dialog.style.bottom = "";
+            dialog.classList.add("is-centered");
+            if (!dialog.open) {
+                if (typeof dialog.showModal === "function") dialog.showModal();
+                else dialog.show();
+            }
         }
     }
 
@@ -329,7 +338,9 @@
             if (typeof updateUI === "function") updateUI();
             renderEmberlandsShrineRefresh();
             if (typeof saveGameData === "function") saveGameData();
-            openShrineCompareDialog();
+            const liveAltarBtn = document.querySelector(`[data-shrine-anchor="${kind}"]`)
+                || document.querySelector(`[data-shrine-anchor="compare"]`);
+            openShrineCompareDialog(liveAltarBtn);
         }
     }
 
@@ -502,7 +513,7 @@
         }
 
         if (typeof window.playUiSfx === "function") window.playUiSfx("details");
-        if (triggerBtn && typeof toggleAnchoredInfo === "function") {
+        if (triggerBtn && triggerBtn.isConnected && typeof toggleAnchoredInfo === "function") {
             dialog.classList.remove("is-centered");
             toggleAnchoredInfo(triggerBtn, dialog, "right");
         } else {
@@ -540,6 +551,16 @@
             dBl.textContent = blName;
             dBl.style.color = blCol;
             dBl.title = bl ? `${bl.name} (${blTier?.label || ""})` : "Not awakened yet";
+        }
+        const dBlIcon = document.getElementById("desktopBloodlineIcon");
+        if (dBlIcon) {
+            if (bl) {
+                dBlIcon.innerHTML = buildBloodlineSigilSvg(bl.tier);
+                dBlIcon.classList.remove("hidden");
+            } else {
+                dBlIcon.innerHTML = "";
+                dBlIcon.classList.add("hidden");
+            }
         }
         const dTl = document.getElementById("desktopTalentName");
         if (dTl) {
@@ -642,8 +663,9 @@
             const openBtn = document.createElement("button");
             openBtn.type = "button";
             openBtn.className = "w3-button shrine-action-btn is-primary";
+            openBtn.dataset.shrineAnchor = "compare";
             openBtn.textContent = "Compare & Choose";
-            openBtn.onclick = () => openShrineCompareDialog();
+            openBtn.onclick = () => openShrineCompareDialog(openBtn);
             pendingBanner.appendChild(openBtn);
             shell.appendChild(pendingBanner);
         }
@@ -697,10 +719,11 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "w3-button shrine-action-btn is-primary";
+            btn.dataset.shrineAnchor = kind;
             if (blockedByPending && s.pendingChoice.kind === kind) {
                 btn.textContent = "Finish Pending Compare";
                 btn.disabled = false;
-                btn.onclick = () => openShrineCompareDialog();
+                btn.onclick = () => openShrineCompareDialog(btn);
             } else if (blockedByReroll) {
                 btn.textContent = "Reroll Used (Rebirth Resets)";
                 btn.disabled = true;

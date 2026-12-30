@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=102">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=104">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
     <link rel="preload" as="script" href="js/encounters.js?v=26">
     <link rel="preload" as="script" href="js/herbs.js?v=2">
     <link rel="preload" as="script" href="js/materials.js?v=9">
-    <link rel="preload" as="script" href="js/sects.js?v=11">
+    <link rel="preload" as="script" href="js/sects.js?v=14">
     <link rel="preload" as="script" href="js/blacksmith.js?v=9">
     <link rel="preload" as="script" href="js/activities.js?v=3">
     <link rel="preload" as="script" href="js/apothecary.js?v=5">
@@ -31,10 +31,11 @@
     <link rel="preload" as="script" href="js/lineage_data.js?v=1">
     <link rel="preload" as="script" href="js/shrine.js?v=1">
     <link rel="preload" as="script" href="js/consumables.js?v=3">
-    <link rel="preload" as="script" href="js/provinces.js?v=14">
+    <link rel="preload" as="script" href="js/provinces.js?v=17">
     <link rel="preload" as="script" href="js/settings.js?v=1">
-    <link rel="preload" as="script" href="js/save_system.js?v=4">
-    <link rel="preload" as="script" href="js/main.js?v=101">
+    <link rel="preload" as="script" href="js/save_system.js?v=8">
+    <link rel="preload" as="script" href="js/tutorial.js?v=1">
+    <link rel="preload" as="script" href="js/main.js?v=105">
     <title>Cultivation Rebirth</title>
     <script>
         window.__pendingTab = null;
@@ -71,6 +72,7 @@
                 <div class="lineage-header-rows">
                     <div class="lineage-row">
                         <span class="lineage-label">Bloodline:</span>
+                        <span id="desktopBloodlineIcon" class="desktop-talent-icon desktop-bloodline-icon hidden" aria-hidden="true"></span>
                         <span id="desktopBloodlineName" class="lineage-value">N/A</span>
                         <button class="qi-richness-info-button lineage-info-btn" type="button" aria-label="About Bloodline" aria-haspopup="dialog" aria-expanded="false" onclick="openLineageDetailModal('bloodline', this)">!</button>
                     </div>
@@ -856,10 +858,20 @@
                     </section>
                     <section id="miscConsumablesSection" class="misc-subtab-pane hidden" aria-label="Brewed elixirs and pills"></section>
                     <section id="miscQuestsSection" class="misc-subtab-pane hidden" aria-label="Active quests tracker">
-                        <div class="inventory-heading">
+                        <div class="inventory-heading misc-quests-heading">
                             <div class="inventory-title-group">
                                 <h2>Active Quests</h2>
                                 <span id="miscQuestsCount" class="muted">0 / 6 active</span>
+                            </div>
+                            <div class="misc-quest-filter-controls">
+                                <div class="misc-quest-filter-buttons" role="group" aria-label="Filter active quests">
+                                    <button type="button" id="miscQuestBtnVillage" class="w3-button misc-quest-filter-btn" data-quest-filter="village" onclick="setMiscQuestFilter('village')">Village Quest</button>
+                                    <button type="button" id="miscQuestBtnSect" class="w3-button misc-quest-filter-btn is-active" data-quest-filter="sect" onclick="setMiscQuestFilter('sect')">Sect Quest</button>
+                                </div>
+                                <select id="miscQuestFilterSelect" class="misc-quest-filter-select" aria-label="Filter active quests" onchange="setMiscQuestFilter(this.value)">
+                                    <option value="sect">Sect Quest</option>
+                                    <option value="village">Village Quest</option>
+                                </select>
                             </div>
                         </div>
                         <div id="miscActiveQuestsGrid" class="misc-quests-grid"></div>
@@ -993,6 +1005,7 @@
                                 <button id="breakthroughFxToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleBreakthroughFx()">Breakthrough FX: On</button>
                                 <button id="sidebarAutoScrollToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleSidebarAutoScroll()">Sidebar Auto-Scroll: On</button>
                                 <button id="settingsTipsButton" class="w3-button button" type="button" onClick="openTipsDialog()">Tips &amp; Guide</button>
+                                <button id="settingsTutorialButton" class="w3-button button" type="button" onClick="startTutorial(true)">Play Tutorial</button>
                                 <div class="settings-zoom-control" role="group" aria-label="Display zoom">
                                     <span class="settings-zoom-label">Zoom</span>
                                     <button id="zoomOutButton" class="w3-button button zoom-step-btn" type="button" aria-label="Zoom out" onClick="stepUiZoom(-0.05)">&lt;</button>
@@ -2057,6 +2070,19 @@
         </div>
     </dialog>
 
+    <dialog id="npcQuestDialog" class="qi-richness-dialog npc-quest-dialog" aria-labelledby="npcQuestDialogTitle">
+        <div class="npc-quest-shell">
+            <div class="npc-quest-dialog-head">
+                <div>
+                    <h2 id="npcQuestDialogTitle">Villager Quests</h2>
+                    <p id="npcQuestDialogSub" class="npc-quest-dialog-sub"></p>
+                </div>
+                <button type="button" class="dialog-close npc-quest-close" aria-label="Close villager quests" onclick="document.getElementById('npcQuestDialog')?.close()">×</button>
+            </div>
+            <div id="npcQuestDialogList" class="npc-quest-dialog-list"></div>
+        </div>
+    </dialog>
+
     <script type="text/javascript" src="js/HackTimer.js?v=3"></script>
     <script type="text/javascript" src="js/classes.js?v=10"></script>
     <script type="text/javascript" src="js/items.js?v=12"></script>
@@ -2067,7 +2093,7 @@
     <script type="text/javascript" src="js/encounters.js?v=26"></script>
     <script type="text/javascript" src="js/herbs.js?v=2"></script>
     <script type="text/javascript" src="js/materials.js?v=9"></script>
-    <script type="text/javascript" src="js/sects.js?v=11"></script>
+    <script type="text/javascript" src="js/sects.js?v=14"></script>
     <script type="text/javascript" src="js/blacksmith.js?v=9"></script>
     <script type="text/javascript" src="js/activities.js?v=3"></script>
     <script type="text/javascript" src="js/apothecary.js?v=5"></script>
@@ -2075,10 +2101,12 @@
     <script type="text/javascript" src="js/lineage_data.js?v=1"></script>
     <script type="text/javascript" src="js/shrine.js?v=1"></script>
     <script type="text/javascript" src="js/consumables.js?v=3"></script>
-    <script type="text/javascript" src="js/provinces.js?v=14"></script>
+    <script type="text/javascript" src="js/popularity.js?v=4"></script>
+    <script type="text/javascript" src="js/provinces.js?v=17"></script>
     <script type="text/javascript" src="js/settings.js?v=1"></script>
-    <script type="text/javascript" src="js/save_system.js?v=4"></script>
-    <script type="text/javascript" src="js/main.js?v=101"></script>
+    <script type="text/javascript" src="js/save_system.js?v=8"></script>
+    <script type="text/javascript" src="js/tutorial.js?v=1"></script>
+    <script type="text/javascript" src="js/main.js?v=105"></script>
 </body>
 
 </html>

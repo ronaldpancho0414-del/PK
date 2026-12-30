@@ -840,12 +840,44 @@
                     const pendingDeliveries = typeof window.getPendingDeliveriesForNpc === "function"
                         ? window.getPendingDeliveriesForNpc("village", prov.id, p.name)
                         : [];
-                    const badgeHtml = pendingDeliveries.length > 0
-                        ? ` <span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`
-                        : "";
+                    const pendingPickups = typeof window.getPendingPickupsForNpc === "function"
+                        ? window.getPendingPickupsForNpc("village", prov.id, p.name)
+                        : [];
+                    const favorVal = typeof window.getVillagerFavor === "function"
+                        ? window.getVillagerFavor(prov.id, p.name)
+                        : 0;
+                    const availQuests = typeof window.getAvailableVillagerQuestCount === "function"
+                        ? window.getAvailableVillagerQuestCount(prov, p)
+                        : 0;
+                    const gift25 = typeof window.getFavorMilestoneStatus === "function"
+                        ? window.getFavorMilestoneStatus(prov.id, p.name, 25)
+                        : { eligible: false };
+                    const gift50 = typeof window.getFavorMilestoneStatus === "function"
+                        ? window.getFavorMilestoneStatus(prov.id, p.name, 50)
+                        : { eligible: false };
+                    const gift75 = typeof window.get75GiftStatus === "function"
+                        ? window.get75GiftStatus(prov.id, p.name)
+                        : { eligible: false };
+                    const gift100 = typeof window.get100GiftStatus === "function"
+                        ? window.get100GiftStatus(prov.id, p.name)
+                        : { ready: false };
+                    const badgeParts = [];
+                    if (pendingDeliveries.length > 0) {
+                        badgeParts.push(`<span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`);
+                    }
+                    if (pendingPickups.length > 0) {
+                        badgeParts.push(`<span class="messenger-pickup-badge">! Pickup (${pendingPickups.length})</span>`);
+                    }
+                    if (gift25.eligible || gift50.eligible || gift75.eligible || gift100.ready) {
+                        badgeParts.push(`<span class="messenger-gift-badge">Gift!</span>`);
+                    }
+                    if (availQuests > 0) {
+                        badgeParts.push(`<span class="messenger-npc-quest-badge">${availQuests} Quest${availQuests > 1 ? "s" : ""}</span>`);
+                    }
+                    const badgeHtml = badgeParts.length > 0 ? ` ${badgeParts.join(" ")}` : "";
                     const info = document.createElement("span");
                     info.className = "messenger-contact-info";
-                    info.innerHTML = `<strong class="messenger-contact-name">${p.name}${badgeHtml}</strong><span class="messenger-contact-desc">${p.role}: ${p.greeting}</span>`;
+                    info.innerHTML = `<strong class="messenger-contact-name">${p.name}${badgeHtml}</strong><span class="messenger-contact-desc">${p.role} · Favor ${favorVal.toFixed(2)}%: ${p.greeting}</span>`;
                     const chev = document.createElement("span");
                     chev.className = "messenger-contact-chevron";
                     chev.textContent = ">";
@@ -865,6 +897,26 @@
 
             // Messenger dialogue conversation view
             const v = villagers[activeVillagerIdx];
+            const vFavor = typeof window.getVillagerFavor === "function"
+                ? window.getVillagerFavor(prov.id, v.name)
+                : 0;
+            const vAvailQuests = typeof window.getAvailableVillagerQuestCount === "function"
+                ? window.getAvailableVillagerQuestCount(prov, v)
+                : 0;
+            const vGift25 = typeof window.getFavorMilestoneStatus === "function"
+                ? window.getFavorMilestoneStatus(prov.id, v.name, 25)
+                : { eligible: false, claimed: false, label: "" };
+            const vGift50 = typeof window.getFavorMilestoneStatus === "function"
+                ? window.getFavorMilestoneStatus(prov.id, v.name, 50)
+                : { eligible: false, claimed: false, label: "" };
+            const vGift75 = typeof window.get75GiftStatus === "function"
+                ? window.get75GiftStatus(prov.id, v.name)
+                : { eligible: false, claimed: false, amount: 0 };
+            const vGift100 = typeof window.get100GiftStatus === "function"
+                ? window.get100GiftStatus(prov.id, v.name)
+                : { unlocked: false, ready: false, daysLeft: 0, label: "" };
+            const fmtCoins = typeof format === "function" ? format : (n => String(n));
+
             const shell = document.createElement("div");
             shell.className = "dlg-shell messenger-chat-view";
 
@@ -877,12 +929,14 @@
             backBtn.onclick = () => {
                 activeVillagerIdx = -1;
                 activeVillagerReply = "";
+                const qDlg = document.getElementById("npcQuestDialog");
+                if (qDlg && qDlg.open) qDlg.close();
                 if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
                 renderProvinceRightBody(prov);
             };
             const headInfo = document.createElement("div");
             headInfo.className = "messenger-chat-head-info";
-            headInfo.innerHTML = `<strong>${v.name}</strong><span>${v.role} · ${prov.name}</span>`;
+            headInfo.innerHTML = `<strong>${v.name}</strong><span>${v.role} · ${prov.name} · Favorability: ${vFavor.toFixed(2)}%</span>`;
             topBar.append(backBtn, headInfo);
 
             const stage = document.createElement("div");
@@ -898,6 +952,7 @@
                 <div class="dlg-speaker-row">
                     <strong class="dlg-speaker-name">${v.name}</strong>
                     <span class="dlg-speaker-role">${v.role}</span>
+                    <span class="dlg-favor-pill">Favorability: ${vFavor.toFixed(2)}%</span>
                 </div>
                 <p class="dlg-speech-text">${activeVillagerReply || v.greeting}</p>
             `;
@@ -910,6 +965,9 @@
             const pendingDeliveries = typeof window.getPendingDeliveriesForNpc === "function"
                 ? window.getPendingDeliveriesForNpc("village", prov.id, v.name)
                 : [];
+            const pendingPickups = typeof window.getPendingPickupsForNpc === "function"
+                ? window.getPendingPickupsForNpc("village", prov.id, v.name)
+                : [];
             const topicList = [];
             pendingDeliveries.forEach(dq => {
                 const label = typeof window.getDeliveryActionLabel === "function"
@@ -917,6 +975,54 @@
                     : "Deliver Item";
                 topicList.push({ label, deliverQuestId: dq.id, isDelivery: true });
             });
+            pendingPickups.forEach(pq => {
+                const label = typeof window.getPickupActionLabel === "function"
+                    ? window.getPickupActionLabel(pq)
+                    : "Retrieve Item";
+                const atLoc = typeof window.isPlayerAtPickupLocation === "function" ? window.isPlayerAtPickupLocation(pq) : isCurrentProvince(prov);
+                const req = typeof window.meetsPickupPrereq === "function" ? window.meetsPickupPrereq(pq) : { ok: true };
+                const sub = !atLoc ? "Travel First" : (req.ok ? "Ready" : pq.prereqLabel);
+                topicList.push({ label, sub, pickupQuestId: pq.id, isPickup: true });
+            });
+            topicList.push({
+                label: vAvailQuests > 0 ? `Do you have a quest for me?` : `View Villager Quests`,
+                sub: vAvailQuests > 0 ? `${vAvailQuests} open` : `Refreshes 10m`,
+                openNpcQuests: true,
+                isQuest: true,
+            });
+            if (vGift25.eligible) {
+                topicList.push({
+                    label: `Claim 25% Favorability Gift`,
+                    sub: vGift25.label,
+                    claimMilestone: 25,
+                    isGift: true,
+                });
+            }
+            if (vGift50.eligible) {
+                topicList.push({
+                    label: `Claim 50% Favorability Gift`,
+                    sub: vGift50.label,
+                    claimMilestone: 50,
+                    isGift: true,
+                });
+            }
+            if (vGift75.eligible) {
+                topicList.push({
+                    label: `Claim 75% Favorability Gift`,
+                    sub: `+${fmtCoins(vGift75.amount)} SS`,
+                    claimGift75: true,
+                    isGift: true,
+                });
+            }
+            if (vGift100.unlocked) {
+                topicList.push({
+                    label: vGift100.label,
+                    sub: vGift100.ready ? "100% Gift" : "Cooldown",
+                    claimGift100: true,
+                    isGift: vGift100.ready,
+                    disabled: !vGift100.ready,
+                });
+            }
             if (isSmith) {
                 topicList.push({ label: "Make me a weapon", goBlacksmith: true, primary: true });
             }
@@ -932,10 +1038,22 @@
             topicList.forEach(t => {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = `w3-button dlg-topic-btn${t.isDelivery ? " is-delivery" : (t.primary ? " is-primary" : "")}`;
+                const cls = [
+                    "w3-button",
+                    "dlg-topic-btn",
+                    t.isDelivery ? "is-delivery" : "",
+                    t.isPickup ? "is-pickup" : "",
+                    t.isQuest ? "is-quest" : "",
+                    t.isGift ? "is-gift" : "",
+                    t.primary ? "is-primary" : "",
+                ].filter(Boolean).join(" ");
+                btn.className = cls;
+                if (t.disabled) btn.disabled = true;
                 if (t.isDelivery) {
                     const here = isCurrentProvince(prov);
                     btn.innerHTML = `<span>${t.label}</span><small>${here ? "Quest" : "Travel First"}</small>`;
+                } else if (t.sub) {
+                    btn.innerHTML = `<span>${t.label}</span><small>${t.sub}</small>`;
                 } else {
                     btn.textContent = t.label;
                 }
@@ -944,6 +1062,44 @@
                         if (typeof window.deliverQuestToNpc === "function") {
                             const res = window.deliverQuestToNpc(t.deliverQuestId);
                             activeVillagerReply = res.ok ? res.reply : (res.message || "Unable to deliver right now.");
+                            renderProvinceRightBody(prov);
+                        }
+                        return;
+                    }
+                    if (t.pickupQuestId) {
+                        if (typeof window.pickupQuestFromNpc === "function") {
+                            const res = window.pickupQuestFromNpc(t.pickupQuestId);
+                            activeVillagerReply = res.ok ? res.reply : (res.message || "Unable to retrieve item yet.");
+                            renderProvinceRightBody(prov);
+                        }
+                        return;
+                    }
+                    if (t.claimMilestone) {
+                        if (typeof window.claimFavorMilestoneGift === "function") {
+                            const res = window.claimFavorMilestoneGift(prov.id, v.name, t.claimMilestone, v.role);
+                            activeVillagerReply = res.ok ? res.reply : (res.message || "Not available right now.");
+                            renderProvinceRightBody(prov);
+                        }
+                        return;
+                    }
+                    if (t.openNpcQuests) {
+                        if (typeof window.openNpcQuestDialog === "function") {
+                            window.openNpcQuestDialog(prov, v, btn);
+                        }
+                        return;
+                    }
+                    if (t.claimGift75) {
+                        if (typeof window.claim75FavorGift === "function") {
+                            const res = window.claim75FavorGift(prov.id, v.name);
+                            activeVillagerReply = res.ok ? res.reply : (res.message || "Not available right now.");
+                            renderProvinceRightBody(prov);
+                        }
+                        return;
+                    }
+                    if (t.claimGift100) {
+                        if (typeof window.claim100FavorGift === "function") {
+                            const res = window.claim100FavorGift(prov.id, v.name, v.role);
+                            activeVillagerReply = res.ok ? res.reply : (res.message || "Not available right now.");
                             renderProvinceRightBody(prov);
                         }
                         return;
@@ -1033,10 +1189,13 @@
         if (subEl) subEl.textContent = `${prov.region} · ${prov.climate}`;
         const metaEl = document.getElementById("provinceDetailMetaGrid");
         if (metaEl) {
+            const popPct = typeof window.getCityPopularity === "function"
+                ? window.getCityPopularity(prov.id).toFixed(2)
+                : "0.00";
             metaEl.innerHTML = `
                 <div class="sect-meta-cell"><span>Established</span><strong>${prov.established}</strong></div>
                 <div class="sect-meta-cell"><span>Leader</span><strong>${prov.leader}</strong></div>
-                <div class="sect-meta-cell"><span>Region</span><strong>${prov.region}</strong></div>
+                <div class="sect-meta-cell"><span>Popularity</span><strong>${popPct}%</strong></div>
                 <div class="sect-meta-cell"><span>Status</span><strong>${isProvinceUnlocked(prov) ? (isCurrentProvince(prov) ? "Current" : "Unlocked") : "Locked"}</strong></div>
             `;
         }
