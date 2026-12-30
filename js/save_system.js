@@ -294,6 +294,7 @@ function validateGameSave(data) {
         "epiphany",
         "flatQiPerSec",
         "flatQiPerSecPerAge",
+        "hpRegen",
     ]
     if ("inventory" in data && (!Array.isArray(data.inventory)
         || data.inventory.filter(item => item?.equipped === true).length > maxEquippedItems
@@ -902,6 +903,7 @@ function normalizeGameSave(data) {
                     epiphany: isForged && Number.isFinite(stats.epiphany) ? stats.epiphany : (definition.epiphany || 0),
                     flatQiPerSec: Number.isFinite(stats.flatQiPerSec) ? stats.flatQiPerSec : 0,
                     flatQiPerSecPerAge: Number.isFinite(stats.flatQiPerSecPerAge) ? stats.flatQiPerSecPerAge : 0,
+                    hpRegen: isForged && Number.isFinite(stats.hpRegen) ? stats.hpRegen : (definition.hpRegen || 0),
                 },
                 tier: typeof item.tier === "string" ? item.tier : definition.tier,
                 sellPrice: Number.isFinite(item.sellPrice) && item.sellPrice >= 0 ? item.sellPrice : definition.sellPrice,

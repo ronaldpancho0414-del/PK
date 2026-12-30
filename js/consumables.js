@@ -35,6 +35,7 @@
                 incomeMultiplier: 0,
                 epiphanyBonus: 0,
                 lifespanBonus: 0,
+                hpRegenBonus: 0,
             };
         }
         if (!gameData.currentCycleConsumableBonuses || typeof gameData.currentCycleConsumableBonuses !== "object") {
@@ -47,9 +48,10 @@
                 incomeMultiplier: 0,
                 epiphanyBonus: 0,
                 lifespanBonus: 0,
+                hpRegenBonus: 0,
             };
         }
-        const defaults = ["strength", "vitality", "dodge", "xpMultiplier", "qiMultiplier", "incomeMultiplier", "epiphanyBonus", "lifespanBonus"];
+        const defaults = ["strength", "vitality", "dodge", "xpMultiplier", "qiMultiplier", "incomeMultiplier", "epiphanyBonus", "lifespanBonus", "hpRegenBonus"];
         defaults.forEach(k => {
             if (!Number.isFinite(gameData.consumableBonuses[k]) || gameData.consumableBonuses[k] < 0) {
                 gameData.consumableBonuses[k] = 0;
@@ -64,7 +66,7 @@
         ensureConsumableState();
         return typeof gameData !== "undefined" ? gameData.consumableBonuses : {
             strength: 0, vitality: 0, dodge: 0, xpMultiplier: 0,
-            qiMultiplier: 0, incomeMultiplier: 0, epiphanyBonus: 0, lifespanBonus: 0,
+            qiMultiplier: 0, incomeMultiplier: 0, epiphanyBonus: 0, lifespanBonus: 0, hpRegenBonus: 0,
         };
     }
 
@@ -106,6 +108,7 @@
         if (statType === "xpMultiplier") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% XP`;
         if (statType === "incomeMultiplier") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% SS`;
         if (statType === "epiphanyBonus") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% Epiphany`;
+        if (statType === "hpRegenBonus") return `+${(gain * 100).toFixed(2).replace(/\.?0+$/, "")}% HP Regen`;
         return `+${(Math.round(gain * 10) / 10)} Max Age`;
     }
 
@@ -127,7 +130,7 @@
         gameData.consumablesConsumed[key] = prior + toConsume;
         gameData.consumableBonuses[elixir.statType] = (gameData.consumableBonuses[elixir.statType] || 0) + gain;
         if (typeof checkAchievements === "function") checkAchievements();
-        if (!gameData.currentCycleConsumableBonuses) gameData.currentCycleConsumableBonuses = { strength: 0, vitality: 0, dodge: 0, xpMultiplier: 0, qiMultiplier: 0, incomeMultiplier: 0, epiphanyBonus: 0, lifespanBonus: 0 };
+        if (!gameData.currentCycleConsumableBonuses) gameData.currentCycleConsumableBonuses = { strength: 0, vitality: 0, dodge: 0, xpMultiplier: 0, qiMultiplier: 0, incomeMultiplier: 0, epiphanyBonus: 0, lifespanBonus: 0, hpRegenBonus: 0 };
         gameData.currentCycleConsumableBonuses[elixir.statType] = (gameData.currentCycleConsumableBonuses[elixir.statType] || 0) + gain;
 
         if (elixir.statType === "vitality" && typeof getAttributes === "function") {
@@ -183,6 +186,7 @@
                 `Spirit Stone Income: +${((cb.incomeMultiplier || 0) * 100).toFixed(1)}%`,
                 `Epiphany: +${((cb.epiphanyBonus || 0) * 100).toFixed(1)}%`,
                 `Lifespan: +${Math.round((cb.lifespanBonus || 0) * 10) / 10}y`,
+                `HP Regen: +${((cb.hpRegenBonus || 0) * 100).toFixed(2).replace(/\.?0+$/, "")}%/150d (Max 75% total)`,
             ];
             loreEl.textContent = list.join(" · ");
         }
@@ -253,6 +257,7 @@
             { val: "stat_ss", label: "Highest: SS Income %" },
             { val: "stat_epiphany", label: "Highest: Epiphany %" },
             { val: "stat_lifespan", label: "Highest: Lifespan" },
+            { val: "stat_hpregen", label: "Highest: HP Regen %" },
         ];
 
         const shortSortOptions = [
@@ -268,6 +273,7 @@
             { val: "stat_ss", label: "SS %" },
             { val: "stat_epiphany", label: "Epiphany" },
             { val: "stat_lifespan", label: "Lifespan" },
+            { val: "stat_hpregen", label: "Regen %" },
         ];
 
         container.innerHTML = `
@@ -396,6 +402,7 @@
             stat_ss: "incomeMultiplier",
             stat_epiphany: "epiphanyBonus",
             stat_lifespan: "lifespanBonus",
+            stat_hpregen: "hpRegenBonus",
         };
 
         let filtered = rawEntries.slice();

@@ -181,6 +181,7 @@
         { type: "incomeMultiplier", label: "Spirit Stone Income", unit: "pct", format: v => `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% SS` },
         { type: "epiphanyBonus", label: "Epiphany", unit: "pct", format: v => `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% Epiphany` },
         { type: "lifespanBonus", label: "Lifespan", unit: "years", format: v => `+${fmtNum(Math.round(v * 10) / 10)} Max Age` },
+        { type: "hpRegenBonus", label: "HP Regen", unit: "pct", format: v => `+${(v * 100).toFixed(2).replace(/\.?0+$/, "")}% HP Regen` },
     ];
 
     const TIER_NAMES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
@@ -202,6 +203,7 @@
         incomeMultiplier: [0.02, 0.045, 0.085, 0.15, 0.25, 0.4],
         epiphanyBonus:    [0.015, 0.03, 0.06, 0.11, 0.19, 0.3],
         lifespanBonus:    [1.5, 4, 10, 22, 48, 95],
+        hpRegenBonus:     [0.005, 0.01, 0.02, 0.035, 0.06, 0.10],
     };
 
     let slotHerbIds = [null, null, null, null];
@@ -764,6 +766,7 @@
                 incomeMultiplier: 0,
                 epiphanyBonus: 0,
                 lifespanBonus: 0,
+                hpRegenBonus: 0,
             };
         }
         return gameData.activeApothecaryBrew || null;
@@ -1209,6 +1212,7 @@
             stat_ss: "incomeMultiplier",
             stat_epiphany: "epiphanyBonus",
             stat_lifespan: "lifespanBonus",
+            stat_hpregen: "hpRegenBonus",
         };
 
         filtered.sort((a, b) => {
@@ -1336,6 +1340,7 @@
                 { val: "stat_ss", label: "Highest: SS Income %" },
                 { val: "stat_epiphany", label: "Highest: Epiphany %" },
                 { val: "stat_lifespan", label: "Highest: Lifespan" },
+                { val: "stat_hpregen", label: "Highest: HP Regen %" },
             ];
 
             dlg.innerHTML = `

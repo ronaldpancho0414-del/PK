@@ -210,22 +210,22 @@
         "cinder-tail": { prefix: "Cinder", weights: { strength: 3, flatQiPerSec: 2 } },
         "iron-tusk": { prefix: "Ironback", weights: { strength: 4, vitality: 3 } },
         "crow-quill": { prefix: "Whispering", weights: { dodge: 0.009, epiphany: 0.015 } },
-        "moss-antler": { prefix: "Mossback", weights: { vitality: 4, maxAge: 1 } },
+        "moss-antler": { prefix: "Mossback", weights: { vitality: 4, maxAge: 1, hpRegen: 0.004 } },
         "storm-shard": { prefix: "Stormhorn", weights: { strength: 5, xpMultiplier: 0.018 } },
         "marsh-scale": { prefix: "Marshscale", weights: { vitality: 6, dodge: 0.01 } },
-        "verdant-fang": { prefix: "Verdant", weights: { vitality: 5, flatQiPerSec: 4, maxAge: 1 } },
-        "mist-orb": { prefix: "Rivermist", weights: { epiphany: 0.022, flatQiPerSec: 5 } },
-        "current-shell": { prefix: "Tideshell", weights: { vitality: 9, maxAge: 2 } },
+        "verdant-fang": { prefix: "Verdant", weights: { vitality: 5, flatQiPerSec: 4, maxAge: 1, hpRegen: 0.005 } },
+        "mist-orb": { prefix: "Rivermist", weights: { epiphany: 0.022, flatQiPerSec: 5, hpRegen: 0.005 } },
+        "current-shell": { prefix: "Tideshell", weights: { vitality: 9, maxAge: 2, hpRegen: 0.007 } },
         "crimson-plate": { prefix: "Crimson Drake", weights: { strength: 9, flatQiPerSec: 6 } },
         "azure-horn": { prefix: "Azure Drake", weights: { strength: 8, epiphany: 0.025, flatQiPerSec: 7 } },
         "cloud-plume": { prefix: "Cloudpiercer", weights: { dodge: 0.014, xpMultiplier: 0.022 } },
         "frost-silk": { prefix: "Frostveil", weights: { dodge: 0.015, epiphany: 0.03 } },
-        "yeti-core": { prefix: "Snowcrest", weights: { vitality: 13, strength: 8, maxAge: 2 } },
+        "yeti-core": { prefix: "Snowcrest", weights: { vitality: 13, strength: 8, maxAge: 2, hpRegen: 0.008 } },
         "thunder-quill": { prefix: "Thunder Roc", weights: { strength: 12, xpMultiplier: 0.028, flatQiPerSec: 9 } },
         "solar-ember": { prefix: "Sunflare", weights: { strength: 16, flatQiPerSec: 13, epiphany: 0.032 } },
         "kirin-mane": { prefix: "Kirin", weights: { strength: 15, vitality: 15, xpMultiplier: 0.032, flatQiPerSec: 14 } },
         "lion-crest": { prefix: "Celestial", weights: { strength: 18, vitality: 16, maxAge: 3, epiphany: 0.035 } },
-        "wyrm-heart": { prefix: "World-Eater", weights: { strength: 22, vitality: 22, dodge: 0.016, maxAge: 4, flatQiPerSec: 20, epiphany: 0.04, xpMultiplier: 0.038 } },
+        "wyrm-heart": { prefix: "World-Eater", weights: { strength: 22, vitality: 22, dodge: 0.016, maxAge: 4, flatQiPerSec: 20, epiphany: 0.04, xpMultiplier: 0.038, hpRegen: 0.012 } },
         "lantern-shell": { prefix: "Lantern", weights: { flatQiPerSec: 2, epiphany: 0.01 } },
         "meadow-venom": { prefix: "Viper", weights: { strength: 3, dodge: 0.008 } },
         "bark-fang": { prefix: "Hollowbark", weights: { vitality: 4, strength: 3 } },
@@ -234,15 +234,15 @@
         "molten-fang": { prefix: "Molten", weights: { strength: 5, flatQiPerSec: 4 } },
         "ember-plume": { prefix: "Emberhawk", weights: { strength: 5, dodge: 0.01, flatQiPerSec: 4 } },
         "obsidian-heart": { prefix: "Obsidian", weights: { vitality: 10, strength: 7 } },
-        "tide-pincer": { prefix: "Tideclaw", weights: { vitality: 7, strength: 4 } },
+        "tide-pincer": { prefix: "Tideclaw", weights: { vitality: 7, strength: 4, hpRegen: 0.005 } },
         "wyvern-fin": { prefix: "Wyvern", weights: { dodge: 0.012, flatQiPerSec: 6, vitality: 6 } },
         "glacier-pelt": { prefix: "Glacier", weights: { vitality: 7, maxAge: 1 } },
         "rime-feather": { prefix: "Rimewing", weights: { dodge: 0.013, epiphany: 0.024 } },
         "icicle-core": { prefix: "Icicle", weights: { flatQiPerSec: 8, epiphany: 0.026, vitality: 7 } },
-        "permafrost-horn": { prefix: "Permafrost", weights: { vitality: 12, maxAge: 2, epiphany: 0.028 } },
+        "permafrost-horn": { prefix: "Permafrost", weights: { vitality: 12, maxAge: 2, epiphany: 0.028, hpRegen: 0.008 } },
         "gale-horn": { prefix: "Galehorn", weights: { strength: 9, dodge: 0.014, xpMultiplier: 0.02 } },
-        "crane-jade": { prefix: "Skyveil", weights: { epiphany: 0.032, maxAge: 3, flatQiPerSec: 9 } },
-        "jade-dragon-scale": { prefix: "Jade Dragon", weights: { vitality: 18, strength: 13, maxAge: 3, flatQiPerSec: 15 } },
+        "crane-jade": { prefix: "Skyveil", weights: { epiphany: 0.032, maxAge: 3, flatQiPerSec: 9, hpRegen: 0.009 } },
+        "jade-dragon-scale": { prefix: "Jade Dragon", weights: { vitality: 18, strength: 13, maxAge: 3, flatQiPerSec: 15, hpRegen: 0.012 } },
         "astral-sigil": { prefix: "Astral", weights: { xpMultiplier: 0.036, epiphany: 0.038, flatQiPerSec: 18, strength: 14 } },
     };
 
@@ -378,7 +378,7 @@
             if (k === "vitality" || k === "maxAge") mult *= vitAgeMult;
             if (k === "flatQiPerSec" || k === "epiphany") mult *= qiEpiMult;
             const add = val * mult;
-            newBonus[k] = Number(((newBonus[k] || 0) + add).toFixed(k === "dodge" || k === "epiphany" || k === "xpMultiplier" ? 4 : 2));
+            newBonus[k] = Number(((newBonus[k] || 0) + add).toFixed(k === "dodge" || k === "epiphany" || k === "xpMultiplier" || k === "hpRegen" ? 4 : 2));
         });
 
         const nextStats = {
@@ -390,6 +390,7 @@
             epiphany: Number((((baseStats.epiphany || 0) * (1 + targetLevel * 0.09)) + (newBonus.epiphany || 0)).toFixed(4)),
             flatQiPerSec: Math.round(((baseStats.flatQiPerSec || 0) * statScale) + (newBonus.flatQiPerSec || 0)),
             flatQiPerSecPerAge: Number(((baseStats.flatQiPerSecPerAge || 0) * (1 + targetLevel * 0.06)).toFixed(2)),
+            hpRegen: Number((((baseStats.hpRegen || 0) * (1 + targetLevel * 0.08)) + (newBonus.hpRegen || 0)).toFixed(4)),
         };
 
         const extendedName = `${infusion.prefix} ${baseName} +${targetLevel}`;
@@ -778,6 +779,7 @@
         pushRow("Epiphany", cur.epiphany || 0, nxt.epiphany || 0, v => `${Math.round(v * 100)}%`);
         pushRow("Flat Qi/day", cur.flatQiPerSec || 0, nxt.flatQiPerSec || 0, v => `${fmtNum(Math.round(v))}/d`);
         pushRow("Age Qi/day", cur.flatQiPerSecPerAge || 0, nxt.flatQiPerSecPerAge || 0, v => `${Number(v.toFixed(2))}/d/age`);
+        pushRow("HP Regen", cur.hpRegen || 0, nxt.hpRegen || 0, v => `${Number((v * 100).toFixed(2))}%`);
         return rows;
     }
 
@@ -922,7 +924,7 @@
                 const infusion = getMaterialInfusion(mat.id);
                 const topStats = Object.entries(infusion.weights || {})
                     .slice(0, 2)
-                    .map(([k]) => k === "flatQiPerSec" ? "Qi/d" : (k === "xpMultiplier" ? "XP" : (k === "maxAge" ? "Age" : k.slice(0, 3).toUpperCase())))
+                    .map(([k]) => k === "flatQiPerSec" ? "Qi/d" : (k === "xpMultiplier" ? "XP" : (k === "maxAge" ? "Age" : (k === "hpRegen" ? "Regen" : k.slice(0, 3).toUpperCase()))))
                     .join(" · ");
                 const card = document.createElement("button");
                 card.type = "button";

@@ -3966,6 +3966,7 @@ body.foundation-dragging .chakra-pulse-ring {
 .effect-tag.effect-xp { color: #50c18e; background: rgba(80, 193, 142, 0.12); }
 .effect-tag.effect-qi { color: #4fc1e9; background: rgba(79, 193, 233, 0.12); }
 .effect-tag.effect-lifespan { color: #e8d59f; background: rgba(232, 213, 159, 0.12); }
+.effect-tag.effect-hpregen { color: #6be39b; background: rgba(107, 227, 155, 0.14); }
 
 /* Card Actions: 2 Buttons */
 .inventory-card-actions {
@@ -4663,6 +4664,18 @@ body.foundation-dragging .chakra-pulse-ring {
         font: 10px system-ui, sans-serif;
     }
 
+    .mobile-attributes-head {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 1px;
+        color: var(--ink);
+        font: 700 10px/1.1 system-ui, sans-serif;
+        letter-spacing: 0.04em;
+    }
+
     .realm-card {
         grid-column: 1 / -1;
         padding: 7px 9px;
@@ -4685,13 +4698,13 @@ body.foundation-dragging .chakra-pulse-ring {
         display: none;
     }
 
-    .mobile-attributes span {
+    .mobile-attributes > span {
         display: flex;
         align-items: center;
         justify-content: space-between;
     }
 
-    .mobile-attributes b {
+    .mobile-attributes > span b {
         color: var(--ink);
         font-size: 11px;
     }
@@ -19599,13 +19612,13 @@ body.is-mobile-layout .misc-quest-filter-select {
     color: #eef3ec;
     pointer-events: auto;
     z-index: 9630;
-    transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms ease;
 }
 
 .tutorial-card.is-mobile {
-    width: calc(100% - 20px);
-    max-width: 440px;
-    padding: 12px 13px;
+    width: min(330px, calc(100% - 16px));
+    max-width: min(330px, calc(100% - 16px));
+    padding: 10px 12px;
 }
 
 .tutorial-card-top {
@@ -19712,13 +19725,78 @@ body.is-mobile-layout .misc-quest-filter-select {
         width: 44px;
         height: 44px;
     }
-    .tutorial-title {
-        font-size: 15px;
+    .tutorial-card.is-mobile .tutorial-title {
+        font-size: 14.5px;
+        margin-bottom: 4px;
     }
-    .tutorial-body {
-        font-size: 12px;
-        line-height: 1.42;
+    .tutorial-card.is-mobile .tutorial-body {
+        font-size: 11.8px;
+        line-height: 1.38;
     }
+    .tutorial-card.is-mobile .tutorial-hint {
+        margin-top: 6px;
+        padding: 5px 7px;
+        font-size: 11px;
+    }
+    .tutorial-card.is-mobile .tutorial-actions {
+        margin-top: 9px;
+        gap: 6px;
+    }
+    .tutorial-card.is-mobile .tutorial-btn {
+        padding: 5px 9px !important;
+        font-size: 11px;
+        min-height: 29px;
+    }
+    .tutorial-card.is-mobile .tutorial-btn-next {
+        min-width: 58px;
+    }
+}
+
+.tutorial-clickable-target {
+    cursor: pointer !important;
+}
+
+.tutorial-ask-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9650;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(6, 12, 10, 0.72);
+    backdrop-filter: blur(2px);
+}
+
+.tutorial-ask-overlay.hidden {
+    display: none !important;
+}
+
+.tutorial-ask-card {
+    width: min(370px, calc(100vw - 32px));
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(226, 191, 114, 0.88);
+    background: linear-gradient(165deg, rgba(21, 35, 30, 0.98) 0%, rgba(11, 20, 17, 0.99) 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(108, 178, 138, 0.16);
+    color: #eef3ec;
+}
+
+.tutorial-ask-card .tutorial-kicker {
+    margin-bottom: 6px;
+}
+
+.tutorial-ask-card .tutorial-title {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.tutorial-ask-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

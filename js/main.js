@@ -83,6 +83,7 @@ var gameData = {
         incomeMultiplier: 0,
         epiphanyBonus: 0,
         lifespanBonus: 0,
+        hpRegenBonus: 0,
     },
     apothecaryHistory: [],
     broker: {
@@ -1377,8 +1378,35 @@ function getItemStatObject(itemDefinition) {
         epiphany: itemDefinition.epiphany || 0,
         flatQiPerSec: itemDefinition.flatQiPerSec || 0,
         flatQiPerSecPerAge: itemDefinition.flatQiPerSecPerAge || 0,
+        hpRegen: itemDefinition.hpRegen || 0,
     }
 }
+
+const BASE_HP_REGEN_RATE = 0.025
+const MAX_HP_REGEN_RATE = 0.75
+
+function formatHpRegenPct(rate) {
+    const pct = Math.max(0, Number(rate) || 0) * 100
+    return Number(pct.toFixed(2)).toString()
+}
+
+function getHpRegenRatePer150Days() {
+    const base = BASE_HP_REGEN_RATE
+    const itemBonus = Math.max(0, getEquippedItemStat("hpRegen"))
+    const elixirBonus = Math.max(0, gameData.consumableBonuses?.hpRegenBonus || 0)
+    const rawTotal = base + itemBonus + elixirBonus
+    const total = Math.min(MAX_HP_REGEN_RATE, rawTotal)
+    return {
+        base,
+        itemBonus,
+        elixirBonus,
+        rawTotal,
+        total,
+        maxCap: MAX_HP_REGEN_RATE,
+        isCapped: rawTotal >= MAX_HP_REGEN_RATE,
+    }
+}
+window.getHpRegenRatePer150Days = getHpRegenRatePer150Days
 
 function getQiPerDay() {
     const meditation = gameData.taskData["Meditation"]?.level || 0
@@ -3267,6 +3295,9 @@ function formatItemStats(stats) {
         if (name === "flatQiPerSecPerAge") {
             return stats.flatQiPerSec ? null : `flat Qi/day: +${format(perAge)}/age`
         }
+        if (name === "hpRegen") {
+            return `HP Regen: +${formatHpRegenPct(value)}%/150d`
+        }
         return `${name}: +${format(value)}`
     }).filter(Boolean).join(", ")
 }
@@ -3763,6 +3794,7 @@ const sortLabels = {
     xp: "XP Multi",
     qi: "Qi/day",
     lifespan: "Lifespan",
+    hpRegen: "HP Regen",
 }
 
 function setInventorySort(order) {
@@ -3860,6 +3892,8 @@ function getItemStatVal(item, sortKey) {
             return (stats.flatQiPerSec || 0) + (stats.flatQiPerSecPerAge || 0) * age
         case "lifespan":
             return stats.maxAge || 0
+        case "hpRegen":
+            return stats.hpRegen || 0
         default:
             return 0
     }
@@ -3885,6 +3919,7 @@ function getItemEffectsList(stats) {
         effects.push({ label: `+${format(stats.flatQiPerSecPerAge)}/d/age Qi`, type: "qi", full: `+${format(stats.flatQiPerSecPerAge)}/d per age Flat Qi` })
     }
     if (stats.maxAge) effects.push({ label: `+${format(stats.maxAge)} Yrs Age`, type: "lifespan", full: `+${format(stats.maxAge)} Max Age` })
+    if (stats.hpRegen) effects.push({ label: `+${formatHpRegenPct(stats.hpRegen)}% Regen`, type: "hpregen", full: `+${formatHpRegenPct(stats.hpRegen)}% Max HP Regen / 150d` })
     return effects
 }
 
@@ -4164,7 +4199,7 @@ function renderInventory() {
             const priceA = getSellPrice(a)
             const priceB = getSellPrice(b)
             if (priceA !== priceB) return priceB - priceA
-        } else if (["epiphany", "strength", "vitality", "dodge", "hp", "xp", "qi", "lifespan"].includes(inventorySortOrder)) {
+        } else if (["epiphany", "strength", "vitality", "dodge", "hp", "xp", "qi", "lifespan", "hpRegen"].includes(inventorySortOrder)) {
             const valA = getItemStatVal(a, inventorySortOrder)
             const valB = getItemStatVal(b, inventorySortOrder)
             if (valA !== valB) return valB - valA
@@ -5461,6 +5496,30 @@ function showEffectInfo(title, description, button) {
     toggleAnchoredInfo(button, document.getElementById("effectInfoDialog"))
 }
 
+function getAttributesInfoDescription() {
+    const regen = getHpRegenRatePer150Days()
+    const totalPct = formatHpRegenPct(regen.total)
+    const parts = [`Base ${formatHpRegenPct(regen.base)}%`]
+    if (regen.itemBonus > 0) parts.push(`Items +${formatHpRegenPct(regen.itemBonus)}%`)
+    if (regen.elixirBonus > 0) parts.push(`Elixirs +${formatHpRegenPct(regen.elixirBonus)}%`)
+    const capNote = regen.isCapped ? " (75% max cap reached)" : " (Max 75%)"
+    return `Strength (STR) is red: determines physical attack power. Vitality (VIT) is green: determines health and survivability. Dodge (DDG) is blue: chance to completely evade enemy attacks. Health (HP) is yellow: your combat life pool. HP regenerates ${totalPct}% of max HP per 150 days [${parts.join(" + ")}]${capNote} while idle or hunting (not during Patriarch or Senior duels).`
+}
+
+function showAttributesInfo(button) {
+    showEffectInfo("Attributes & Combat Stats", getAttributesInfoDescription(), button)
+}
+window.showAttributesInfo = showAttributesInfo
+
+function refreshOpenAttributesInfo() {
+    const dialog = document.getElementById("effectInfoDialog")
+    const titleEl = document.getElementById("effectInfoDialogTitle")
+    const descEl = document.getElementById("effectInfoDialogDescription")
+    if (dialog?.open && titleEl?.textContent === "Attributes & Combat Stats" && descEl) {
+        descEl.textContent = getAttributesInfoDescription()
+    }
+}
+
 function toggleAnchoredInfo(button, dialog, preferredSide = "right") {
     if (activeInfoPanel?.dialog === dialog && activeInfoPanel.button === button && dialog.open) {
         dialog.close()
@@ -6296,6 +6355,7 @@ function rebirthReset() {
         incomeMultiplier: 0,
         epiphanyBonus: 0,
         lifespanBonus: 0,
+        hpRegenBonus: 0,
     };
     gameData.playerHp = 300
     gameData.recoveryUntil = 0
@@ -6656,6 +6716,7 @@ function updateUI(forceAll = false) {
     const attrs = getAttributes()
     gameData.playerHp = Math.min(gameData.playerHp, attrs.maxHealth)
     updateText()
+    refreshOpenAttributesInfo()
     updateTravelReadout()
     const strength = attrs.strength
     if (strength !== lastRenderedHuntStrength) {
@@ -7033,6 +7094,18 @@ function dismissIntroScroll() {
 
 let wasEncounterBlockingMinorEvents = false
 
+function applyPassiveHpRegen(deltaDays) {
+    if (!isAlive() || isEffectivelyPaused() || !Number.isFinite(deltaDays) || deltaDays <= 0) return
+    if (gameData.playerHp <= 0 || (gameData.recoveryUntil || 0) > 0) return
+    if (bossBattleState || isEncounterDialogBlocking()) return
+    const attrs = getAttributes()
+    const maxHealth = attrs && Number.isFinite(attrs.maxHealth) ? attrs.maxHealth : 0
+    if (maxHealth <= 0 || gameData.playerHp >= maxHealth) return
+    const regenRate = getHpRegenRatePer150Days().total
+    const regenPerDay = maxHealth * (regenRate / 150)
+    gameData.playerHp = Math.min(maxHealth, gameData.playerHp + regenPerDay * deltaDays)
+}
+
 function update() {
     const now = Date.now()
     const realDeltaSec = Math.max(0, Math.min(5, (now - lastPlayTimeTickAt) / 1000))
@@ -7058,6 +7131,7 @@ function update() {
     advanceRewardEvents()
     if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(deltaDays)
     advanceTravel(deltaDays)
+    applyPassiveHpRegen(deltaDays)
     if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(deltaDays)
     if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(deltaDays)
     if (!isEffectivelyPaused() && isAlive() && typeof window.advanceShrineBlessings === "function") {

@@ -369,12 +369,12 @@
     ];
 
     const TIER_STAT_RANGES = {
-        Common:    { str: [1, 8],     vit: [1, 8],     dodge: [0.01, 0.01], life: [1, 3],   xp: [0.01, 0.02], ep: [0.01, 0.02], qi: [2, 7],     qpa: [0, 0],   sell: [18, 72],     mkt: [900, 2600],         sp: [1800, 5200],       dq: [1, 4] },
-        Uncommon:  { str: [4, 18],    vit: [4, 19],    dodge: [0.01, 0.02], life: [1, 6],   xp: [0.02, 0.03], ep: [0.02, 0.05], qi: [5, 18],    qpa: [0, 0],   sell: [38, 190],    mkt: [4800, 12000],      sp: [6500, 16000],      dq: [4, 10] },
-        Rare:      { str: [14, 52],   vit: [14, 52],   dodge: [0.01, 0.03], life: [3, 14],  xp: [0.03, 0.06], ep: [0.05, 0.09], qi: [10, 32],   qpa: [1, 3],   sell: [95, 520],    mkt: [28000, 68000],     sp: [18000, 68000],     dq: [12, 36] },
-        Epic:      { str: [36, 128],  vit: [36, 126],  dodge: [0.02, 0.04], life: [8, 28],  xp: [0.06, 0.10], ep: [0.09, 0.15], qi: [18, 58],   qpa: [2, 5],   sell: [220, 1320],  mkt: [240000, 560000],   sp: [85000, 390000],    dq: [45, 160] },
-        Legendary: { str: [95, 240],  vit: [95, 245],  dodge: [0.02, 0.05], life: [18, 54], xp: [0.10, 0.16], ep: [0.16, 0.24], qi: [32, 104],  qpa: [4, 9],   sell: [640, 3200],  mkt: [2400000, 5500000], sp: [460000, 3600000],  dq: [190, 695] },
-        Mythical:  { str: [180, 440], vit: [175, 445], dodge: [0.04, 0.06], life: [30, 86], xp: [0.17, 0.24], ep: [0.25, 0.35], qi: [58, 164],  qpa: [7, 12],  sell: [1300, 6200], mkt: [28000000, 70000000], sp: [4800000, 58000000], dq: [850, 5500] },
+        Common:    { str: [1, 8],     vit: [1, 8],     dodge: [0.01, 0.01], life: [1, 3],   xp: [0.01, 0.02], ep: [0.01, 0.02], qi: [2, 7],     qpa: [0, 0],   regen: [0.005, 0.01],  sell: [18, 72],     mkt: [900, 2600],         sp: [1800, 5200],       dq: [1, 4] },
+        Uncommon:  { str: [4, 18],    vit: [4, 19],    dodge: [0.01, 0.02], life: [1, 6],   xp: [0.02, 0.03], ep: [0.02, 0.05], qi: [5, 18],    qpa: [0, 0],   regen: [0.01, 0.02],   sell: [38, 190],    mkt: [4800, 12000],      sp: [6500, 16000],      dq: [4, 10] },
+        Rare:      { str: [14, 52],   vit: [14, 52],   dodge: [0.01, 0.03], life: [3, 14],  xp: [0.03, 0.06], ep: [0.05, 0.09], qi: [10, 32],   qpa: [1, 3],   regen: [0.02, 0.035],  sell: [95, 520],    mkt: [28000, 68000],     sp: [18000, 68000],     dq: [12, 36] },
+        Epic:      { str: [36, 128],  vit: [36, 126],  dodge: [0.02, 0.04], life: [8, 28],  xp: [0.06, 0.10], ep: [0.09, 0.15], qi: [18, 58],   qpa: [2, 5],   regen: [0.035, 0.06],  sell: [220, 1320],  mkt: [240000, 560000],   sp: [85000, 390000],    dq: [45, 160] },
+        Legendary: { str: [95, 240],  vit: [95, 245],  dodge: [0.02, 0.05], life: [18, 54], xp: [0.10, 0.16], ep: [0.16, 0.24], qi: [32, 104],  qpa: [4, 9],   regen: [0.06, 0.10],   sell: [640, 3200],  mkt: [2400000, 5500000], sp: [460000, 3600000],  dq: [190, 695] },
+        Mythical:  { str: [180, 440], vit: [175, 445], dodge: [0.04, 0.06], life: [30, 86], xp: [0.17, 0.24], ep: [0.25, 0.35], qi: [58, 164],  qpa: [7, 12],  regen: [0.10, 0.16],   sell: [1300, 6200], mkt: [28000000, 70000000], sp: [4800000, 58000000], dq: [850, 5500] },
     };
 
     // -------------------------------------------------------------------------
@@ -556,6 +556,12 @@
             "Long companionship turns patient years into surging cultivation flow.",
             "The older its bearer grows, the fiercer its ambient harvest runs.",
             "Venerable meridians awaken dormant threads tucked deep inside the alloy."
+        ],
+        hpRegen: [
+            "Warm restorative current threads gently through battered tissue between fights.",
+            "Minor wounds knit closed at steady pace while walking wild roads or meditating.",
+            "Its soothing vitality coaxes bruised meridians back to full strength over passing seasons.",
+            "Field scouts prize how reliably it patches scrapes after fierce beast hunts."
         ],
     };
 
@@ -808,6 +814,7 @@
         const marketPrice = source === "general" ? randInt(rng, r.mkt[0], r.mkt[1]) : 0;
         const shadowPrice = source === "dark-merchant" ? randInt(rng, r.sp[0], r.sp[1]) : 0;
         const demonicPrice = source === "dark-merchant" ? randInt(rng, r.dq[0], r.dq[1]) : 0;
+        const hpRegen = rng() < 0.45 ? randFloat(rng, r.regen[0], r.regen[1], 3) : 0;
 
         return {
             strength: ensureStr,
@@ -818,6 +825,7 @@
             epiphany,
             flatQiPerSec,
             flatQiPerSecPerAge,
+            hpRegen,
             sellPrice,
             marketPrice,
             shadowPrice,
@@ -847,6 +855,7 @@
         if (stats.epiphany > 0) statCandidates.push({ key: "epiphany", weight: stats.epiphany * 900 });
         if (stats.flatQiPerSec > 0) statCandidates.push({ key: "flatQiPerSec", weight: stats.flatQiPerSec * 2.5 });
         if (stats.flatQiPerSecPerAge > 0) statCandidates.push({ key: "flatQiPerSecPerAge", weight: stats.flatQiPerSecPerAge * 40 });
+        if (stats.hpRegen > 0) statCandidates.push({ key: "hpRegen", weight: stats.hpRegen * 1800 });
         statCandidates.sort((a, b) => b.weight - a.weight);
 
         const chosenStatKey = statCandidates.length
@@ -919,6 +928,7 @@
             epiphany: stats.epiphany,
             flatQiPerSec: stats.flatQiPerSec,
             flatQiPerSecPerAge: stats.flatQiPerSecPerAge,
+            hpRegen: stats.hpRegen,
             sellPrice: stats.sellPrice,
             marketPrice: stats.marketPrice,
             dropChance: 0,
@@ -977,6 +987,7 @@
             epiphany: stats.epiphany,
             flatQiPerSec: stats.flatQiPerSec,
             flatQiPerSecPerAge: stats.flatQiPerSecPerAge,
+            hpRegen: stats.hpRegen,
             sellPrice: stats.sellPrice,
             marketPrice: stats.marketPrice,
             dropChance: 0,

@@ -826,6 +826,7 @@
         if (def.epiphany) rows.push({ label: "Epiphany", value: `+${Math.round(def.epiphany * 100)}%` })
         if (def.flatQiPerSec) rows.push({ label: "Passive Qi", value: `+${def.flatQiPerSec}/d` })
         if (def.flatQiPerSecPerAge) rows.push({ label: "Age Qi Scaling", value: `+${def.flatQiPerSecPerAge}/d per yr` })
+        if (def.hpRegen) rows.push({ label: "HP Regen", value: `+${Number((def.hpRegen * 100).toFixed(2))}%/150d` })
         return rows
     }
 
