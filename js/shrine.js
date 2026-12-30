@@ -65,8 +65,22 @@
         return Math.max(0, Number(gameData?.evil) || 0);
     }
 
+    let cachedLineageKey = null;
+    let cachedLineageBonuses = null;
+
     function getLineageBonuses() {
         const s = ensureShrineState();
+        const blessings = Array.isArray(window.SHRINE_BLESSINGS) ? window.SHRINE_BLESSINGS : [];
+        let activeBlessingsMask = 0;
+        for (let i = 0; i < blessings.length; i++) {
+            if ((Number(s.blessings?.[blessings[i].id]) || 0) > 0) {
+                activeBlessingsMask |= (1 << i);
+            }
+        }
+        const key = `${s.bloodlineId ?? ""}|${s.talentId ?? ""}|${activeBlessingsMask}|${blessings.length}`;
+        if (key === cachedLineageKey && cachedLineageBonuses) {
+            return cachedLineageBonuses;
+        }
         const totals = {
             strMult: 0,
             vitMult: 0,
@@ -93,7 +107,6 @@
         if (bl) applyMods(bl.modifiers);
         if (tl) applyMods(tl.modifiers);
 
-        const blessings = Array.isArray(window.SHRINE_BLESSINGS) ? window.SHRINE_BLESSINGS : [];
         for (let i = 0; i < blessings.length; i++) {
             const b = blessings[i];
             if ((Number(s.blessings?.[b.id]) || 0) > 0) {
@@ -102,6 +115,8 @@
         }
         totals.dodgeAdd = Math.min(0.45, totals.dodgeAdd);
         totals.shrineCostCut = Math.min(0.5, totals.shrineCostCut);
+        cachedLineageKey = key;
+        cachedLineageBonuses = totals;
         return totals;
     }
 

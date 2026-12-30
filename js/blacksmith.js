@@ -332,7 +332,7 @@
         return Number.isFinite(lvl) ? Math.max(0, Math.min(MAX_FORGE_LEVEL, Math.floor(lvl))) : 0;
     }
 
-    function getForgeIconHtml(item, overrideOpts = null) {
+    function getForgeIconOpts(item, overrideOpts = null) {
         const baseName = getItemBaseName(item);
         const tier = item?.tier || "Common";
         const fOpts = overrideOpts || (item?.forged ? (() => {
@@ -346,10 +346,23 @@
                 baseName,
             };
         })() : null);
+        return { baseName, tier, fOpts };
+    }
+
+    function getForgeIconHtml(item, overrideOpts = null) {
+        const { baseName, tier, fOpts } = getForgeIconOpts(item, overrideOpts);
         if (typeof window.getUniqueItemIconSvg === "function") {
             return window.getUniqueItemIconSvg(baseName, tier, fOpts);
         }
         return "";
+    }
+
+    function getForgeIconElement(item, overrideOpts = null) {
+        const { baseName, tier, fOpts } = getForgeIconOpts(item, overrideOpts);
+        if (typeof window.createUniqueItemIconElement === "function") {
+            return window.createUniqueItemIconElement(baseName, tier, fOpts);
+        }
+        return null;
     }
 
     function buildProjectedForgedItem(item, materialId, provId) {
@@ -1489,6 +1502,7 @@
     window.renderBlacksmithTab = renderBlacksmithTab;
     window.isBlacksmithVillager = isBlacksmithVillager;
     window.getForgeIconHtml = getForgeIconHtml;
+    window.getForgeIconElement = getForgeIconElement;
     window.openForgePreviewDialog = openForgePreviewDialog;
     window.initBlacksmithState = initBlacksmithState;
     window.resolveActiveForge = resolveActiveForge;

@@ -517,6 +517,31 @@
         return svg;
     }
 
+    const SVG_TEMPLATE_CACHE = new Map();
+    function getItemIconCacheKey(name, tier, forgedOpts) {
+        const isForged = forgedOpts && typeof forgedOpts === "object" && (forgedOpts.color || forgedOpts.materialId);
+        const baseName = (isForged && forgedOpts.baseName) ? forgedOpts.baseName : name;
+        const forgeKey = isForged ? `|F:${forgedOpts.materialId || forgedOpts.color}:${forgedOpts.level || 1}` : "";
+        return `${String(baseName || "Relic")}|${String(tier || "")}${forgeKey}`;
+    }
+
+    function createUniqueItemIconElement(name, tier, forgedOpts) {
+        if (typeof document === "undefined") return null;
+        const key = getItemIconCacheKey(name, tier, forgedOpts);
+        let tpl = SVG_TEMPLATE_CACHE.get(key);
+        if (!tpl) {
+            tpl = document.createElement("template");
+            tpl.innerHTML = getUniqueItemIconSvg(name, tier, forgedOpts);
+            if (SVG_TEMPLATE_CACHE.size >= MAX_SVG_CACHE) {
+                const firstKey = SVG_TEMPLATE_CACHE.keys().next().value;
+                SVG_TEMPLATE_CACHE.delete(firstKey);
+            }
+            SVG_TEMPLATE_CACHE.set(key, tpl);
+        }
+        const root = tpl.content.firstElementChild;
+        return root ? root.cloneNode(true) : null;
+    }
+
     // Custom layered Blood Qi droplet emblem matching the relic SVG style (no gradient IDs so it can repeat safely).
     function getBloodQiIconSvg(extraClass = "") {
         const cls = extraClass ? `blood-qi-icon ${extraClass}` : "blood-qi-icon";
@@ -600,6 +625,7 @@
     }
 
     window.getUniqueItemIconSvg = getUniqueItemIconSvg;
+    window.createUniqueItemIconElement = createUniqueItemIconElement;
     window.detectItemArchetype = detectArchetype;
     // Alias for existing encounter helpers
     window.getEncounterRelicIconSvg = getUniqueItemIconSvg;

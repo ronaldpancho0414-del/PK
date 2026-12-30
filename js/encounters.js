@@ -1104,8 +1104,18 @@
         return blockingIds.some(id => Boolean(document.getElementById(id)?.open))
     }
 
+    function isTutorialBlocking() {
+        if (typeof window.isTutorialBlockingEncounters === "function" && window.isTutorialBlockingEncounters()) return true
+        if (typeof window.isTutorialRunning === "function" && window.isTutorialRunning()) return true
+        const askEl = document.getElementById("tutorialAskOverlay")
+        if (askEl && !askEl.classList.contains("hidden")) return true
+        const tutEl = document.getElementById("tutorialOverlay")
+        if (tutEl && !tutEl.classList.contains("hidden")) return true
+        return false
+    }
+
     function isAnyMajorDialogOpen() {
-        if (isCurrentEncounterActive()) return true
+        if (isCurrentEncounterActive() || isTutorialBlocking()) return true
         if (document.getElementById("chronicleScrollOverlay")?.classList.contains("is-open")) return true
         const openDialog = document.querySelector("dialog[open]")
         return Boolean(openDialog)
@@ -1262,8 +1272,8 @@
         }
         lastExtremeTickDay = gameData.days
 
-        // Pause all gap cooldown counting while an event/encounter dialog is currently open
-        if (isCurrentEncounterActive()) {
+        // Pause all gap cooldown counting while an event/encounter dialog or tutorial is currently open
+        if (isCurrentEncounterActive() || isTutorialBlocking()) {
             const floorDay = Math.floor(gameData.days)
             if (floorDay !== lastReadoutFloorDay) {
                 lastReadoutFloorDay = floorDay
@@ -1313,6 +1323,7 @@
     }
 
     function triggerExtremeEvent(type) {
+        if (isTutorialBlocking()) return
         if (typeof window.unlockAmbientMusic === "function") window.unlockAmbientMusic()
         clearEncounterTimers()
         const rewardBanner = document.getElementById("rewardEventBanner")
@@ -1338,7 +1349,7 @@
 
     function resumePendingEncounter() {
         if (typeof gameData === "undefined" || !gameData.pendingExtremeEncounter) return
-        if (isCurrentEncounterActive()) return
+        if (isCurrentEncounterActive() || isTutorialBlocking()) return
         const type = gameData.pendingExtremeEncounter
         if (type === "dark-merchant") openDarkMerchant()
         else if (type === "trickster-cultivator") openTricksterCultivator()
@@ -1461,6 +1472,7 @@
     }
 
     function openDarkMerchant() {
+        if (isTutorialBlocking()) return
         const dialog = document.getElementById("darkMerchantDialog")
         if (!dialog) return
         activeEncounter = "dark-merchant"
@@ -2498,6 +2510,7 @@
     }
 
     function openTricksterCultivator() {
+        if (isTutorialBlocking()) return
         const dialog = document.getElementById("tricksterDialog")
         if (!dialog) return
         activeEncounter = "trickster-cultivator"
@@ -2811,6 +2824,7 @@
     }
 
     function openSeniorCultivator() {
+        if (isTutorialBlocking()) return
         const dialog = document.getElementById("seniorDialog")
         if (!dialog) return
         activeEncounter = "senior-cultivator"

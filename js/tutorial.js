@@ -1058,6 +1058,11 @@
         if (typeof window.playUiSfx === "function") {
             window.playUiSfx(skipped ? "subtab" : "upgrade");
         }
+        if (typeof window.resumePendingEncounter === "function" && typeof gameData !== "undefined" && gameData.pendingExtremeEncounter) {
+            window.setTimeout(() => {
+                if (typeof window.resumePendingEncounter === "function") window.resumePendingEncounter();
+            }, 250);
+        }
     }
 
     function closeTutorialPrompt(markSkipped) {
@@ -1074,6 +1079,11 @@
             }
             if (typeof window.playUiSfx === "function") {
                 window.playUiSfx("subtab");
+            }
+            if (typeof window.resumePendingEncounter === "function" && typeof gameData !== "undefined" && gameData.pendingExtremeEncounter) {
+                window.setTimeout(() => {
+                    if (typeof window.resumePendingEncounter === "function") window.resumePendingEncounter();
+                }, 250);
             }
         }
     }
@@ -1137,6 +1147,15 @@
     function startTutorial(force = false) {
         if (isRunning) return;
         if (!force && typeof gameData !== "undefined" && gameData.tutorialCompleted) return;
+        if (document.querySelector("#darkMerchantDialog[open], #tricksterDialog[open], #seniorDialog[open], #bossBattleDialog[open]")) {
+            return;
+        }
+        if (typeof window.closeMajorEvent === "function") window.closeMajorEvent(true);
+        const rewardBanner = document.getElementById("rewardEventBanner");
+        if (rewardBanner) {
+            rewardBanner.classList.remove("visible");
+            rewardBanner.setAttribute("aria-hidden", "true");
+        }
         closeTutorialPrompt(false);
         ensureOverlay();
         steps = buildSteps().filter((step) => (typeof step.when === "function" ? step.when() : true));
@@ -1163,9 +1182,15 @@
         return isRunning;
     }
 
+    function isTutorialBlockingEncounters() {
+        if (isRunning) return true;
+        return Boolean(askOverlayEl && !askOverlayEl.classList.contains("hidden"));
+    }
+
     window.startTutorial = startTutorial;
     window.promptStartTutorial = promptStartTutorial;
     window.stopTutorial = () => finishTutorial(true);
     window.maybeStartFirstTimeTutorial = maybeStartFirstTimeTutorial;
     window.isTutorialRunning = isTutorialRunning;
+    window.isTutorialBlockingEncounters = isTutorialBlockingEncounters;
 })();

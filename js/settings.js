@@ -129,6 +129,9 @@ let sidebarAutoScrollBaseTop = 0
 let sidebarAutoScrollCurrentPos = 0
 let sidebarAutoScrollChildren = []
 let sidebarAutoScrollIgnoreScrollUntil = 0
+let sidebarIdleCheckTimer = null
+let sidebarHasOverflow = false
+let sidebarResizeObserver = null
 
 function updateSidebarAutoScrollToggleButton() {
     const btn = document.getElementById("sidebarAutoScrollToggleButton")
@@ -188,8 +191,13 @@ function toggleSidebarAutoScroll() {
     }
     if (!sidebarAutoScrollEnabled) {
         stopSidebarAutoScroll(true)
+        if (sidebarIdleCheckTimer) {
+            clearTimeout(sidebarIdleCheckTimer)
+            sidebarIdleCheckTimer = null
+        }
     } else {
         sidebarLastInteractionAt = Date.now()
+        if (typeof scheduleSidebarIdleCheck === "function") scheduleSidebarIdleCheck()
     }
     updateSidebarAutoScrollToggleButton()
     showToast(sidebarAutoScrollEnabled ? "Sidebar auto-scroll enabled." : "Sidebar auto-scroll turned off.")
@@ -282,10 +290,45 @@ function initSidebarAutoScroll() {
     sidebarAutoScrollEl = sidebar
     sidebarLastInteractionAt = Date.now()
 
+    const refreshOverflowFlag = () => {
+        if (!sidebar) return
+        sidebarHasOverflow = sidebar.scrollHeight > sidebar.clientHeight + 8
+    }
+
+    const scheduleIdleCheck = (delayMs = SIDEBAR_AUTO_SCROLL_IDLE_MS) => {
+        if (sidebarIdleCheckTimer) {
+            clearTimeout(sidebarIdleCheckTimer)
+            sidebarIdleCheckTimer = null
+        }
+        if (!sidebarAutoScrollEnabled || !isMobileViewport() || document.hidden) return
+        sidebarIdleCheckTimer = setTimeout(() => {
+            sidebarIdleCheckTimer = null
+            if (!sidebarAutoScrollEnabled || !isMobileViewport() || document.hidden) return
+            if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) return
+            if (document.querySelector("dialog[open]")) {
+                sidebarLastInteractionAt = Date.now()
+                scheduleIdleCheck(SIDEBAR_AUTO_SCROLL_IDLE_MS)
+                return
+            }
+            refreshOverflowFlag()
+            if (!sidebarHasOverflow) return
+            const elapsed = Date.now() - sidebarLastInteractionAt
+            if (elapsed >= SIDEBAR_AUTO_SCROLL_IDLE_MS) {
+                runSidebarAutoScrollCycle(sidebar)
+            } else {
+                scheduleIdleCheck(Math.max(250, SIDEBAR_AUTO_SCROLL_IDLE_MS - elapsed))
+            }
+        }, delayMs)
+    }
+    window.scheduleSidebarIdleCheck = scheduleIdleCheck
+
     const markUserActive = () => {
         sidebarLastInteractionAt = Date.now()
         if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) {
             stopSidebarAutoScroll(true)
+        }
+        if (sidebarAutoScrollEnabled && isMobileViewport() && !document.hidden) {
+            scheduleIdleCheck(SIDEBAR_AUTO_SCROLL_IDLE_MS)
         }
     }
 
@@ -308,8 +351,13 @@ function initSidebarAutoScroll() {
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
             stopSidebarAutoScroll(true)
+            if (sidebarIdleCheckTimer) {
+                clearTimeout(sidebarIdleCheckTimer)
+                sidebarIdleCheckTimer = null
+            }
         } else {
             sidebarLastInteractionAt = Date.now()
+            scheduleIdleCheck(SIDEBAR_AUTO_SCROLL_IDLE_MS)
         }
     })
 
@@ -318,21 +366,18 @@ function initSidebarAutoScroll() {
             stopSidebarAutoScroll(true)
         }
         sidebarLastInteractionAt = Date.now()
+        refreshOverflowFlag()
+        scheduleIdleCheck(SIDEBAR_AUTO_SCROLL_IDLE_MS)
     }, { passive: true })
 
-    setInterval(() => {
-        if (!sidebarAutoScrollEnabled || !isMobileViewport()) return
-        if (sidebarAutoScrollActive || sidebarAutoScrollRaf || sidebarAutoScrollPauseTimer) return
-        if (document.hidden) return
-        if (document.querySelector("dialog[open]")) {
-            sidebarLastInteractionAt = Date.now()
-            return
-        }
-        if (sidebar.scrollHeight <= sidebar.clientHeight + 8) return
-        if (Date.now() - sidebarLastInteractionAt >= SIDEBAR_AUTO_SCROLL_IDLE_MS) {
-            runSidebarAutoScrollCycle(sidebar)
-        }
-    }, 500)
+    if (typeof ResizeObserver === "function") {
+        sidebarResizeObserver = new ResizeObserver(() => {
+            refreshOverflowFlag()
+        })
+        sidebarResizeObserver.observe(sidebar)
+    }
+    refreshOverflowFlag()
+    scheduleIdleCheck(SIDEBAR_AUTO_SCROLL_IDLE_MS)
 }
 
 function toggleBreakthroughFx() {
@@ -358,8 +403,31 @@ const UI_ZOOM_DEFAULT_MOBILE = 0.7
 let currentUiZoom = UI_ZOOM_DEFAULT_DESKTOP
 let hasCustomUiZoom = false
 
+let mobileLayoutMql = null
+let cachedMobileLayoutMatches = null
+
+function initMobileViewportCache() {
+    if (mobileLayoutMql || typeof window === "undefined" || typeof window.matchMedia !== "function") return
+    const query = typeof mobileLayoutQuery === "string"
+        ? mobileLayoutQuery
+        : "(max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
+    mobileLayoutMql = window.matchMedia(query)
+    cachedMobileLayoutMatches = mobileLayoutMql.matches
+    const onChange = (event) => {
+        cachedMobileLayoutMatches = Boolean(event.matches)
+    }
+    if (typeof mobileLayoutMql.addEventListener === "function") {
+        mobileLayoutMql.addEventListener("change", onChange)
+    } else if (typeof mobileLayoutMql.addListener === "function") {
+        mobileLayoutMql.addListener(onChange)
+    }
+}
+
 function isMobileViewport() {
-    return window.matchMedia(mobileLayoutQuery).matches
+    if (!mobileLayoutMql) initMobileViewportCache()
+    return cachedMobileLayoutMatches !== null
+        ? cachedMobileLayoutMatches
+        : Boolean(window.matchMedia && window.matchMedia(typeof mobileLayoutQuery === "string" ? mobileLayoutQuery : "(max-width: 760px)").matches)
 }
 
 function getDefaultUiZoom() {

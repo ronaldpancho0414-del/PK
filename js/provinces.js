@@ -771,8 +771,9 @@
                     const initPct = typeof window.getActiveHuntProgressPct === "function"
                         ? window.getActiveHuntProgressPct()
                         : 0;
+                    const initScale = Math.max(0, Math.min(1, Number(initPct) / 100)).toFixed(4);
                     btn.className = "w3-button sect-mini-btn hunt-progress-btn";
-                    btn.innerHTML = `<span class="hunt-progress-fill" data-hunt-progress-fill style="width:${initPct}%"></span><span class="hunt-progress-label">Cancel Hunt</span>`;
+                    btn.innerHTML = `<span class="hunt-progress-fill" data-hunt-progress-fill style="transform:scaleX(${initScale})"></span><span class="hunt-progress-label">Cancel Hunt</span>`;
                     btn.disabled = false;
                 } else {
                     btn.className = `w3-button sect-mini-btn${canHunt ? " is-primary" : ""}`;

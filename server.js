@@ -1,6 +1,7 @@
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -10,6 +11,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 const ALLOWED_PREFIXES = ['/css/', '/js/', '/assets/'];
+const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.txt']);
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -28,7 +30,26 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-function sendFile(res, filePath, method) {
+function pickEncoding(reqHeaders, ext, size) {
+  if (!COMPRESSIBLE_EXTS.has(ext) || size < 1024) return null;
+  const accept = String(reqHeaders['accept-encoding'] || '').toLowerCase();
+  if (/\bbr\b/.test(accept)) return 'br';
+  if (/\bgzip\b/.test(accept)) return 'gzip';
+  return null;
+}
+
+function getCacheControlHeader(ext, hasVersion) {
+  if (ext === '.html') return 'no-cache';
+  if (hasVersion && ['.js', '.mjs', '.css', '.json', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.woff2'].includes(ext)) {
+    return 'public, max-age=31536000, immutable';
+  }
+  if (['.js', '.mjs', '.css', '.json'].includes(ext)) {
+    return 'no-cache';
+  }
+  return 'public, max-age=3600';
+}
+
+function sendFile(req, res, filePath, method, hasVersion) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   fs.stat(filePath, (statErr, stats) => {
@@ -37,26 +58,51 @@ function sendFile(res, filePath, method) {
       res.end('Not found');
       return;
     }
-    const cacheableAsset = !['.html', '.js', '.mjs', '.css', '.json'].includes(ext);
-    res.writeHead(200, {
+
+    const encoding = method === 'GET' ? pickEncoding(req.headers, ext, stats.size) : null;
+    const headers = {
       'Content-Type': contentType,
-      'Content-Length': stats.size,
-      'Cache-Control': cacheableAsset ? 'public, max-age=3600' : 'no-store',
+      'Cache-Control': getCacheControlHeader(ext, hasVersion),
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    });
+    };
+    if (COMPRESSIBLE_EXTS.has(ext)) {
+      headers['Vary'] = 'Accept-Encoding';
+    }
+    if (encoding) {
+      headers['Content-Encoding'] = encoding;
+    } else {
+      headers['Content-Length'] = stats.size;
+    }
+
+    res.writeHead(200, headers);
     if (method === 'HEAD') {
       res.end();
       return;
     }
+
     const stream = fs.createReadStream(filePath);
-    stream.on('error', () => {
+    const onStreamError = () => {
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
       }
       res.end('Internal server error');
-    });
-    stream.pipe(res);
+    };
+    stream.on('error', onStreamError);
+
+    if (encoding === 'br') {
+      const compressor = zlib.createBrotliCompress({
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+      });
+      compressor.on('error', onStreamError);
+      stream.pipe(compressor).pipe(res);
+    } else if (encoding === 'gzip') {
+      const compressor = zlib.createGzip({ level: 6 });
+      compressor.on('error', onStreamError);
+      stream.pipe(compressor).pipe(res);
+    } else {
+      stream.pipe(res);
+    }
   });
 }
 
@@ -78,8 +124,11 @@ const server = http.createServer((req, res) => {
   }
 
   let pathname = '/';
+  let hasVersion = false;
   try {
-    pathname = decodeURIComponent(new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`).pathname);
+    const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    pathname = decodeURIComponent(parsedUrl.pathname);
+    hasVersion = parsedUrl.searchParams.has('v');
   } catch {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Bad request');
@@ -87,7 +136,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === '/' || pathname === '/index.html') {
-    sendFile(res, path.join(__dirname, 'index.html'), method);
+    sendFile(req, res, path.join(__dirname, 'index.html'), method, false);
     return;
   }
 
@@ -98,12 +147,12 @@ const server = http.createServer((req, res) => {
       res.end('Forbidden');
       return;
     }
-    sendFile(res, resolved, method);
+    sendFile(req, res, resolved, method, hasVersion);
     return;
   }
 
   if (!path.extname(pathname)) {
-    sendFile(res, path.join(__dirname, 'index.html'), method);
+    sendFile(req, res, path.join(__dirname, 'index.html'), method, false);
     return;
   }
 

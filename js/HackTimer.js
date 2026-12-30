@@ -1,14 +1,14 @@
 (function (workerScript) {
-	if (!/MSIE 10/i.test (navigator.userAgent)) {
+	if (!/MSIE 10/i.test(navigator.userAgent)) {
 		try {
-			var blob = new Blob (["\
+			var blob = new Blob(["\
 var fakeIdToId = {};\
 onmessage = function (event) {\
 	var data = event.data,\
 		name = data.name,\
 		fakeId = data.fakeId,\
 		time;\
-	if(data.hasOwnProperty('time')) {\
+	if (data.hasOwnProperty('time')) {\
 		time = data.time;\
 	}\
 	switch (name) {\
@@ -18,130 +18,93 @@ onmessage = function (event) {\
 			}, time);\
 			break;\
 		case 'clearInterval':\
-			if (fakeIdToId.hasOwnProperty (fakeId)) {\
+			if (fakeIdToId.hasOwnProperty(fakeId)) {\
 				clearInterval(fakeIdToId[fakeId]);\
 				delete fakeIdToId[fakeId];\
 			}\
 			break;\
-		case 'setTimeout':\
-			fakeIdToId[fakeId] = setTimeout(function () {\
-				postMessage({fakeId: fakeId});\
-				if (fakeIdToId.hasOwnProperty (fakeId)) {\
-					delete fakeIdToId[fakeId];\
-				}\
-			}, time);\
-			break;\
-		case 'clearTimeout':\
-			if (fakeIdToId.hasOwnProperty (fakeId)) {\
-				clearTimeout(fakeIdToId[fakeId]);\
-				delete fakeIdToId[fakeId];\
-			}\
-			break;\
 	}\
-}\
+};\
 "]);
-			// Obtain a blob URL reference to our worker 'file'.
 			workerScript = window.URL.createObjectURL(blob);
 		} catch (error) {
-			/* Blob is not supported, use external script instead */
+			/* Blob is not supported, use fallback timer */
 		}
 	}
-	var worker,
-		fakeIdToCallback = {},
-		lastFakeId = 0,
-		maxFakeId = 0x7FFFFFFF, // 2 ^ 31 - 1, 31 bit, positive values of signed 32 bit integer
-		logPrefix = 'HackTimer.js by turuslan: ';
-	if (typeof (Worker) !== 'undefined') {
-		function getFakeId () {
-			do {
-				if (lastFakeId == maxFakeId) {
-					lastFakeId = 0;
-				} else {
-					lastFakeId ++;
-				}
-			} while (fakeIdToCallback.hasOwnProperty (lastFakeId));
-			return lastFakeId;
-		}
+
+	var nativeSetInterval = window.setInterval.bind(window);
+	var nativeClearInterval = window.clearInterval.bind(window);
+	var worker = null;
+	var fakeIdToCallback = {};
+	var nativeIntervalIds = new Set();
+	var lastFakeId = 0;
+	var maxFakeId = 0x7FFFFFFF;
+	var logPrefix = 'HackTimer.js: ';
+
+	function getFakeId() {
+		do {
+			if (lastFakeId >= maxFakeId) {
+				lastFakeId = 0;
+			} else {
+				lastFakeId++;
+			}
+		} while (fakeIdToCallback.hasOwnProperty('bg_' + lastFakeId));
+		return lastFakeId;
+	}
+
+	if (typeof Worker !== 'undefined' && workerScript && workerScript !== 'HackTimerWorker.js') {
 		try {
-			worker = new Worker (workerScript);
-			window.setInterval = function (callback, time /* , parameters */) {
-				var fakeId = getFakeId ();
-				fakeIdToCallback[fakeId] = {
-					callback: callback,
-					parameters: Array.prototype.slice.call(arguments, 2)
-				};
-				worker.postMessage ({
-					name: 'setInterval',
-					fakeId: fakeId,
-					time: time
-				});
-				return fakeId;
-			};
-			window.clearInterval = function (fakeId) {
-				if (fakeIdToCallback.hasOwnProperty(fakeId)) {
-					delete fakeIdToCallback[fakeId];
-					worker.postMessage ({
-						name: 'clearInterval',
-						fakeId: fakeId
-					});
-				}
-			};
-			window.setTimeout = function (callback, time /* , parameters */) {
-				var fakeId = getFakeId ();
-				fakeIdToCallback[fakeId] = {
-					callback: callback,
-					parameters: Array.prototype.slice.call(arguments, 2),
-					isTimeout: true
-				};
-				worker.postMessage ({
-					name: 'setTimeout',
-					fakeId: fakeId,
-					time: time
-				});
-				return fakeId;
-			};
-			window.clearTimeout = function (fakeId) {
-				if (fakeIdToCallback.hasOwnProperty(fakeId)) {
-					delete fakeIdToCallback[fakeId];
-					worker.postMessage ({
-						name: 'clearTimeout',
-						fakeId: fakeId
-					});
-				}
-			};
+			worker = new Worker(workerScript);
 			worker.onmessage = function (event) {
-				var data = event.data,
-					fakeId = data.fakeId,
-					request,
-					parameters,
-					callback;
-				if (fakeIdToCallback.hasOwnProperty(fakeId)) {
-					request = fakeIdToCallback[fakeId];
-					callback = request.callback;
-					parameters = request.parameters;
-					if (request.hasOwnProperty ('isTimeout') && request.isTimeout) {
-						delete fakeIdToCallback[fakeId];
-					}
-				}
-				if (typeof (callback) === 'string') {
-					try {
-						callback = new Function (callback);
-					} catch (error) {
-						console.log (logPrefix + 'Error parsing callback code string: ', error);
-					}
-				}
-				if (typeof (callback) === 'function') {
-					callback.apply (window, parameters);
+				var fakeId = event.data && event.data.fakeId;
+				var request = fakeIdToCallback.hasOwnProperty(fakeId) ? fakeIdToCallback[fakeId] : null;
+				if (request && typeof request.callback === 'function') {
+					request.callback.apply(window, request.parameters);
 				}
 			};
 			worker.onerror = function (event) {
-				console.log (event);
+				console.log(logPrefix + 'Worker error', event);
 			};
 		} catch (error) {
-			console.log (logPrefix + 'Initialisation failed');
-			console.error (error);
+			worker = null;
+			console.log(logPrefix + 'Worker initialisation failed, falling back to native timers');
 		}
-	} else {
-		console.log (logPrefix + 'Initialisation failed - HTML5 Web Worker is not supported');
 	}
-}) ('HackTimerWorker.js');
+
+	window.createBackgroundInterval = function (callback, time /* , parameters */) {
+		var params = Array.prototype.slice.call(arguments, 2);
+		if (worker) {
+			var fakeId = 'bg_' + getFakeId();
+			fakeIdToCallback[fakeId] = {
+				callback: callback,
+				parameters: params
+			};
+			worker.postMessage({
+				name: 'setInterval',
+				fakeId: fakeId,
+				time: time
+			});
+			return fakeId;
+		}
+		var nativeId = nativeSetInterval.apply(window, [callback, time].concat(params));
+		nativeIntervalIds.add(nativeId);
+		return nativeId;
+	};
+
+	window.clearBackgroundInterval = function (id) {
+		if (typeof id === 'string' && fakeIdToCallback.hasOwnProperty(id)) {
+			delete fakeIdToCallback[id];
+			if (worker) {
+				worker.postMessage({
+					name: 'clearInterval',
+					fakeId: id
+				});
+			}
+			return;
+		}
+		if (nativeIntervalIds.has(id)) {
+			nativeIntervalIds.delete(id);
+			nativeClearInterval(id);
+		}
+	};
+})('HackTimerWorker.js');

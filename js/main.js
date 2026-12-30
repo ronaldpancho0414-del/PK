@@ -181,7 +181,7 @@ const marketRefreshInterval = 60 * 60 * 1000
 const mobileLayoutQuery = "(max-width: 760px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
 const landscapeMobileQuery = "(orientation: landscape) and (max-height: 500px) and (max-width: 1100px)"
 
-let logSaveScheduled = false
+let logSaveTimer = null
 let lastUiUpdate = 0
 let activeHuntStartedAt = 0
 let huntPausedAt = null
@@ -190,6 +190,51 @@ let lastMarketUiUpdate = 0
 let lastRenderedHuntStrength = null
 let lastHuntingUnlocked = null
 let activeInfoPanel = null
+let lastHiddenAt = 0
+let backgroundTickMultiplier = 1
+let pendingQuestDays = 0
+let lastAutoLearnScanAt = 0
+let lastCompletionCheckAt = 0
+let autoLearnDirty = true
+let huntingRenderDirty = false
+let inventoryRenderDirty = false
+let inventoryMaterialsDirty = false
+let inventoryConsumablesDirty = false
+let inventoryQuestsDirty = false
+let marketRenderDirty = false
+let logsRenderDirty = false
+
+let statMemoScopeDepth = 0
+let statCacheEquippedTotals = null
+let statCacheFoundation = null
+let statCacheAttributes = null
+let statCacheEpiphany = null
+let statCacheDemonicQi = null
+let statCacheQiPerDay = null
+let statCacheCultivationFocus = null
+let statCacheMajorEvent = undefined
+
+function invalidateStatCache() {
+    statCacheEquippedTotals = null
+    statCacheFoundation = null
+    statCacheAttributes = null
+    statCacheEpiphany = null
+    statCacheDemonicQi = null
+    statCacheQiPerDay = null
+    statCacheCultivationFocus = null
+    statCacheMajorEvent = undefined
+}
+window.invalidateStatCache = invalidateStatCache
+
+function beginStatMemoScope() {
+    if (statMemoScopeDepth === 0) invalidateStatCache()
+    statMemoScopeDepth += 1
+}
+
+function endStatMemoScope() {
+    if (statMemoScopeDepth > 0) statMemoScopeDepth -= 1
+    if (statMemoScopeDepth === 0) invalidateStatCache()
+}
 const majorEventData = [
     {
         id: "rice-shortage",
@@ -1259,10 +1304,42 @@ function getStageQiRequirement(realmIndex = gameData.realmIndex, stage = gameDat
     return Math.round(STAGE_QI_BASE * Math.pow(REALM_QI_STEP, safeRealm) * Math.pow(STAGE_QI_GROWTH, safeStage - 1))
 }
 
+function getEquippedTotals() {
+    if (statMemoScopeDepth > 0 && statCacheEquippedTotals) return statCacheEquippedTotals
+    const totals = {
+        strength: 0,
+        vitality: 0,
+        dodge: 0,
+        maxAge: 0,
+        xpMultiplier: 0,
+        epiphany: 0,
+        flatQiPerSec: 0,
+        flatQiPerSecPerAge: 0,
+        hpRegen: 0,
+    }
+    const inv = gameData?.inventory
+    if (Array.isArray(inv)) {
+        for (let i = 0; i < inv.length; i++) {
+            const item = inv[i]
+            if (!item || !item.equipped || !item.stats) continue
+            const s = item.stats
+            totals.strength += s.strength || 0
+            totals.vitality += s.vitality || 0
+            totals.dodge += s.dodge || 0
+            totals.maxAge += s.maxAge || 0
+            totals.xpMultiplier += s.xpMultiplier || 0
+            totals.epiphany += s.epiphany || 0
+            totals.flatQiPerSec += s.flatQiPerSec || 0
+            totals.flatQiPerSecPerAge += s.flatQiPerSecPerAge || 0
+            totals.hpRegen += s.hpRegen || 0
+        }
+    }
+    if (statMemoScopeDepth > 0) statCacheEquippedTotals = totals
+    return totals
+}
+
 function getEquippedItemStat(key) {
-    return gameData.inventory
-        .filter(item => item.equipped)
-        .reduce((total, item) => total + (item.stats?.[key] || 0), 0)
+    return getEquippedTotals()[key] || 0
 }
 
 function isFoundationUnlocked() {
@@ -1294,6 +1371,9 @@ function getFoundationUpgradeCost(currentTier) {
 }
 
 function getFoundationEffects(tierOverrides = null) {
+    if (!tierOverrides && statMemoScopeDepth > 0 && statCacheFoundation) {
+        return statCacheFoundation
+    }
     const rarity = getFoundationRarity()
     const mult = rarity.multiplier
     const f = tierOverrides || gameData.foundation || {}
@@ -1302,7 +1382,7 @@ function getFoundationEffects(tierOverrides = null) {
     const organsTier = f.organs || 0
     const dantianTier = f.dantian || 0
     const breaksealUnlocked = isBreaksealUnlocked()
-    return {
+    const result = {
         rarity,
         breaksealUnlocked,
         skinStrength: Math.round((15 + skinTier * 5) * mult),
@@ -1318,6 +1398,8 @@ function getFoundationEffects(tierOverrides = null) {
         dantianDemonicQiPerDay: (0.125 + dantianTier * 0.125) * mult,
         activeDemonicQiPerDay: breaksealUnlocked ? (0.125 + dantianTier * 0.125) * mult : 0,
     }
+    if (!tierOverrides && statMemoScopeDepth > 0) statCacheFoundation = result
+    return result
 }
 
 function isInSanctumMap() {
@@ -1325,14 +1407,20 @@ function isInSanctumMap() {
 }
 
 function getDemonicQiPerDay() {
-    if (!isBreaksealUnlocked()) return 0
+    if (statMemoScopeDepth > 0 && statCacheDemonicQi !== null) return statCacheDemonicQi
+    if (!isBreaksealUnlocked()) {
+        if (statMemoScopeDepth > 0) statCacheDemonicQi = 0
+        return 0
+    }
     const foundationBonus = isFoundationUnlocked() ? getFoundationEffects().dantianDemonicQiPerDay : 0
     const sanctumMult = isInSanctumMap() ? 1.5 : 1
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.demonicMult || 0 : 0)
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const lineageBloodMult = 1 + (lin ? lin.bloodQiMult || 0 : 0)
-    return (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult * lineageBloodMult
+    const val = (foundationBaseDemonicQiPerDay + foundationBonus) * sanctumMult * sectMult * lineageBloodMult
+    if (statMemoScopeDepth > 0) statCacheDemonicQi = val
+    return val
 }
 
 function getFoundationMasteryProgress() {
@@ -1344,13 +1432,16 @@ function getFoundationMasteryProgress() {
 }
 
 function getEpiphanyMultiplier() {
+    if (statMemoScopeDepth > 0 && statCacheEpiphany !== null) return statCacheEpiphany
     const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.epiphanyMult || 0 : 0)
     const alchemyEpiphany = 1 + (gameData.consumableBonuses?.epiphanyBonus || 0)
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const lineageEpiphany = 1 + (lin ? lin.epiphanyMult || 0 : 0)
-    return (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult * alchemyEpiphany * lineageEpiphany
+    const val = (1 + getEquippedItemStat("epiphany")) * (1 + foundationEpiphany) * sectMult * alchemyEpiphany * lineageEpiphany
+    if (statMemoScopeDepth > 0) statCacheEpiphany = val
+    return val
 }
 
 function getEquippedXpMultiplier() {
@@ -1359,13 +1450,8 @@ function getEquippedXpMultiplier() {
 
 function getFlatQiPerDay() {
     const age = daysToYears(gameData.days)
-    return gameData.inventory
-        .filter(item => item.equipped)
-        .reduce((total, item) => {
-            const base = item.stats?.flatQiPerSec || 0
-            const perAge = item.stats?.flatQiPerSecPerAge || 0
-            return total + base + perAge * age
-        }, 0)
+    const t = getEquippedTotals()
+    return t.flatQiPerSec + t.flatQiPerSecPerAge * age
 }
 
 function getItemStatObject(itemDefinition) {
@@ -1409,6 +1495,7 @@ function getHpRegenRatePer150Days() {
 window.getHpRegenRatePer150Days = getHpRegenRatePer150Days
 
 function getQiPerDay() {
+    if (statMemoScopeDepth > 0 && statCacheQiPerDay !== null) return statCacheQiPerDay
     const meditation = gameData.taskData["Meditation"]?.level || 0
     const currentArtLevel = gameData.currentSkill?.level || 0
     const pathBonus = gameData.currentSkill?.baseData.qiBonus
@@ -1435,17 +1522,28 @@ function getQiPerDay() {
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const lineageQiMult = 1 + (lin ? lin.qiMult || 0 : 0)
     const flatGearQiPerDay = getFlatQiPerDay()
-    return (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
+    const val = (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
         * confluenceQiBonus * sovereignQiBonus * sectQiMult * alchemyQiMult * lineageQiMult
         * getMajorEventMultiplier("qiMultiplier")
         + flatGearQiPerDay
+    if (statMemoScopeDepth > 0) statCacheQiPerDay = val
+    return val
 }
 
 function getCurrentMajorEvent() {
-    if (gameData.days < firstMajorEventDay) return null
-    if (!gameData.activeEventId || (gameData.eventEndsAtDay && gameData.days >= gameData.eventEndsAtDay)) return null
-    return majorEventData.find(event => event.id === gameData.activeEventId) || null
+    if (statMemoScopeDepth > 0 && statCacheMajorEvent !== undefined) return statCacheMajorEvent
+    if (gameData.days < firstMajorEventDay) {
+        if (statMemoScopeDepth > 0) statCacheMajorEvent = null
+        return null
+    }
+    if (!gameData.activeEventId || (gameData.eventEndsAtDay && gameData.days >= gameData.eventEndsAtDay)) {
+        if (statMemoScopeDepth > 0) statCacheMajorEvent = null
+        return null
+    }
+    const found = majorEventData.find(event => event.id === gameData.activeEventId) || null
+    if (statMemoScopeDepth > 0) statCacheMajorEvent = found
+    return found
 }
 
 function getMajorEventMultiplier(effect) {
@@ -1501,6 +1599,16 @@ function startMajorEvent(startDay) {
     updateMajorEventReadout()
 }
 
+function isTutorialBlockingEvents() {
+    if (typeof window.isTutorialBlockingEncounters === "function" && window.isTutorialBlockingEncounters()) return true
+    if (typeof window.isTutorialRunning === "function" && window.isTutorialRunning()) return true
+    const askEl = document.getElementById("tutorialAskOverlay")
+    if (askEl && !askEl.classList.contains("hidden")) return true
+    const tutEl = document.getElementById("tutorialOverlay")
+    if (tutEl && !tutEl.classList.contains("hidden")) return true
+    return false
+}
+
 function isEncounterDialogBlocking() {
     if (typeof window.isExtremeEncounterActive === "function" && window.isExtremeEncounterActive()) return true
     return ["darkMerchantDialog", "tricksterDialog", "seniorDialog", "bossBattleDialog"].some(id =>
@@ -1523,7 +1631,7 @@ function advanceMajorEvents() {
         }
         return
     }
-    if (isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) {
+    if (isEncounterDialogBlocking() || isTutorialBlockingEvents() || (gameData.minorEventCooldownDays || 0) > 0) {
         return
     }
     if (!getCurrentMajorEvent()) {
@@ -1542,7 +1650,7 @@ function rollNextRewardEventDay(fromDay = gameData.days) {
 }
 
 function showRewardEventBanner(title, rewardText) {
-    if (!eventNotificationsEnabled || isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) return
+    if (!eventNotificationsEnabled || isEncounterDialogBlocking() || isTutorialBlockingEvents() || (gameData.minorEventCooldownDays || 0) > 0) return
     const banner = document.getElementById("rewardEventBanner")
     const titleEl = document.getElementById("rewardEventBannerTitle")
     const rewardEl = document.getElementById("rewardEventBannerReward")
@@ -1622,7 +1730,7 @@ function isEffectivelyPaused() {
 
 function advanceRewardEvents() {
     if (!isAlive() || isEffectivelyPaused()) return
-    if (isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) return
+    if (isEncounterDialogBlocking() || isTutorialBlockingEvents() || (gameData.minorEventCooldownDays || 0) > 0) return
     if (!gameData.nextRewardEventDay || gameData.nextRewardEventDay < 365 * 14) {
         gameData.nextRewardEventDay = rollNextRewardEventDay(gameData.days)
         return
@@ -1634,7 +1742,7 @@ function advanceRewardEvents() {
 }
 
 function showMajorEvent(event) {
-    if (!eventNotificationsEnabled || isEncounterDialogBlocking() || (gameData.minorEventCooldownDays || 0) > 0) return
+    if (!eventNotificationsEnabled || isEncounterDialogBlocking() || isTutorialBlockingEvents() || (gameData.minorEventCooldownDays || 0) > 0) return
     const dialog = document.getElementById("majorEventDialog")
     document.getElementById("majorEventDialogTitle").textContent = event.name
     document.getElementById("majorEventDialogDescription").textContent = event.description
@@ -1884,6 +1992,7 @@ function setCustomEffects() {
 }
 
 function getCultivationFocus() {
+    if (statMemoScopeDepth > 0 && statCacheCultivationFocus !== null) return statCacheCultivationFocus
     var meditationEffect = getBindedTaskEffect("Meditation")
     var butlerEffect = getBindedItemEffect("Butler")
     const legacyStudyBonus = Math.pow(1.04, gameData.rebirthUpgrades?.study || 0)
@@ -1897,8 +2006,10 @@ function getCultivationFocus() {
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const lineageXpBonus = lin ? lin.xpMult || 0 : 0
     const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus + alchemyXpBonus + lineageXpBonus
-    return meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
+    const val = meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
         * legacyStudyBonus * combinedXpPool
+    if (statMemoScopeDepth > 0) statCacheCultivationFocus = val
+    return val
 }
 
 function getEvil() {
@@ -1915,7 +2026,7 @@ function applyMultipliers(value, multipliers) {
 }
 
 function applySpeed(value) {
-    return value * getGameSpeed() / updateSpeed
+    return (value * getGameSpeed() / updateSpeed) * backgroundTickMultiplier
 }
 
 function getEvilGain() {
@@ -1996,11 +2107,22 @@ function setTab(element, selectedTab) {
             updateRequiredRows(gameData.taskData, skillCategories)
             updateHeaderRows(skillCategories)
         } else if (selectedTab === "shop") {
+            if (marketRenderDirty) renderMarketItems(true)
             updateItemRows()
             updateRequiredRows(gameData.itemData, itemCategories)
             updateMarketButtonStates()
         } else if (selectedTab === "hunting") {
+            if (huntingRenderDirty) renderHunting(true)
+            updateSanctumLiveStatus(true)
             invalidateHuntProgressCache()
+        } else if (selectedTab === "foundation") {
+            renderFoundation(true)
+        } else if (selectedTab === "inventory") {
+            if (inventoryRenderDirty || inventoryMaterialsDirty || inventoryConsumablesDirty || inventoryQuestsDirty) {
+                renderInventory(true)
+            }
+        } else if (selectedTab === "logs") {
+            if (logsRenderDirty) renderLogs(true)
         }
     }
 
@@ -2014,6 +2136,7 @@ function addStoryEntry(message, shouldRender = true, type = "story") {
     gameData.storyLog.unshift({year: daysToYears(gameData.days), message, type})
     gameData.storyLog.length = Math.min(gameData.storyLog.length, maxLogEntries)
     if (shouldRender) renderLogs()
+    else logsRenderDirty = true
     persistLogsSoon()
 }
 
@@ -2040,19 +2163,26 @@ function addBattleEntry(entryOrMessage, fallbackResult = "defeat") {
 }
 
 function persistLogsSoon() {
-    if (logSaveScheduled) return
-    logSaveScheduled = true
-    queueMicrotask(() => {
-        logSaveScheduled = false
+    if (logSaveTimer) return
+    logSaveTimer = setTimeout(() => {
+        logSaveTimer = null
         saveGameData()
-    })
+    }, 2500)
+}
+
+function flushPendingLogSave() {
+    if (logSaveTimer) {
+        clearTimeout(logSaveTimer)
+        logSaveTimer = null
+    }
+    saveGameData()
 }
 
 function showLog(type) {
     const storyPanel = document.getElementById("storyLogPanel")
     const battlePanel = document.getElementById("battleLogPanel")
     const isStory = type === "story"
-    const mobile = window.matchMedia(mobileLayoutQuery).matches
+    const mobile = isMobileViewport()
     storyPanel.classList.toggle("hidden", mobile && !isStory)
     battlePanel.classList.toggle("hidden", mobile && isStory)
     document.querySelectorAll(".log-tab-button").forEach((button, index) => {
@@ -2068,6 +2198,9 @@ function showMarket(type) {
     document.querySelectorAll(".market-switch-button:not(.job-switch-button):not(.skill-switch-button)").forEach((button, index) => {
         button.classList.toggle("selected", index === (isMisc ? 0 : 1))
     })
+    if (!isMisc && marketRenderDirty) {
+        renderMarketItems(true)
+    }
     if (typeof window.playUiSfx === "function") window.playUiSfx("subtab")
 }
 
@@ -2100,7 +2233,7 @@ function openPanel(panelName) {
 }
 
 function updateMarketButtonStates() {
-    const shortLabel = window.matchMedia(mobileLayoutQuery).matches ? "Not enough SS" : "Not enough spirit stones"
+    const shortLabel = isMobileViewport() ? "Not enough SS" : "Not enough spirit stones"
     document.querySelectorAll("[data-market-price]").forEach(button => {
         const affordable = gameData.coins >= Number(button.dataset.marketPrice)
         const nextLabel = affordable ? button.dataset.marketLabel : shortLabel
@@ -2596,8 +2729,8 @@ function setMisc(miscName) {
 }
 
 function getAttributes() {
-    const equipped = gameData.inventory.filter(item => item.equipped)
-    const itemStat = key => equipped.reduce((total, item) => total + (item.stats?.[key] || 0), 0)
+    if (statMemoScopeDepth > 0 && statCacheAttributes) return statCacheAttributes
+    const t = getEquippedTotals()
     const legacyHuntBonus = Math.pow(1.08, gameData.rebirthUpgrades?.hunt || 0)
     const f = isFoundationUnlocked() ? getFoundationEffects() : null
     const barkStrength = gameData.taskData["Ancient Bark Body"]?.getEffect() || 1
@@ -2613,15 +2746,17 @@ function getAttributes() {
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const cBon = gameData.consumableBonuses || {}
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
-    const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + itemStat("strength")
+    const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + t.strength
         + (f ? f.skinStrength + f.boneStrength : 0) + tStr + (cBon.strength || 0))
         * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0)) * (1 + (lin ? lin.strMult || 0 : 0))
-    const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + itemStat("vitality")
+    const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + t.vitality
         + (f ? f.boneVitality : 0) + tVit + (cBon.vitality || 0))
         * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0)) * (1 + (lin ? lin.vitMult || 0 : 0))
-    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + itemStat("dodge") + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0) + (lin ? lin.dodgeAdd || 0 : 0))
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + t.dodge + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0) + (lin ? lin.dodgeAdd || 0 : 0))
     const maxHealth = Math.round((100 + vitality * 20) * (1 + (sectP ? sectP.hpMult || 0 : 0)) * (1 + (lin ? lin.hpMult || 0 : 0)))
-    return {strength, vitality, dodge, maxHealth}
+    const attrs = {strength, vitality, dodge, maxHealth}
+    if (statMemoScopeDepth > 0) statCacheAttributes = attrs
+    return attrs
 }
 
 function isEnemyUnlocked(enemy) {
@@ -2798,6 +2933,8 @@ function resolveHuntBattle(enemy) {
     gameData.playerHp = Math.max(0, Math.min(stats.maxHealth, playerHealth))
     const victorious = enemyHealth <= 0 && gameData.playerHp > 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
+    let addedItemToInventory = false
+    let matsDropped = false
     if (victorious) {
         const stones = Math.max(1, Math.round(
             enemy.reward * (1 + gameData.realmIndex * 0.2)
@@ -2829,7 +2966,8 @@ function resolveHuntBattle(enemy) {
                 droppedMats.push(mat.name)
             }
         })
-        const matText = droppedMats.length ? ` Dropped ${droppedMats.join(", ")}.` : ""
+        matsDropped = droppedMats.length > 0
+        const matText = matsDropped ? ` Dropped ${droppedMats.join(", ")}.` : ""
         if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("hunt", 1, enemy.name)
         const candidates = (enemy.drops || []).map(dropName => findRelicDefinition(dropName)).filter(Boolean)
         const droppedItem = candidates[Math.floor(Math.random() * candidates.length)]
@@ -2837,6 +2975,7 @@ function resolveHuntBattle(enemy) {
         const reward = droppedItem && Math.random() < itemDropChance
             ? addInventoryItem(droppedItem, true)
             : null
+        addedItemToInventory = Boolean(reward && !reward.sold)
         let rewardText = ""
         if (reward?.sold) rewardText = ` Duplicate ${reward.name} auto-sold for ${format(reward.sellPrice)} stones.`
         else if (reward) rewardText = ` Found ${reward.name} (${formatItemStats(reward.stats)}).`
@@ -2845,7 +2984,7 @@ function resolveHuntBattle(enemy) {
             year: daysToYears(gameData.days),
             enemy: enemy.name,
             message: `Victory against ${enemy.name} in ${rounds} rounds. Gained ${format(stones)} spirit stones, took ${format(startingPlayerHealth - gameData.playerHp)} damage, and have ${format(gameData.playerHp)} HP remaining.${rewardText}${matText}`,
-            item: reward && !reward.sold ? reward.name : null,
+            item: addedItemToInventory ? reward.name : null,
         })
     } else {
         const recMs = Math.max(3000, Math.round(huntRecoveryDurationMs * (1 - (sectP ? sectP.recoveryMult || 0 : 0))))
@@ -2863,7 +3002,15 @@ function resolveHuntBattle(enemy) {
         })
     }
     renderHunting()
-    renderInventory()
+    if (addedItemToInventory) {
+        renderInventory()
+    } else if (matsDropped) {
+        if (activeTabId === "inventory" && activeMiscSubTab === "materials" && typeof window.renderInventoryMaterials === "function") {
+            window.renderInventoryMaterials()
+        } else {
+            inventoryMaterialsDirty = true
+        }
+    }
     updateUI()
     ensureHuntProgressLoop()
 }
@@ -2998,7 +3145,7 @@ function updateHuntProgressLabel(enemy, elapsed) {
             if (label.title !== "") label.title = ""
         }
         for (let i = 0; i < fills.length; i++) {
-            if (fills[i].style.width !== "0%") fills[i].style.width = "0%"
+            setScaleXDirty(fills[i], 0)
         }
         return
     }
@@ -3012,9 +3159,9 @@ function updateHuntProgressLabel(enemy, elapsed) {
         if (label.textContent !== nextText) label.textContent = nextText
         if (label.title !== nextTitle) label.title = nextTitle
     }
-    const widthStr = `${exactPct.toFixed(1)}%`
+    const ratio = exactPct / 100
     for (let i = 0; i < fills.length; i++) {
-        if (fills[i].style.width !== widthStr) fills[i].style.width = widthStr
+        setScaleXDirty(fills[i], ratio)
     }
 }
 
@@ -3102,9 +3249,17 @@ function updateMarketCountdown() {
         `New offers in ${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
 }
 
-function renderMarketItems() {
+function renderMarketItems(force = false) {
+    if (!force && activeTabId !== "shop") {
+        marketRenderDirty = true
+        return
+    }
     const list = document.getElementById("marketItemList")
+    if (!list) return
+    marketRenderDirty = false
     list.replaceChildren()
+    const unaffordableLabel = isMobileViewport() ? "Not enough SS" : "Not enough spirit stones"
+    const frag = document.createDocumentFragment()
     gameData.marketOffers.forEach(offer => {
         const item = findRelicDefinition(offer.procRef || offer.itemName)
         if (!item) return
@@ -3137,7 +3292,10 @@ function renderMarketItems() {
         const iconBox = document.createElement("div")
         iconBox.className = `inventory-card-icon-box market-item-icon tier-${tierLower}`
         iconBox.setAttribute("aria-hidden", "true")
-        if (typeof window.getUniqueItemIconSvg === "function") {
+        if (typeof window.createUniqueItemIconElement === "function") {
+            const svgEl = window.createUniqueItemIconElement(item.name, item.tier)
+            if (svgEl) iconBox.replaceChildren(svgEl)
+        } else if (typeof window.getUniqueItemIconSvg === "function") {
             iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
         } else if (typeof window.getEncounterRelicIconSvg === "function") {
             iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
@@ -3179,7 +3337,7 @@ function renderMarketItems() {
             bought.textContent = "Bought"
             actions.append(detailsButton, bought)
             card.append(header, body, actions)
-            list.appendChild(card)
+            frag.appendChild(card)
             return
         }
 
@@ -3192,13 +3350,14 @@ function renderMarketItems() {
         button.onclick = () => buyMarketOffer(offer.id)
         if (gameData.coins < item.marketPrice) {
             button.disabled = true
-            button.textContent = window.matchMedia(mobileLayoutQuery).matches ? "Not enough SS" : "Not enough spirit stones"
+            button.textContent = unaffordableLabel
             button.classList.add("market-unaffordable")
         }
         actions.append(detailsButton, button)
         card.append(header, body, actions)
-        list.appendChild(card)
+        frag.appendChild(card)
     })
+    list.appendChild(frag)
 }
 
 function openMarketItemDetails(itemName, procRef = null) {
@@ -3230,7 +3389,10 @@ function openMarketItemDetails(itemName, procRef = null) {
     const iconBox = document.createElement("div")
     iconBox.className = `inventory-card-icon-box market-details-icon-box tier-${tierLower}`
     iconBox.setAttribute("aria-hidden", "true")
-    if (typeof window.getUniqueItemIconSvg === "function") {
+    if (typeof window.createUniqueItemIconElement === "function") {
+        const svgEl = window.createUniqueItemIconElement(item.name, item.tier)
+        if (svgEl) iconBox.replaceChildren(svgEl)
+    } else if (typeof window.getUniqueItemIconSvg === "function") {
         iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier)
     } else if (typeof window.getEncounterRelicIconSvg === "function") {
         iconBox.innerHTML = window.getEncounterRelicIconSvg(item.name, item.tier)
@@ -3271,6 +3433,7 @@ function toggleEquipItem(itemId) {
         return
     }
     item.equipped = !item.equipped
+    invalidateStatCache()
     if (typeof window.playUiSfx === "function") window.playUiSfx(item.equipped ? "equip" : "unequip")
     addStoryEntry(`${item.equipped ? "Equipped" : "Unequipped"} ${item.name}.`)
     renderInventory()
@@ -3302,7 +3465,13 @@ function formatItemStats(stats) {
     }).filter(Boolean).join(", ")
 }
 
-function renderHunting() {
+function renderHunting(force = false) {
+    if (!force && activeTabId !== "hunting") {
+        huntingRenderDirty = true
+        if (!lastHuntingUnlocked) updateHuntVisibility()
+        return
+    }
+    huntingRenderDirty = false
     updateHuntVisibility()
     renderCityRoute()
     renderWorldMapMode()
@@ -3949,11 +4118,16 @@ function switchMiscSubTab(tab) {
     if (conSec) conSec.classList.toggle("hidden", tab !== "consumables")
     if (qSec) qSec.classList.toggle("hidden", tab !== "quests")
     if (typeof window.playUiSfx === "function") window.playUiSfx("tab")
-    if (tab === "materials" && typeof window.renderInventoryMaterials === "function") {
+    if (tab === "inventory" && inventoryRenderDirty) {
+        renderInventory(true)
+    } else if (tab === "materials" && typeof window.renderInventoryMaterials === "function") {
+        inventoryMaterialsDirty = false
         window.renderInventoryMaterials()
     } else if (tab === "consumables" && typeof window.renderInventoryConsumables === "function") {
+        inventoryConsumablesDirty = false
         window.renderInventoryConsumables()
     } else if (tab === "quests") {
+        inventoryQuestsDirty = false
         renderMiscActiveQuests()
     }
 }
@@ -4146,12 +4320,45 @@ function renderMiscActiveQuests() {
 }
 window.renderMiscActiveQuests = renderMiscActiveQuests
 
-function renderInventory() {
-    if (typeof window.renderInventoryMaterials === "function") window.renderInventoryMaterials()
-    if (typeof window.renderInventoryConsumables === "function") window.renderInventoryConsumables()
-    renderMiscActiveQuests()
+function renderInventory(force = false) {
+    if (!force && activeTabId !== "inventory") {
+        inventoryRenderDirty = true
+        inventoryMaterialsDirty = true
+        inventoryConsumablesDirty = true
+        inventoryQuestsDirty = true
+        return
+    }
+    if (force || activeMiscSubTab === "materials" || inventoryMaterialsDirty) {
+        if (activeMiscSubTab === "materials" && typeof window.renderInventoryMaterials === "function") {
+            inventoryMaterialsDirty = false
+            window.renderInventoryMaterials()
+        } else {
+            inventoryMaterialsDirty = true
+        }
+    }
+    if (force || activeMiscSubTab === "consumables" || inventoryConsumablesDirty) {
+        if (activeMiscSubTab === "consumables" && typeof window.renderInventoryConsumables === "function") {
+            inventoryConsumablesDirty = false
+            window.renderInventoryConsumables()
+        } else {
+            inventoryConsumablesDirty = true
+        }
+    }
+    if (force || activeMiscSubTab === "quests" || inventoryQuestsDirty) {
+        if (activeMiscSubTab === "quests") {
+            inventoryQuestsDirty = false
+            renderMiscActiveQuests()
+        } else {
+            inventoryQuestsDirty = true
+        }
+    }
     const inventoryList = document.getElementById("inventoryList")
     if (!inventoryList) return
+    if (!force && activeMiscSubTab !== "inventory") {
+        inventoryRenderDirty = true
+        return
+    }
+    inventoryRenderDirty = false
     inventoryList.replaceChildren()
     const equippedCountEl = document.getElementById("equippedItemCount")
     if (equippedCountEl) {
@@ -4213,12 +4420,13 @@ function renderInventory() {
         return a.name.localeCompare(b.name)
     })
 
+    const frag = document.createDocumentFragment()
     stackedEntries.forEach(entry => {
         const item = entry.lead
         const qty = entry.count
         const card = document.createElement("article")
         card.className = `inventory-card${item.tier ? ` tier-${item.tier.toLowerCase()}` : ""}${item.equipped ? " equipped" : ""}`
-        
+
         // 1. Top: Name (+ xN quantity if stacked) on Left & Rarity (+ optional equipped badge) on Far Right
         const header = document.createElement("div")
         header.className = "inventory-card-header"
@@ -4263,8 +4471,14 @@ function renderInventory() {
         iconBox.className = `inventory-card-icon-box tier-${(item.tier || "common").toLowerCase()}${item.forged ? " is-forged" : ""}`
         const baseItemName = item.forged?.baseName || item.name
         const definition = findRelicDefinition(item.forged ? baseItemName : (item.procRef || baseItemName))
-        if (item.forged && typeof window.getForgeIconHtml === "function") {
+        if (item.forged && typeof window.getForgeIconElement === "function") {
+            const svgEl = window.getForgeIconElement(item)
+            if (svgEl) iconBox.replaceChildren(svgEl)
+        } else if (item.forged && typeof window.getForgeIconHtml === "function") {
             iconBox.innerHTML = window.getForgeIconHtml(item)
+        } else if (typeof window.createUniqueItemIconElement === "function") {
+            const svgEl = window.createUniqueItemIconElement(item.name, item.tier || definition?.tier)
+            if (svgEl) iconBox.replaceChildren(svgEl)
         } else if (typeof window.getUniqueItemIconSvg === "function") {
             iconBox.innerHTML = window.getUniqueItemIconSvg(item.name, item.tier || definition?.tier)
         } else if (typeof window.getEncounterRelicIconSvg === "function") {
@@ -4280,7 +4494,7 @@ function renderInventory() {
         description.textContent = item.forged?.materialName
             ? `Forged +${item.forged.level} (${item.forged.materialName}). ${item.description || ""}`
             : (item.description || "")
-        
+
         const effectsContainer = document.createElement("div")
         effectsContainer.className = "inventory-card-effects"
         const effectsList = getItemEffectsList(item.stats || getItemStatObject(definition || item))
@@ -4298,7 +4512,7 @@ function renderInventory() {
         // 3. Bottom: Equip & Sell buttons side-by-side + full-width Info button below
         const actions = document.createElement("div")
         actions.className = "inventory-card-actions"
-        
+
         const equipButton = document.createElement("button")
         equipButton.className = `w3-button equip-button${item.equipped ? " equipped" : ""}`
         equipButton.type = "button"
@@ -4336,15 +4550,16 @@ function renderInventory() {
 
         actions.append(equipButton, sellButton, infoButton)
         card.append(header, body, actions)
-        inventoryList.appendChild(card)
+        frag.appendChild(card)
     })
 
     if (!stackedEntries.length) {
         const emptyNotice = document.createElement("div")
         emptyNotice.className = "inventory-empty-notice"
         emptyNotice.textContent = "Your inventory is currently empty. Hunt spirit beasts or trade at the market to acquire artifacts and talismans."
-        inventoryList.appendChild(emptyNotice)
+        frag.appendChild(emptyNotice)
     }
+    inventoryList.appendChild(frag)
 }
 
 function sellInventoryItem(itemId) {
@@ -4358,6 +4573,7 @@ function sellInventoryItem(itemId) {
     const index = gameData.inventory.findIndex(item => item.id === itemId)
     if (index < 0) return
     const [item] = gameData.inventory.splice(index, 1)
+    if (item.equipped) invalidateStatCache()
     const price = getSellPrice(item)
     gameData.coins += price
     addLifetimeCoins(price)
@@ -4370,15 +4586,18 @@ function sellDuplicateItems() {
     const forgingId = gameData.activeForge?.status === "forging" ? gameData.activeForge.itemId : null
     const seen = new Set()
     let earnings = 0
+    let equippedSold = false
     gameData.inventory = gameData.inventory.filter(item => {
         if (item.forged || item.id === forgingId) return true
         if (!seen.has(item.name)) {
             seen.add(item.name)
             return true
         }
+        if (item.equipped) equippedSold = true
         earnings += getSellPrice(item)
         return false
     })
+    if (equippedSold) invalidateStatCache()
     if (earnings) {
         gameData.coins += earnings
         addLifetimeCoins(earnings)
@@ -4392,37 +4611,46 @@ function sellDuplicateItems() {
     updateUI()
 }
 
-function renderLogs() {
+function renderLogs(force = false) {
+    if (!force && activeTabId !== "logs") {
+        logsRenderDirty = true
+        return
+    }
     const storyLog = document.getElementById("storyLog")
     const battleLog = document.getElementById("battleLog")
+    if (!storyLog || !battleLog) return
+    logsRenderDirty = false
     storyLog.replaceChildren()
     battleLog.replaceChildren()
-    gameData.storyLog
-        .forEach(entry => {
+    const storyFrag = document.createDocumentFragment()
+    gameData.storyLog.forEach(entry => {
         const row = document.createElement("div")
         row.className = `log-entry${entry.type === "event" ? " log-major-event" : ""}`
         row.textContent = `Year ${entry.year}: ${entry.message}`
-        storyLog.appendChild(row)
+        storyFrag.appendChild(row)
     })
+    const battleFrag = document.createDocumentFragment()
     gameData.battleLog.forEach(entry => {
         if (!entry || typeof entry !== "object" || !Number.isFinite(entry.year) || typeof entry.message !== "string") return
         const row = document.createElement("div")
         row.className = `log-entry battle-${entry.result}`
         row.textContent = `Year ${entry.year}: ${entry.message}`
-        battleLog.appendChild(row)
+        battleFrag.appendChild(row)
     })
-    if (!storyLog.childElementCount) {
+    if (!storyFrag.childElementCount) {
         const empty = document.createElement("div")
         empty.className = "log-empty"
         empty.textContent = "No story events yet. Major events and breakthroughs will appear here."
-        storyLog.appendChild(empty)
+        storyFrag.appendChild(empty)
     }
-    if (!battleLog.childElementCount) {
+    if (!battleFrag.childElementCount) {
         const empty = document.createElement("div")
         empty.className = "log-empty"
         empty.textContent = "No battles yet. Hunt victories and defeats will appear here."
-        battleLog.appendChild(empty)
+        battleFrag.appendChild(empty)
     }
+    storyLog.appendChild(storyFrag)
+    battleLog.appendChild(battleFrag)
 }
 
 function attemptBreakthrough() {
@@ -4844,7 +5072,7 @@ function createHeaderRow(templates, categoryType, categoryName, includeRegionalI
 }
 
 function updateResponsiveTableLabels() {
-    const mobile = window.matchMedia(mobileLayoutQuery).matches
+    const mobile = isMobileViewport()
     document.querySelectorAll(".w3-table th[data-desktop-label]").forEach(header => {
         updateTableHeader(header, mobile ? header.dataset.mobileLabel : header.dataset.desktopLabel)
     })
@@ -5054,7 +5282,7 @@ function updateQuickTaskDisplay(taskType) {
             refs.lastLabelKey = txt
         }
     }
-    setWidthDirty(refs.fill, computeTaskFillWidth(currentTask))
+    setScaleXDirty(refs.fill, computeTaskFillRatio(currentTask))
 }
 
 function updateRequiredRows(data, categoryType) {
@@ -5119,7 +5347,7 @@ function updateRequiredRows(data, categoryType) {
                             parts.push(`${cultivationRealms[requirement.realm].name} stage ${requirement.stage || 1}`)
                         }
                     } else if ("coins" in requirement && gameData.coins < requirement.coins) {
-                        const ssUnit = window.matchMedia(mobileLayoutQuery).matches ? "SS" : "spirit stones"
+                        const ssUnit = isMobileViewport() ? "SS" : "spirit stones"
                         parts.push(`${format(requirement.coins)} ${ssUnit}`)
                     }
                 }
@@ -5186,11 +5414,22 @@ function setTextDirty(el, text) {
     el.textContent = str
 }
 
+const domScaleCache = new WeakMap()
+
 function setWidthDirty(el, widthStr) {
     if (!el) return
     if (domWidthCache.get(el) === widthStr) return
     domWidthCache.set(el, widthStr)
     el.style.width = widthStr
+}
+
+function setScaleXDirty(el, ratio) {
+    if (!el) return
+    const clamped = Math.max(0, Math.min(1, Number(ratio) || 0))
+    const quantized = Math.round(clamped * 1000) / 1000
+    if (domScaleCache.get(el) === quantized) return
+    domScaleCache.set(el, quantized)
+    el.style.transform = `scaleX(${quantized})`
 }
 
 function setColorDirty(el, colorStr) {
@@ -5218,18 +5457,17 @@ function setDisplayDirty(el, val) {
     el.style.display = val
 }
 
-function computeTaskFillWidth(task) {
+function computeTaskFillRatio(task) {
     const taskMaxXp = task.getMaxXp()
-    if (!(taskMaxXp > 0)) return "0%"
+    if (!(taskMaxXp > 0)) return 0
     const isActive = task == gameData.currentJob || task == gameData.currentSkill
     if (isActive && !isEffectivelyPaused()) {
         const daysPerSec = typeof getGameSpeed === "function" ? getGameSpeed() : baseGameSpeed
         const xpPerSec = Math.max(0, Number(task.getXpGain()) || 0) * Math.max(0, daysPerSec)
         // Lock ultra-fast "blur" progress bars (>= 10 completions/sec) to solid 100% fill
-        if (xpPerSec / taskMaxXp >= 10) return "100%"
+        if (xpPerSec / taskMaxXp >= 10) return 1
     }
-    const pct = Math.max(0, Math.min(100, (task.xp / taskMaxXp) * 100))
-    return `${pct.toFixed(1)}%`
+    return Math.max(0, Math.min(1, task.xp / taskMaxXp))
 }
 
 function getTaskRowRefs(taskName) {
@@ -5285,7 +5523,7 @@ function getItemRowRefs(itemName) {
 }
 
 function updateTaskRows(filterKind = null) {
-    const mobile = window.matchMedia(mobileLayoutQuery).matches
+    const mobile = isMobileViewport()
     const upkeepUnit = mobile ? "SS" : "spirit stones"
     const showMaxLevel = gameData.rebirthOneCount > 0
     for (key in gameData.taskData) {
@@ -5303,7 +5541,7 @@ function updateTaskRows(filterKind = null) {
         setTextDirty(refs.maxLevel, format(task.maxLevel))
         setClassDirty(refs.maxLevel, "hidden", !showMaxLevel)
 
-        setWidthDirty(refs.progressFill, computeTaskFillWidth(task))
+        setScaleXDirty(refs.progressFill, computeTaskFillRatio(task))
         setClassDirty(refs.progressFill, "current", task == gameData.currentJob || task == gameData.currentSkill)
 
         setDisplayDirty(refs.income, isJob ? "" : "none")
@@ -5770,12 +6008,14 @@ function updateText() {
     setTextDirty(r.daoEssenceDisplay, format(gameData.daoEssence))
     setClassDirty(r.foundationTabButton, "hidden", !isFoundationUnlocked())
     if (isFoundationUnlocked() && !isFoundationDialogDragging) {
-        renderFoundation()
+        if (activeTabId === "foundation") {
+            renderFoundation()
+        }
         if (r.foundationPartDialog?.open && activeFoundationPartId) {
             populateFoundationDialog(activeFoundationPartId)
         }
     }
-    if (isBreaksealUnlocked()) {
+    if (isBreaksealUnlocked() && ((activeTabId === "hunting" && isInSanctumMap()) || document.getElementById("bossDossierDialog")?.open)) {
         updateSanctumLiveStatus()
     }
 
@@ -5815,7 +6055,7 @@ function updateText() {
     if (typeof window.updateLineageHud === "function") {
         window.updateLineageHud()
     }
-    setWidthDirty(r.realmProgress, `${Number(cultivationProfile.progress || 0).toFixed(1)}%`)
+    setScaleXDirty(r.realmProgress, (Number(cultivationProfile.progress || 0)) / 100)
     const attributes = getAttributes()
     const strText = format(Math.round(attributes.strength))
     const vitText = format(Math.round(attributes.vitality))
@@ -5859,21 +6099,30 @@ function getNet() {
     return net
 }
 
-function hideEntities() {
-    for (key in gameData.requirements) {
-        var requirement = gameData.requirements[key]
-        var completed = requirement.isCompleted()
-        const alwaysShowRegional = isRegionalCategory(key) || isRegionalTask(key)
-        for (element of requirement.elements) {
+const requirementAppliedState = new Map()
+
+function hideEntities(force = false) {
+    if (force) requirementAppliedState.clear()
+    for (const key in gameData.requirements) {
+        const requirement = gameData.requirements[key]
+        const wasCompleted = requirement.completed === true
+        if (wasCompleted && requirementAppliedState.get(key) === true) continue
+        const completed = wasCompleted || requirement.isCompleted()
+        const visible = completed || isRegionalCategory(key) || isRegionalTask(key)
+        if (requirementAppliedState.get(key) === visible) continue
+        requirementAppliedState.set(key, visible)
+        const elements = requirement.elements
+        for (let i = 0; i < elements.length; i++) {
+            const element = elements[i]
             if (!element) continue
-            if (completed || alwaysShowRegional) {
-                element.classList.remove("hidden")
-            } else {
-                element.classList.add("hidden")
-            }
+            element.classList.toggle("hidden", !visible)
         }
     }
-    checkGameCompletion()
+    const now = performance.now()
+    if (force || now - lastCompletionCheckAt >= 1000) {
+        lastCompletionCheckAt = now
+        checkGameCompletion()
+    }
 }
 
 function createItemData(baseData) {
@@ -5991,7 +6240,12 @@ function getKeyOfLowestValueFromDict(dict) {
 
 function autoLearn() {
     if (!autoLearnElement?.checked) return
-    setSkillWithLowestMaxXp()
+    const now = performance.now()
+    if (autoLearnDirty || !skillWithLowestMaxXp || now - lastAutoLearnScanAt >= 500) {
+        lastAutoLearnScanAt = now
+        autoLearnDirty = false
+        setSkillWithLowestMaxXp()
+    }
     if (!skillWithLowestMaxXp || !isTaskTrainable(skillWithLowestMaxXp.name) || checkTaskSkipped(skillWithLowestMaxXp)) return
     gameData.currentSkill = skillWithLowestMaxXp
 }
@@ -6011,7 +6265,16 @@ function increaseDays() {
     gameData.days += increase
     if (Number.isFinite(increase) && increase > 0) {
         gameData.lifetimeDays = (gameData.lifetimeDays || 0) + increase
-        if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", increase)
+        if (typeof window.recordQuestProgress === "function" && Array.isArray(gameData.activeQuests) && gameData.activeQuests.length) {
+            pendingQuestDays += increase
+            if (pendingQuestDays >= 1) {
+                const wholeDays = Math.floor(pendingQuestDays)
+                pendingQuestDays -= wholeDays
+                window.recordQuestProgress("days", wholeDays)
+            }
+        } else {
+            pendingQuestDays = 0
+        }
     }
 }
 
@@ -6044,7 +6307,7 @@ function format(number) {
 
 function formatCoins(coins, element) {
     if (!element) return
-    const unit = window.matchMedia(mobileLayoutQuery).matches ? " SS" : " spirit stones"
+    const unit = isMobileViewport() ? " SS" : " spirit stones"
     const nextText = format(Number(coins.toFixed(1))) + unit
     setTextDirty(element, nextText)
 }
@@ -6398,6 +6661,10 @@ function rebirthReset() {
         if (requirement.completed && permanentUnlocks.includes(key)) continue
         requirement.completed = false
     }
+    requirementAppliedState.clear()
+    invalidateStatCache()
+    autoLearnDirty = true
+    pendingQuestDays = 0
     if (typeof window.resetBrokerCycleState === "function") {
         window.resetBrokerCycleState()
     }
@@ -6687,6 +6954,9 @@ function restoreGameData(savedGameData) {
         }
     })
     gameData.playerHp = Math.min(gameData.playerHp, getAttributes().maxHealth)
+    requirementAppliedState.clear()
+    invalidateStatCache()
+    autoLearnDirty = true
     if (typeof window.rebuildApothecaryHistoryIndex === "function") window.rebuildApothecaryHistoryIndex()
     enforceRegionalTaskConstraints(false)
 }
@@ -6694,38 +6964,43 @@ function restoreGameData(savedGameData) {
 
 function updateUI(forceAll = false) {
     lastUiUpdate = performance.now()
-    const currentTab = forceAll ? null : (activeTabId || document.querySelector(".tab.tab-active")?.id || null)
-    if (forceAll || currentTab === "jobs") {
-        updateTaskRows("job")
-        updateRequiredRows(gameData.taskData, jobCategories)
-        updateHeaderRows(jobCategories)
+    beginStatMemoScope()
+    try {
+        const currentTab = forceAll ? null : (activeTabId || document.querySelector(".tab.tab-active")?.id || null)
+        if (forceAll || currentTab === "jobs") {
+            updateTaskRows("job")
+            updateRequiredRows(gameData.taskData, jobCategories)
+            updateHeaderRows(jobCategories)
+        }
+        if (forceAll || currentTab === "skills") {
+            updateTaskRows("skill")
+            updateRequiredRows(gameData.taskData, skillCategories)
+            updateHeaderRows(skillCategories)
+        }
+        if (forceAll || currentTab === "shop") {
+            updateItemRows()
+            updateRequiredRows(gameData.itemData, itemCategories)
+            updateMarketButtonStates()
+        }
+        updateQuickTaskDisplay("job")
+        updateQuickTaskDisplay("skill")
+        hideEntities(forceAll)
+        const attrs = getAttributes()
+        gameData.playerHp = Math.min(gameData.playerHp, attrs.maxHealth)
+        updateText()
+        refreshOpenAttributesInfo()
+        updateTravelReadout()
+        const strength = attrs.strength
+        if (strength !== lastRenderedHuntStrength) {
+            lastRenderedHuntStrength = strength
+            renderHunting(forceAll)
+        } else if (forceAll || currentTab === "hunting") {
+            updateHuntVisibility()
+        }
+        ensureHuntProgressLoop()
+    } finally {
+        endStatMemoScope()
     }
-    if (forceAll || currentTab === "skills") {
-        updateTaskRows("skill")
-        updateRequiredRows(gameData.taskData, skillCategories)
-        updateHeaderRows(skillCategories)
-    }
-    if (forceAll || currentTab === "shop") {
-        updateItemRows()
-        updateRequiredRows(gameData.itemData, itemCategories)
-        updateMarketButtonStates()
-    }
-    updateQuickTaskDisplay("job")
-    updateQuickTaskDisplay("skill")
-    hideEntities()
-    const attrs = getAttributes()
-    gameData.playerHp = Math.min(gameData.playerHp, attrs.maxHealth)
-    updateText()
-    refreshOpenAttributesInfo()
-    updateTravelReadout()
-    const strength = attrs.strength
-    if (strength !== lastRenderedHuntStrength) {
-        lastRenderedHuntStrength = strength
-        renderHunting()
-    } else if (forceAll || currentTab === "hunting") {
-        updateHuntVisibility()
-    }
-    ensureHuntProgressLoop()
 }
 
 function updateYearlyChronicle() {
@@ -7106,52 +7381,89 @@ function applyPassiveHpRegen(deltaDays) {
     gameData.playerHp = Math.min(maxHealth, gameData.playerHp + regenPerDay * deltaDays)
 }
 
+function runSimulationStep(realDeltaSec, skipUi = false) {
+    beginStatMemoScope()
+    try {
+        gameData.lifetimePlaySeconds = (gameData.lifetimePlaySeconds || 0) + realDeltaSec
+
+        const previousDays = gameData.days
+        increaseDays()
+        const deltaDays = Math.max(0, gameData.days - previousDays)
+        const encounterBlocking = isEncounterDialogBlocking()
+        if (encounterBlocking) {
+            wasEncounterBlockingMinorEvents = true
+        } else if (wasEncounterBlockingMinorEvents) {
+            wasEncounterBlockingMinorEvents = false
+            startMinorEventEncounterCooldown()
+        } else if (!isEffectivelyPaused() && deltaDays > 0 && (gameData.minorEventCooldownDays || 0) > 0) {
+            gameData.minorEventCooldownDays = Math.max(0, gameData.minorEventCooldownDays - deltaDays)
+            if (!skipUi) updateMajorEventReadout()
+        }
+
+        advanceMajorEvents()
+        advanceRewardEvents()
+        if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(deltaDays)
+        advanceTravel(deltaDays)
+        applyPassiveHpRegen(deltaDays)
+        if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(deltaDays)
+        if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(deltaDays)
+        if (!isEffectivelyPaused() && isAlive() && typeof window.advanceShrineBlessings === "function") {
+            window.advanceShrineBlessings(realDeltaSec)
+        }
+        invalidateStatCache()
+        enforceRegionalTaskConstraints(true)
+        updateYearlyChronicle()
+        gainCultivationQi()
+        invalidateStatCache()
+        updateMarketCountdown()
+        autoPromote()
+        autoLearn()
+        const prevSkillLevel = gameData.currentSkill?.level
+        doCurrentTask(gameData.currentJob)
+        doCurrentTask(gameData.currentSkill)
+        if (gameData.currentSkill && gameData.currentSkill.level !== prevSkillLevel) {
+            autoLearnDirty = true
+        }
+        applyExpenses()
+        invalidateStatCache()
+        checkAchievements()
+    } finally {
+        endStatMemoScope()
+    }
+    if (!skipUi) {
+        const perfNow = performance.now()
+        if (perfNow - lastUiUpdate >= 67) {
+            lastUiUpdate = perfNow
+            updateUI()
+        }
+    }
+}
+
 function update() {
     const now = Date.now()
     const realDeltaSec = Math.max(0, Math.min(5, (now - lastPlayTimeTickAt) / 1000))
     lastPlayTimeTickAt = now
     if (introScrollActive || chronicleScrollOpen) return
-    gameData.lifetimePlaySeconds = (gameData.lifetimePlaySeconds || 0) + realDeltaSec
+    runSimulationStep(realDeltaSec, false)
+}
 
-    const previousDays = gameData.days
-    increaseDays()
-    const deltaDays = Math.max(0, gameData.days - previousDays)
-    const encounterBlocking = isEncounterDialogBlocking()
-    if (encounterBlocking) {
-        wasEncounterBlockingMinorEvents = true
-    } else if (wasEncounterBlockingMinorEvents) {
-        wasEncounterBlockingMinorEvents = false
-        startMinorEventEncounterCooldown()
-    } else if (!isEffectivelyPaused() && deltaDays > 0 && (gameData.minorEventCooldownDays || 0) > 0) {
-        gameData.minorEventCooldownDays = Math.max(0, gameData.minorEventCooldownDays - deltaDays)
-        updateMajorEventReadout()
+function applyBackgroundCatchUp(uncaughtSec) {
+    if (!Number.isFinite(uncaughtSec) || uncaughtSec <= 2) return
+    if (introScrollActive || chronicleScrollOpen || isEffectivelyPaused() || !isAlive()) return
+    const boundedSec = Math.min(28800, uncaughtSec)
+    const steps = Math.min(40, Math.max(1, Math.ceil(boundedSec / 15)))
+    const stepSec = boundedSec / steps
+    try {
+        for (let i = 0; i < steps; i++) {
+            if (isEffectivelyPaused() || !isAlive()) break
+            backgroundTickMultiplier = stepSec * updateSpeed
+            runSimulationStep(stepSec, true)
+        }
+    } finally {
+        backgroundTickMultiplier = 1
+        lastPlayTimeTickAt = Date.now()
     }
-
-    advanceMajorEvents()
-    advanceRewardEvents()
-    if (typeof window.advanceExtremeEvents === "function") window.advanceExtremeEvents(deltaDays)
-    advanceTravel(deltaDays)
-    applyPassiveHpRegen(deltaDays)
-    if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(deltaDays)
-    if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(deltaDays)
-    if (!isEffectivelyPaused() && isAlive() && typeof window.advanceShrineBlessings === "function") {
-        window.advanceShrineBlessings(realDeltaSec)
-    }
-    enforceRegionalTaskConstraints(true)
-    updateYearlyChronicle()
-    gainCultivationQi()
-    updateMarketCountdown()
-    autoPromote()
-    autoLearn()
-    doCurrentTask(gameData.currentJob)
-    doCurrentTask(gameData.currentSkill)
-    applyExpenses()
-    checkAchievements()
-    const perfNow = performance.now()
-    if (perfNow - lastUiUpdate >= 67) {
-        lastUiUpdate = perfNow
-        updateUI()
-    }
+    updateUI(true)
 }
 
 function applyFreshResetInPlace() {
@@ -7161,6 +7473,10 @@ function applyFreshResetInPlace() {
     if (rewardBannerTimeout) {
         clearTimeout(rewardBannerTimeout)
         rewardBannerTimeout = null
+    }
+    if (logSaveTimer) {
+        clearTimeout(logSaveTimer)
+        logSaveTimer = null
     }
     const rewardBanner = document.getElementById("rewardEventBanner")
     if (rewardBanner) {
@@ -7196,6 +7512,10 @@ function applyFreshResetInPlace() {
     selectedAchievementFilter = "all"
     activeMiscSubTab = "inventory"
     wasEncounterBlockingMinorEvents = false
+    requirementAppliedState.clear()
+    invalidateStatCache()
+    pendingQuestDays = 0
+    autoLearnDirty = true
 
     if (freshGameData) {
         const cleanData = JSON.parse(JSON.stringify(freshGameData))
@@ -7211,14 +7531,14 @@ function applyFreshResetInPlace() {
     updateAutoSellDuplicatesUI()
     setTab(document.getElementById("jobTabButton"), "jobs")
     initializeMarket()
-    renderFoundation()
-    renderHunting()
-    renderInventory()
-    renderMarketItems()
-    renderLogs()
+    renderFoundation(true)
+    renderHunting(true)
+    renderInventory(true)
+    renderMarketItems(true)
+    renderLogs(true)
     saveBlocked = false
     setSaveStatus("New game. Progress autosaves in this browser.")
-    updateUI()
+    updateUI(true)
     configureInitialChronicleScroll()
     updateFullscreenButtonLabel()
 }
@@ -7233,13 +7553,23 @@ document.addEventListener("webkitfullscreenchange", handleFullscreenChange)
 window.addEventListener("focus", clearStaleFullscreenIfNeeded)
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-        saveGameData()
+        lastHiddenAt = Date.now()
+        flushPendingLogSave()
     } else {
+        const now = Date.now()
+        const uncaughtSec = lastPlayTimeTickAt > 0 ? Math.max(0, (now - lastPlayTimeTickAt) / 1000) : 0
+        if (lastHiddenAt > 0 && uncaughtSec > 2) {
+            applyBackgroundCatchUp(uncaughtSec)
+        } else {
+            lastPlayTimeTickAt = now
+        }
+        lastHiddenAt = 0
         clearStaleFullscreenIfNeeded()
     }
 })
 window.addEventListener("pagehide", () => {
-    saveGameData()
+    lastHiddenAt = Date.now()
+    flushPendingLogSave()
 })
 
 createAllRows(jobCategories, "jobTable", name => !isRegionalCategory(name))
@@ -7567,18 +7897,21 @@ async function initializeGame() {
     const initialTab = window.__pendingTab && document.getElementById(window.__pendingTab) ? window.__pendingTab : "jobs"
     window.__pendingTab = null
     setTab(document.getElementById("jobTabButton"), initialTab)
-    renderFoundation()
-    renderHunting()
-    renderInventory()
-    renderMarketItems()
-    renderLogs()
+    renderFoundation(true)
+    renderHunting(true)
+    renderInventory(true)
+    renderMarketItems(true)
+    renderLogs(true)
     updateUI(true)
     configureInitialChronicleScroll()
     invalidateHuntProgressCache()
     ensureHuntProgressLoop()
-    setInterval(update, 1000 / updateSpeed)
+    if (typeof window.createBackgroundInterval === "function") {
+        window.createBackgroundInterval(update, 1000 / updateSpeed)
+    } else {
+        setInterval(update, 1000 / updateSpeed)
+    }
     setInterval(saveGameData, 25000)
-    setInterval(setSkillWithLowestMaxXp, 1000)
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && chronicleScrollOpen && chronicleScrollMode === "stats") {
             closeChronicleScroll()

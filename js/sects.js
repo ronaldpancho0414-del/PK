@@ -325,32 +325,46 @@
         return current;
     }
 
+    const EMPTY_SECT_PASSIVES = Object.freeze({
+        sectId: null,
+        sectName: null,
+        rankTitle: "Rogue",
+        rankMult: 0,
+        qiMult: 0,
+        demonicMult: 0,
+        vitMult: 0,
+        strMult: 0,
+        hpMult: 0,
+        dodgeAdd: 0,
+        xpMult: 0,
+        epiphanyMult: 0,
+        lifespanPct: 0,
+        huntRewardMult: 0,
+        foundationDiscount: 0,
+        recoveryMult: 0,
+    });
+    let cachedSectPassivesKey = null;
+    let cachedSectPassivesValue = EMPTY_SECT_PASSIVES;
+
     function getSectPassives() {
-        const empty = {
-            sectId: null,
-            sectName: null,
-            rankTitle: "Rogue",
-            rankMult: 0,
-            qiMult: 0,
-            demonicMult: 0,
-            vitMult: 0,
-            strMult: 0,
-            hpMult: 0,
-            dodgeAdd: 0,
-            xpMult: 0,
-            epiphanyMult: 0,
-            lifespanPct: 0,
-            huntRewardMult: 0,
-            foundationDiscount: 0,
-            recoveryMult: 0,
-        };
-        if (typeof gameData === "undefined" || !gameData.currentSectId) return empty;
-        const sect = SECT_DATA.find(s => s.id === gameData.currentSectId);
-        if (!sect) return empty;
-        const rank = getSectRankForMerit(getMeritForSect(sect.id));
+        if (typeof gameData === "undefined" || !gameData.currentSectId) return EMPTY_SECT_PASSIVES;
+        const sectId = gameData.currentSectId;
+        const merit = getMeritForSect(sectId);
+        const key = `${sectId}|${merit}`;
+        if (key === cachedSectPassivesKey && cachedSectPassivesValue) {
+            return cachedSectPassivesValue;
+        }
+        const sect = SECT_DATA.find(s => s.id === sectId);
+        if (!sect) {
+            cachedSectPassivesKey = key;
+            cachedSectPassivesValue = EMPTY_SECT_PASSIVES;
+            return EMPTY_SECT_PASSIVES;
+        }
+        const rank = getSectRankForMerit(merit);
         const m = rank.mult;
         const b = sect.passiveBase || {};
-        return {
+        cachedSectPassivesKey = key;
+        cachedSectPassivesValue = {
             sectId: sect.id,
             sectName: sect.name,
             rankTitle: rank.title,
@@ -368,6 +382,7 @@
             foundationDiscount: Math.min(0.35, (b.foundationDiscount || 0) * m),
             recoveryMult: Math.min(0.45, (b.recoveryMult || 0) * m),
         };
+        return cachedSectPassivesValue;
     }
 
     function formatActivePassiveLine(p) {
@@ -1382,15 +1397,27 @@
     }
 
     function recordQuestProgress(type, amount = 1, targetEnemy = null) {
+        if (typeof gameData === "undefined" || !Array.isArray(gameData.activeQuests) || !gameData.activeQuests.length) return;
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        let hasCandidate = false;
+        const quests = gameData.activeQuests;
+        for (let i = 0; i < quests.length; i++) {
+            const q = quests[i];
+            if (q && q.type === type && q.progress < q.target) {
+                hasCandidate = true;
+                break;
+            }
+        }
+        if (!hasCandidate) return;
         ensureSectState();
-        if (!gameData.activeQuests.length || !Number.isFinite(amount) || amount <= 0) return;
         let changed = false;
-        gameData.activeQuests.forEach(q => {
-            if (q.type !== type || q.progress >= q.target) return;
-            if (q.targetEnemy && targetEnemy !== q.targetEnemy) return;
+        for (let i = 0; i < gameData.activeQuests.length; i++) {
+            const q = gameData.activeQuests[i];
+            if (!q || q.type !== type || q.progress >= q.target) continue;
+            if (q.targetEnemy && targetEnemy !== q.targetEnemy) continue;
             q.progress = Math.min(q.target, q.progress + amount);
             changed = true;
-        });
+        }
         if (changed && sectPanelOpen && activeSectPanelTab === "quests") renderSectPanel();
         if (changed && typeof window.refreshOpenNpcQuestDialog === "function") window.refreshOpenNpcQuestDialog();
         if (changed && typeof window.renderMiscActiveQuests === "function") window.renderMiscActiveQuests();
@@ -1709,10 +1736,23 @@
         lastQuestRefreshWin = win;
         if (!questRefreshTimer) {
             questRefreshTimer = window.setInterval(() => {
+                if (document.hidden) return;
+                const timerEls = document.querySelectorAll("[data-quest-timer]");
+                if (!timerEls.length) {
+                    clearInterval(questRefreshTimer);
+                    questRefreshTimer = null;
+                    return;
+                }
+                const anyVisible = Array.prototype.some.call(timerEls, el => el.offsetParent !== null);
+                if (!anyVisible) {
+                    clearInterval(questRefreshTimer);
+                    questRefreshTimer = null;
+                    return;
+                }
                 const text = `Refreshes in ${getQuestRefreshCountdownText()}`;
-                document.querySelectorAll("[data-quest-timer]").forEach(el => {
-                    el.textContent = text;
-                });
+                for (let i = 0; i < timerEls.length; i++) {
+                    timerEls[i].textContent = text;
+                }
                 const currentWin = getCurrentQuestWindow();
                 if (currentWin !== lastQuestRefreshWin) {
                     lastQuestRefreshWin = currentWin;
