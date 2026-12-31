@@ -1,0 +1,101 @@
+{
+  "version": 10,
+  "title": "Mortal & Beyond-Ashen Atlas",
+  "image": "assets/maps/world-map-full-v8.jpg?v=1",
+  "southImage": "",
+  "width": 2200,
+  "height": 2641,
+  "defaultZoom": 0.72,
+  "minZoom": 0.28,
+  "maxZoom": 3.4,
+  "defaultCenter": { "x": 16.5, "y": 22.0 },
+  "regions": [
+    { "id": "west-hearthlands", "name": "West Hearthlands", "x": 17, "y": 16.5, "minZoom": 0.28, "maxZoom": 2.2 },
+    { "id": "northern-timber", "name": "Northern Timber", "x": 38, "y": 6.6, "minZoom": 0.28, "maxZoom": 2.2 },
+    { "id": "frostpeak-ridge", "name": "Frostpeak Ridge", "x": 74, "y": 3.3, "minZoom": 0.28, "maxZoom": 2.2 },
+    { "id": "ten-thousand-peaks", "name": "Ten-Thousand Peaks", "x": 54, "y": 19.3, "minZoom": 0.28, "maxZoom": 2.4 },
+    { "id": "ember-wastes", "name": "Scorched Basin", "x": 21, "y": 39.7, "minZoom": 0.28, "maxZoom": 2.2 },
+    { "id": "eastern-delta", "name": "Eastern Delta", "x": 85, "y": 17.9, "minZoom": 0.28, "maxZoom": 2.2 },
+    { "id": "imperial-plateau", "name": "Imperial Plateau", "x": 86, "y": 38.2, "minZoom": 0.28, "maxZoom": 2.2 },
+    { "id": "crimson-range", "name": "Crimson Peaks", "x": 45, "y": 54.0, "minZoom": 0.28, "maxZoom": 2.4 },
+    { "id": "ironcrag-peaks", "name": "Frostbite Crags", "x": 20, "y": 56.5, "minZoom": 0.32, "maxZoom": 2.4 },
+    { "id": "mist-bridge-chasm", "name": "Chasm Crossing", "x": 63, "y": 65.5, "minZoom": 0.35, "maxZoom": 2.4 },
+    { "id": "sun-dune-barrens", "name": "Golden Mesa Dunes", "x": 49, "y": 82.5, "minZoom": 0.32, "maxZoom": 2.4 },
+    { "id": "xiaoyao-reach", "name": "Xiaoyao Canopy", "x": 81, "y": 77.0, "minZoom": 0.28, "maxZoom": 2.4 },
+    { "id": "coral-atolls", "name": "Ringed Coral Sea", "x": 85, "y": 95.5, "minZoom": 0.32, "maxZoom": 2.4 }
+  ],
+  "waterLabels": [
+    { "name": "Jade Serpent River", "x": 53, "y": 11.4, "rotate": -18 },
+    { "name": "Mirror Basin", "x": 36, "y": 14.5, "rotate": -8 },
+    { "name": "Eastern Bay", "x": 91, "y": 25.0, "rotate": 6 },
+    { "name": "Mistveil Sea", "x": 11, "y": 28.4, "rotate": 0 },
+    { "name": "Ashen Strait", "x": 48, "y": 47.0, "rotate": 0 },
+    { "name": "South Cloud Sea", "x": 22, "y": 48.0, "rotate": 0 },
+    { "name": "Sun-Chasm River", "x": 61, "y": 74.5, "rotate": -32 },
+    { "name": "Sea-Rings Lagoon", "x": 85, "y": 93.0, "rotate": 12 }
+  ],
+  "locations": [
+    { "id": "mortal-village", "type": "province", "name": "Mortal Village", "x": 16.5, "y": 22.0, "core": true, "accent": "#74d69c" },
+    { "id": "jadewood-forest", "type": "province", "name": "Jadewood Forest", "x": 37.5, "y": 9.8, "core": true, "accent": "#6ec982" },
+    { "id": "frostpeak", "type": "province", "name": "Frostpeak Outpost", "x": 76.0, "y": 5.9, "core": false, "accent": "#a6d8eb" },
+    { "id": "emberlands", "type": "province", "name": "Emberlands", "x": 22.0, "y": 34.4, "core": false, "accent": "#e5894f" },
+    { "id": "azure-river-city", "type": "province", "name": "Azure River City", "x": 79.5, "y": 22.5, "core": true, "accent": "#6ab5cf" },
+    { "id": "cloudveil-summit", "type": "province", "name": "Cloudveil Summit", "x": 54.0, "y": 24.0, "core": true, "accent": "#cfd6c4" },
+    { "id": "heavenly-capital", "type": "province", "name": "Heavenly Capital", "x": 84.5, "y": 34.1, "core": true, "accent": "#e5c56b" },
+
+    { "id": "emerald-bamboo", "type": "sect", "name": "Emerald Bamboo", "x": 49.0, "y": 14.6, "alignment": "Righteous", "territoryRadius": 5.2, "revealProvinceId": "jadewood-forest", "revealProvinceName": "Jadewood Forest", "accent": "#5cb874" },
+    { "id": "lotus-pavilion", "type": "sect", "name": "Lotus Pavilion", "x": 40.0, "y": 19.0, "alignment": "Righteous", "territoryRadius": 4.8, "revealProvinceId": "jadewood-forest", "revealProvinceName": "Jadewood Forest", "accent": "#d97aa0" },
+    { "id": "lunar-shadow", "type": "sect", "name": "Lunar Shadow", "x": 62.0, "y": 11.8, "alignment": "Neutral", "territoryRadius": 5.0, "revealProvinceId": "frostpeak", "revealProvinceName": "Frostpeak Outpost", "accent": "#8c74c9" },
+    { "id": "radiant-sun", "type": "sect", "name": "Radiant Sun", "x": 72.0, "y": 13.1, "alignment": "Righteous", "territoryRadius": 5.0, "revealProvinceId": "frostpeak", "revealProvinceName": "Frostpeak Outpost", "accent": "#e0b341" },
+    { "id": "iron-gate-sect", "type": "sect", "name": "Iron Gate Sect", "x": 35.5, "y": 27.3, "alignment": "Neutral", "territoryRadius": 4.8, "revealProvinceId": "emberlands", "revealProvinceName": "Emberlands", "accent": "#8f989e" },
+    { "id": "wudang-sect", "type": "sect", "name": "Wudang Sect", "x": 48.0, "y": 29.7, "alignment": "Righteous", "territoryRadius": 4.8, "revealProvinceId": "cloudveil-summit", "revealProvinceName": "Cloudveil Summit", "accent": "#56a89c" },
+    { "id": "mount-hua-sect", "type": "sect", "name": "Mount Hua Sect", "x": 65.5, "y": 22.3, "alignment": "Righteous", "territoryRadius": 5.0, "revealProvinceId": "azure-river-city", "revealProvinceName": "Azure River City", "accent": "#aebc9a" },
+    { "id": "heavenly-demonic-cult", "type": "sect", "name": "Heavenly Demonic Cult", "x": 61.5, "y": 30.8, "alignment": "Demonic", "territoryRadius": 5.4, "revealProvinceId": "cloudveil-summit", "revealProvinceName": "Cloudveil Summit", "accent": "#c4514e" },
+
+    { "id": "jiuwei-fox-lair", "type": "boss", "bossId": "jiuwei-fox", "name": "Jiuwei Fox", "x": 13.0, "y": 19.0, "alwaysVisible": true, "accent": "#e8cf96" },
+    { "id": "orochi-lair", "type": "boss", "bossId": "orochi", "name": "Shell Hoarder Orochi", "x": 92.5, "y": 21.5, "alwaysVisible": true, "accent": "#4ca8a0" },
+    { "id": "demonic-lion-north", "type": "boss", "bossId": "demonic-lion-north", "name": "Bloodfang Dread Lion", "x": 68.5, "y": 31.5, "alwaysVisible": true, "accent": "#c93f3f" },
+
+    { "id": "ashen-sanctum", "type": "sanctum", "name": "Ashen Dao Sanctum", "x": 64.5, "y": 41.5, "contentLockedBy": "breakseal", "accent": "#c9a255" },
+
+    { "id": "crimson-spires", "type": "province", "name": "Crimson Spires", "x": 47.5, "y": 58.0, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#b85c75" },
+    { "id": "ironcrag", "type": "province", "name": "Ironcrag", "x": 19.0, "y": 62.5, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#9ec7de" },
+    { "id": "chasm-bridge", "type": "province", "name": "Chasm Bridge", "x": 63.5, "y": 69.5, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#c9975b" },
+    { "id": "viema", "type": "province", "name": "Viema", "x": 46.0, "y": 77.5, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#d9a966" },
+    { "id": "sunvale", "type": "province", "name": "Sunvale", "x": 57.5, "y": 86.5, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#85bf62" },
+    { "id": "khairia", "type": "province", "name": "Khairia", "x": 76.0, "y": 81.5, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#c7b17b" },
+    { "id": "sea-rings", "type": "province", "name": "Sea Rings", "x": 85.5, "y": 89.5, "core": false, "continent": "south", "contentLockedBy": "breakseal", "accent": "#43c4c4" },
+
+    { "id": "malacor-lair", "type": "boss", "bossId": "malacor", "name": "Malacor", "x": 39.5, "y": 61.5, "continent": "south", "contentLockedBy": "breakseal", "accent": "#a86ba6" },
+    { "id": "sun-wisp-lair", "type": "boss", "bossId": "sun-wisp", "name": "Sun Wisp Hollow", "x": 69.5, "y": 78.5, "continent": "south", "contentLockedBy": "breakseal", "accent": "#f0c14b" },
+    { "id": "manta-ray-lair", "type": "boss", "bossId": "manta-ray", "name": "Star-Map Manta Ray", "x": 92.5, "y": 85.0, "continent": "south", "contentLockedBy": "breakseal", "accent": "#5bbdd4" },
+    { "id": "demonic-lion-south", "type": "boss", "bossId": "demonic-lion-south", "name": "Ashen-Blood Lion", "x": 72.5, "y": 60.5, "continent": "south", "contentLockedBy": "breakseal", "accent": "#b83b3b" },
+
+    { "id": "ashen-sect", "type": "sect", "name": "Ashen Sect", "x": 77.0, "y": 56.5, "alignment": "Demonic", "continent": "south", "contentLockedBy": "breakseal", "territoryRadius": 5.4, "revealProvinceId": "ironcrag", "revealProvinceName": "Ironcrag", "accent": "#c94c38" },
+    { "id": "xiaoyao-sect", "type": "sect", "name": "Xiaoyao Sect", "x": 82.5, "y": 73.5, "alignment": "Neutral", "continent": "south", "contentLockedBy": "breakseal", "territoryRadius": 5.6, "revealProvinceId": "chasm-bridge", "revealProvinceName": "Chasm Bridge", "accent": "#4ebfb6" }
+  ],
+  "fogZones": [
+    {
+      "id": "ashen-dao-fog",
+      "lockType": "breakseal",
+      "label": "???",
+      "hint": "Complete Breakseal Rebirth or defeat Ashen Dao",
+      "x": 64.5,
+      "y": 41.5,
+      "rx": 14.5,
+      "ry": 6.2
+    },
+    {
+      "id": "southern-continent-fog",
+      "lockType": "breakseal",
+      "label": "???",
+      "hint": "Complete Breakseal Rebirth or defeat Ashen Dao",
+      "x": 50.0,
+      "y": 74.5,
+      "labelX": 50.0,
+      "labelY": 62.5,
+      "rx": 52.0,
+      "ry": 24.5
+    }
+  ]
+}

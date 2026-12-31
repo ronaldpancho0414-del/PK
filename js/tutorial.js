@@ -398,10 +398,10 @@
                 title: () => (isDetailOverlayOpen("provinceDetailOverlay") ? "Inside a Village" : "Villages & Villagers"),
                 body: () => (isDetailOverlayOpen("provinceDetailOverlay")
                     ? "Use these tabs to check village History, Hunt beasts, work Activities, talk with Villagers for quests and favorability, or visit the Blacksmith, Apothecary, and Shrine."
-                    : "Tap any village pin on the Mortal Realm map to enter. Inside you can hunt, work activities, forge gear, brew pills, raise villager favorability, and accept rotating villager quests."),
+                    : "Tap the Mortal Village pin on the map to enter. Inside you can hunt, work activities, forge gear, brew pills, raise villager favorability, and accept rotating villager quests."),
                 hint: () => (isDetailOverlayOpen("provinceDetailOverlay")
-                    ? "Press Next to view Sects (this panel will close automatically)."
-                    : "Try tapping a village pin, or press Next."),
+                    ? "Press Next to learn about Sects (this panel will close automatically)."
+                    : "Try tapping Mortal Village, or press Next."),
                 target: () => {
                     if (isDetailOverlayOpen("provinceDetailOverlay")) {
                         return pickFirstUsable([
@@ -411,9 +411,9 @@
                         ]);
                     }
                     return pickFirstUsable([
+                        '#atlasScreenWorld .atlas-pin[data-loc-id="mortal-village"]',
                         "#mortalProvincePins .mortal-pin",
                         "#mortalProvincePins button",
-                        "#cityRoute",
                     ]);
                 },
                 interactive: true,
@@ -421,6 +421,15 @@
                     safeCloseSubPanels();
                     safeSetTab("hunting");
                     safeShowWorldMap("mortal");
+                    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") {
+                        window.UnifiedWorldMap.centerOnPlayer(false);
+                    }
+                    setTimeout(() => {
+                        if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") {
+                            window.UnifiedWorldMap.centerOnPlayer(false);
+                        }
+                        scheduleReposition();
+                    }, 120);
                 },
                 watchAdvance: () => watchOverlayToggle("provinceDetailOverlay", () => {
                     const step = steps[currentStepIdx];
@@ -431,39 +440,21 @@
             {
                 id: "world_sects",
                 kicker: "WORLD",
-                title: () => (isDetailOverlayOpen("sectDetailOverlay") ? "Inside a Sect" : "Great Sects & Missions"),
-                body: () => (isDetailOverlayOpen("sectDetailOverlay")
-                    ? "Use these tabs to read sect History, inspect Ranks, accept Quests (including delivery and attribute-gated pickup missions), and speak with members in Dialogue."
-                    : "Use the Action button on the map to switch to the Sect Domain. Tap any sect pin to join, earn Merit, climb ranks, and take sect quests including delivery and attribute-gated pickup missions."),
-                hint: () => (isDetailOverlayOpen("sectDetailOverlay")
-                    ? "Press Finish when you are ready to begin your journey."
-                    : "Try tapping a sect pin, or press Finish."),
-                target: () => {
-                    if (isDetailOverlayOpen("sectDetailOverlay")) {
-                        return pickFirstUsable([
-                            "#sectDetailOverlay .sect-tab-bar",
-                            "#sectDetailOverlay .sect-right-topbar",
-                            "#sectDetailOverlay",
-                        ]);
-                    }
-                    return pickFirstUsable([
-                        "#sectMapPins .sect-map-pin",
-                        "#sectMapPins button",
-                        "#sectMapLayer",
-                        "#cityRoute",
-                    ]);
-                },
+                title: "Locked Sects & Realms",
+                body: "Great Sects begin veiled across the atlas until you unlock their nearby provinces. Once revealed, tap any sect pin to join, earn Merit, climb ranks, and accept sect missions.",
+                hint: "Tap anywhere on the map or press Finish to begin your journey.",
+                target: () => pickFirstUsable([
+                    "#unifiedWorldMap",
+                    "#cityRoute",
+                    "#hunting",
+                ]),
                 interactive: true,
+                finishOnAnyClick: true,
                 setup: () => {
                     safeCloseSubPanels();
                     safeSetTab("hunting");
-                    safeShowWorldMap("sects");
                 },
-                watchAdvance: () => watchOverlayToggle("sectDetailOverlay", () => {
-                    const step = steps[currentStepIdx];
-                    if (step && step.id === "world_sects") refreshCurrentStepView(step);
-                }),
-                handSide: () => (isDetailOverlayOpen("sectDetailOverlay") ? "bottom" : "right"),
+                handSide: "bottom",
             },
         ];
     }
@@ -664,7 +655,7 @@
             const handSize = isPortraitMobileUI() ? 44 : 52;
             const tipOffsetX = handSize * (27 / 64);
             const tipOffsetY = handSize * (10 / 64);
-            const isMapPin = Boolean(el && el.matches && el.matches(".mortal-pin, .sect-map-pin, #mortalProvincePins button, #sectMapPins button"));
+            const isMapPin = Boolean(el && el.matches && el.matches(".atlas-pin, .mortal-pin, .sect-map-pin, #mortalProvincePins button, #sectMapPins button"));
             const fracX = isMapPin ? 0.78 : 0.52;
             const fracY = isMapPin ? 0.68 : 0.58;
             const tipX = Math.max(22, Math.min(vw - 26, rect.left + Math.min(rect.width * fracX, Math.max(22, rect.width - 10))));
@@ -931,8 +922,15 @@
     function handleTutorialCaptureClick(ev) {
         if (!isRunning || !ev.target) return;
         if (cardEl && cardEl.contains(ev.target)) return;
+        if (askOverlayEl && askOverlayEl.contains(ev.target)) return;
         const step = steps[currentStepIdx];
         if (!step) return;
+        if (step.finishOnAnyClick) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            finishTutorial(false);
+            return;
+        }
         if (typeof step.interceptRawClick === "function" && step.interceptRawClick()) {
             const insideTarget = (activeTargetEl && activeTargetEl.contains(ev.target)) || isPointInsideSpot(ev.clientX, ev.clientY);
             if (insideTarget) {
@@ -981,6 +979,11 @@
             if ((activeTargetEl && activeTargetEl.contains(ev.target)) || isPointInsideSpot(ev.clientX, ev.clientY)) {
                 triggerStepAdvance(80);
             }
+            return;
+        }
+
+        if (step.finishOnAnyClick) {
+            finishTutorial(false);
             return;
         }
 

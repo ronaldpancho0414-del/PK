@@ -13,12 +13,13 @@
     const MAX_BATCH_QTY = 50;
     const HISTORY_PAGE_SIZE = 25;
 
-    const C2_COUNT = 319600n;          // C(800, 2)
-    const C3_COUNT = 85013600n;        // C(800, 3)
-    const C4_COUNT = 16938959800n;     // C(800, 4)
-    const TOTAL_COMBOS = C2_COUNT + C3_COUNT + C4_COUNT; // 17,024,293,000
-    const MAX_ELIXIRS = 15000000000n;  // 15,000,000,000
+    const C2_COUNT = 422740n;          // C(920, 2)
+    const C3_COUNT = 129358440n;       // C(920, 3)
+    const C4_COUNT = 29655422370n;     // C(920, 4)
+    const TOTAL_COMBOS = C2_COUNT + C3_COUNT + C4_COUNT; // 29,785,203,550
+    const MAX_ELIXIRS = 27000000000n;  // 27,000,000,000 unique elixirs & pills
 
+    const FURNACE_SRC = "assets/images/alchemy_furnace.webp?v=2";
     const SPRITES = {
         idle: "assets/images/apo_idle_wait.webp?v=2",
         brew1: "assets/images/apo_brew_1.webp?v=2",
@@ -26,7 +27,7 @@
         failed: "assets/images/apo_failed.webp?v=2",
     };
 
-    const preloadedSprites = Object.values(SPRITES).map(src => {
+    const preloadedSprites = [...Object.values(SPRITES), FURNACE_SRC].map(src => {
         const img = new Image();
         img.src = src;
         return img;
@@ -96,6 +97,71 @@
             upperAffinityMult: 1.25,
             twinProcChance: 0.12,
             dustSaveRate: 0,
+            cloudveilYinYang: true,
+        },
+        // Beyond-Ashen Southern Continent Apothecaries (4 cities)
+        "crimson-spires": {
+            masterName: "Crucible Master Fan",
+            villagerName: "Crucible Master Fan",
+            title: "Universal Alchemist",
+            greeting: "All 920 herbs across both continents flow through this crucible. Mix North and South for +25% hybrid synergy!",
+            perkSummary: "+18% potency · +25% North-South Hybrid bonus",
+            feeMult: 1.05,
+            potencyMult: 1.18,
+            harmonyBonus: true,
+            rarityUpgradeChance: 0.12,
+            batchTenBonusYield: 1,
+            upperAffinityMult: 1.15,
+            twinProcChance: 0.08,
+            dustSaveRate: 0.25,
+            cloudveilYinYang: true,
+        },
+        "chasm-bridge": {
+            masterName: "Apothecary Qiu",
+            villagerName: "Apothecary Qiu",
+            title: "Canyon Distiller",
+            greeting: "Cool gorge updrafts keep volatile Cinder and Mist vapors steady inside one bronze pot.",
+            perkSummary: "+15% potency · 20% +1 Rarity boost · +2 yield on 10+ batches",
+            feeMult: 1.02,
+            potencyMult: 1.15,
+            harmonyBonus: true,
+            rarityUpgradeChance: 0.20,
+            batchTenBonusYield: 2,
+            upperAffinityMult: 1.12,
+            twinProcChance: 0.08,
+            dustSaveRate: 0.2,
+            cloudveilYinYang: false,
+        },
+        "sunvale": {
+            masterName: "Herbalist Lian",
+            villagerName: "Herbalist Lian",
+            title: "Meadow Alchemist",
+            greeting: "Fresh southern meadow dew softens every bitter root. Even failed dust preserves half your herbs.",
+            perkSummary: "-12% fee · +16% potency · 50% herb save on Dust",
+            feeMult: 0.88,
+            potencyMult: 1.16,
+            harmonyBonus: true,
+            rarityUpgradeChance: 0.10,
+            batchTenBonusYield: 2,
+            upperAffinityMult: 1.10,
+            twinProcChance: 0.06,
+            dustSaveRate: 0.50,
+            cloudveilYinYang: false,
+        },
+        "sea-rings": {
+            masterName: "Reef Alchemist Yao",
+            villagerName: "Reef Alchemist Yao",
+            title: "Lagoon Grandmaster",
+            greeting: "Turquoise lagoon mist unlocks the highest harmony between Aether, Void, and northern Dao herbs.",
+            perkSummary: "+28% Legendary/Mythic potency · 16% twin-proc · Tames Yin/Yang",
+            feeMult: 1.12,
+            potencyMult: 1.20,
+            harmonyBonus: true,
+            rarityUpgradeChance: 0.22,
+            batchTenBonusYield: 2,
+            upperAffinityMult: 1.28,
+            twinProcChance: 0.16,
+            dustSaveRate: 0.30,
             cloudveilYinYang: true,
         },
     };
@@ -170,18 +236,42 @@
 
     const D_FORM = [
         "Elixir", "Pill", "Pellet", "Draught", "Tonic", "Nectar", "Dew", "Drops", "Pearl", "Decoction",
+        "Essence", "Ointment", "Balm", "Philter", "Infusion", "Tincture", "Vial", "Brew",
     ];
 
+    function formatFlatAmt(v) {
+        const num = Number(v) || 0;
+        if (num <= 0) return "0";
+        if (num >= 10) return fmtNum(Math.round(num * 10) / 10);
+        const oneDec = Math.round(num * 10) / 10;
+        if (oneDec >= 0.1) return fmtNum(oneDec);
+        const twoDec = Math.round(num * 100) / 100;
+        return fmtNum(Math.max(0.01, twoDec));
+    }
+
+    function formatPctAmt(v, baseDecimals = 1) {
+        const num = Number(v) || 0;
+        if (num <= 0) return "0";
+        const pct = num * 100;
+        for (let d = baseDecimals; d <= 4; d++) {
+            const s = pct.toFixed(d).replace(/\.?0+$/, "");
+            if (s && s !== "0") return s;
+        }
+        return "0.0001";
+    }
+
+    const FLAT_STAT_TYPES = new Set(["strength", "vitality", "lifespanBonus"]);
+
     const STAT_DEFS = [
-        { type: "strength", label: "Strength", unit: "flat", format: v => `+${fmtNum(Math.round(v))} STR` },
-        { type: "vitality", label: "Vitality", unit: "flat", format: v => `+${fmtNum(Math.round(v))} VIT` },
-        { type: "dodge", label: "Dodge", unit: "pct100", format: v => `+${(v * 100).toFixed(2).replace(/\.?0+$/, "")}% DDG` },
-        { type: "qiMultiplier", label: "Qi / Day", unit: "pct", format: v => `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% Qi/d` },
-        { type: "xpMultiplier", label: "XP Multiplier", unit: "pct", format: v => `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% XP` },
-        { type: "incomeMultiplier", label: "Spirit Stone Income", unit: "pct", format: v => `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% SS` },
-        { type: "epiphanyBonus", label: "Epiphany", unit: "pct", format: v => `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% Epiphany` },
-        { type: "lifespanBonus", label: "Lifespan", unit: "years", format: v => `+${fmtNum(Math.round(v * 10) / 10)} Max Age` },
-        { type: "hpRegenBonus", label: "HP Regen", unit: "pct", format: v => `+${(v * 100).toFixed(2).replace(/\.?0+$/, "")}% HP Regen` },
+        { type: "strength", label: "Strength", unit: "flat", format: v => `+${formatFlatAmt(v)} STR` },
+        { type: "vitality", label: "Vitality", unit: "flat", format: v => `+${formatFlatAmt(v)} VIT` },
+        { type: "dodge", label: "Dodge", unit: "pct100", format: v => `+${formatPctAmt(v, 2)}% DDG` },
+        { type: "qiMultiplier", label: "Qi / Day", unit: "pct", format: v => `+${formatPctAmt(v, 1)}% Qi/d` },
+        { type: "xpMultiplier", label: "XP Multiplier", unit: "pct", format: v => `+${formatPctAmt(v, 1)}% XP` },
+        { type: "incomeMultiplier", label: "Spirit Stone Income", unit: "pct", format: v => `+${formatPctAmt(v, 1)}% SS` },
+        { type: "epiphanyBonus", label: "Epiphany", unit: "pct", format: v => `+${formatPctAmt(v, 1)}% Epiphany` },
+        { type: "lifespanBonus", label: "Lifespan", unit: "years", format: v => `+${formatFlatAmt(v)} Max Age` },
+        { type: "hpRegenBonus", label: "HP Regen", unit: "pct", format: v => `+${formatPctAmt(v, 2)}% HP Regen` },
     ];
 
     const TIER_NAMES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
@@ -265,26 +355,26 @@
         return offset + r;
     }
 
-    // Cryptographically-inspired 34-bit Feistel cycle-walking permutation (1-to-1 bijection over [0, limit - 1])
-    function feistelRound34(valBig, seedA, seedB) {
-        const MASK17 = 0x1FFFFn;
-        let l = (valBig >> 17n) & MASK17;
-        let r = valBig & MASK17;
+    // Cryptographically-inspired 36-bit Feistel cycle-walking permutation (1-to-1 bijection over [0, limit - 1])
+    function feistelRound36(valBig, seedA, seedB) {
+        const MASK18 = 0x3FFFFn;
+        let l = (valBig >> 18n) & MASK18;
+        let r = valBig & MASK18;
         for (let round = 0; round < 4; round++) {
             const rk = BigInt(seedA + round * seedB);
-            const f = (((r * 2654435761n) ^ (r >> 5n) ^ rk) * 0x45d9f3bn) & MASK17;
+            const f = (((r * 2654435761n) ^ (r >> 5n) ^ rk) * 0x45d9f3bn) & MASK18;
             const nextL = r;
             const nextR = l ^ f;
             l = nextL;
             r = nextR;
         }
-        return (l << 17n) | r;
+        return (l << 18n) | r;
     }
 
     function bijectivePermute(valBig, limitBig, seedA = 918273, seedB = 314159) {
         let cur = valBig;
         do {
-            cur = feistelRound34(cur, seedA, seedB);
+            cur = feistelRound36(cur, seedA, seedB);
         } while (cur >= limitBig);
         return cur;
     }
@@ -317,13 +407,13 @@
         return { conflict: false, incomplete: false, reason: "" };
     }
 
-    function decodeRecipeFromId(recipeId, provId = null, avgTierRank = null, herbCount = 2) {
-        const safeId = Math.max(0, Math.min(14999999999, Math.floor(Number(recipeId) || 0)));
+    function decodeRecipeFromId(recipeId, provId = null, avgTierRank = null, herbCount = 2, isHybrid = false) {
+        const safeId = Math.max(0, Math.min(26999999999, Math.floor(Number(recipeId) || 0)));
         const mixed = bijectivePermute(BigInt(safeId), MAX_ELIXIRS, 472882, 791903);
 
-        // Mixed-radix unpack: 150 * 100 * 100 * 100 * 10 = 15,000,000,000
-        const fIdx = Number(mixed % 10n);
-        const rem1 = mixed / 10n;
+        // Mixed-radix unpack: 150 * 100 * 100 * 100 * 18 = 27,000,000,000
+        const fIdx = Number(mixed % 18n);
+        const rem1 = mixed / 18n;
         const aIdx = Number(rem1 % 100n);
         const rem2 = rem1 / 100n;
         const cIdx = Number(rem2 % 100n);
@@ -362,15 +452,20 @@
             masterMult *= master.potencyMult || 1.0;
             if (tierIdx >= 4) masterMult *= master.upperAffinityMult || 1.0;
         }
+        if (isHybrid) {
+            masterMult *= 1.25; // +25% North-South Hybrid Convergence bonus
+        }
 
         const value = baseVal * fineScale * slotScale * masterMult;
         const repeatValue = value * 0.15;
 
         const hue1 = (idHash % 360);
         const hue2 = (hue1 + 38 + ((idHash >>> 12) % 90)) % 360;
-        const vesselShape = fIdx; // 0..9
+        const vesselShape = fIdx % 10; // 0..9
 
-        const description = `Compounded under ${seal}. Grants permanent ${statDef.format(value)} on first sip (+${statDef.format(repeatValue).replace(/^\+/, "")} per repeat with gentle diminishing returns).`;
+        const hybridNote = isHybrid ? " (North-South Hybrid +25%)" : "";
+        const sealPhrase = String(seal || "").startsWith("of ") ? seal : `under ${seal}`;
+        const description = `Compounded ${sealPhrase}${hybridNote}. Grants permanent ${statDef.format(value)} on first sip (+${statDef.format(repeatValue).replace(/^\+/, "")} per repeat with gentle diminishing returns).`;
 
         return {
             recipeId: safeId,
@@ -417,13 +512,17 @@
         let isDust = permuted >= MAX_ELIXIRS;
         let recipeId = null;
 
-        if (isDust && master?.harmonyBonus && permuted < 15202429300n) {
-            // Jadewood Forest converts edge-case Dust thresholds (~10% of the Dust margin) into coherent pills
+        if (isDust && master?.harmonyBonus && permuted < 27300000000n) {
+            // Harmony bonus converts edge-case Dust thresholds into coherent pills
             isDust = false;
-            recipeId = Number(permuted - 202429300n);
+            recipeId = Number(permuted - 300000000n);
         } else if (!isDust) {
             recipeId = Number(permuted);
         }
+
+        const hasNorth = validHerbs.some(h => !h.isSouthernHerb);
+        const hasSouth = validHerbs.some(h => h.isSouthernHerb);
+        const isHybrid = hasNorth && hasSouth;
 
         const avgTier = validHerbs.reduce((s, h) => s + h.tierRank, 0) / validHerbs.length;
         const unitFeeBase = 95 * Math.pow(2.45, Math.round(avgTier)) * (0.85 + validHerbs.length * 0.22);
@@ -441,11 +540,12 @@
                 avgTier,
                 unitFee,
                 dustYieldPerUnit,
+                isHybrid,
                 elixir: null,
             };
         }
 
-        const elixir = decodeRecipeFromId(recipeId, provId, avgTier, validHerbs.length);
+        const elixir = decodeRecipeFromId(recipeId, provId, avgTier, validHerbs.length, isHybrid);
         return {
             ready: true,
             conflict: false,
@@ -455,6 +555,7 @@
             avgTier,
             unitFee,
             dustYieldPerUnit,
+            isHybrid,
             elixir,
         };
     }
@@ -642,6 +743,7 @@
             const provId = typeof raw[5] === "string" && raw[5] ? raw[5] : null;
             const tierIdx = Number.isInteger(Number(raw[6])) ? Math.max(0, Math.min(5, Number(raw[6]))) : 0;
             const value = Number.isFinite(Number(raw[7])) && Number(raw[7]) > 0 ? Number(raw[7]) : 0;
+            const statType = typeof raw[8] === "string" && Object.prototype.hasOwnProperty.call(STAT_BASE_BY_TIER, raw[8]) ? raw[8] : "";
             return {
                 recipeId,
                 herbIds,
@@ -651,13 +753,14 @@
                 provId,
                 name: "",
                 tierIdx,
-                statType: "",
+                statType,
                 value,
             };
         }
         if (typeof raw === "object") {
             const recipeId = Number(raw.recipeId);
             if (!Number.isFinite(recipeId) || recipeId < 0) return null;
+            const statType = typeof raw.statType === "string" && Object.prototype.hasOwnProperty.call(STAT_BASE_BY_TIER, raw.statType) ? raw.statType : "";
             return {
                 recipeId,
                 herbIds: Array.isArray(raw.herbIds) ? raw.herbIds.filter(id => typeof id === "string" && id.length > 0) : [],
@@ -667,7 +770,7 @@
                 provId: typeof raw.provId === "string" && raw.provId ? raw.provId : null,
                 name: typeof raw.name === "string" ? raw.name : "",
                 tierIdx: Number.isInteger(Number(raw.tierIdx)) ? Math.max(0, Math.min(5, Number(raw.tierIdx))) : 0,
-                statType: typeof raw.statType === "string" ? raw.statType : "",
+                statType,
                 value: Number.isFinite(Number(raw.value)) && Number(raw.value) > 0 ? Number(raw.value) : 0,
             };
         }
@@ -688,6 +791,7 @@
                 prev.lastBrewedAt = Math.max(prev.lastBrewedAt, entry.lastBrewedAt);
                 prev.tierIdx = Math.max(prev.tierIdx || 0, entry.tierIdx || 0);
                 prev.value = Math.max(prev.value || 0, entry.value || 0);
+                if (!prev.statType && entry.statType) prev.statType = entry.statType;
                 if (!prev.provId && entry.provId) prev.provId = entry.provId;
                 if (!prev.herbIds.length && entry.herbIds.length) prev.herbIds = entry.herbIds;
             } else {
@@ -715,6 +819,7 @@
                 e.provId || null,
                 Number.isInteger(Number(e.tierIdx)) ? Math.max(0, Math.min(5, Number(e.tierIdx))) : 0,
                 Number.isFinite(Number(e.value)) && Number(e.value) > 0 ? Number(e.value) : 0,
+                typeof e.statType === "string" ? e.statType : "",
             ]);
         }
         return packed;
@@ -788,23 +893,47 @@
 
     function decodeRecordedElixir(rec, fallbackProvId = null) {
         if (!rec) return null;
-        const base = decodeRecipeFromId(rec.recipeId, rec.provId || fallbackProvId);
-        if (Number.isFinite(rec.value) && rec.value > 0 && Number.isInteger(rec.tierIdx)) {
-            const safeTierIdx = Math.max(0, Math.min(5, rec.tierIdx));
-            const statDef = STAT_DEFS.find(s => s.type === base.statType) || STAT_DEFS[0];
-            const val = rec.value;
-            const rep = val * 0.15;
-            return {
-                ...base,
-                tierIdx: safeTierIdx,
-                tier: TIER_NAMES[safeTierIdx],
-                value: val,
-                formattedFirst: statDef.format(val),
-                formattedRepeat: statDef.format(rep),
-                description: `Compounded under ${base.seal}. Grants permanent ${statDef.format(val)} on first sip (+${statDef.format(rep).replace(/^\+/, "")} per repeat with gentle diminishing returns).`,
-            };
+        const herbCount = Array.isArray(rec.herbIds) && rec.herbIds.length >= 2 ? rec.herbIds.length : 2;
+        const base = decodeRecipeFromId(rec.recipeId, rec.provId || fallbackProvId, null, herbCount, false);
+        const safeTierIdx = Number.isInteger(rec.tierIdx) ? Math.max(0, Math.min(5, rec.tierIdx)) : base.tierIdx;
+        const hasValidStatType = typeof rec.statType === "string" && Object.prototype.hasOwnProperty.call(STAT_BASE_BY_TIER, rec.statType);
+        const resolvedStatType = hasValidStatType ? rec.statType : base.statType;
+        const statDef = STAT_DEFS.find(s => s.type === resolvedStatType) || STAT_DEFS[0];
+
+        let val = Number.isFinite(rec.value) && rec.value > 0 ? Number(rec.value) : 0;
+        const isFlat = FLAT_STAT_TYPES.has(resolvedStatType);
+        const isMismatchedLegacy = val <= 0
+            || (isFlat && val < 0.9)
+            || (!isFlat && val >= 1.0)
+            || (resolvedStatType === "dodge" && val > 0.08);
+
+        if (isMismatchedLegacy) {
+            const tierBase = STAT_BASE_BY_TIER[resolvedStatType][safeTierIdx];
+            const fineScale = 0.85 + ((base.hash >>> 9) % 41) / 100;
+            const slotScale = 1 + Math.max(0, herbCount - 2) * 0.16;
+            const master = (rec.provId || fallbackProvId) ? getMasterProfile(rec.provId || fallbackProvId) : null;
+            let masterMult = master ? (master.potencyMult || 1.0) : 1.0;
+            if (master && safeTierIdx >= 4) masterMult *= master.upperAffinityMult || 1.0;
+            val = tierBase * fineScale * slotScale * masterMult;
+            rec.value = val;
+            rec.statType = resolvedStatType;
+        } else if (!hasValidStatType) {
+            rec.statType = resolvedStatType;
         }
-        return base;
+
+        const rep = val * 0.15;
+        const sealPhrase = String(base.seal || "").startsWith("of ") ? base.seal : `under ${base.seal}`;
+        return {
+            ...base,
+            tierIdx: safeTierIdx,
+            tier: TIER_NAMES[safeTierIdx],
+            statType: resolvedStatType,
+            statLabel: statDef.label,
+            value: val,
+            formattedFirst: statDef.format(val),
+            formattedRepeat: statDef.format(rep),
+            description: `Compounded ${sealPhrase}. Grants permanent ${statDef.format(val)} on first sip (+${statDef.format(rep).replace(/^\+/, "")} per repeat with gentle diminishing returns).`,
+        };
     }
 
     function recordDiscoveryInHistory(recipeId, herbIds, qtyBrewed, metaInfo, provId = null) {
@@ -820,6 +949,7 @@
             if (metaInfo) {
                 existing.tierIdx = Math.max(existing.tierIdx || 0, metaInfo.tierIdx || 0);
                 existing.value = Math.max(existing.value || 0, metaInfo.value || 0);
+                if (metaInfo.statType) existing.statType = metaInfo.statType;
             }
         } else {
             const newEntry = {
@@ -1131,7 +1261,7 @@
 
         if (dlg.dataset.shellReady !== "1") {
             const tiers = ["All", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
-            const elements = ["All", "Wood", "Fire", "Water", "Metal", "Earth", "Yin", "Yang"];
+            const elements = ["All", "Wood", "Fire", "Water", "Metal", "Earth", "Yin", "Yang", "Cinder", "Void", "Mist", "Aether"];
             dlg.innerHTML = `
                 <div class="bs-picker-head">
                     <div>
@@ -1439,15 +1569,27 @@
 
         const activeBrew = gameData.activeApothecaryBrew;
         if (activeBrew && (apothecaryViewState === "brewing" || apothecaryViewState === "idle")) {
-            // Static simmering image (1st brewing sprite only)
+            // Animated alchemy furnace cauldron centered during simmering (no person)
             const pct = Math.min(100, (activeBrew.daysDone / Math.max(1, activeBrew.daysTotal)) * 100);
             const left = Math.max(0, Math.ceil(activeBrew.daysTotal - activeBrew.daysDone));
             const center = document.createElement("div");
             center.className = "bs-forging-center apo-brewing-center";
             center.innerHTML = `
                 <div class="bs-forging-title">Simmering ${activeBrew.qty}x Batch · ${activeBrew.herbIds.length} Herbs</div>
-                <div class="bs-forging-sprite-wrap">
-                    <img id="apoActiveBrewSprite" class="bs-sprite-img bs-forging-sprite" src="${SPRITES.brew1}" alt="${master.masterName} simmering herbs" draggable="false">
+                <div class="bs-forging-sprite-wrap apo-furnace-stage">
+                    <div class="apo-furnace-glow" aria-hidden="true"></div>
+                    <div class="apo-furnace-steam" aria-hidden="true">
+                        <span class="apo-steam-wisp s1"></span>
+                        <span class="apo-steam-wisp s2"></span>
+                        <span class="apo-steam-wisp s3"></span>
+                    </div>
+                    <img id="apoActiveBrewSprite" class="apo-furnace-img" src="${FURNACE_SRC}" alt="Alchemy furnace simmering herbs" draggable="false">
+                    <div class="apo-furnace-sparks" aria-hidden="true">
+                        <span class="apo-spark p1"></span>
+                        <span class="apo-spark p2"></span>
+                        <span class="apo-spark p3"></span>
+                        <span class="apo-spark p4"></span>
+                    </div>
                 </div>
                 <div class="bs-forge-progress-bar">
                     <div id="apoBrewProgressFill" class="bs-forge-progress-fill" style="width:${pct.toFixed(1)}%"></div>

@@ -240,6 +240,79 @@
                 },
             ],
         },
+        // Beyond-Ashen Southern Continent Brokers (4 cities, 70% Southern / 30% Northern goods)
+        "chasm-bridge": {
+            id: "chasm-bridge",
+            isSouthernBroker: true,
+            brokerName: "Broker Fen",
+            title: "Canyon Span Broker",
+            greeting: "Caravans crossing Chasm Bridge stock 70% Southern canyon spoils and 30% Northern rarities. Open any box to trade.",
+            ecstaticThresholdSS: 38000,
+            tiers: ["Rare", "Epic", "Legendary", "Mythic"],
+            herbPoolTiers: ["Rare", "Epic", "Legendary", "Mythic"],
+            biomeKeys: ["chasm-bridge", "crimson-spires", "ironcrag"],
+            crates: [
+                { id: "herb-parcel", name: "Canyon Mist Herb Parcel", costSS: 9500, dustCost: 0, xp: 34, kind: "herb", qtyMin: 3, qtyMax: 6, summary: "3-6 herbs (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 34 }, { tier: "Epic", w: 38 }, { tier: "Legendary", w: 20 }, { tier: "Mythic", w: 8 }] },
+                { id: "grand-herb-chest", name: "Gorge Grand Botanical Chest", costSS: 34000, dustCost: 0, xp: 64, kind: "herb", qtyMin: 7, qtyMax: 12, summary: "7-12 elite herbs (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 16 }, { tier: "Epic", w: 36 }, { tier: "Legendary", w: 32 }, { tier: "Mythic", w: 16 }] },
+                { id: "dust-satchel", name: "Bridge Ash Satchel", costSS: 5200, dustCost: 0, xp: 24, kind: "dust", qtyMin: 150, qtyMax: 320, summary: "150-320 Medicinal Dust with a Southern-weighted bonus herb.", weights: [{ tier: "Rare", w: 42 }, { tier: "Epic", w: 38 }, { tier: "Legendary", w: 20 }] },
+                { id: "relic-box", name: "Chasm Beast Crate", costSS: 32000, dustCost: 0, xp: 58, kind: "beast", qtyMin: 2, qtyMax: 4, summary: "2-4 beast drops (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 20 }, { tier: "Epic", w: 38 }, { tier: "Legendary", w: 28 }, { tier: "Mythic", w: 14 }] },
+                { id: "northridge-coffer", name: "Span Sovereign Coffer", costSS: 96000, dustCost: 0, xp: 96, kind: "beast", qtyMin: 4, qtyMax: 8, summary: "4-8 high-tier drops (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 10 }, { tier: "Epic", w: 28 }, { tier: "Legendary", w: 38 }, { tier: "Mythic", w: 24 }] },
+            ],
+        },
+        "khairia": {
+            id: "khairia",
+            isSouthernBroker: true,
+            brokerName: "Harbor Broker Qiao",
+            title: "Estuary Trade Factor",
+            greeting: "Every skiff docking at Khairia unloads Southern coastal trophies alongside choice Northern stock.",
+            ecstaticThresholdSS: 52000,
+            tiers: ["Rare", "Epic", "Legendary", "Mythic"],
+            herbPoolTiers: ["Rare", "Epic", "Legendary", "Mythic"],
+            biomeKeys: ["khairia", "sunvale", "chasm-bridge"],
+            crates: [
+                { id: "herb-parcel", name: "Estuary Herb Crate", costSS: 12000, dustCost: 0, xp: 38, kind: "herb", qtyMin: 3, qtyMax: 6, summary: "3-6 coastal herbs (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 28 }, { tier: "Epic", w: 38 }, { tier: "Legendary", w: 24 }, { tier: "Mythic", w: 10 }] },
+                { id: "grand-herb-chest", name: "Tide-Gate Botanical Vault", costSS: 42000, dustCost: 0, xp: 72, kind: "herb", qtyMin: 7, qtyMax: 12, summary: "7-12 elite herbs (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 12 }, { tier: "Epic", w: 34 }, { tier: "Legendary", w: 36 }, { tier: "Mythic", w: 18 }] },
+                { id: "dust-satchel", name: "Harbor Dust Coffer", costSS: 6400, dustCost: 0, xp: 28, kind: "dust", qtyMin: 180, qtyMax: 380, summary: "180-380 Medicinal Dust with a Southern-weighted bonus herb.", weights: [{ tier: "Rare", w: 34 }, { tier: "Epic", w: 42 }, { tier: "Legendary", w: 24 }] },
+                { id: "relic-box", name: "Port Smuggler's Box", costSS: 42000, dustCost: 0, xp: 66, kind: "beast", qtyMin: 2, qtyMax: 4, summary: "2-4 beast drops (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 16 }, { tier: "Epic", w: 34 }, { tier: "Legendary", w: 32 }, { tier: "Mythic", w: 18 }] },
+                { id: "northridge-coffer", name: "Leviathan Spoils Coffer", costSS: 118000, dustCost: 0, xp: 108, kind: "beast", qtyMin: 4, qtyMax: 8, summary: "4-8 high-tier drops (70% Southern, 30% Northern).", weights: [{ tier: "Rare", w: 8 }, { tier: "Epic", w: 24 }, { tier: "Legendary", w: 40 }, { tier: "Mythic", w: 28 }] },
+            ],
+        },
+        "viema": {
+            id: "viema",
+            isSouthernBroker: true,
+            brokerName: "Caravan Broker Ruan",
+            title: "Oasis Exchange Master",
+            greeting: "Desert caravans trade mostly Southern oasis treasures (70%) mixed with rare Northern curios (30%).",
+            ecstaticThresholdSS: 68000,
+            tiers: ["Epic", "Legendary", "Mythic"],
+            herbPoolTiers: ["Epic", "Legendary", "Mythic"],
+            biomeKeys: ["viema", "chasm-bridge", "crimson-spires"],
+            crates: [
+                { id: "herb-parcel", name: "Oasis Herb Parcel", costSS: 16000, dustCost: 0, xp: 44, kind: "herb", qtyMin: 3, qtyMax: 6, summary: "3-6 desert herbs (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 48 }, { tier: "Legendary", w: 36 }, { tier: "Mythic", w: 16 }] },
+                { id: "grand-herb-chest", name: "Mesa Sovereign Vault", costSS: 56000, dustCost: 0, xp: 84, kind: "herb", qtyMin: 7, qtyMax: 12, summary: "7-12 elite herbs (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 32 }, { tier: "Legendary", w: 42 }, { tier: "Mythic", w: 26 }] },
+                { id: "dust-satchel", name: "Mirage Dust Satchel", costSS: 8000, dustCost: 0, xp: 32, kind: "dust", qtyMin: 220, qtyMax: 440, summary: "220-440 Medicinal Dust with a Southern-weighted bonus herb.", weights: [{ tier: "Epic", w: 50 }, { tier: "Legendary", w: 34 }, { tier: "Mythic", w: 16 }] },
+                { id: "relic-box", name: "Dune Beast Box", costSS: 58000, dustCost: 0, xp: 76, kind: "beast", qtyMin: 2, qtyMax: 4, summary: "2-4 beast drops (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 38 }, { tier: "Legendary", w: 38 }, { tier: "Mythic", w: 24 }] },
+                { id: "northridge-coffer", name: "Solar Sphinx Coffer", costSS: 145000, dustCost: 0, xp: 122, kind: "beast", qtyMin: 4, qtyMax: 8, summary: "4-8 elite drops (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 20 }, { tier: "Legendary", w: 44 }, { tier: "Mythic", w: 36 }] },
+            ],
+        },
+        "sea-rings": {
+            id: "sea-rings",
+            isSouthernBroker: true,
+            brokerName: "Reef Broker Ning",
+            title: "Archipelago Trade Elder",
+            greeting: "Warm coral breezes bring the richest Southern archipelago goods, balanced with rare Northern relics.",
+            ecstaticThresholdSS: 85000,
+            tiers: ["Epic", "Legendary", "Mythic"],
+            herbPoolTiers: ["Epic", "Legendary", "Mythic"],
+            biomeKeys: ["sea-rings", "khairia", "sunvale"],
+            crates: [
+                { id: "herb-parcel", name: "Coral Lagoon Herb Chest", costSS: 22000, dustCost: 0, xp: 52, kind: "herb", qtyMin: 3, qtyMax: 6, summary: "3-6 reef herbs (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 40 }, { tier: "Legendary", w: 38 }, { tier: "Mythic", w: 22 }] },
+                { id: "grand-herb-chest", name: "Xiaoyao Grand Herbarium", costSS: 74000, dustCost: 0, xp: 98, kind: "herb", qtyMin: 7, qtyMax: 12, summary: "7-12 mythic-heavy herbs (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 24 }, { tier: "Legendary", w: 42 }, { tier: "Mythic", w: 34 }] },
+                { id: "dust-satchel", name: "Pearl-Mist Dust Coffer", costSS: 10500, dustCost: 0, xp: 38, kind: "dust", qtyMin: 260, qtyMax: 520, summary: "260-520 Medicinal Dust with a Southern-weighted bonus herb.", weights: [{ tier: "Epic", w: 42 }, { tier: "Legendary", w: 38 }, { tier: "Mythic", w: 20 }] },
+                { id: "relic-box", name: "Atoll Leviathan Crate", costSS: 78000, dustCost: 0, xp: 90, kind: "beast", qtyMin: 2, qtyMax: 4, summary: "2-4 apex drops (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 30 }, { tier: "Legendary", w: 40 }, { tier: "Mythic", w: 30 }] },
+                { id: "northridge-coffer", name: "Horizon Sovereign Coffer", costSS: 185000, dustCost: 0, xp: 145, kind: "beast", qtyMin: 4, qtyMax: 8, summary: "4-8 apex drops (70% Southern, 30% Northern).", weights: [{ tier: "Epic", w: 14 }, { tier: "Legendary", w: 42 }, { tier: "Mythic", w: 44 }] },
+            ],
+        },
     };
 
     const BOX_SVG = {
@@ -410,17 +483,33 @@
         return Math.max(0, Math.floor(Number(gameData?.materials?.[id]) || 0));
     }
 
-    function getBeastMaterialsByTier(tier) {
+    function getBeastMaterialsByTier(tier, cityCfg = null, rng = Math.random) {
         const all = Array.isArray(window.MATERIAL_DATA) ? window.MATERIAL_DATA : [];
-        return all.filter(m => m && !m.isHerb && !m.isDust && m.tier === tier);
+        const base = all.filter(m => m && !m.isHerb && !m.isDust && m.tier === tier);
+        if (!cityCfg?.isSouthernBroker) return base;
+        const south = base.filter(m => m.isSouthernMaterial);
+        const north = base.filter(m => !m.isSouthernMaterial);
+        const wantSouth = rng() < 0.70;
+        if (wantSouth && south.length) return south;
+        if (!wantSouth && north.length) return north;
+        return south.length ? south : base;
     }
 
-    function getHerbsByTierSafe(tier) {
+    function getHerbsByTierSafe(tier, cityCfg = null, rng = Math.random) {
+        let base;
         if (window.HERBS_BY_TIER && Array.isArray(window.HERBS_BY_TIER[tier]) && window.HERBS_BY_TIER[tier].length) {
-            return window.HERBS_BY_TIER[tier];
+            base = window.HERBS_BY_TIER[tier];
+        } else {
+            const all = Array.isArray(window.HERB_DATA) ? window.HERB_DATA : [];
+            base = all.filter(h => h && h.tier === tier);
         }
-        const all = Array.isArray(window.HERB_DATA) ? window.HERB_DATA : [];
-        return all.filter(h => h && h.tier === tier);
+        if (!cityCfg?.isSouthernBroker) return base;
+        const south = base.filter(h => h.isSouthernHerb);
+        const north = base.filter(h => !h.isSouthernHerb);
+        const wantSouth = rng() < 0.70;
+        if (wantSouth && south.length) return south;
+        if (!wantSouth && north.length) return north;
+        return south.length ? south : base;
     }
 
     function pickFrom(list, rng) {
@@ -444,9 +533,9 @@
                 ? i
                 : Math.min(cityCfg.tiers.length - 1, Math.floor(rng() * cityCfg.tiers.length));
             const tier = cityCfg.tiers[tierIdx];
-            let pool = wantHerb ? getHerbsByTierSafe(tier) : getBeastMaterialsByTier(tier);
-            if (!pool.length) pool = getBeastMaterialsByTier(tier);
-            if (!pool.length) pool = getHerbsByTierSafe(tier);
+            let pool = wantHerb ? getHerbsByTierSafe(tier, cityCfg, rng) : getBeastMaterialsByTier(tier, cityCfg, rng);
+            if (!pool.length) pool = getBeastMaterialsByTier(tier, cityCfg, rng);
+            if (!pool.length) pool = getHerbsByTierSafe(tier, cityCfg, rng);
             let item = null;
             for (let tries = 0; tries < 12; tries++) {
                 const cand = pickFrom(pool, rng);
@@ -457,7 +546,7 @@
             }
             if (!item) {
                 const fallbackTier = cityCfg.tiers[Math.floor(rng() * cityCfg.tiers.length)];
-                const fallbackPool = (wantHerb ? getHerbsByTierSafe(fallbackTier) : getBeastMaterialsByTier(fallbackTier))
+                const fallbackPool = (wantHerb ? getHerbsByTierSafe(fallbackTier, cityCfg, rng) : getBeastMaterialsByTier(fallbackTier, cityCfg, rng))
                     .filter(c => c && !usedIds.has(c.id));
                 item = pickFrom(fallbackPool, rng) || pickFrom(pool, rng);
             }
@@ -513,8 +602,8 @@
 
             // 2 distinct beast trade-ups per tier step
             for (let bIdx = 0; bIdx < 2; bIdx++) {
-                const fromBeast = pickDistinct(getBeastMaterialsByTier(fromTier), `in-b-${i}`, usedTradeKeys);
-                const toBeast = pickDistinct(getBeastMaterialsByTier(toTier), `out-b-${i}`, usedTradeKeys);
+                const fromBeast = pickDistinct(getBeastMaterialsByTier(fromTier, cityCfg, rng), `in-b-${i}`, usedTradeKeys);
+                const toBeast = pickDistinct(getBeastMaterialsByTier(toTier, cityCfg, rng), `out-b-${i}`, usedTradeKeys);
                 if (fromBeast && toBeast) {
                     usedTradeKeys.add(`in-b-${i}:${fromBeast.id}`);
                     usedTradeKeys.add(`out-b-${i}:${toBeast.id}`);
@@ -534,8 +623,8 @@
             // 1 herb trade-up per tier step (+ 1 extra on first step => 4 herb + 6 beast = 10 total)
             const herbSlots = i === 0 ? 2 : 1;
             for (let hIdx = 0; hIdx < herbSlots; hIdx++) {
-                const fromHerb = pickDistinct(getHerbsByTierSafe(fromTier), `in-h-${i}`, usedTradeKeys);
-                const toHerb = pickDistinct(getHerbsByTierSafe(toTier), `out-h-${i}`, usedTradeKeys);
+                const fromHerb = pickDistinct(getHerbsByTierSafe(fromTier, cityCfg, rng), `in-h-${i}`, usedTradeKeys);
+                const toHerb = pickDistinct(getHerbsByTierSafe(toTier, cityCfg, rng), `out-h-${i}`, usedTradeKeys);
                 if (fromHerb && toHerb) {
                     usedTradeKeys.add(`in-h-${i}:${fromHerb.id}`);
                     usedTradeKeys.add(`out-h-${i}:${toHerb.id}`);
@@ -554,10 +643,10 @@
         }
 
         // 10 Direct swaps (4 Dust -> Herbs, 3 Dust -> Beast Drops, 3 Beast Drops -> Dust)
-        const isCap = cityCfg.id === "heavenly-capital";
+        const isCap = cityCfg.id === "heavenly-capital" || Boolean(cityCfg.isSouthernBroker);
         for (let i = 0; i < Math.min(4, cityCfg.tiers.length); i++) {
             const tier = cityCfg.tiers[i];
-            const dustHerb = pickDistinct(getHerbsByTierSafe(tier), "sw-dh", usedSwapKeys);
+            const dustHerb = pickDistinct(getHerbsByTierSafe(tier, cityCfg, rng), "sw-dh", usedSwapKeys);
             if (dustHerb) {
                 usedSwapKeys.add(`sw-dh:${dustHerb.id}`);
                 const baseDust = isCap ? (35 + i * 22) : (12 + i * 10);
@@ -576,7 +665,7 @@
 
         for (let i = 0; i < Math.min(3, cityCfg.tiers.length); i++) {
             const tier = cityCfg.tiers[i];
-            const dustBeast = pickDistinct(getBeastMaterialsByTier(tier), "sw-db", usedSwapKeys);
+            const dustBeast = pickDistinct(getBeastMaterialsByTier(tier, cityCfg, rng), "sw-db", usedSwapKeys);
             if (dustBeast) {
                 usedSwapKeys.add(`sw-db:${dustBeast.id}`);
                 const baseDust = isCap ? (55 + i * 28) : (18 + i * 14);
@@ -595,7 +684,7 @@
 
         for (let i = 0; i < Math.min(3, cityCfg.tiers.length); i++) {
             const tier = cityCfg.tiers[Math.min(i, Math.max(0, cityCfg.tiers.length - 2))];
-            const swapFrom = pickDistinct(getBeastMaterialsByTier(tier), "sw-bd", usedSwapKeys);
+            const swapFrom = pickDistinct(getBeastMaterialsByTier(tier, cityCfg, rng), "sw-bd", usedSwapKeys);
             if (swapFrom) {
                 usedSwapKeys.add(`sw-bd:${swapFrom.id}`);
                 barters.push({
@@ -1018,7 +1107,7 @@
             rewards.push({ matId: "medicinal-dust", name: "Medicinal Dust", tier: "Common", qty });
             if (Math.random() < 0.45 + rankInfo.current.crateRareBoost) {
                 const hTier = rollWeightedTier(crate.weights, rankInfo.current.crateRareBoost);
-                const hPool = getHerbsByTierSafe(hTier);
+                const hPool = getHerbsByTierSafe(hTier, cityCfg);
                 const herb = hPool[Math.floor(Math.random() * hPool.length)];
                 if (herb) {
                     window.addMaterial(herb.id, 1);
@@ -1028,15 +1117,15 @@
         } else {
             const tier = rollWeightedTier(crate.weights, rankInfo.current.crateRareBoost);
             const qty = crate.qtyMin + Math.floor(Math.random() * (crate.qtyMax - crate.qtyMin + 1));
-            const pool = crate.kind === "herb" ? getHerbsByTierSafe(tier) : getBeastMaterialsByTier(tier);
-            const item = pool[Math.floor(Math.random() * pool.length)] || (crate.kind === "herb" ? getHerbsByTierSafe("Common")[0] : getBeastMaterialsByTier("Common")[0]);
+            const pool = crate.kind === "herb" ? getHerbsByTierSafe(tier, cityCfg) : getBeastMaterialsByTier(tier, cityCfg);
+            const item = pool[Math.floor(Math.random() * pool.length)] || (crate.kind === "herb" ? getHerbsByTierSafe("Common", cityCfg)[0] : getBeastMaterialsByTier("Common", cityCfg)[0]);
             if (item) {
                 window.addMaterial(item.id, qty);
                 rewards.push({ matId: item.id, name: item.name, tier: item.tier, qty });
             }
             if (rankInfo.current.bonusItemChance > 0 && Math.random() < rankInfo.current.bonusItemChance) {
                 const bTier = rollWeightedTier(crate.weights, rankInfo.current.crateRareBoost);
-                const bPool = crate.kind === "herb" ? getHerbsByTierSafe(bTier) : getBeastMaterialsByTier(bTier);
+                const bPool = crate.kind === "herb" ? getHerbsByTierSafe(bTier, cityCfg) : getBeastMaterialsByTier(bTier, cityCfg);
                 const bonus = bPool[Math.floor(Math.random() * bPool.length)];
                 if (bonus) {
                     window.addMaterial(bonus.id, 1);

@@ -4,7 +4,7 @@
     "use strict";
 
     function hasVillageShrine(provId) {
-        return provId === "emberlands";
+        return provId === "emberlands" || provId === "ironcrag" || provId === "sunvale" || provId === "viema";
     }
 
     function ensureShrineState() {

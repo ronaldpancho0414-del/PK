@@ -67,9 +67,11 @@
             established: "Year 1420",
             founder: "Saintess Lin Yao",
             currentLeader: "Pavilion Master Su Mei",
-            x: 18,
-            y: 34,
+            x: 40.0,
+            y: 19.0,
             travelDays: 4,
+            revealProvinceId: "jadewood-forest",
+            joinReq: { realmIndex: 0, stage: 3, strength: 10, vitality: 10 },
             historyParagraphs: [
                 "Founded beside the Mirror-Pink Basin in Year 1420 after Saintess Lin Yao calmed a raging qi-storm with a single blooming spirit lotus, Lotus Pavilion stands where still water reflects jagged peaks. Rather than building stern stone fortresses, the earliest elders wove drifting timber corridors over the shallows so every footstep would carry the calm rhythm of rippling water.",
                 "For generations, wandering cultivators scarred by rushed breakthroughs or fractured meridians have crossed the basin bridges seeking refuge. Inside its quiet alcoves, disciples tend nine-petaled lotuses fed by submerged jade veins, learning breath mantras that wash turbid qi from the dantian and steadily lengthen mortal years without sacrificing clarity of mind.",
@@ -97,9 +99,11 @@
             established: "Year 986",
             founder: "Herb Sage Shen Wu",
             currentLeader: "Grandmaster Wei Lin",
-            x: 37,
-            y: 22,
+            x: 49.0,
+            y: 14.6,
             travelDays: 5,
+            revealProvinceId: "jadewood-forest",
+            joinReq: { realmIndex: 0, stage: 4, strength: 15, vitality: 18 },
             historyParagraphs: [
                 "Hidden deep within a sea of whistling jade stalks, Emerald Bamboo began in Year 986 when Herb Sage Shen Wu walked across plague-stricken river plains and planted twelve spirit shoots in barren soil. Within a single night, verdant roots drank the lingering venom from the earth and formed a living sanctuary that sheltered starving villages.",
                 "Over the centuries, those twelve shoots multiplied into towering groves laced with medicinal dew and terraced alchemy halls. Apprentices learn to judge furnace heat by the rustle of leaves, grinding roots and refined beast cores into restorative draughts that strengthen bone, purify marrow, and build unshakable physical vitality.",
@@ -127,9 +131,11 @@
             established: "Year 615",
             founder: "Sword Ancestor Bai Chen",
             currentLeader: "Sect Master Chung Myung",
-            x: 61,
-            y: 23,
+            x: 65.5,
+            y: 22.3,
             travelDays: 6,
+            revealProvinceId: "azure-river-city",
+            joinReq: { realmIndex: 1, stage: 1, strength: 45, vitality: 35 },
             historyParagraphs: [
                 "Carved directly into five sheer granite spires in Year 615, Mount Hua Sect earned undying renown during the Great Ridge War when Sword Ancestor Bai Chen held the narrow western pass alone for seven nights with a single rusted blade. When dawn finally broke, plum blossoms drifted across unbroken stone, giving the sect its enduring crest.",
                 "Every morning at Mount Hua begins along icy cliff stairs before mist clears the valley floor. Disciples repeat thousands of precise thrusts until plum-petal arcs bloom cleanly off steel, pairing razor-sharp footwork with fierce strength that rewards decisive hunters and disciplined warriors on distant frontiers.",
@@ -157,9 +163,11 @@
             established: "Year 1264",
             founder: "Solar Sovereign Zhao Yan",
             currentLeader: "Daybreak Master Li Hao",
-            x: 83,
-            y: 34,
+            x: 72.0,
+            y: 13.1,
             travelDays: 6,
+            revealProvinceId: "frostpeak",
+            joinReq: { realmIndex: 1, stage: 2, strength: 65, vitality: 45 },
             historyParagraphs: [
                 "Built atop gilded eastern ridges that catch the first light before mist lifts from the lowlands, Radiant Sun was established in Year 1264 by Solar Sovereign Zhao Yan. Legend tells that Zhao Yan drew the solstice dawn into a polished bronze mirror, using its blazing reflection to scatter creeping shadow beasts that plagued the frontier towns.",
                 "Since that morning, its courtyard braziers have never cooled. Initiates train beneath open noon skies, tempering solar qi through rigorous breathing forms that sharpen focus, speed comprehension, and infuse every strike with bright heat capable of shattering thick armor and lingering gloom.",
@@ -187,9 +195,11 @@
             established: "Year 1108",
             founder: "Crescent Lady Ye Ning",
             currentLeader: "Night Sovereign Gu Yan",
-            x: 22,
-            y: 66,
+            x: 62.0,
+            y: 11.8,
             travelDays: 5,
+            revealProvinceId: "frostpeak",
+            joinReq: { realmIndex: 0, stage: 5, strength: 28, vitality: 22 },
             historyParagraphs: [
                 "Born in Year 1108 within the scorched ruins of a fallen dynasty's outer watchtower, Lunar Shadow was founded by Crescent Lady Ye Ning for scouts, orphans, and dispossessed wanderers left behind by noble clans. Where great righteous banners marched to drums at noon, Ye Ning taught her followers to read moonlight upon water and claim victory unseen.",
                 "Its winding slate pavilions sit tucked inside sheer canyon walls where twilight lingers deep into morning. Disciples refine silent steps, swift dodging instincts, and a keen eye for hidden wealth, turning dangerous hunts into effortless harvests without trading needless blows against heavier foes.",
@@ -217,9 +227,11 @@
             established: "Year 742",
             founder: "Warsmith Tie Shan",
             currentLeader: "Gate Warden Meng Hu",
-            x: 43,
-            y: 74,
+            x: 35.5,
+            y: 27.3,
             travelDays: 5,
+            revealProvinceId: "emberlands",
+            joinReq: { realmIndex: 0, stage: 5, strength: 30, vitality: 35 },
             historyParagraphs: [
                 "Anchored directly over a dormant deep-earth iron vein in Year 742, Iron Gate Sect owes its towering twin doors to Warsmith Tie Shan, who spent twelve winters hammering every beam and threshold by hand. When fierce beast tides battered the southern foothills, not a single hinge yielded, turning the fortress monastery into an unbreakable bastion.",
                 "Inside its smoky courtyards, clanging anvils replace soft chanting from sunrise until starlight. Students temper muscle, bone, and sinew with heavy halberds and weighted staves, cultivating deep vitality and resilient foundations that endure grueling strikes and mend rapidly between dangerous expeditions.",
@@ -247,9 +259,11 @@
             established: "Year 821",
             founder: "True Person Zhang Dao",
             currentLeader: "Arch-Daoist Song Yuan",
-            x: 64,
-            y: 72,
+            x: 48.0,
+            y: 29.7,
             travelDays: 5,
+            revealProvinceId: "cloudveil-summit",
+            joinReq: { realmIndex: 1, stage: 2, strength: 55, vitality: 55 },
             historyParagraphs: [
                 "Resting high among quiet pine ridges where white cranes circle stone incense burners, Wudang Sect was founded in Year 821 by True Person Zhang Dao. Watching a slender crane effortlessly turn aside a striking serpent along wet steps, Zhang Dao carved the original Taiji canon, uniting yielding motion with deep internal stillness.",
                 "For generations, Daoist masters inside its slate halls have prized harmony above brute force. Cultivators refine balanced spirit circulation, heightened epiphany, and elusive counter-steps that deflect incoming violence aside, guiding turbulent qi cleanly back into tranquil orbit around the dantian.",
@@ -277,9 +291,11 @@
             established: "Year 503",
             founder: "First Heavenly Demon",
             currentLeader: "Cult Lord Mo Xie",
-            x: 80,
-            y: 64,
+            x: 61.5,
+            y: 30.8,
             travelDays: 7,
+            revealProvinceId: "cloudveil-summit",
+            joinReq: { realmIndex: 2, stage: 1, strength: 120, vitality: 90 },
             historyParagraphs: [
                 "Rising from scorched northern borderlands in Year 503 long before orthodox alliances drew borders across the realm, the Heavenly Demonic Cult was forged by the First Heavenly Demon atop obsidian cliffs. Cast out by rigid noble houses, early cultists swore loyalty to only one rule: bow to neither heaven nor fate when strength can shatter the gate.",
                 "Behind crimson banners and purple flame braziers, practitioners pursue forbidden refinement paths fueled by relentless Blood Qi. Through brutal sparring pits and unforgiving midnight trials, disciples temper explosive strength and fierce combat instinct, turning mortal ambition into an unstoppable tide that devours hesitation.",
@@ -295,6 +311,74 @@
                 { name: "Fiend Heir Yu", rankTier: 3, title: "Core Disciple", meritReq: 600, hp: "14.5k", atk: "1.42k", style: "Violet Flame Claw", rewardMerit: 125, rewardSS: 6500, greeting: "Show me if your Blood Qi burns hot enough to matter." },
                 { name: "Elder Luo", rankTier: 4, title: "Sect Elder", meritReq: 1500, hp: "43k", atk: "4.0k", style: "Abyssal Grip", rewardMerit: 240, rewardSS: 19500, greeting: "Righteous hypocrites whisper behind screens. We forge strength openly." },
                 { name: "Mo Xie", rankTier: 5, title: "Cult Lord", meritReq: 3500, hp: "130k", atk: "10.8k", style: "Heaven-Devouring Sovereign", rewardMerit: 500, rewardSS: 60000, greeting: "Kneel, flee, or raise your fists. All three amuse me." },
+            ],
+        },
+        {
+            id: "ashen-sect",
+            name: "Ashen Sect",
+            banner: "assets/sects/ashen-sect.jpg?v=2",
+            accent: "#d95b3b",
+            alignment: "Demonic",
+            continent: "south",
+            unlockedByBreakseal: true,
+            focus: "Cinder Karma & Soulfire",
+            established: "Year 412 (Southern Era)",
+            founder: "Ashen Dao Patriarch",
+            currentLeader: "Caldera Patriarch Yan Wu",
+            x: 76.5,
+            y: 63.0,
+            travelDays: 420,
+            revealProvinceId: "ironcrag",
+            joinReq: { bossDefeated: true },
+            historyParagraphs: [
+                "Long ago, the original Ashen Sect walked a forbidden path under the Ashen Dao Patriarch, devouring Qi across countless realms until the eight great sects united to assault its crimson halls and shatter its altars. Though the Patriarch unleashed a tempest of ink and blood, their combined sword arrays grievously wounded him and forced his retreat beyond mortal maps into a hidden mountain cave.",
+                "From those scorched ruins, surviving disciples carried the sect's dying embers south across the Sky-Bridge Chasm. Inside the obsidian caldera, they rebuilt the Ashen Sect from the ground up with stricter discipline, deeper sulfur crucibles, and stronger wards than the fallen northern temple ever knew.",
+                "Under Caldera Patriarch Yan Wu, the reborn sect still honors the terrifying strength of its founder, yet refuses any disciple who cannot stand above his shadow. Only those who have defeated the Ashen Dao Patriarch are permitted to join its obsidian ranks."
+            ],
+            history: "Long ago, the original Ashen Sect walked a forbidden path under the Ashen Dao Patriarch, devouring Qi across countless realms until the eight great sects united to assault its crimson halls and shatter its altars. Though the Patriarch unleashed a tempest of ink and blood, their combined sword arrays grievously wounded him and forced his retreat beyond mortal maps into a hidden mountain cave.\n\nFrom those scorched ruins, surviving disciples carried the sect's embers south across the Sky-Bridge Chasm. Inside the obsidian caldera, they rebuilt the Ashen Sect from the ground up with stricter discipline, deeper sulfur crucibles, and stronger wards than the fallen northern temple ever knew.\n\nUnder Caldera Patriarch Yan Wu, the reborn sect still honors the terrifying strength of its founder, yet refuses any disciple who cannot stand above his shadow. Only those who have defeated the Ashen Dao Patriarch are permitted to join its obsidian ranks.",
+            tenets: ["From cold ash, truer fire rises.", "What the eight sects shattered, we forged stronger.", "Only one who surpasses the founder claims the ember seat."],
+            passiveBase: { strMult: 0.18, qiMult: 0.12, demonicMult: 0.16 },
+            passiveLabel: "+18% STR, +12% Qi/day, +16% Blood Qi/day (scales with rank)",
+            members: [
+                { name: "Cinder Novice Kuan", rankTier: 0, title: "Junior Disciple", meritReq: 0, hp: "3.2k", atk: "340", style: "Ash-Drift Palm", rewardMerit: 32, rewardSS: 1200, greeting: "You defeated our founder, the Ashen Dao Patriarch, yet still stepped into our rebuilt hall. Respect." },
+                { name: "Kiln Keeper Rou", rankTier: 2, title: "Inner Disciple", meritReq: 200, hp: "12k", atk: "1.1k", style: "Obsidian Chain Whip", rewardMerit: 78, rewardSS: 4800, greeting: "The eight sects thought burning our old altars ended us. We rebuilt these kilns stronger than before." },
+                { name: "Rift Warden Zhao", rankTier: 3, title: "Core Disciple", meritReq: 600, hp: "36k", atk: "3.2k", style: "Soulfire Eclipse", rewardMerit: 155, rewardSS: 14500, greeting: "Only someone who has defeated the Ashen Dao Patriarch earns a bench inside the reborn Ashen Sect." },
+                { name: "Elder Huan", rankTier: 4, title: "Sect Elder", meritReq: 1500, hp: "110k", atk: "9.4k", style: "Caldera Seal Collapse", rewardMerit: 310, rewardSS: 42000, greeting: "Our founder fled wounded to that cave, and we rebuilt from ash. Prove your Dao surpasses his." },
+                { name: "Yan Wu", rankTier: 5, title: "Caldera Patriarch", meritReq: 3500, hp: "320k", atk: "24k", style: "Nine-Ashes Rebirth", rewardMerit: 640, rewardSS: 125000, greeting: "You struck down the Ashen Dao Patriarch where eight sects could only wound him. Show me the fire you carry." },
+            ],
+        },
+        {
+            id: "xiaoyao-sect",
+            name: "Xiaoyao Sect",
+            banner: "assets/sects/xiaoyao-sect.jpg?v=2",
+            accent: "#4ebfb6",
+            alignment: "Neutral",
+            continent: "south",
+            unlockedByBreakseal: true,
+            focus: "Free-Spirit Mist & Epiphany",
+            established: "Year 305 (Southern Era)",
+            founder: "Wanderer Sage Zhuang Yu",
+            currentLeader: "Horizon Keeper Lin Xiao",
+            x: 74.5,
+            y: 78.5,
+            travelDays: 440,
+            revealProvinceId: "chasm-bridge",
+            joinReq: { realmIndex: 3, stage: 1, strength: 260, vitality: 280 },
+            historyParagraphs: [
+                "Perched across turquoise karst spires where golden waterfalls vanish into bottomless cloud seas, the Xiaoyao Sect calls no empire master. Legend holds that Wanderer Sage Zhuang Yu grew weary of northern sect rivalries, stepped across the southern mist bridge on the back of a white crane, and hung jade bells from the windiest peaks to mark a haven of effortless freedom.",
+                "Rather than rigid courtyard drills, Xiaoyao disciples roam between Cloudwander Haven and distant northern shrines like Cloudveil Summit and Mortal Village, gathering horizon dew, composing flute melodies, and solving riddles born from shifting weather.",
+                "Horizon Keeper Lin Xiao welcomes any cultivator who has shattered the Ashen Dao's barrier and journeyed all the way south. Within these airy pavilions, enlightenment blooms fastest when ambition drops its weight."
+            ],
+            history: "Perched across turquoise karst spires where golden waterfalls vanish into bottomless cloud seas, the Xiaoyao Sect calls no empire master. Legend holds that Wanderer Sage Zhuang Yu grew weary of northern sect rivalries, stepped across the southern mist bridge on the back of a white crane, and hung jade bells from the windiest peaks to mark a haven of effortless freedom.\n\nRather than rigid courtyard drills, Xiaoyao disciples roam between Cloudwander Haven and distant northern shrines like Cloudveil Summit and Mortal Village, gathering horizon dew, composing flute melodies, and solving riddles born from shifting weather.\n\nHorizon Keeper Lin Xiao welcomes any cultivator who has shattered the Ashen Dao's barrier and journeyed all the way south. Within these airy pavilions, enlightenment blooms fastest when ambition drops its weight.",
+            tenets: ["Walk lightly; clouds leave no footprints.", "Seek the wind, never hoard the sky.", "Trade stories between north and south without taking chains."],
+            passiveBase: { epiphanyMult: 0.16, xpMult: 0.12, dodgeAdd: 0.03 },
+            passiveLabel: "+16% Epiphany, +12% XP Gain, +3% Dodge (scales with rank)",
+            members: [
+                { name: "Wind-Flute Jin", rankTier: 0, title: "Junior Disciple", meritReq: 0, hp: "3.0k", atk: "320", style: "Breeze-Reed Step", rewardMerit: 32, rewardSS: 1200, greeting: "Leave your shoes on the mossy ledge! The cranes like quiet visitors." },
+                { name: "Sky-Painter Ming", rankTier: 2, title: "Inner Disciple", meritReq: 200, hp: "11.5k", atk: "1.05k", style: "Turquoise Mist Arc", rewardMerit: 78, rewardSS: 4800, greeting: "Everything north of the chasm feels heavy once you taste sea-cloud air." },
+                { name: "Drifter Senior Yue", rankTier: 3, title: "Core Disciple", meritReq: 600, hp: "34k", atk: "3.0k", style: "Horizon Crane Fold", rewardMerit: 155, rewardSS: 14500, greeting: "A hundred-day voyage across the chasm teaches more than ten years locked indoors." },
+                { name: "Elder Shen", rankTier: 4, title: "Sect Elder", meritReq: 1500, hp: "105k", atk: "9.0k", style: "Unbound Waterfall Seal", rewardMerit: 310, rewardSS: 42000, greeting: "Even Cloudveil's elders send letters down our bridge asking how we brew clarity tea." },
+                { name: "Lin Xiao", rankTier: 5, title: "Horizon Keeper", meritReq: 3500, hp: "305k", atk: "23k", style: "Infinite Xiaoyao Drift", rewardMerit: 640, rewardSS: 125000, greeting: "Come, sit beside the waterfall. Show me a blow free of hesitation." },
             ],
         },
     ];
@@ -315,6 +399,40 @@
 
     function getSectById(id) {
         return SECT_DATA.find(s => s.id === id) || SECT_DATA[0];
+    }
+
+    function getSectRevealProvinceName(sectOrId) {
+        const sect = typeof sectOrId === "string" ? getSectById(sectOrId) : sectOrId;
+        if (!sect?.revealProvinceId) return "";
+        const prov = Array.isArray(window.PROVINCE_META)
+            ? window.PROVINCE_META.find(p => p.id === sect.revealProvinceId)
+            : null;
+        return prov?.name || sect.revealProvinceId;
+    }
+
+    function isSectRevealed(sectOrId) {
+        const sect = typeof sectOrId === "string" ? getSectById(sectOrId) : sectOrId;
+        if (!sect) return false;
+        if (typeof gameData !== "undefined" && gameData?.currentSectId === sect.id) return true;
+        if (sect.unlockedByBreakseal || sect.continent === "south") {
+            const breaksealOk = (typeof window.isBreaksealUnlocked === "function" && window.isBreaksealUnlocked())
+                || (typeof gameData !== "undefined" && gameData?.bossDefeated === true);
+            if (!breaksealOk) return false;
+        }
+        if (sect.revealProvinceId && Array.isArray(window.PROVINCE_META) && typeof window.isProvinceUnlocked === "function") {
+            const prov = window.PROVINCE_META.find(p => p.id === sect.revealProvinceId);
+            if (prov) return Boolean(window.isProvinceUnlocked(prov));
+        }
+        return true;
+    }
+
+    function getSectRevealReqText(sectOrId) {
+        const sect = typeof sectOrId === "string" ? getSectById(sectOrId) : sectOrId;
+        if (!sect) return "";
+        const pName = getSectRevealProvinceName(sect);
+        if (pName) return `Unlock ${pName} to reveal`;
+        if (sect.unlockedByBreakseal) return "Complete Breakseal Rebirth to reveal";
+        return "Shrouded in mist";
     }
 
     function getSectRankForMerit(merit = 0) {
@@ -538,20 +656,61 @@
         return h >>> 0;
     }
 
+    function getEnemyLocations(enemyName) {
+        if (!enemyName) return [];
+        const target = String(enemyName).trim().toLowerCase();
+        const names = [];
+        if (Array.isArray(window.PROVINCE_META)) {
+            for (const p of window.PROVINCE_META) {
+                if (!p || !Array.isArray(p.enemies)) continue;
+                if (p.enemies.some(e => String(e).trim().toLowerCase() === target)) {
+                    if (!names.includes(p.name)) names.push(p.name);
+                }
+            }
+        }
+        if (!names.length && Array.isArray(window.WORLD_BOSSES?.list)) {
+            const boss = window.WORLD_BOSSES.list.find(b => b && String(b.name).trim().toLowerCase() === target);
+            if (boss) {
+                names.push(boss.nearName ? `near ${boss.nearName} (World Boss)` : "World Boss");
+            }
+        }
+        return names;
+    }
+
+    function getEnemyLocationText(enemyName) {
+        const locs = getEnemyLocations(enemyName);
+        return locs.length ? locs.join(" / ") : "";
+    }
+
+    function getQuestEnemyName(q) {
+        if (!q) return "";
+        if (q.targetEnemy) return q.targetEnemy;
+        if (q.type === "deliver_material" && q.materialId && Array.isArray(window.MATERIAL_DATA)) {
+            const mat = window.MATERIAL_DATA.find(m => m && m.id === q.materialId);
+            if (mat && mat.enemy) return mat.enemy;
+        }
+        return "";
+    }
+
+    function getQuestHuntLocation(q) {
+        const enemy = getQuestEnemyName(q);
+        return enemy ? getEnemyLocationText(enemy) : "";
+    }
+
     const UNIQUE_QUEST_TEMPLATES = [
         { key: "hunt_border", type: "hunt", title: "Border Beast Clearing", desc: n => `Win ${n} hunts to clear beasts near the border.`, scale: r => Math.round(5 * Math.pow(2.8, r)) },
         { key: "hunt_pack", type: "hunt", title: "Wild Pack Culling", desc: n => `Defeat ${n} spirit beasts on the World map.`, scale: r => Math.round(6 * Math.pow(2.8, r)) },
         { key: "hunt_night", type: "hunt", title: "Nightfall Patrol Hunt", desc: n => `Claim victory in ${n} hunts after setting out.`, scale: r => Math.round(8 * Math.pow(2.8, r)) },
         { key: "hunt_scout", type: "hunt", title: "Mountain Trail Sweep", desc: n => `Secure the trails by winning ${n} hunts.`, scale: r => Math.round(7 * Math.pow(2.8, r)) },
         { key: "hunt_trial", type: "hunt", title: "Disciple Trial Hunt", desc: n => `Prove your strength across ${n} hunt victories.`, scale: r => Math.round(10 * Math.pow(2.8, r)) },
-        { key: "hunt_target_a", type: "hunt", targeted: true, title: "Bounty Hunt Contract", desc: (n, b) => `Defeat ${n} ${b.name} on the World map.`, scale: r => Math.round(4 * Math.pow(2.7, r)) },
-        { key: "hunt_target_b", type: "hunt", targeted: true, title: "Regional Threat Subjugation", desc: (n, b) => `Cull ${n} ${b.name} threatening nearby roads.`, scale: r => Math.round(5 * Math.pow(2.7, r)) },
-        { key: "mat_order", type: "deliver_material", title: "Apothecary Supply Order", desc: (n, m) => `Deliver ${n}x ${m.name} from ${m.enemy}.`, scale: r => Math.round(2 * Math.pow(2.6, r)) },
-        { key: "mat_alchemy", type: "deliver_material", title: "Furnace Reagent Request", desc: (n, m) => `Bring ${n}x ${m.name} (${m.enemy}) to the hall.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
-        { key: "mat_armory", type: "deliver_material", title: "Armory Stocking Commission", desc: (n, m) => `Hand in ${n}x ${m.name} gathered from ${m.enemy}.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
-        { key: "mat_talisman", type: "deliver_material", title: "Talisman Ink Gathering", desc: (n, m) => `Collect and deliver ${n}x ${m.name} (${m.enemy}).`, scale: r => Math.round(2 * Math.pow(2.6, r)) },
-        { key: "mat_archive", type: "deliver_material", title: "Rare Specimen Archive", desc: (n, m) => `Present ${n}x ${m.name} dropped by ${m.enemy}.`, scale: r => Math.round(2 * Math.pow(2.5, r)) },
-        { key: "mat_shrine", type: "deliver_material", title: "Outer Shrine Offering", desc: (n, m) => `Offer ${n}x ${m.name} (${m.enemy}) at the gate.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
+        { key: "hunt_target_a", type: "hunt", targeted: true, title: "Bounty Hunt Contract", desc: (n, b, loc) => `Defeat ${n} ${b.name}${loc ? ` (${loc})` : " on the World map"}.`, scale: r => Math.round(4 * Math.pow(2.7, r)) },
+        { key: "hunt_target_b", type: "hunt", targeted: true, title: "Regional Threat Subjugation", desc: (n, b, loc) => `Cull ${n} ${b.name}${loc ? ` in ${loc}` : " threatening nearby roads"}.`, scale: r => Math.round(5 * Math.pow(2.7, r)) },
+        { key: "mat_order", type: "deliver_material", title: "Apothecary Supply Order", desc: (n, m, loc) => `Deliver ${n}x ${m.name} from ${m.enemy}${loc ? ` (${loc})` : ""}.`, scale: r => Math.round(2 * Math.pow(2.6, r)) },
+        { key: "mat_alchemy", type: "deliver_material", title: "Furnace Reagent Request", desc: (n, m, loc) => `Bring ${n}x ${m.name} from ${m.enemy}${loc ? ` (${loc})` : ""} to the hall.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
+        { key: "mat_armory", type: "deliver_material", title: "Armory Stocking Commission", desc: (n, m, loc) => `Hand in ${n}x ${m.name} from ${m.enemy}${loc ? ` (${loc})` : ""}.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
+        { key: "mat_talisman", type: "deliver_material", title: "Talisman Ink Gathering", desc: (n, m, loc) => `Collect ${n}x ${m.name} from ${m.enemy}${loc ? ` (${loc})` : ""}.`, scale: r => Math.round(2 * Math.pow(2.6, r)) },
+        { key: "mat_archive", type: "deliver_material", title: "Rare Specimen Archive", desc: (n, m, loc) => `Present ${n}x ${m.name} from ${m.enemy}${loc ? ` (${loc})` : ""}.`, scale: r => Math.round(2 * Math.pow(2.5, r)) },
+        { key: "mat_shrine", type: "deliver_material", title: "Outer Shrine Offering", desc: (n, m, loc) => `Offer ${n}x ${m.name} from ${m.enemy}${loc ? ` (${loc})` : ""} at the gate.`, scale: r => Math.round(3 * Math.pow(2.6, r)) },
         { key: "ss_tribute", type: "deliver_ss", title: "Lantern Fund Tribute", desc: n => `Contribute ${n} SS toward sect lantern upkeep.`, scale: r => Math.round(500 * Math.pow(4.2, r)) },
         { key: "ss_repair", type: "deliver_ss", title: "Courtyard Stone Repair", desc: n => `Donate ${n} SS to mend the hall stairs.`, scale: r => Math.round(800 * Math.pow(4.2, r)) },
         { key: "ss_incense", type: "deliver_ss", title: "Ancestral Incense Stipend", desc: n => `Provide ${n} SS for ceremonial incense.`, scale: r => Math.round(1200 * Math.pow(4.2, r)) },
@@ -695,7 +854,7 @@
         if (q.recipientType === "village") {
             return gameData.currentProvinceId === q.recipientLocId && !gameData.travelDestination;
         }
-        return gameData.currentSectLocationId === q.recipientLocId;
+        return !gameData.travelDestination && gameData.currentProvinceId === q.recipientLocId;
     }
 
     function getPendingDeliveriesForNpc(locType, locId, npcName) {
@@ -767,7 +926,7 @@
         if (q.pickupType === "village") {
             return gameData.currentProvinceId === q.pickupLocId && !gameData.travelDestination;
         }
-        return gameData.currentSectLocationId === q.pickupLocId;
+        return !gameData.travelDestination && gameData.currentProvinceId === q.pickupLocId;
     }
 
     function getPendingPickupsForNpc(locType, locId, npcName) {
@@ -1156,15 +1315,17 @@
                 }
                 usedBeastNames.add(beast.name);
                 const target = tpl.scale(rankTier);
+                const huntLoc = getEnemyLocationText(beast.name);
                 slots[i] = {
                     id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
                     meritReq: isSect ? rankObj.meritReq : 0,
                     type: "hunt",
                     targetEnemy: beast.name,
+                    huntLocation: huntLoc,
                     target,
                     progress: 0,
                     title: tpl.title,
-                    desc: tpl.desc(target, beast),
+                    desc: tpl.desc(target, beast, huntLoc),
                     meritReward: Math.round(meritReward * 1.2),
                     stoneReward: Math.round(stoneReward * 1.2),
                 };
@@ -1178,16 +1339,18 @@
                 }
                 usedMatIds.add(mat.id);
                 const target = tpl.scale(rankTier);
+                const huntLoc = getEnemyLocationText(mat.enemy);
                 slots[i] = {
                     id, sourceId, sourceName, isSect, rankTier, slotIndex: i,
                     meritReq: isSect ? rankObj.meritReq : 0,
                     type: "deliver_material",
                     materialId: mat.id,
                     materialName: mat.name,
+                    huntLocation: huntLoc,
                     target,
                     progress: 0,
                     title: tpl.title,
-                    desc: tpl.desc(target, mat),
+                    desc: tpl.desc(target, mat, huntLoc),
                     meritReward,
                     stoneReward,
                 };
@@ -1646,6 +1809,13 @@
                     effectsEl.appendChild(reqPill);
                 }
             }
+            const huntLocLabel = q.huntLocation || getQuestHuntLocation(q);
+            if (huntLocLabel) {
+                const locPill = document.createElement("span");
+                locPill.className = "quest-reward-pill is-target";
+                locPill.textContent = `Hunt: ${huntLocLabel}`;
+                effectsEl.appendChild(locPill);
+            }
             if (active) {
                 const progPill = document.createElement("span");
                 progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`;
@@ -1716,6 +1886,9 @@
                             ? `Delivery: Delivered to ${q.recipientName} (${q.recipientLocName})`
                             : `Deliver to: ${q.recipientName} (${q.recipientLocName})`
                     );
+                }
+                if (huntLocLabel) {
+                    lines.push(`Hunt in: ${huntLocLabel}`);
                 }
                 if (active) {
                     const progStr = isDelivery
@@ -1818,7 +1991,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             const isJoined = gameData.currentSectId === sect.id;
-            const isHere = gameData.currentSectLocationId === sect.id;
+            const isHere = !gameData.travelDestination && gameData.currentProvinceId === sect.id;
             btn.className = `sect-map-node${isJoined ? " sect-joined" : ""}${isHere ? " sect-current" : ""}${selectedSectId === sect.id && sectPanelOpen ? " sect-selected" : ""}`;
             btn.style.left = `${sect.x}%`;
             btn.style.top = `${sect.y}%`;
@@ -1853,18 +2026,21 @@
         ensureSectState();
         menu.replaceChildren();
         SECT_DATA.forEach(sect => {
+            const revealed = isSectRevealed(sect);
             const item = document.createElement("button");
             item.type = "button";
-            item.className = `w3-button sect-dropdown-item${gameData.currentSectId === sect.id ? " is-joined" : ""}`;
+            item.className = `w3-button sect-dropdown-item${gameData.currentSectId === sect.id ? " is-joined" : ""}${revealed ? "" : " is-locked"}`;
             const dot = document.createElement("span");
             dot.className = "sect-dropdown-dot";
-            dot.style.backgroundColor = sect.accent;
+            dot.style.backgroundColor = revealed ? sect.accent : "#706b5c";
             const text = document.createElement("span");
-            text.textContent = sect.name;
+            text.textContent = revealed ? sect.name : "???";
             const tag = document.createElement("span");
             tag.className = "sect-dropdown-tag";
             const joinStatus = getSectJoinStatus(sect.id);
-            if (joinStatus.state === "joined") {
+            if (!revealed) {
+                tag.textContent = `Unlock ${getSectRevealProvinceName(sect) || "Province"}`;
+            } else if (joinStatus.state === "joined") {
                 tag.textContent = "Joined";
             } else if (joinStatus.state === "cooldown") {
                 tag.textContent = `CD ${formatCooldownDuration(joinStatus.daysLeft)}`;
@@ -1883,6 +2059,11 @@
 
     function openSectPanel(sectId, tab = "history") {
         ensureSectState();
+        const target = getSectById(sectId);
+        if (!isSectRevealed(target)) {
+            if (typeof showToast === "function") showToast(`${getSectRevealReqText(target)}.`, true);
+            return;
+        }
         selectedSectId = SECT_DATA.some(s => s.id === sectId) ? sectId : SECT_DATA[0].id;
         const isMobile = document.body.classList.contains("is-mobile-layout");
         activeSectPanelTab = (tab === "ranks" && !isMobile) ? "history" : (tab || "history");
@@ -1913,12 +2094,60 @@
     function travelToSect(sectId) {
         ensureSectState();
         const sect = getSectById(sectId);
-        gameData.currentSectLocationId = sect.id;
+        if (!sect) return;
+        if (!isSectRevealed(sect)) {
+            if (typeof showToast === "function") showToast(`${getSectRevealReqText(sect)}.`, true);
+            return;
+        }
+        const isBreaksealOk = (typeof window.isBreaksealUnlocked === "function" && window.isBreaksealUnlocked())
+            || (typeof gameData !== "undefined" && gameData?.bossDefeated === true);
+        if (sect.unlockedByBreakseal && !isBreaksealOk) {
+            if (typeof showToast === "function") showToast("Complete Breakseal Rebirth to reach the Beyond-Ashen sects.", true);
+            return;
+        }
+        if (typeof window.isImmortalRealm === "function" && window.isImmortalRealm() && typeof window.startImmortalTeleport === "function") {
+            sectPanelOpen = false;
+            const overlay = document.getElementById("sectDetailOverlay");
+            if (overlay) overlay.classList.add("hidden");
+            if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
+            window.startImmortalTeleport(sect.id, sect.name);
+            return;
+        }
+        if (gameData.travelDestination) {
+            if (typeof showToast === "function") showToast("Already traveling on the road.", true);
+            return;
+        }
+        if (gameData.playerHp <= 0) {
+            if (typeof showToast === "function") showToast("Recover your HP before traveling.", true);
+            return;
+        }
+        const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+        if (originId === sect.id) {
+            if (typeof showToast === "function") showToast(`Already at ${sect.name}.`);
+            return;
+        }
+        const travelDays = typeof window.getDynamicTravelDays === "function"
+            ? window.getDynamicTravelDays(originId, sect.id)
+            : Math.max(75, Math.min(300, sect.travelDays || 75));
+        const fromLoc = window.UnifiedWorldMap?.getLocationById?.(originId);
+        gameData.selectedEnemy = null;
+        gameData.travelOriginId = originId;
+        gameData.travelDestination = sect.id;
+        gameData.travelDaysTotal = travelDays;
+        gameData.travelDaysRemaining = travelDays;
+        sectPanelOpen = false;
+        const overlay = document.getElementById("sectDetailOverlay");
+        if (overlay) overlay.classList.add("hidden");
+        if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
         if (typeof window.playUiSfx === "function") window.playUiSfx("travel");
-        if (typeof showToast === "function") showToast(`Traveled to ${sect.name}.`);
+        if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true);
+        if (typeof addStoryEntry === "function") addStoryEntry(`Set out from ${fromLoc?.name || "your camp"} toward ${sect.name} (${travelDays} days journey).`);
+        if (typeof showToast === "function") showToast(`Traveling to ${sect.name} (${travelDays}d).`);
         renderSectMapPins();
         populateSectDropdown();
-        renderSectPanel();
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync();
+        if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true);
+        if (typeof updateUI === "function") updateUI();
         if (typeof saveGameData === "function") saveGameData();
     }
 
@@ -1995,6 +2224,41 @@
         if (typeof saveGameData === "function") saveGameData();
     }
 
+    function evaluateSectJoinReq(sect) {
+        const req = sect?.joinReq || {};
+        const fmt = typeof format === "function" ? format : (n => String(n));
+        const attrs = typeof getAttributes === "function" ? getAttributes() : { strength: gameData?.strength || 0, vitality: gameData?.vitality || 0 };
+        const items = [];
+        if (req.bossDefeated) {
+            items.push({ label: "Defeat Ashen Dao Patriarch", met: Boolean(gameData?.bossDefeated) });
+        }
+        if (Number.isFinite(req.realmIndex)) {
+            const needRealm = req.realmIndex;
+            const needStage = Number.isFinite(req.stage) ? req.stage : 1;
+            const curRealm = Number(gameData?.realmIndex) || 0;
+            const curStage = Number(gameData?.stage) || 1;
+            const met = curRealm > needRealm || (curRealm === needRealm && curStage >= needStage);
+            const rName = (typeof cultivationRealms !== "undefined" && cultivationRealms[needRealm]?.name)
+                || (typeof realmData !== "undefined" && realmData[needRealm]?.name)
+                || `Realm ${needRealm + 1}`;
+            items.push({ label: `${rName} S${needStage}`, met });
+        }
+        if (Number.isFinite(req.strength) && req.strength > 0) {
+            const curStr = Number(attrs.strength) || 0;
+            items.push({ label: `STR ${fmt(req.strength)}`, met: curStr >= req.strength });
+        }
+        if (Number.isFinite(req.vitality) && req.vitality > 0) {
+            const curVit = Number(attrs.vitality) || 0;
+            items.push({ label: `VIT ${fmt(req.vitality)}`, met: curVit >= req.vitality });
+        }
+        const unmet = items.filter(it => !it.met);
+        return {
+            items,
+            allMet: unmet.length === 0,
+            unmetText: unmet.map(it => it.label).join(", "),
+        };
+    }
+
     function toggleJoinSect(sectId, triggerBtn = null) {
         ensureSectState();
         const sect = getSectById(sectId);
@@ -2012,6 +2276,26 @@
                 anchorButton,
                 onConfirm: () => executeLeaveSect(sect),
             });
+            return;
+        }
+
+        // Must physically travel to the sect before joining or switching
+        const isHereNow = !gameData.travelDestination && (gameData.currentProvinceId === sect.id);
+        if (!isHereNow) {
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") {
+                showToast(`Travel to ${sect.name} first before joining or switching sects.`, true);
+            }
+            return;
+        }
+
+        // Check realm + stat join requirements
+        const reqCheck = evaluateSectJoinReq(sect);
+        if (!reqCheck.allMet) {
+            if (typeof window.playUiSfx === "function") window.playUiSfx("error");
+            if (typeof showToast === "function") {
+                showToast(`Requirements not met for ${sect.name}: ${reqCheck.unmetText}.`, true);
+            }
             return;
         }
 
@@ -2344,9 +2628,12 @@
         const overlay = document.getElementById("sectDetailOverlay");
         if (!overlay) return;
         ensureSectState();
-        overlay.classList.toggle("hidden", !sectPanelOpen || !isInSectMap());
+        const mapEl = document.getElementById("cityRoute");
+        const atlasActive = Boolean(mapEl && mapEl.classList.contains("atlas-mode"));
+        const allowOverlay = sectPanelOpen && (isInSectMap() || atlasActive);
+        overlay.classList.toggle("hidden", !allowOverlay);
         if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
-        if (!sectPanelOpen || !isInSectMap()) return;
+        if (!allowOverlay) return;
 
         const sect = getSectById(selectedSectId);
         overlay.style.setProperty("--sect-accent", sect.accent);
@@ -2363,12 +2650,15 @@
 
         const metaEl = document.getElementById("sectDetailMetaGrid");
         const isMember = gameData.currentSectId === sect.id;
-        const isHere = gameData.currentSectLocationId === sect.id;
+        const isHere = !gameData.travelDestination && gameData.currentProvinceId === sect.id;
+        const travelingHere = gameData.travelDestination === sect.id;
+        const travelingElsewhere = Boolean(gameData.travelDestination && gameData.travelDestination !== sect.id);
         const sectSavedMerit = getMeritForSect(sect.id);
         const joinStatus = getSectJoinStatus(sect.id);
         const currentRank = isMember ? getSectRankForMerit(sectSavedMerit).title : (sectSavedMerit > 0 ? `${getSectRankForMerit(sectSavedMerit).title} (Saved)` : "Outsider");
         const fmt = typeof format === "function" ? format : (n => String(n));
 
+        const reqCheck = evaluateSectJoinReq(sect);
         if (metaEl) {
             metaEl.innerHTML = `
                 <div class="sect-meta-cell"><span>Year Established</span><strong>${sect.established}</strong></div>
@@ -2378,14 +2668,41 @@
                 <div class="sect-meta-cell"><span>Sect Merit</span><strong>${fmt(sectSavedMerit)}</strong></div>
                 <div class="sect-meta-cell"><span>Join Status</span><strong class="sect-status-val is-${joinStatus.state}">${joinStatus.label}</strong></div>
             `;
+            let reqBox = overlay.querySelector("#sectJoinReqBox");
+            if (!reqBox) {
+                reqBox = document.createElement("div");
+                reqBox.id = "sectJoinReqBox";
+                reqBox.className = "sect-req-box";
+                metaEl.parentElement?.insertBefore(reqBox, metaEl.nextSibling);
+            }
+            reqBox.innerHTML = `
+                <div class="sect-req-title">Join Requirements</div>
+                <div class="sect-req-grid">
+                    ${reqCheck.items.map(it => `<span class="sect-req-item ${it.met ? "is-met" : "is-unmet"}">${it.met ? "✓" : "✗"} ${it.label}</span>`).join("")}
+                </div>
+            `;
         }
 
+        const isBreaksealOk = typeof window.isBreaksealUnlocked === "function" && window.isBreaksealUnlocked();
+        const sectLocked = Boolean(sect.unlockedByBreakseal && !isBreaksealOk);
         const joinBtn = document.getElementById("sectJoinLeaveButton");
         if (joinBtn) {
             if (isMember) {
                 joinBtn.textContent = "Leave Sect";
                 joinBtn.disabled = false;
                 joinBtn.classList.add("is-leave");
+            } else if (sectLocked) {
+                joinBtn.textContent = "Breakseal Required";
+                joinBtn.disabled = true;
+                joinBtn.classList.remove("is-leave");
+            } else if (!isHere) {
+                joinBtn.textContent = gameData.currentSectId ? "Travel Here to Switch" : "Travel Here to Join";
+                joinBtn.disabled = true;
+                joinBtn.classList.remove("is-leave");
+            } else if (!reqCheck.allMet) {
+                joinBtn.textContent = "Requirements Not Met";
+                joinBtn.disabled = true;
+                joinBtn.classList.remove("is-leave");
             } else if (joinStatus.state === "cooldown") {
                 joinBtn.textContent = `Cooldown (${formatCooldownDuration(joinStatus.daysLeft)})`;
                 joinBtn.disabled = true;
@@ -2404,8 +2721,34 @@
 
         const travelBtn = document.getElementById("sectTravelButton");
         if (travelBtn) {
-            travelBtn.textContent = isHere ? "Current Location" : `Travel Here (${sect.travelDays}d)`;
-            travelBtn.disabled = isHere;
+            const tpNow = typeof window.isImmortalRealm === "function" && window.isImmortalRealm();
+            const tpState = typeof window.getTeleportState === "function" ? window.getTeleportState() : null;
+            const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+            const dynDays = tpNow ? 0 : (typeof window.getDynamicTravelDays === "function"
+                ? window.getDynamicTravelDays(originId, sect.id)
+                : Math.max(75, Math.min(300, sect.travelDays || 75)));
+            if (sectLocked) {
+                travelBtn.textContent = "Locked";
+                travelBtn.disabled = true;
+            } else if (tpState?.destId === sect.id) {
+                travelBtn.textContent = `Teleporting (${Math.max(0.1, tpState.remainingSec).toFixed(1)}s)`;
+                travelBtn.disabled = true;
+            } else if (tpState) {
+                travelBtn.textContent = "Teleporting...";
+                travelBtn.disabled = true;
+            } else if (travelingHere) {
+                travelBtn.textContent = `Traveling (${Math.ceil(gameData.travelDaysRemaining || 0)}d left)`;
+                travelBtn.disabled = true;
+            } else if (travelingElsewhere) {
+                travelBtn.textContent = "Traveling...";
+                travelBtn.disabled = true;
+            } else if (isHere) {
+                travelBtn.textContent = "Current Location";
+                travelBtn.disabled = true;
+            } else {
+                travelBtn.textContent = tpNow ? "Teleport Here (0d)" : `Travel Here (${dynDays}d)`;
+                travelBtn.disabled = false;
+            }
             travelBtn.onclick = () => travelToSect(sect.id);
         }
 
@@ -2441,8 +2784,12 @@
     window.SECT_DATA = SECT_DATA;
     window.SECT_RANKS = SECT_RANKS;
     window.isInSectMap = isInSectMap;
+    window.isSectRevealed = isSectRevealed;
+    window.getSectRevealReqText = getSectRevealReqText;
     window.getSectPassives = getSectPassives;
     window.renderSectMapLayer = renderSectMapLayer;
+    window.renderSectMapPins = renderSectMapPins;
+    window.populateSectDropdown = populateSectDropdown;
     window.renderSectPanel = renderSectPanel;
     window.openSectPanel = openSectPanel;
     window.closeSectPanel = closeSectPanel;
@@ -2469,4 +2816,6 @@
     window.meetsPickupPrereq = meetsPickupPrereq;
     window.buildPickupPrereq = buildPickupPrereq;
     window.PICKUP_ITEM_NAMES = PICKUP_ITEM_NAMES;
+    window.getEnemyLocationText = getEnemyLocationText;
+    window.getQuestHuntLocation = getQuestHuntLocation;
 })();

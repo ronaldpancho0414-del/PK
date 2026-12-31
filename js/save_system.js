@@ -16,6 +16,14 @@ function resolveSaveRelicDefinition(refOrName) {
         const resolved = window.resolveRelicItem(refOrName)
         if (resolved) return resolved
     }
+    if (typeof window !== "undefined" && typeof window.SOUTHERN_EXPANSION?.resolveItem === "function") {
+        const southItem = window.SOUTHERN_EXPANSION.resolveItem(refOrName)
+        if (southItem) return southItem
+    }
+    if (typeof window !== "undefined" && typeof window.WORLD_BOSSES?.resolveItem === "function") {
+        const bossItem = window.WORLD_BOSSES.resolveItem(refOrName)
+        if (bossItem) return bossItem
+    }
     return typeof huntItemData !== "undefined"
         ? (huntItemData.find(item => item.name === refOrName) || null)
         : null
@@ -184,8 +192,16 @@ function validateGameSave(data) {
     if ("currentCity" in data && !worldCityData.some(city => city.id === data.currentCity)) {
         throw new Error("The save has an invalid current region.")
     }
+    const isValidTravelId = (id) =>
+        worldCityData.some(city => city.id === id)
+        || (Array.isArray(window.PROVINCE_META) && window.PROVINCE_META.some(p => p.id === id))
+        || (Array.isArray(window.SECT_DATA) && window.SECT_DATA.some(s => s.id === id))
+        || Boolean(window.UnifiedWorldMap?.getLocationById?.(id))
+    if ("travelOriginId" in data && data.travelOriginId !== null && typeof data.travelOriginId !== "string") {
+        throw new Error("The save has an invalid travel origin.")
+    }
     if ("travelDestination" in data && data.travelDestination !== null
-        && !worldCityData.some(city => city.id === data.travelDestination)) {
+        && !isValidTravelId(data.travelDestination)) {
         throw new Error("The save has an invalid travel destination.")
     }
     if ("travelDaysRemaining" in data && (!Number.isFinite(data.travelDaysRemaining)
@@ -196,7 +212,7 @@ function validateGameSave(data) {
     }
     if ("travelDaysTotal" in data && (!Number.isFinite(data.travelDaysTotal)
         || data.travelDaysTotal < 0
-        || data.travelDaysTotal > 1000
+        || data.travelDaysTotal > 2000
         || data.travelDestination === null && data.travelDaysTotal !== 0
         || data.travelDestination && data.travelDaysTotal < data.travelDaysRemaining)) {
         throw new Error("The save has an invalid total travel duration.")
@@ -264,6 +280,38 @@ function validateGameSave(data) {
     }
     if ("bossCooldownUntil" in data && (!Number.isFinite(data.bossCooldownUntil) || data.bossCooldownUntil < 0)) {
         throw new Error("The save has an invalid boss cooldown timer.")
+    }
+    if ("southernHerbs" in data && !isRecord(data.southernHerbs)) {
+        throw new Error("The save has invalid Southern herb records.")
+    }
+    if ("southernPills" in data && !isRecord(data.southernPills)) {
+        throw new Error("The save has invalid Southern pill records.")
+    }
+    if ("southernOwnedItems" in data && !Array.isArray(data.southernOwnedItems)) {
+        throw new Error("The save has invalid Southern relic records.")
+    }
+    if ("sunWispQuestAccepted" in data && typeof data.sunWispQuestAccepted !== "boolean") {
+        throw new Error("The save has an invalid Sun Wisp quest record.")
+    }
+    if ("sunWispDefeated" in data && typeof data.sunWispDefeated !== "boolean") {
+        throw new Error("The save has an invalid Sun Wisp defeat record.")
+    }
+    for (const flagKey of ["malacorDefeated", "orochiDefeated", "mantaRayDefeated", "demonicLionNorthDefeated", "demonicLionSouthDefeated"]) {
+        if (flagKey in data && typeof data[flagKey] !== "boolean") {
+            throw new Error("The save has an invalid world boss defeat record.")
+        }
+    }
+    if ("bossCooldowns" in data && !isRecord(data.bossCooldowns)) {
+        throw new Error("The save has invalid world boss cooldown records.")
+    }
+    if ("sunWispCooldownUntil" in data && (!Number.isFinite(data.sunWispCooldownUntil) || data.sunWispCooldownUntil < 0)) {
+        throw new Error("The save has an invalid Sun Wisp cooldown timer.")
+    }
+    if ("southernHuntWins" in data && (!Number.isFinite(data.southernHuntWins) || data.southernHuntWins < 0)) {
+        throw new Error("The save has an invalid Southern hunt count.")
+    }
+    if ("discoveredCombinations" in data && !isRecord(data.discoveredCombinations)) {
+        throw new Error("The save has invalid discovered combination records.")
     }
     if ("gameCompleted" in data && typeof data.gameCompleted !== "boolean") {
         throw new Error("The save has an invalid completion state.")
@@ -370,7 +418,7 @@ function fallbackUnpackApothecaryHistory(rawList) {
                 provId: typeof raw[5] === "string" && raw[5] ? raw[5] : null,
                 name: "",
                 tierIdx: Number.isInteger(Number(raw[6])) ? Math.max(0, Math.min(5, Number(raw[6]))) : 0,
-                statType: "",
+                statType: typeof raw[8] === "string" ? raw[8] : "",
                 value: Number.isFinite(Number(raw[7])) && Number(raw[7]) > 0 ? Number(raw[7]) : 0,
             }
         } else if (isRecord(raw)) {
@@ -397,6 +445,7 @@ function fallbackUnpackApothecaryHistory(rawList) {
             prev.lastBrewedAt = Math.max(prev.lastBrewedAt, entry.lastBrewedAt)
             prev.tierIdx = Math.max(prev.tierIdx || 0, entry.tierIdx || 0)
             prev.value = Math.max(prev.value || 0, entry.value || 0)
+            if (!prev.statType && entry.statType) prev.statType = entry.statType
             if (!prev.provId && entry.provId) prev.provId = entry.provId
             if (!prev.herbIds.length && entry.herbIds.length) prev.herbIds = entry.herbIds
         } else {
@@ -428,6 +477,7 @@ function fallbackPackApothecaryHistory(historyList) {
             raw.provId || null,
             Number.isInteger(Number(raw.tierIdx)) ? Math.max(0, Math.min(5, Number(raw.tierIdx))) : 0,
             Number.isFinite(Number(raw.value)) && Number(raw.value) > 0 ? Number(raw.value) : 0,
+            typeof raw.statType === "string" ? raw.statType : "",
         ])
     }
     return packed
@@ -543,26 +593,41 @@ function normalizeGameSave(data) {
         normalized.currentCity = worldCityData[0].id
         markRepaired()
     }
+    const isValidTravelDest = (id) =>
+        worldCityData.some(city => city.id === id)
+        || (Array.isArray(window.PROVINCE_META) && window.PROVINCE_META.some(p => p.id === id))
+        || (Array.isArray(window.SECT_DATA) && window.SECT_DATA.some(s => s.id === id))
+        || Boolean(window.UnifiedWorldMap?.getLocationById?.(id))
+    if (normalized.travelOriginId !== null && typeof normalized.travelOriginId !== "string") {
+        normalized.travelOriginId = null
+        markRepaired()
+    }
     if (normalized.travelDestination !== null
-        && !worldCityData.some(city => city.id === normalized.travelDestination)) {
+        && !isValidTravelDest(normalized.travelDestination)) {
         normalized.travelDestination = null
+        normalized.travelOriginId = null
         markRepaired()
     }
     if (!Number.isFinite(normalized.travelDaysRemaining) || normalized.travelDaysRemaining < 0
         || !normalized.travelDestination && normalized.travelDaysRemaining !== 0) {
         normalized.travelDaysRemaining = 0
         normalized.travelDestination = null
+        normalized.travelOriginId = null
         markRepaired()
     }
     if (!normalized.travelDestination) {
         if (normalized.travelDaysTotal !== 0) markRepaired()
         normalized.travelDaysTotal = 0
+        normalized.travelOriginId = null
     } else {
-        if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 1000) {
-            const routeDuration = getTravelDays(
-                getCity(normalized.currentCity),
-                getCity(normalized.travelDestination),
-            )
+        if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 2000) {
+            const originId = normalized.travelOriginId || normalized.currentProvinceId || normalized.currentCity || "mortal-village"
+            const routeDuration = typeof window.getDynamicTravelDays === "function"
+                ? window.getDynamicTravelDays(originId, normalized.travelDestination)
+                : getTravelDays(
+                    getCity(normalized.currentCity),
+                    getCity(normalized.travelDestination),
+                )
             normalized.travelDaysTotal = routeDuration
             normalized.travelDaysRemaining = Math.min(normalized.travelDaysRemaining, routeDuration)
             markRepaired()
@@ -801,6 +866,43 @@ function normalizeGameSave(data) {
         normalized.bossCooldownUntil = 0
         if ("bossCooldownUntil" in data) markRepaired()
     }
+    normalized.southernHerbs = {}
+    if (isRecord(data.southernHerbs)) {
+        for (const [key, val] of Object.entries(data.southernHerbs)) {
+            if (Number.isFinite(val) && val > 0) normalized.southernHerbs[key] = Math.floor(val)
+        }
+    }
+    normalized.southernPills = {}
+    if (isRecord(data.southernPills)) {
+        for (const [key, val] of Object.entries(data.southernPills)) {
+            if (Number.isFinite(val) && val > 0) normalized.southernPills[key] = Math.floor(val)
+        }
+    }
+    normalized.southernOwnedItems = Array.isArray(data.southernOwnedItems)
+        ? data.southernOwnedItems.filter(name => typeof name === "string")
+        : []
+    normalized.sunWispQuestAccepted = data.sunWispQuestAccepted === true
+    normalized.sunWispDefeated = data.sunWispDefeated === true
+    normalized.malacorDefeated = data.malacorDefeated === true
+    normalized.orochiDefeated = data.orochiDefeated === true
+    normalized.mantaRayDefeated = data.mantaRayDefeated === true
+    normalized.demonicLionNorthDefeated = data.demonicLionNorthDefeated === true
+    normalized.demonicLionSouthDefeated = data.demonicLionSouthDefeated === true
+    normalized.bossCooldowns = {}
+    if (isRecord(data.bossCooldowns)) {
+        for (const [k, v] of Object.entries(data.bossCooldowns)) {
+            if (Number.isFinite(v) && v >= 0) normalized.bossCooldowns[k] = v
+        }
+    }
+    normalized.sunWispCooldownUntil = (Number.isFinite(data.sunWispCooldownUntil) && data.sunWispCooldownUntil >= 0)
+        ? data.sunWispCooldownUntil
+        : 0
+    normalized.southernHuntWins = (Number.isFinite(data.southernHuntWins) && data.southernHuntWins >= 0)
+        ? Math.floor(data.southernHuntWins)
+        : 0
+    normalized.discoveredCombinations = isRecord(data.discoveredCombinations)
+        ? data.discoveredCombinations
+        : {}
     if (typeof data.gameCompleted !== "boolean") {
         normalized.gameCompleted = false
         if ("gameCompleted" in data) markRepaired()

@@ -194,6 +194,164 @@
             color: "#9d88f2", rim: "#fff3b8", bg: "#1c1730", shape: "crystal",
             history: "A geometric starlit relic forged from fallen heavenly metal powering the silent guardians of Heavenly Capital. Scholars whisper its steady hum matches the slow turning of distant constellations. Holding it quiets racing thoughts almost instantly.",
         },
+        {
+            id: "sun-wisp-core", name: "Solar Wisp Core", enemy: "Sun Wisp", tier: "Epic", sellPrice: 14500, dropChance: 0.85,
+            isBossMaterial: true,
+            color: "#f5b83d", rim: "#fff2ad", bg: "#2b1c0b", shape: "orb",
+            history: "A spinning golden heart condensed from the Sun Wisp haunting the shores near Khairia. Master blacksmiths temper high-grade blades inside its steady solar hum.",
+        },
+        {
+            id: "golden-gale-essence", name: "Golden Gale Essence", enemy: "Sun Wisp", tier: "Legendary", sellPrice: 26000, dropChance: 0.58,
+            isBossMaterial: true,
+            color: "#f29b2e", rim: "#fff6bd", bg: "#2a1809", shape: "flame",
+            history: "Compressed ribbons of scorching golden wind shed when a Sun Wisp splits the sky. Blacksmiths fold it into lightweight robes and feather-fast boots.",
+        },
+        {
+            id: "sun-scorched-silk", name: "Sun-Scorched Silk", enemy: "Sun Wisp", tier: "Rare", sellPrice: 8200, dropChance: 0.9,
+            isBossMaterial: true,
+            color: "#e6c35a", rim: "#fff8d6", bg: "#241d10", shape: "feather",
+            history: "Weightless luminous strands spun by swirling solar drafts above Sun Wisp Hollow. Tougher than iron wire yet cool beneath summer sun, ideal for forging talisman linings and cloaks.",
+        },
+        {
+            id: "radiant-vortex-shard", name: "Radiant Vortex Shard", enemy: "Sun Wisp", tier: "Mythic", sellPrice: 48000, dropChance: 0.32,
+            isBossMaterial: true,
+            color: "#ffcf4a", rim: "#ffffff", bg: "#301e0a", shape: "crystal",
+            history: "A blazing prism born only when a Sun Wisp unleashes its Zenith Beam and shatters against stone. Blacksmiths prize it as a rare mythic catalyst for Beyond-Ashen weapons and armor.",
+        },
+        // Jiuwei Fox (Mortal Village Beginner World Boss) Materials
+        {
+            id: "jiuwei-fox-fur", name: "Jiuwei Silken Fur", enemy: "Jiuwei Fox", tier: "Rare", sellPrice: 1800, dropChance: 0.90,
+            isBossMaterial: true,
+            color: "#e8d8b5", rim: "#fff8e8", bg: "#292218", shape: "pelt",
+            history: "Cream-pale fur shed by the nine-tailed fox dwelling in the moonlit bamboo grove outside Mortal Village. Soft as mist yet remarkably receptive to early Qi tempering.",
+        },
+        {
+            id: "jiuwei-spirit-orb", name: "Nine-Tail Spirit Orb", enemy: "Jiuwei Fox", tier: "Epic", sellPrice: 4200, dropChance: 0.55,
+            isBossMaterial: true,
+            color: "#f2c96b", rim: "#fff8dc", bg: "#2b1f10", shape: "orb",
+            history: "A warm golden bead of foxfire spirit essence condensed across a century of moonlight. Gives novice cultivators a potent early forging edge.",
+        },
+        // Malacor (Crimson Spires Siege Tortoise) Boss Materials
+        {
+            id: "malacor-citadel-slate", name: "Malacor Citadel Slate", enemy: "Malacor", tier: "Legendary", sellPrice: 36000, dropChance: 0.85,
+            isBossMaterial: true,
+            color: "#9f6fa8", rim: "#f2d8f7", bg: "#221626", shape: "scale",
+            history: "A fortress-hard slab chipped from the amethyst mountain shell upon Malacor's back. Grants immense defensive vitality and strength when forged.",
+        },
+        {
+            id: "malacor-spire-heart", name: "Malacor Spire Heart", enemy: "Malacor", tier: "Mythic", sellPrice: 72000, dropChance: 0.45,
+            isBossMaterial: true,
+            color: "#b75cc2", rim: "#ffeaff", bg: "#28132d", shape: "crystal",
+            history: "The tectonic core beating beneath Malacor's citadel peaks. Blacksmiths call it a sovereign foundation catalyst.",
+        },
+        // Shell Hoarder Orochi (Eastern Sea Titan) Boss Materials
+        {
+            id: "orochi-wreck-plate", name: "Orochi Wreck-Iron Plate", enemy: "Shell Hoarder Orochi", tier: "Legendary", sellPrice: 42000, dropChance: 0.82,
+            isBossMaterial: true,
+            color: "#4da39c", rim: "#d2fff8", bg: "#102424", shape: "scale",
+            history: "Salt-cured shipwreck iron fused to ancient kraken shell. Ideal for forging unbreakable armor and deep-sea relics.",
+        },
+        {
+            id: "orochi-abyssal-ink", name: "Orochi Abyssal Pearl", enemy: "Shell Hoarder Orochi", tier: "Mythic", sellPrice: 88000, dropChance: 0.42,
+            isBossMaterial: true,
+            color: "#2ec2b2", rim: "#e8fffc", bg: "#0d2624", shape: "orb",
+            history: "A cold luminescent pearl condensed inside the Shell Hoarder's sunken treasure hoard.",
+        },
+        // Star-Map Manta Ray (Sea Rings Lagoon) Boss Materials
+        {
+            id: "manta-star-fin", name: "Star-Map Fin Ribbon", enemy: "Star-Map Manta Ray", tier: "Legendary", sellPrice: 46000, dropChance: 0.82,
+            isBossMaterial: true,
+            color: "#69b8cc", rim: "#e0fbff", bg: "#102229", shape: "feather",
+            history: "Glides through astral wind and sea mist alike, etched with glowing constellation dots.",
+        },
+        {
+            id: "manta-constellation-core", name: "Constellation Core", enemy: "Star-Map Manta Ray", tier: "Mythic", sellPrice: 95000, dropChance: 0.40,
+            isBossMaterial: true,
+            color: "#7dd4f0", rim: "#ffffff", bg: "#0e222e", shape: "crystal",
+            history: "Charts the quiet pathways of heaven. Elevates epiphany, Qi gain, and dodge to mythic heights when tempered into gear.",
+        },
+        // Demonic Lion (North & South variants) Boss Materials
+        {
+            id: "bloodfang-lion-mane", name: "Bloodfang Lion Mane", enemy: "Bloodfang Dread Lion", tier: "Legendary", sellPrice: 48000, dropChance: 0.80,
+            isBossMaterial: true,
+            color: "#c23b3b", rim: "#ffd0d0", bg: "#291012", shape: "flame",
+            history: "Coarse crimson-streaked fur torn from the northern dread lion lurking near the Heavenly Demonic Cult.",
+        },
+        {
+            id: "demonic-lion-heart", name: "Crimson Dread Heart", enemy: "Bloodfang Dread Lion", tier: "Mythic", sellPrice: 98000, dropChance: 0.38,
+            isBossMaterial: true,
+            color: "#e02d3c", rim: "#ffe3e6", bg: "#2e0d12", shape: "orb",
+            history: "Still pulses with ferocious blood-qi that supercharges offensive strength and stamina in the forge.",
+        },
+        {
+            id: "ashen-lion-fang", name: "Ashen-Blood Lion Fang", enemy: "Ashen-Blood Lion", tier: "Legendary", sellPrice: 52000, dropChance: 0.80,
+            isBossMaterial: true,
+            color: "#b84b39", rim: "#ffe0c8", bg: "#28130e", shape: "horn",
+            history: "Scorched obsidian fang from the ferocious lion guarding the volcanic cape of Ashen Sect.",
+        },
+        {
+            id: "ashen-sovereign-marrow", name: "Ashen Sovereign Marrow", enemy: "Ashen-Blood Lion", tier: "Mythic", sellPrice: 108000, dropChance: 0.38,
+            isBossMaterial: true,
+            color: "#e35d3b", rim: "#fff1d9", bg: "#2c110a", shape: "crystal",
+            history: "Molten demonic essence forged beneath twin calderas. Grants colossal blacksmithing boosts across every attribute.",
+        },
+
+        // Beyond-Ashen Southern Continent Beast Materials (42 total, 6 per province)
+        // Crimson Spires (6)
+        { id: "spire-hound-fang", name: "Spire Hound Fang", enemy: "Spire-Ridge Hound", tier: "Rare", sellPrice: 5400, dropChance: 0.78, color: "#c95b4e", rim: "#ffd2be", bg: "#261414", shape: "horn", isSouthernMaterial: true, provinceId: "crimson-spires", history: "Jagged heat-tempered canine fang from hounds roaming the crimson purple foothills outside Crimson Spires." },
+        { id: "basalt-hawk-plume", name: "Basalt Hawk Plume", enemy: "Basalt-Wing Hawk", tier: "Rare", sellPrice: 6600, dropChance: 0.75, color: "#b35e4f", rim: "#ffceb5", bg: "#241515", shape: "feather", isSouthernMaterial: true, provinceId: "crimson-spires", history: "Heavy charcoal-red flight feather shed by hawks circling Crimson Citadel battlements." },
+        { id: "chasm-wyvern-plate", name: "Wyvern Gorge Plate", enemy: "Chasm-Edge Wyvern", tier: "Epic", sellPrice: 9200, dropChance: 0.70, color: "#9e3d4c", rim: "#ffbdd0", bg: "#261018", shape: "scale", isSouthernMaterial: true, provinceId: "crimson-spires", history: "Thick crimson scale plate prized by forge wardens lining heavy bastion shields." },
+        { id: "obsidian-jackal-pelt", name: "Obsidian Jackal Pelt", enemy: "Obsidian Fang Jackal", tier: "Epic", sellPrice: 10800, dropChance: 0.68, color: "#5f4c69", rim: "#e2ccff", bg: "#1b1421", shape: "pelt", isSouthernMaterial: true, provinceId: "crimson-spires", history: "Sleek dark hide gleaming with faint volcanic glass sheen beneath twilight firelight." },
+        { id: "cinderhorn-spiral", name: "Cinderhorn Spiral", enemy: "Cinderhorn Ram", tier: "Epic", sellPrice: 12600, dropChance: 0.65, color: "#d96b38", rim: "#ffe1b0", bg: "#29160d", shape: "horn", isSouthernMaterial: true, provinceId: "crimson-spires", history: "Dense ember-veined ram horn retaining gentle furnace warmth for days after harvest." },
+        { id: "ember-drake-heart", name: "Ember Mantle Heart", enemy: "Ember-Mantle Drake", tier: "Legendary", sellPrice: 19500, dropChance: 0.58, color: "#e84f33", rim: "#ffebd0", bg: "#2c110d", shape: "flame", isSouthernMaterial: true, provinceId: "crimson-spires", history: "Radiant cinder core pulsing inside the sovereign drakes atop the highest crimson spires." },
+
+        // Ironcrag (6)
+        { id: "frostbite-mole-claw", name: "Frostbite Tunnel Claw", enemy: "Frostbite Tunnel Mole", tier: "Rare", sellPrice: 6800, dropChance: 0.76, color: "#7f94a6", rim: "#e6f2ff", bg: "#161f26", shape: "horn", isSouthernMaterial: true, provinceId: "ironcrag", history: "Shovel-broad iron-rich claw worn smooth carving cold alpine galleries under Ironcrag." },
+        { id: "coldiron-shell", name: "Cold-Iron Carapace", enemy: "Cold-Iron Beetle", tier: "Epic", sellPrice: 9800, dropChance: 0.72, color: "#68829e", rim: "#d8eeff", bg: "#141d26", shape: "scale", isSouthernMaterial: true, provinceId: "ironcrag", history: "Naturally magnetized armor plate smelted by alpine smiths into frost-resistant mail." },
+        { id: "alpine-wolf-pelt", name: "Alpine Gale Pelt", enemy: "Alpine Gale Wolf", tier: "Epic", sellPrice: 11800, dropChance: 0.68, color: "#9eb4c7", rim: "#ffffff", bg: "#19232c", shape: "pelt", isSouthernMaterial: true, provinceId: "ironcrag", history: "Silvery layered winter fur that turns biting summit gales effortlessly aside." },
+        { id: "glacial-boar-tusk", name: "Glacial Boar Tusk", enemy: "Glacial Tusk Boar", tier: "Epic", sellPrice: 13800, dropChance: 0.66, color: "#8cc2de", rim: "#f2fbff", bg: "#12222b", shape: "horn", isSouthernMaterial: true, provinceId: "ironcrag", history: "Ice-hardened curved ivory tusk favored for tempering heavy Ironcrag mining mallets." },
+        { id: "rime-wyvern-scale", name: "Rime-Scale Plate", enemy: "Rime-Scale Wyvern", tier: "Legendary", sellPrice: 21500, dropChance: 0.58, color: "#6aa8d6", rim: "#e8f8ff", bg: "#10202e", shape: "scale", isSouthernMaterial: true, provinceId: "ironcrag", history: "Frosted sapphire scale chiming softly whenever dry winter air brushes across its edges." },
+        { id: "ironcrag-horn-core", name: "Craghorn Iron Core", enemy: "Ironcrag Craghorn", tier: "Legendary", sellPrice: 26800, dropChance: 0.54, color: "#5e87a8", rim: "#ffeab8", bg: "#132029", shape: "crystal", isSouthernMaterial: true, provinceId: "ironcrag", history: "Dense ore-crystalline marrow condensed over centuries inside Ironcrag's mightiest alpine beast." },
+
+        // Chasm Bridge (6)
+        { id: "arch-harpy-quill", name: "Arch-Span Quill", enemy: "Arch-Span Harpy", tier: "Epic", sellPrice: 11200, dropChance: 0.74, color: "#5db5b8", rim: "#dbfffd", bg: "#102426", shape: "feather", isSouthernMaterial: true, provinceId: "chasm-bridge", history: "Flexible turquoise wing quill plucked near the soaring canyon arches of Chasm Bridge." },
+        { id: "canyon-fox-tail", name: "Canyon Mist Tail", enemy: "Canyon Mist Fox", tier: "Epic", sellPrice: 13400, dropChance: 0.70, color: "#7cc2bf", rim: "#effffe", bg: "#132526", shape: "pelt", isSouthernMaterial: true, provinceId: "chasm-bridge", history: "Weightless silky brush trailing pale vapor when waved inside cool gorge breezes." },
+        { id: "stone-pier-shell", name: "Stone-Pier Pincer", enemy: "Stone-Pier Crab", tier: "Epic", sellPrice: 15200, dropChance: 0.67, color: "#598c94", rim: "#d4f6fa", bg: "#122124", shape: "scale", isSouthernMaterial: true, provinceId: "chasm-bridge", history: "Granite-hard claw plate encrusted with glistening turquoise gorge minerals." },
+        { id: "gorge-serpent-orb", name: "Gorge Wind Pearl", enemy: "Gorge Wind Serpent", tier: "Legendary", sellPrice: 23500, dropChance: 0.60, color: "#4ac2b0", rim: "#dcfff8", bg: "#0f2624", shape: "orb", isSouthernMaterial: true, provinceId: "chasm-bridge", history: "Spinning emerald air-sac condensed inside swift wind serpents threading beneath the stone arches." },
+        { id: "turquoise-roc-plume", name: "Turquoise Roc Plume", enemy: "Turquoise Cliff Roc", tier: "Legendary", sellPrice: 29500, dropChance: 0.55, color: "#39a8c9", rim: "#e3f9ff", bg: "#0e222b", shape: "feather", isSouthernMaterial: true, provinceId: "chasm-bridge", history: "Sweeping cerulean primary feather shimmering like sunlit river currents over deep stone canyons." },
+        { id: "chasm-stalker-crest", name: "Chasm Stalker Crest", enemy: "Chasm Sovereign Stalker", tier: "Mythic", sellPrice: 44000, dropChance: 0.46, color: "#488fa8", rim: "#fff3c2", bg: "#101f29", shape: "crystal", isSouthernMaterial: true, provinceId: "chasm-bridge", history: "Iridescent ridge-crown crystal worn by the apex guardian stalking Chasm Bridge's central arch." },
+
+        // Sunvale (6)
+        { id: "meadow-stag-antler", name: "Meadow Stag Antler", enemy: "Meadow-Back Stag", tier: "Epic", sellPrice: 13600, dropChance: 0.74, color: "#7cc263", rim: "#e8ffd6", bg: "#152613", shape: "horn", isSouthernMaterial: true, provinceId: "sunvale", history: "Verdant velvet-tipped antler carrying the rich morning dew fragrance of Sunvale plains." },
+        { id: "golden-locust-wing", name: "Golden Locust Wing", enemy: "Golden-Grain Locust", tier: "Epic", sellPrice: 15800, dropChance: 0.70, color: "#d9b64e", rim: "#fff7cc", bg: "#26210f", shape: "feather", isSouthernMaterial: true, provinceId: "sunvale", history: "Translucent amber wing film woven into delicate qi-conducting charms by field stewards." },
+        { id: "orchard-lynx-pelt", name: "Orchard Lynx Pelt", enemy: "Orchard Shadow Lynx", tier: "Legendary", sellPrice: 22400, dropChance: 0.62, color: "#689e6f", rim: "#e2ffe6", bg: "#142416", shape: "pelt", isSouthernMaterial: true, provinceId: "sunvale", history: "Soft dappled emerald-brown fur coveted by southern scouts guarding harvest orchards." },
+        { id: "dewhorn-bull-core", name: "Dew-Horn Vitality Horn", enemy: "Dew-Horn Bull", tier: "Legendary", sellPrice: 27800, dropChance: 0.58, color: "#8bbd5e", rim: "#f2ffd4", bg: "#182411", shape: "horn", isSouthernMaterial: true, provinceId: "sunvale", history: "Dense curving horn nourished by centuries of verdant valley grain and spring rains." },
+        { id: "verdant-crane-plume", name: "Verdant Gale Plume", enemy: "Verdant Gale Crane", tier: "Legendary", sellPrice: 34200, dropChance: 0.54, color: "#5cd193", rim: "#e6fff0", bg: "#10261b", shape: "feather", isSouthernMaterial: true, provinceId: "sunvale", history: "Graceful jade-green plume carried on Sunvale's gentle afternoon harvest currents." },
+        { id: "harvest-kirin-seal", name: "Harvest Kirin Mane", enemy: "Sunvale Harvest Kirin", tier: "Mythic", sellPrice: 52000, dropChance: 0.45, color: "#a8d94c", rim: "#ffffcf", bg: "#1d2610", shape: "flame", isSouthernMaterial: true, provinceId: "sunvale", history: "Luminous golden-green mane strand radiating serene abundance from Sunvale's mythic guardian." },
+
+        // Khairia (6)
+        { id: "estuary-crab-plate", name: "Estuary Reef Plate", enemy: "Estuary Reef Crab", tier: "Epic", sellPrice: 16200, dropChance: 0.72, color: "#4da3ad", rim: "#d9fbff", bg: "#102326", shape: "scale", isSouthernMaterial: true, provinceId: "khairia", history: "Salt-crusted turquoise shell prized by Khairia shipwrights reinforcing river-gate rudders." },
+        { id: "saltmist-osprey-wing", name: "Salt-Mist Feather", enemy: "Salt-Mist Osprey", tier: "Legendary", sellPrice: 23800, dropChance: 0.64, color: "#60b0cf", rim: "#ebf9ff", bg: "#11222b", shape: "feather", isSouthernMaterial: true, provinceId: "khairia", history: "Oil-sheen sea feather shrugging off heavy ocean spray above the harbor watchtowers." },
+        { id: "tidegate-serpent-pearl", name: "Tide-Gate Pearl", enemy: "Tide-Gate Serpent", tier: "Legendary", sellPrice: 29400, dropChance: 0.59, color: "#3d9ec4", rim: "#dff7ff", bg: "#0d1f29", shape: "orb", isSouthernMaterial: true, provinceId: "khairia", history: "Cool brine-blue pearl vibrating softly whenever coastal tides invert beneath Khairia's arches." },
+        { id: "harbor-turtle-scute", name: "Ironback Scute", enemy: "Harbor Ironback Turtle", tier: "Legendary", sellPrice: 36500, dropChance: 0.55, color: "#4d7f8c", rim: "#d4eef5", bg: "#111f24", shape: "scale", isSouthernMaterial: true, provinceId: "khairia", history: "Centuries-old estuarine armor plate ringed in smooth copper-tinted tide marks." },
+        { id: "coralfang-shard", name: "Coral-Fang Ivory", enemy: "Coral-Fang Leviathan", tier: "Mythic", sellPrice: 48500, dropChance: 0.48, color: "#e88474", rim: "#ffe7e3", bg: "#291514", shape: "horn", isSouthernMaterial: true, provinceId: "khairia", history: "Razor reef-encrusted fang broken from massive leviathans cruising beyond the river mouth." },
+        { id: "khairia-dragon-scale", name: "Tidal Dragon Scale", enemy: "Khairia Tidal Dragon", tier: "Mythic", sellPrice: 62000, dropChance: 0.42, color: "#3694db", rim: "#e3f5ff", bg: "#0d1e2e", shape: "scale", isSouthernMaterial: true, provinceId: "khairia", history: "Sovereign sapphire dragon scale humming with unbroken river-and-sea tidal pressure." },
+
+        // Viema (6)
+        { id: "mirage-stinger", name: "Mirage Stinger", enemy: "Mirage Dune Scorpion", tier: "Epic", sellPrice: 18400, dropChance: 0.72, color: "#d48c46", rim: "#ffe9cc", bg: "#261a0f", shape: "horn", isSouthernMaterial: true, provinceId: "viema", history: "Curved amber venom barb glistening beneath the blinding noon glare of Viema dunes." },
+        { id: "sandstone-venom-sac", name: "Sandstone Essence", enemy: "Sandstone Viper", tier: "Legendary", sellPrice: 26400, dropChance: 0.63, color: "#c97444", rim: "#ffe0cc", bg: "#26160e", shape: "orb", isSouthernMaterial: true, provinceId: "viema", history: "Warm ochre pearl distilled by viper glands adapting to scorching days and icy desert nights." },
+        { id: "oasis-jackal-hide", name: "Oasis Wing Hide", enemy: "Oasis Winged Jackal", tier: "Legendary", sellPrice: 32800, dropChance: 0.58, color: "#d99f52", rim: "#fff0d1", bg: "#261c10", shape: "pelt", isSouthernMaterial: true, provinceId: "viema", history: "Light sand-gold hide patterned with faint stripe lines echoing Viema's mesas." },
+        { id: "sunmesa-scale", name: "Sun-Mesa Crest Scale", enemy: "Sun-Mesa Basilisk", tier: "Legendary", sellPrice: 41200, dropChance: 0.54, color: "#de7b3a", rim: "#ffe8c7", bg: "#29170c", shape: "scale", isSouthernMaterial: true, provinceId: "viema", history: "Glazed terracotta armor plate radiating quiet sunbeam warmth long after sundown." },
+        { id: "redgorge-mane", name: "Red-Gorge Mane", enemy: "Red-Gorge Chimera", tier: "Mythic", sellPrice: 56000, dropChance: 0.45, color: "#cc4e3b", rim: "#ffd8cc", bg: "#291210", shape: "flame", isSouthernMaterial: true, provinceId: "viema", history: "Blazing rust-red mane tuft shedding faint embers whenever dry desert winds stir." },
+        { id: "solar-sphinx-sigil", name: "Solar Sphinx Sigil", enemy: "Viema Solar Sphinx", tier: "Mythic", sellPrice: 74000, dropChance: 0.40, color: "#f2ba49", rim: "#fff9cf", bg: "#2b200b", shape: "crystal", isSouthernMaterial: true, provinceId: "viema", history: "Geometric sandstone-gold crest pulsing like a miniature sun beneath Viema's twin oasis moons." },
+
+        // Sea Rings (6)
+        { id: "atoll-pearl-bell", name: "Atoll-Pearl Bell", enemy: "Atoll-Pearl Jelly", tier: "Legendary", sellPrice: 28500, dropChance: 0.68, color: "#5cd1db", rim: "#e8feff", bg: "#0e2429", shape: "orb", isSouthernMaterial: true, provinceId: "sea-rings", history: "Bioluminescent turquoise membrane glowing softly inside darkened alchemy vaults." },
+        { id: "lagoon-ray-spine", name: "Lagoon Spine Barb", enemy: "Lagoon Spine Ray", tier: "Legendary", sellPrice: 35600, dropChance: 0.62, color: "#3cb0bf", rim: "#d9fcff", bg: "#0d2226", shape: "horn", isSouthernMaterial: true, provinceId: "sea-rings", history: "Sleek needle-fine sea barb carved from rays gliding quietly along ringed coral dropoffs." },
+        { id: "reefmist-siren-veil", name: "Reef-Mist Silk", enemy: "Reef-Mist Siren", tier: "Legendary", sellPrice: 44800, dropChance: 0.56, color: "#70c4e8", rim: "#ecf9ff", bg: "#10212b", shape: "feather", isSouthernMaterial: true, provinceId: "sea-rings", history: "Weightless salt-mist filament woven effortlessly around outer reef spirit charms." },
+        { id: "coralarmor-plate", name: "Coral-Armor Plate", enemy: "Coral-Armor Turtle", tier: "Mythic", sellPrice: 58000, dropChance: 0.48, color: "#e87872", rim: "#ffebe8", bg: "#291414", shape: "scale", isSouthernMaterial: true, provinceId: "sea-rings", history: "Living crimson-and-jade reef plate hardened beneath relentless ocean currents." },
+        { id: "sapphire-wyrm-core", name: "Sapphire Trench Core", enemy: "Sapphire Trench Wyrm", tier: "Mythic", sellPrice: 76000, dropChance: 0.42, color: "#3e7be0", rim: "#e0ecff", bg: "#0e192e", shape: "crystal", isSouthernMaterial: true, provinceId: "sea-rings", history: "Deep-sea azure prism radiating calm crushing pressure from beneath the outer lagoon trenches." },
+        { id: "horizon-sovereign-pearl", name: "Horizon Sovereign Pearl", enemy: "Horizon Reef Sovereign", tier: "Mythic", sellPrice: 98000, dropChance: 0.36, color: "#68f0e2", rim: "#fff8c4", bg: "#0d2626", shape: "orb", isSouthernMaterial: true, provinceId: "sea-rings", history: "Mythic glowing pearl uniting sea mist and celestial starlight over the furthest southern horizon." },
     ];
 
     const BY_ENEMY = new Map(MATERIAL_DATA.map(m => [m.enemy, m]));
@@ -255,7 +413,7 @@
         if (raw === "medicinal-dust" && typeof window.getDustIconSvg === "function") {
             return window.getDustIconSvg();
         }
-        if (raw.startsWith("herb-") && typeof window.getHerbIconSvg === "function") {
+        if ((raw.startsWith("herb-") || raw.startsWith("sherb-")) && typeof window.getHerbIconSvg === "function") {
             return window.getHerbIconSvg(raw);
         }
         const key = raw.toLowerCase().trim();
@@ -280,6 +438,20 @@
         if (typeof gameData === "undefined") return {};
         if (!gameData.materials || typeof gameData.materials !== "object") {
             gameData.materials = {};
+        }
+        // One-time seamless migration for legacy saves storing southern herbs in gameData.southernHerbs
+        if (gameData.southernHerbs && typeof gameData.southernHerbs === "object") {
+            const keys = Object.keys(gameData.southernHerbs);
+            if (keys.length) {
+                for (let i = 0; i < keys.length; i++) {
+                    const k = keys[i];
+                    const qty = Math.max(0, Math.floor(Number(gameData.southernHerbs[k]) || 0));
+                    if (qty > 0) {
+                        gameData.materials[k] = Math.max(0, Math.floor(Number(gameData.materials[k]) || 0)) + qty;
+                    }
+                    delete gameData.southernHerbs[k];
+                }
+            }
         }
         return gameData.materials;
     }

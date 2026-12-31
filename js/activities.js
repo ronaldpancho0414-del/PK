@@ -128,14 +128,138 @@
             { name: "Celestial Dao-Root Pavilion", summary: "A pavilion built over a convergent earth vein nurturing profound enlightenment roots." },
             { name: "Apex Starlight Sovereign Domain", summary: "The highest realm sanctuary producing the rarest mythic herbs in all Mortal lands." },
         ],
+        // Beyond-Ashen Southern Continent (13 unique herb-gathering activities per city)
+        "crimson-spires": [
+            { name: "Crimson Ridge Patrol", summary: "Sweep purple basalt outcrops for warm Cinder marrow and spire-heated roots." },
+            { name: "Basalt Brazier Ledge", summary: "Gather flickering emberspores along ancient outer watchtower braziers." },
+            { name: "Scorched Parapet Verge", summary: "Harvest hardy cinder stems gripping warm cracks below the citadel walls." },
+            { name: "Violet Rift Ravine", summary: "Cross narrow shadowed ravines rich in Void-infused mushroom caps." },
+            { name: "Sulfur-Vein Crevasse", summary: "Descend glowing geothermal cracks holding aromatic southern Pyrelotus buds." },
+            { name: "Ashen Sentry Hollow", summary: "Explore quiet abandoned guard hollows carpeted with dark eclipse flora." },
+            { name: "Spire-Flame Vent Shelf", summary: "Brave drifting ember plumes to gather high-potency Cinder bulbs." },
+            { name: "Eclipse Bastion Vaults", summary: "Search shaded basalt arches where ancient Void roots coil through stone." },
+            { name: "Blood-Glass Scree", summary: "Pick rare obsidian-veined herbs tempered by volcanic heat and night chill." },
+            { name: "Obsidian Fault Overlook", summary: "High ridge overhangs yielding concentrated Aether and Cinder blooms." },
+            { name: "Ember-Crown Terrace", summary: "Ruined high terraces drenched in steady southern fire qi." },
+            { name: "Sun-Scorched Spire Crest", summary: "Climb the jagged crest for radiant Legendary Pyrelotus blossoms." },
+            { name: "Sovereign Cinder Pinnacle", summary: "The apex crimson spire sanctuary blooming with Mythic southern herbs." },
+        ],
+        "ironcrag": [
+            { name: "Snow-Line Quarry Path", summary: "Collect frost-hardened Void spores clustered along alpine mine tracks." },
+            { name: "Frostbite Tunnel Mouth", summary: "Gather crisp pale caps nourished by iron-rich mountain meltwater." },
+            { name: "Cold-Iron Seam Drift", summary: "Harvest deep underground roots braided through cold magnetic ore veins." },
+            { name: "Icicle-Arc Gallery", summary: "Walk glittering vaulted tunnels hiding luminous winter botanicals." },
+            { name: "Frozen Ore Basin", summary: "Skim shallow snowmelt pools supporting resilient southern Ashcaps." },
+            { name: "Alpine Cairn Ridge", summary: "Search wind-scoured stone cairns sheltering aromatic cold-air mosses." },
+            { name: "Deep-Steel Cavern", summary: "Subterranean iron grottoes radiating steady deep-earth Void qi." },
+            { name: "Frost-Vein Crucible Ledge", summary: "Steam-warmed ledges where Cinder vents meet eternal alpine frost." },
+            { name: "Blizzard Shaft Landing", summary: "Brave howling snow shafts lined with potent Legendary Cinderroots." },
+            { name: "Blue-Granite Precipice", summary: "Sheer cliff cracks clinging with rare metallic-edged mountain petals." },
+            { name: "Rime-Bound Smelter Ruins", summary: "Forgotten furnace ruins nurturing rare hybrid Cinder-Void clusters." },
+            { name: "Ironcrag Summit Vein", summary: "Apex snowy ridges brimming with pristine frost-tempered herbs." },
+            { name: "Eternal Permafrost Vault", summary: "The deepest glacial vault of Ironcrag hiding Mythic alpine relics." },
+        ],
+        "chasm-bridge": [
+            { name: "West Arch Landing", summary: "Skim cool canyon mist for crisp Craneleaf and delicate bridge mosses." },
+            { name: "Stone-Pier Dew Shelf", summary: "Gather condensed turquoise droplets feeding suspended river herbs." },
+            { name: "Canyon Draft Walk", summary: "Harvest wind-flexed stems swaying along the roaring chasm walkway." },
+            { name: "Turquoise Mist Span", summary: "Collect luminous Aether petals floating near the central bridge arch." },
+            { name: "Bridge-Keeper's Cistern", summary: "Old stone rain cisterns harboring potent calm-minded Jadecloud blooms." },
+            { name: "Suspended Moss Arch", summary: "Crawl beneath weathered stone ribs draped in thick spirit lichens." },
+            { name: "Gorge-Echo Ledge", summary: "Wind-carved canyon walls echoing softly over thriving Mist ferns." },
+            { name: "Sun-Chasm Mist Dive", summary: "Descend billowing vapor banks rich in rare Aether-charged flora." },
+            { name: "Caravan Watch Gallery", summary: "Sheltered cliff galleries blooming with cross-continent spirit roots." },
+            { name: "Wind-Sculpted Buttress", summary: "High pillar crests washed by ascending gales and radiant sunbeams." },
+            { name: "Deep-Rift Overhang", summary: "Shadowed chasm undersides guarding dense Void and Mist spores." },
+            { name: "Center-Arch Cloud Crest", summary: "Crown of the monumental span bathed in pure shifting Aether fog." },
+            { name: "Sky-Spanning Sovereign Arch", summary: "Highest sanctuary over the gorge blooming with Mythic southern herbs." },
+        ],
+        "sunvale": [
+            { name: "Emerald Meadow Harvest", summary: "Sweep sunlit grain ridges for tender Mist leaves and sweet sprouts." },
+            { name: "Granary Hedge Furrow", summary: "Gather aromatic meadow herbs shading the perimeter storehouses." },
+            { name: "Sweet-Dew Clover Field", summary: "Collect morning dew clusters pulsing gently with harmonious valley qi." },
+            { name: "Millbrook Willow Trail", summary: "Walk shaded creek bends lined with soft Craneleaf and cooling reeds." },
+            { name: "Southern Orchard Trail", summary: "Forage beneath flowering groves hiding radiant Aether blossoms." },
+            { name: "Golden Barley Verge", summary: "Warm sunlit field margins yielding golden-tipped healing stalks." },
+            { name: "Warm Terrace Garden", summary: "Stepped valley plots nurtured by pure southern rainfall and soil." },
+            { name: "Sun-Kissed Spirit Knoll", summary: "Gentle hilltops glowing softly with midday Aether pollen." },
+            { name: "Green-Valley Springbank", summary: "Crystal-clear spring margins nourishing lush rare Mist fronds." },
+            { name: "Mist-Wreathed Hay Meadow", summary: "Twilight valley fog condensing into dense pearled spirit dew." },
+            { name: "Ancient Harvest Shrine", summary: "Mossy fieldstone altars guarded by vibrant Legendary Jadecloud." },
+            { name: "Verdant Plateau Basin", summary: "Elevated lush basin untouched by northern frosts all year long." },
+            { name: "Sunvale Primeval Glade", summary: "Sacred innermost valley meadow blooming with Mythic Mist-Aether herbs." },
+        ],
+        "khairia": [
+            { name: "Estuary Tide Foraging", summary: "Gather salt-kissed Mist herbs exposed along Khairia's sunlit piers." },
+            { name: "Sandstone Pier Pilings", summary: "Harvest tough brine-washed mosses clinging beneath stone docks." },
+            { name: "Brackish Reed Flats", summary: "Wade calm estuary flats thick with fragrant coastal Galeferns." },
+            { name: "Harbor Bluff Lantern Run", summary: "Search sandstone watchtower cliffs perfumed by twilight sea breezes." },
+            { name: "Sea-Gate Breakwater", summary: "Collect hardy wave-splashed petals thriving between basalt boulders." },
+            { name: "Low-Bridge Silt Bank", summary: "Nutrient-rich river mouth silt brimming with vibrant Mist sprouts." },
+            { name: "Coral-Washed Basin", summary: "Tidal pools swirling with faint pearlescent Aether nourishment." },
+            { name: "Lighthouse Wind Terrace", summary: "High beacon shelves drenched in constant ocean mist and dawnlight." },
+            { name: "Salt-Mist Shallows", summary: "Shallow turquoise bars blooming with crystalline tidal flora." },
+            { name: "Tidal Archway Grotto", summary: "Echoing sea caves lit softly by bioluminescent coastal caps." },
+            { name: "Outer Jetty Reef", summary: "Wave-swept stone reefs holding prized Legendary harbor blooms." },
+            { name: "Crimson-Estuary Whirlpool", summary: "Convergent river-and-sea currents nurturing dense Aether pearls." },
+            { name: "Sovereign Harbor Sanctum", summary: "Ancient sea-gate shrine yielding Mythic southern Mist and Aether herbs." },
+        ],
+        "viema": [
+            { name: "Striped Mesa Oasis Run", summary: "Harvest radiant Cinder and Aether petals circling the twin oasis pool." },
+            { name: "Red-Clay Dune Edge", summary: "Gather drought-proof Emberspores nestled beneath warm clay shelves." },
+            { name: "Oasis Palm Shadow", summary: "Cool shaded palm margins nurturing fragrant desert cooling herbs." },
+            { name: "Mirage Wellhead Margin", summary: "Deep sandstone springs feeding rare luminous Aether bulbs." },
+            { name: "Sandstone Canyon Wash", summary: "Dry banded washes glowing with iron-rich southern desert roots." },
+            { name: "Desert Twilight Shelf", summary: "Sudden dusk chill condenses crisp vapor onto rare mesa flowers." },
+            { name: "Mirage Dune Traverse", summary: "Follow shifting golden crests for dazzling sun-forged blossoms." },
+            { name: "Wind-Carved Hoodoo Ring", summary: "Tall striped stone pillars guarding concentrated Cinder marrow." },
+            { name: "Sun-Baked Ochre Basin", summary: "Blistering basins yielding potent Legendary solar-charged flora." },
+            { name: "Crystal Salt Flat Verge", summary: "Glistening white flats edged by sharp metallic-rimmed herbs." },
+            { name: "Nomad Lantern Ridge", summary: "Old caravan ridges steeped in desert starlight and quiet fire qi." },
+            { name: "Starlit Mesa Amphitheater", summary: "Natural stone bowl focusing pure night Void and Aether dew." },
+            { name: "Eternal Solar Oasis", summary: "The hidden heart of Viema's mesas blooming with Mythic desert herbs." },
+        ],
+        "sea-rings": [
+            { name: "Turquoise Atoll Dive", summary: "Collect luminous Mist ferns swaying beneath shallow coral rings." },
+            { name: "Shallow Coral Rim", summary: "Harvest vibrant reef-washed fronds bathed in warm southern sunlight." },
+            { name: "Pearl-Bed Lagoon Margin", summary: "Dive tranquil oyster beds harboring delicate Aether orchids." },
+            { name: "Driftwood Cove Verge", summary: "Gather salt-cured botanicals nestled along quiet turquoise coves." },
+            { name: "Warm-Tide Sea Shelf", summary: "Broad sunlit shelves rich in swaying emerald Horizondew." },
+            { name: "Emerald Reef Channel", summary: "Swift clear channels feeding dense aromatic Mist stalks." },
+            { name: "Lantern-Kelp Shoal", summary: "Glowing kelp forests nurturing luminous deep-sea Aether petals." },
+            { name: "Outer Lagoon Horizon", summary: "Sail past the inner rings for rare Legendary Skyorchid clusters." },
+            { name: "Sunlit Foam Terrace", summary: "Wave-carved limestone rims soaked in endless ocean vitality." },
+            { name: "Spiral Shell Sandbar", summary: "Shimmering white bars cradling pristine tidal blossom pearls." },
+            { name: "Deep-Blue Ring Dropoff", summary: "Steep oceanic cliffs teeming with concentrated Mythic essence." },
+            { name: "Mist-Veiled Archipelago Crest", summary: "Cloud-kissed isle peaks combining pure sky Aether and sea Mist." },
+            { name: "Xiaoyao Horizon Sanctum", summary: "The furthest southern reef sanctum blooming with Mythic unbound herbs." },
+        ],
     };
 
-    // Build the 91 activities dictionary (13 per city)
+    const SOUTH_CITY_SET = new Set(["crimson-spires", "ironcrag", "chasm-bridge", "sunvale", "khairia", "viema", "sea-rings"]);
+    const SOUTH_REALM_SCHEDULE = [
+        { realm: 5, stage: 1,  days: 56, fee: 8000,   minDrop: 14, maxDrop: 20, species: [4, 6], weights: { Rare: 60, Epic: 34, Legendary: 6 } },
+        { realm: 5, stage: 3,  days: 60, fee: 12000,  minDrop: 16, maxDrop: 22, species: [5, 7], weights: { Rare: 48, Epic: 40, Legendary: 12 } },
+        { realm: 5, stage: 5,  days: 64, fee: 17000,  minDrop: 18, maxDrop: 24, species: [5, 7], weights: { Rare: 36, Epic: 46, Legendary: 16, Mythic: 2 } },
+        { realm: 5, stage: 7,  days: 68, fee: 24000,  minDrop: 20, maxDrop: 27, species: [5, 8], weights: { Rare: 24, Epic: 50, Legendary: 22, Mythic: 4 } },
+        { realm: 5, stage: 9,  days: 72, fee: 32000,  minDrop: 22, maxDrop: 29, species: [6, 8], weights: { Rare: 16, Epic: 46, Legendary: 30, Mythic: 8 } },
+        { realm: 6, stage: 1,  days: 78, fee: 44000,  minDrop: 24, maxDrop: 32, species: [6, 9], weights: { Rare: 10, Epic: 40, Legendary: 38, Mythic: 12 } },
+        { realm: 6, stage: 2,  days: 84, fee: 58000,  minDrop: 26, maxDrop: 34, species: [6, 9], weights: { Epic: 42, Legendary: 42, Mythic: 16 } },
+        { realm: 6, stage: 4,  days: 90, fee: 76000,  minDrop: 28, maxDrop: 36, species: [7, 10], weights: { Epic: 34, Legendary: 46, Mythic: 20 } },
+        { realm: 6, stage: 6,  days: 96, fee: 98000,  minDrop: 30, maxDrop: 39, species: [7, 10], weights: { Epic: 26, Legendary: 48, Mythic: 26 } },
+        { realm: 6, stage: 8,  days: 102, fee: 128000, minDrop: 32, maxDrop: 42, species: [7, 11], weights: { Epic: 18, Legendary: 50, Mythic: 32 } },
+        { realm: 6, stage: 10, days: 108, fee: 165000, minDrop: 34, maxDrop: 45, species: [8, 11], weights: { Legendary: 62, Mythic: 38 } },
+        { realm: 7, stage: 1,  days: 114, fee: 215000, minDrop: 36, maxDrop: 48, species: [8, 12], weights: { Legendary: 52, Mythic: 48 } },
+        { realm: 7, stage: 3,  days: 122, fee: 280000, minDrop: 38, maxDrop: 52, species: [8, 12], weights: { Legendary: 40, Mythic: 60 } },
+    ];
+
+    // Build all 182 activities (13 per Northern city + 13 per Southern city)
     const EXPEDITION_SITES = {};
     Object.keys(CITY_SITE_META).forEach(provId => {
         const metaList = CITY_SITE_META[provId];
+        const table = SOUTH_CITY_SET.has(provId) ? SOUTH_REALM_SCHEDULE : REALM_SCHEDULE;
         EXPEDITION_SITES[provId] = metaList.map((m, idx) => {
-            const sched = REALM_SCHEDULE[idx] || REALM_SCHEDULE[REALM_SCHEDULE.length - 1];
+            const sched = table[idx] || table[table.length - 1];
             return {
                 id: `${provId}-act-${idx + 1}`,
                 idx: idx + 1,
@@ -149,6 +273,7 @@
                 speciesCount: sched.species,
                 tierWeights: sched.weights,
                 summary: m.summary,
+                isSouthern: SOUTH_CITY_SET.has(provId),
             };
         });
     });
@@ -269,6 +394,9 @@
 
         const siteSpecificHerbs = getSiteHerbsIndexed(provId, site, null);
         const cityHerbs = herbsByBiome.get(provId) || [];
+        const fallbackGlobalPool = site.isSouthern
+            ? allHerbs.filter(h => h && h.isSouthernHerb)
+            : allHerbs.filter(h => h && !h.isSouthernHerb);
 
         const chosenSpecies = [];
         const usedIds = new Set();
@@ -279,6 +407,8 @@
             if (!pick) pick = pickUnused(herbsByBiomeAndTier.get(`${provId}|${tier}`), usedIds);
             if (!pick) pick = pickUnused(siteSpecificHerbs, usedIds);
             if (!pick) pick = pickUnused(cityHerbs, usedIds);
+            if (!pick) pick = pickUnused(fallbackGlobalPool.filter(h => h.tier === tier), usedIds);
+            if (!pick) pick = pickUnused(fallbackGlobalPool, usedIds);
             if (!pick) pick = pickUnused(allHerbs, usedIds);
 
             if (pick) {

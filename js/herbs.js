@@ -314,11 +314,146 @@
         return HERB_LIST[idx] || null;
     }
 
+    // ---- 120 Unique Beyond-Ashen Southern Herbs (indices 800..919, IDs sherb-0..sherb-119) ----
+    const SOUTH_BIOME_HABITATS = [
+        { id: "crimson-spires", name: "Crimson Spires" },
+        { id: "ironcrag",       name: "Ironcrag" },
+        { id: "chasm-bridge",   name: "Chasm Bridge" },
+        { id: "sunvale",        name: "Sunvale" },
+        { id: "khairia",        name: "Khairia" },
+        { id: "viema",          name: "Viema" },
+        { id: "sea-rings",      name: "Sea Rings" },
+    ];
+    SOUTH_BIOME_HABITATS.forEach(b => {
+        if (!HERBS_BY_BIOME.has(b.id)) HERBS_BY_BIOME.set(b.id, []);
+    });
+
+    const SOUTH_EXPEDITION_SITE_NAMES = {
+        "crimson-spires": [
+            "Crimson Ridge Patrol", "Basalt Brazier Ledge", "Scorched Parapet Verge", "Violet Rift Ravine",
+            "Sulfur-Vein Crevasse", "Ashen Sentry Hollow", "Spire-Flame Vent Shelf", "Eclipse Bastion Vaults",
+            "Blood-Glass Scree", "Obsidian Fault Overlook", "Ember-Crown Terrace", "Sun-Scorched Spire Crest", "Sovereign Cinder Pinnacle"
+        ],
+        "ironcrag": [
+            "Snow-Line Quarry Path", "Frostbite Tunnel Mouth", "Cold-Iron Seam Drift", "Icicle-Arc Gallery",
+            "Frozen Ore Basin", "Alpine Cairn Ridge", "Deep-Steel Cavern", "Frost-Vein Crucible Ledge",
+            "Blizzard Shaft Landing", "Blue-Granite Precipice", "Rime-Bound Smelter Ruins", "Ironcrag Summit Vein", "Eternal Permafrost Vault"
+        ],
+        "chasm-bridge": [
+            "West Arch Landing", "Stone-Pier Dew Shelf", "Canyon Draft Walk", "Turquoise Mist Span",
+            "Bridge-Keeper's Cistern", "Suspended Moss Arch", "Gorge-Echo Ledge", "Sun-Chasm Mist Dive",
+            "Caravan Watch Gallery", "Wind-Sculpted Buttress", "Deep-Rift Overhang", "Center-Arch Cloud Crest", "Sky-Spanning Sovereign Arch"
+        ],
+        "sunvale": [
+            "Emerald Meadow Harvest", "Granary Hedge Furrow", "Sweet-Dew Clover Field", "Millbrook Willow Trail",
+            "Southern Orchard Trail", "Golden Barley Verge", "Warm Terrace Garden", "Sun-Kissed Spirit Knoll",
+            "Green-Valley Springbank", "Mist-Wreathed Hay Meadow", "Ancient Harvest Shrine", "Verdant Plateau Basin", "Sunvale Primeval Glade"
+        ],
+        "khairia": [
+            "Estuary Tide Foraging", "Sandstone Pier Pilings", "Brackish Reed Flats", "Harbor Bluff Lantern Run",
+            "Sea-Gate Breakwater", "Low-Bridge Silt Bank", "Coral-Washed Basin", "Lighthouse Wind Terrace",
+            "Salt-Mist Shallows", "Tidal Archway Grotto", "Outer Jetty Reef", "Crimson-Estuary Whirlpool", "Sovereign Harbor Sanctum"
+        ],
+        "viema": [
+            "Striped Mesa Oasis Run", "Red-Clay Dune Edge", "Oasis Palm Shadow", "Mirage Wellhead Margin",
+            "Sandstone Canyon Wash", "Desert Twilight Shelf", "Mirage Dune Traverse", "Wind-Carved Hoodoo Ring",
+            "Sun-Baked Ochre Basin", "Crystal Salt Flat Verge", "Nomad Lantern Ridge", "Starlit Mesa Amphitheater", "Eternal Solar Oasis"
+        ],
+        "sea-rings": [
+            "Turquoise Atoll Dive", "Shallow Coral Rim", "Pearl-Bed Lagoon Margin", "Driftwood Cove Verge",
+            "Warm-Tide Sea Shelf", "Emerald Reef Channel", "Lantern-Kelp Shoal", "Outer Lagoon Horizon",
+            "Sunlit Foam Terrace", "Spiral Shell Sandbar", "Deep-Blue Ring Dropoff", "Mist-Veiled Archipelago Crest", "Xiaoyao Horizon Sanctum"
+        ],
+    };
+    Object.assign(EXPEDITION_SITE_NAMES, SOUTH_EXPEDITION_SITE_NAMES);
+
+    const S_MODS = [
+        "Obsidian", "Void", "Cinder", "Eclipse", "Skywander", "Aether",
+        "Ashen", "Driftcloud", "Soulfire", "Sovereign", "Unbound", "Star-Mist",
+    ];
+    const S_BASES = [
+        { word: "Marrow",     shape: "root",     element: "Cinder", biome: "crimson-spires" },
+        { word: "Ashcap",     shape: "mushroom", element: "Void",   biome: "ironcrag" },
+        { word: "Pyrelotus",  shape: "lotus",    element: "Cinder", biome: "crimson-spires" },
+        { word: "Cinderroot", shape: "root",     element: "Void",   biome: "ironcrag" },
+        { word: "Emberspore", shape: "berry",    element: "Cinder", biome: "viema" },
+        { word: "Craneleaf",  shape: "leaf",     element: "Mist",   biome: "sunvale" },
+        { word: "Jadecloud",  shape: "lotus",    element: "Aether", biome: "chasm-bridge" },
+        { word: "Skyorchid",  shape: "blossom",  element: "Aether", biome: "sea-rings" },
+        { word: "Galefern",   shape: "fern",     element: "Mist",   biome: "khairia" },
+        { word: "Horizondew", shape: "moss",     element: "Aether", biome: "sea-rings" },
+    ];
+    const S_PALETTES = {
+        Cinder: { hue: 14,  sat: 78, rim: "#ff9b5e", bg: "#291410" },
+        Void:   { hue: 268, sat: 58, rim: "#c9a6ff", bg: "#1b1326" },
+        Mist:   { hue: 176, sat: 54, rim: "#98f0e6", bg: "#0e2426" },
+        Aether: { hue: 192, sat: 64, rim: "#f5df93", bg: "#122129" },
+    };
+    const S_TIERS = ["Rare", "Epic", "Legendary", "Mythic"];
+    const S_BIOME_BY_ID = new Map(SOUTH_BIOME_HABITATS.map(b => [b.id, b]));
+
+    S_MODS.forEach((mod, mi) => {
+        S_BASES.forEach((base, bi) => {
+            const sIdx = mi * S_BASES.length + bi;
+            const tierIdx = Math.min(3, Math.floor((mi + (bi % 4)) / 3.4));
+            const tier = S_TIERS[tierIdx];
+            const pal = S_PALETTES[base.element];
+            // Distribute across all 7 southern biomes evenly while keeping primary signature pairing
+            const biomeId = (mi % 3 === 0)
+                ? SOUTH_BIOME_HABITATS[sIdx % SOUTH_BIOME_HABITATS.length].id
+                : base.biome;
+            const biomeObj = S_BIOME_BY_ID.get(biomeId) || SOUTH_BIOME_HABITATS[0];
+            const siteList = SOUTH_EXPEDITION_SITE_NAMES[biomeObj.id];
+            const siteIdx = (sIdx * 5 + tierIdx * 2) % siteList.length;
+            const siteName = siteList[siteIdx];
+            const siteId = `${biomeObj.id}-act-${siteIdx + 1}`;
+            const h = mix32((800 + sIdx) * 2654435761 + 777);
+            const hueShift = ((h >>> 9) % 28) - 14;
+            const hue = (pal.hue + hueShift + 360) % 360;
+            const light = 54 + ((h >>> 15) % 14);
+            const color = `hsl(${hue}, ${pal.sat}%, ${light}%)`;
+            const accent = `hsl(${(hue + 26) % 360}, ${Math.min(88, pal.sat + 12)}%, ${Math.min(86, light + 18)}%)`;
+            const sellPrice = 420 + tierIdx * 1250 + (sIdx % 7) * 90;
+
+            const herb = {
+                id: `sherb-${sIdx}`,
+                idx: 800 + sIdx,
+                name: `${mod} ${base.word}`,
+                enemy: `${biomeObj.name} Foraging`,
+                tier,
+                tierRank: tierIdx + 2, // Rare=2, Epic=3, Legendary=4, Mythic=5
+                element: base.element,
+                biomeId: biomeObj.id,
+                biomeName: biomeObj.name,
+                location: biomeObj.name,
+                siteId,
+                siteName,
+                activityName: siteName,
+                sellPrice,
+                shape: base.shape,
+                seed: h,
+                color,
+                accent,
+                rim: pal.rim,
+                bg: pal.bg,
+                isHerb: true,
+                isSouthernHerb: true,
+                history: `Gathered at ${siteName} in ${biomeObj.name} (Beyond-Ashen Activity). This ${tier.toLowerCase()} ${base.element.toLowerCase()}-aligned southern botanical thrives past Ashen Dao and unlocks North-South hybrid synergy when combined in the Apothecary cauldron.`,
+            };
+
+            HERB_LIST.push(herb);
+            HERB_BY_ID.set(herb.id, herb);
+            HERBS_BY_TIER[tier].push(herb);
+            HERBS_BY_BIOME.get(biomeObj.id).push(herb);
+        });
+    });
+
     window.HERB_DATA = HERB_LIST;
     window.MEDICINAL_DUST = MEDICINAL_DUST;
     window.HERBS_BY_TIER = HERBS_BY_TIER;
     window.HERBS_BY_BIOME = HERBS_BY_BIOME;
     window.EXPEDITION_SITE_NAMES = EXPEDITION_SITE_NAMES;
+    window.SOUTH_BIOME_IDS = SOUTH_BIOME_HABITATS.map(b => b.id);
     window.getHerbById = getHerbById;
     window.getHerbByIndex = getHerbByIndex;
     window.getHerbIconSvg = getHerbIconSvg;

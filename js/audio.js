@@ -2529,6 +2529,13 @@
                 sfxTone(t + 0.02, 220, 118, 0.09, 0.24, "triangle", -0.08, 0.2)
                 sfxTone(t + 0.14, 195, 102, 0.11, 0.2, "triangle", 0.08, 0.22)
                 break
+            case "travelArrive":
+                // Gentle halt step + calm jade arrival chime
+                sfxNoiseBurst(t, "lowpass", 620, 260, 0.9, 0.14, 0.13, 0, 0.24, true)
+                sfxTone(t + 0.02, 160, 92, 0.09, 0.16, "triangle", 0, 0.2)
+                sfxTone(t + 0.08, NOTE.D5, NOTE.D5, 0.3, 0.11, "sine", -0.08, 0.42)
+                sfxTone(t + 0.16, NOTE.A5, NOTE.A5, 0.38, 0.1, "sine", 0.08, 0.48)
+                break
             case "details":
                 // Gentle paper flick + tiny crystalline ping
                 sfxNoiseBurst(t, "bandpass", 1500, 2600, 1.4, 0.08, 0.11, 0, 0.2, true)
@@ -2638,6 +2645,78 @@
         }
     }
 
+    let travelSfxTimer = null
+    let travelStepSide = 0
+
+    function getTravelMoveMode() {
+        const realm = Number(window.gameData?.realmIndex) || 0
+        if (realm >= 4) return "fly"
+        if (realm >= 2) return "run"
+        return "walk"
+    }
+
+    function playTravelStepSfx() {
+        const isTraveling = Boolean(window.gameData?.travelDestination)
+        if (!isTraveling) {
+            syncTravelSfx(false)
+            return
+        }
+        if (document.hidden || !sfxEnabled || musicVolume <= 0.005 || window.gameData?.paused) return
+        if (!ensureAudioGraph()) return
+        if (audioCtx.state !== "running") return
+
+        const t = audioCtx.currentTime + 0.01
+        const mode = getTravelMoveMode()
+        const pan = travelStepSide === 0 ? -0.14 : 0.14
+        travelStepSide = 1 - travelStepSide
+        const pitchJitter = 0.94 + Math.random() * 0.12
+
+        if (mode === "fly") {
+            // Soft aerial sword-flight wind glide
+            sfxNoiseBurst(t, "bandpass", 360 * pitchJitter, 980 * pitchJitter, 0.95, 0.46, 0.095, pan * 0.6, 0.42, true)
+            sfxTone(t + 0.04, 240 * pitchJitter, 310 * pitchJitter, 0.28, 0.032, "sine", pan * 0.4, 0.35)
+        } else if (mode === "run") {
+            // Brisk running footsteps on packed dirt/stone
+            sfxTone(t, 150 * pitchJitter, 68 * pitchJitter, 0.065, 0.14, "triangle", pan, 0.16)
+            sfxNoiseBurst(t + 0.004, "bandpass", 920 * pitchJitter, 520 * pitchJitter, 1.15, 0.075, 0.095, pan, 0.18, true)
+        } else {
+            // Steady walking footsteps on gravel path
+            sfxTone(t, 128 * pitchJitter, 58 * pitchJitter, 0.075, 0.13, "triangle", pan, 0.14)
+            sfxNoiseBurst(t + 0.006, "bandpass", 720 * pitchJitter, 410 * pitchJitter, 1.1, 0.09, 0.085, pan, 0.16, true)
+        }
+    }
+
+    function scheduleNextTravelStep() {
+        if (travelSfxTimer) {
+            clearTimeout(travelSfxTimer)
+            travelSfxTimer = null
+        }
+        if (!window.gameData?.travelDestination) return
+        const mode = getTravelMoveMode()
+        const baseMs = mode === "fly" ? 600 : (mode === "run" ? 280 : 470)
+        const jitterMs = Math.round((Math.random() - 0.5) * 40)
+        travelSfxTimer = setTimeout(() => {
+            playTravelStepSfx()
+            scheduleNextTravelStep()
+        }, Math.max(200, baseMs + jitterMs))
+    }
+
+    function syncTravelSfx(forceState) {
+        const shouldPlay = typeof forceState === "boolean"
+            ? forceState
+            : Boolean(window.gameData?.travelDestination)
+        if (!shouldPlay) {
+            if (travelSfxTimer) {
+                clearTimeout(travelSfxTimer)
+                travelSfxTimer = null
+            }
+            return
+        }
+        if (travelSfxTimer) return
+        playTravelStepSfx()
+        scheduleNextTravelStep()
+    }
+
     window.toggleAmbientMusic = toggleAmbientMusic
     window.toggleSfx = toggleSfx
     window.setAmbientMusicVolume = setAmbientMusicVolume
@@ -2647,5 +2726,6 @@
     window.unlockAmbientMusic = unlockAmbientMusic
     window.playEncounterSfx = playEncounterSfx
     window.playUiSfx = playUiSfx
+    window.syncTravelSfx = syncTravelSfx
     window.initAmbientMusic = initAmbientMusic
 })()

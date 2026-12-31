@@ -149,6 +149,60 @@
                 ],
             },
         },
+        "crimson-spires": {
+            smithName: "Smith Rao",
+            villagerName: "Smith Rao",
+            greeting: "Volcanic basalt heats hotter than northern coal. Bring me spire fangs and I will hammer them into legend.",
+            perkSummary: "+10% forged power · +4% odds on +1 to +6",
+            feeMult: 1.08,
+            oddBonusEarly: 4,
+            oddBonusLate: 0,
+            oddBonusAll: 0,
+            statMult: 1.10,
+            matStepMult: 1.06,
+            refusedGroups: ["delicate"],
+            refusalQuotes: {
+                delicate: [
+                    "Spire embers scorch silk robes and paper fans in a heartbeat. Bring forged steel or relics.",
+                ],
+            },
+        },
+        "ironcrag": {
+            smithName: "Forgemaster Tie",
+            villagerName: "Forgemaster Tie",
+            greeting: "Alpine cold-iron rings truer than any steel north of the chasm. High-tier temperings thrive in this wind.",
+            perkSummary: "+9% odds on +5 to +10 · -5% Spirit Stone fee",
+            feeMult: 0.95,
+            oddBonusEarly: 0,
+            oddBonusLate: 9,
+            oddBonusAll: 2,
+            statMult: 1.06,
+            matStepMult: 1.05,
+            refusedGroups: ["vessels"],
+            refusalQuotes: {
+                vessels: [
+                    "Frost-cold anvils shatter glass flasks before the first strike finishes.",
+                ],
+            },
+        },
+        "khairia": {
+            smithName: "Harborsmith Jin",
+            villagerName: "Harborsmith Jin",
+            greeting: "Salt-mist iron resists rust and storm alike. Lay down your estuary scales and harbor steel.",
+            perkSummary: "-10% Spirit Stone fee · +6% odds on all tiers",
+            feeMult: 0.90,
+            oddBonusEarly: 0,
+            oddBonusLate: 0,
+            oddBonusAll: 6,
+            statMult: 1.05,
+            matStepMult: 1.04,
+            refusedGroups: ["headgear"],
+            refusalQuotes: {
+                headgear: [
+                    "I forge anchors, keels, and blades, not ceremonial crowns or masks.",
+                ],
+            },
+        },
         "azure-river-city": {
             smithName: "Shipwright Lian",
             villagerName: "Shipwright Lian",
@@ -244,6 +298,21 @@
         "crane-jade": { prefix: "Skyveil", weights: { epiphany: 0.032, maxAge: 3, flatQiPerSec: 9, hpRegen: 0.009 } },
         "jade-dragon-scale": { prefix: "Jade Dragon", weights: { vitality: 18, strength: 13, maxAge: 3, flatQiPerSec: 15, hpRegen: 0.012 } },
         "astral-sigil": { prefix: "Astral", weights: { xpMultiplier: 0.036, epiphany: 0.038, flatQiPerSec: 18, strength: 14 } },
+        // World Boss Materials (Sun Wisp, Malacor, Orochi, Star-Map Manta Ray, Demonic Lions)
+        "sun-scorched-silk": { prefix: "Sun-Silk", weights: { dodge: 0.022, epiphany: 0.042, flatQiPerSec: 18, hpRegen: 0.014 } },
+        "sun-wisp-core": { prefix: "Solar Wisp", weights: { strength: 28, flatQiPerSec: 26, epiphany: 0.048, xpMultiplier: 0.042 } },
+        "golden-gale-essence": { prefix: "Golden Gale", weights: { strength: 34, dodge: 0.026, xpMultiplier: 0.05, flatQiPerSec: 32 } },
+        "radiant-vortex-shard": { prefix: "Zenith Solar", weights: { strength: 48, vitality: 38, dodge: 0.028, flatQiPerSec: 42, epiphany: 0.06, xpMultiplier: 0.058, maxAge: 5, hpRegen: 0.018 } },
+        "malacor-citadel-slate": { prefix: "Citadel-Back", weights: { vitality: 46, strength: 32, maxAge: 5, hpRegen: 0.02 } },
+        "malacor-spire-heart": { prefix: "Malacor", weights: { vitality: 68, strength: 52, maxAge: 8, flatQiPerSec: 38, hpRegen: 0.026, epiphany: 0.05 } },
+        "orochi-wreck-plate": { prefix: "Wreck-Iron", weights: { vitality: 58, strength: 40, dodge: 0.02, hpRegen: 0.024, maxAge: 6 } },
+        "orochi-abyssal-ink": { prefix: "Orochi", weights: { vitality: 74, strength: 56, flatQiPerSec: 48, epiphany: 0.065, xpMultiplier: 0.062, maxAge: 8, hpRegen: 0.028 } },
+        "manta-star-fin": { prefix: "Star-Fin", weights: { dodge: 0.032, epiphany: 0.062, xpMultiplier: 0.064, flatQiPerSec: 44 } },
+        "manta-constellation-core": { prefix: "Astral-Sea", weights: { dodge: 0.038, epiphany: 0.085, xpMultiplier: 0.08, flatQiPerSec: 64, strength: 44, vitality: 44, maxAge: 9 } },
+        "bloodfang-lion-mane": { prefix: "Bloodfang", weights: { strength: 58, vitality: 36, flatQiPerSec: 32, xpMultiplier: 0.048 } },
+        "demonic-lion-heart": { prefix: "Dread Lion", weights: { strength: 82, vitality: 56, dodge: 0.026, flatQiPerSec: 52, epiphany: 0.058, hpRegen: 0.024 } },
+        "ashen-lion-fang": { prefix: "Ashen-Fang", weights: { strength: 66, vitality: 42, flatQiPerSec: 40, xpMultiplier: 0.055 } },
+        "ashen-sovereign-marrow": { prefix: "Ashen Sovereign", weights: { strength: 96, vitality: 68, dodge: 0.03, flatQiPerSec: 62, epiphany: 0.072, xpMultiplier: 0.075, maxAge: 10, hpRegen: 0.03 } },
     };
 
     const MAT_TIER_STEP_BASE = {
@@ -385,9 +454,10 @@
         const vitAgeMult = smith.vitAgeBonus || 1;
         const qiEpiMult = smith.qiEpiphanyBonus || 1;
         const smithStatMult = smith.statMult || 1;
+        const bossCatalystMult = mat.isBossMaterial ? 1.6 : 1.0;
 
         Object.entries(weights).forEach(([k, val]) => {
-            let mult = smithStatMult * tierStep;
+            let mult = smithStatMult * tierStep * bossCatalystMult;
             if (k === "vitality" || k === "maxAge") mult *= vitAgeMult;
             if (k === "flatQiPerSec" || k === "epiphany") mult *= qiEpiMult;
             const add = val * mult;
@@ -451,8 +521,9 @@
         let villageBonus = smith.oddBonusAll || 0;
         if (targetLevel <= 4) villageBonus += smith.oddBonusEarly || 0;
         if (targetLevel >= 5) villageBonus += smith.oddBonusLate || 0;
+        const bossOddsBonus = mat.isBossMaterial ? 6 : 0;
 
-        const raw = baseChance + extraGain + villageBonus;
+        const raw = baseChance + extraGain + villageBonus + bossOddsBonus;
         return Math.round(Math.max(MIN_CHANCE_PCT, Math.min(MAX_CHANCE_PCT, raw)) * 10) / 10;
     }
 
@@ -770,6 +841,16 @@
         return `<img class="bs-forge-backdrop" src="${getStaticForgeBackdropSrc()}" alt="" aria-hidden="true" draggable="false">`;
     }
 
+    function fmtPctForge(v) {
+        const pct = (Number(v) || 0) * 100;
+        if (pct <= 0) return "0%";
+        for (let d = 1; d <= 3; d++) {
+            const s = pct.toFixed(d).replace(/\.?0+$/, "");
+            if (s && s !== "0") return `${s}%`;
+        }
+        return "0.01%";
+    }
+
     function getForgeStatDiffRows(curItem, nextItem) {
         const cur = curItem?.stats || {};
         const nxt = nextItem?.stats || {};
@@ -777,19 +858,21 @@
         const pushRow = (label, a, b, fmtFn) => {
             if (!a && !b) return;
             const diff = b - a;
+            const diffFormatted = diff > 0 ? fmtFn(diff) : (diff < 0 ? fmtFn(Math.abs(diff)) : "");
+            const zeroDiff = !diffFormatted || diffFormatted === "0" || diffFormatted === "0%" || diffFormatted === "0 yr" || diffFormatted === "0/d";
             rows.push({
                 label,
                 curText: fmtFn(a),
                 nextText: fmtFn(b),
-                diffText: diff > 0 ? `+${fmtFn(diff)}` : (diff < 0 ? fmtFn(diff) : ""),
+                diffText: !zeroDiff ? (diff > 0 ? `+${diffFormatted}` : `-${diffFormatted}`) : "",
             });
         };
         pushRow("Strength", cur.strength || 0, nxt.strength || 0, v => fmtNum(Math.round(v)));
         pushRow("Vitality", cur.vitality || 0, nxt.vitality || 0, v => fmtNum(Math.round(v)));
-        pushRow("Dodge", cur.dodge || 0, nxt.dodge || 0, v => `${(v * 100).toFixed(1).replace(/\.0$/, "")}%`);
+        pushRow("Dodge", cur.dodge || 0, nxt.dodge || 0, fmtPctForge);
         pushRow("Max Age", cur.maxAge || 0, nxt.maxAge || 0, v => `${fmtNum(Math.round(v))} yr`);
-        pushRow("XP Multi", cur.xpMultiplier || 0, nxt.xpMultiplier || 0, v => `${Math.round(v * 100)}%`);
-        pushRow("Epiphany", cur.epiphany || 0, nxt.epiphany || 0, v => `${Math.round(v * 100)}%`);
+        pushRow("XP Multi", cur.xpMultiplier || 0, nxt.xpMultiplier || 0, fmtPctForge);
+        pushRow("Epiphany", cur.epiphany || 0, nxt.epiphany || 0, fmtPctForge);
         pushRow("Flat Qi/day", cur.flatQiPerSec || 0, nxt.flatQiPerSec || 0, v => `${fmtNum(Math.round(v))}/d`);
         pushRow("Age Qi/day", cur.flatQiPerSecPerAge || 0, nxt.flatQiPerSecPerAge || 0, v => `${Number(v.toFixed(2))}/d/age`);
         pushRow("HP Regen", cur.hpRegen || 0, nxt.hpRegen || 0, v => `${Number((v * 100).toFixed(2))}%`);
@@ -1481,6 +1564,7 @@
 
     function isBlacksmithVillager(provId, villagerName) {
         if (!villagerName) return false;
+        if (!hasVillageBlacksmith(provId)) return false;
         const target = getVillagerSmithName(provId);
         return villagerName === target || /smith|forge|armorer|artisan|shipwright|bellringer|mason/i.test(villagerName);
     }
@@ -1498,7 +1582,12 @@
         }
     }
 
+    function hasVillageBlacksmith(provId) {
+        return Object.prototype.hasOwnProperty.call(VILLAGE_SMITHS, provId);
+    }
+
     window.VILLAGE_SMITHS = VILLAGE_SMITHS;
+    window.hasVillageBlacksmith = hasVillageBlacksmith;
     window.renderBlacksmithTab = renderBlacksmithTab;
     window.isBlacksmithVillager = isBlacksmithVillager;
     window.getForgeIconHtml = getForgeIconHtml;

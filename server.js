@@ -39,12 +39,9 @@ function pickEncoding(reqHeaders, ext, size) {
 }
 
 function getCacheControlHeader(ext, hasVersion) {
-  if (ext === '.html') return 'no-cache';
-  if (hasVersion && ['.js', '.mjs', '.css', '.json', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.woff2'].includes(ext)) {
-    return 'public, max-age=31536000, immutable';
-  }
-  if (['.js', '.mjs', '.css', '.json'].includes(ext)) {
-    return 'no-cache';
+  if (ext === '.html' || ['.js', '.mjs', '.css', '.json'].includes(ext)) return 'no-cache';
+  if (hasVersion && ['.webp', '.png', '.jpg', '.jpeg', '.svg', '.woff2'].includes(ext)) {
+    return 'public, max-age=86400';
   }
   return 'public, max-age=3600';
 }

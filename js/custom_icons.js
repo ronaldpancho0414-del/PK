@@ -380,17 +380,62 @@
         ),
     };
 
+    function buildProceduralBeastSvg(name) {
+        const key = String(name || "beast").toLowerCase();
+        const h = hashName(key);
+        const hue = (h % 360);
+        const bg = `hsl(${hue}, 34%, 13%)`;
+        const rim = `hsl(${(hue + 28) % 360}, 62%, 78%)`;
+        const body = `hsl(${hue}, 52%, 48%)`;
+        const accent = `hsl(${(hue + 40) % 360}, 78%, 76%)`;
+        const glow = `hsl(${hue}, 64%, 56%)`;
+        let art = "";
+        if (/dragon|wyrm|wyvern|drake|leviathan/.test(key)) {
+            art = `<path d="M12 46 C14 26 28 16 44 14 C40 22 36 28 46 32 C38 38 34 44 38 52 C26 52 18 50 12 46Z" fill="${body}" stroke="#121417" stroke-width="2" stroke-linejoin="round"/>`
+                + `<path d="M22 14 L28 24 L36 12 L40 22" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+                + `<path d="M18 32 Q30 38 42 30" fill="none" stroke="${rim}" stroke-width="1.6" stroke-linecap="round"/>`
+                + `<circle cx="34" cy="24" r="3" fill="#fff7cc"/>`;
+        } else if (/hawk|roc|osprey|crane|harpy|siren/.test(key)) {
+            art = `<path d="M8 22 C20 20 26 26 32 34 C38 26 44 20 56 22 C50 34 42 40 32 46 C22 40 14 34 8 22Z" fill="${body}" stroke="#121418" stroke-width="2" stroke-linejoin="round"/>`
+                + `<path d="M28 28 L32 14 L36 28" fill="${accent}" stroke="#121418" stroke-width="1.6" stroke-linejoin="round"/>`
+                + `<circle cx="32" cy="26" r="2.6" fill="#fff4bd"/>`
+                + `<path d="M16 28 L26 32 M48 28 L38 32" stroke="${rim}" stroke-width="1.6" stroke-linecap="round"/>`;
+        } else if (/crab|beetle|scorpion|turtle|ray/.test(key)) {
+            art = `<path d="M14 34 C14 18 50 18 50 34 L46 48 L18 48Z" fill="${body}" stroke="#121518" stroke-width="2" stroke-linejoin="round"/>`
+                + `<path d="M14 26 L6 20 M14 34 L7 38 M50 26 L58 20 M50 34 L57 38" stroke="${accent}" stroke-width="2.6" stroke-linecap="round"/>`
+                + `<path d="M22 28 Q32 22 42 28 M21 38 Q32 33 43 38" fill="none" stroke="${rim}" stroke-width="1.7" stroke-linecap="round"/>`
+                + `<circle cx="25" cy="24" r="2.2" fill="#fff6cc"/><circle cx="39" cy="24" r="2.2" fill="#fff6cc"/>`;
+        } else if (/serpent|viper|basilisk/.test(key)) {
+            art = `<path d="M16 50 C14 36 42 38 40 24 C38 14 24 14 26 24" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>`
+                + `<path d="M16 50 C14 36 42 38 40 24" fill="none" stroke="${rim}" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>`
+                + `<ellipse cx="28" cy="18" rx="9" ry="7" fill="${accent}" stroke="#121417" stroke-width="1.8"/>`
+                + `<circle cx="25" cy="17" r="2" fill="#181214"/><circle cx="32" cy="17" r="2" fill="#181214"/>`;
+        } else if (/jelly|pearl|sphinx|sun/.test(key)) {
+            art = `<circle cx="32" cy="27" r="15" fill="${body}" stroke="#121618" stroke-width="2"/>`
+                + `<circle cx="32" cy="27" r="8" fill="${accent}" opacity="0.8"/>`
+                + `<path d="M22 40 Q20 48 22 54 M32 42 Q32 50 30 55 M42 40 Q44 48 42 54" fill="none" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`
+                + `<circle cx="27" cy="22" r="2.6" fill="#fff" opacity="0.75"/>`;
+        } else if (/stag|ram|bull|kirin|craghorn|boar/.test(key)) {
+            art = `<path d="M20 26 L12 12 M22 22 L18 14 M44 26 L52 12 M42 22 L46 14" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>`
+                + `<path d="M18 30 C18 18 46 18 46 30 L40 50 L24 50Z" fill="${body}" stroke="#141416" stroke-width="2" stroke-linejoin="round"/>`
+                + `<circle cx="26" cy="31" r="2.6" fill="#fff6cc"/><circle cx="38" cy="31" r="2.6" fill="#fff6cc"/>`
+                + `<path d="M28 42 L36 42" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`;
+        } else {
+            // Fierce quadruped / hound / wolf / fox / jackal / lynx / chimera / mole / locust
+            art = `<polygon points="15,28 20,12 28,24" fill="${accent}" stroke="#141216" stroke-width="1.8" stroke-linejoin="round"/>`
+                + `<polygon points="49,28 44,12 36,24" fill="${accent}" stroke="#141216" stroke-width="1.8" stroke-linejoin="round"/>`
+                + `<path d="M14 32 C16 20 48 20 50 32 L44 50 L32 54 L20 50Z" fill="${body}" stroke="#141216" stroke-width="2" stroke-linejoin="round"/>`
+                + `<path d="M23 32 L28 34 M41 32 L36 34" stroke="#fff4b8" stroke-width="2.6" stroke-linecap="round"/>`
+                + `<polygon points="28,42 36,42 32,47" fill="${rim}"/>`;
+        }
+        return wrapSvg(art, "custom-beast-svg", bg, rim, glow);
+    }
+
     function getBeastIconSvg(name) {
         const key = String(name || "beast").toLowerCase().trim();
         if (BEAST_CACHE.has(key)) return BEAST_CACHE.get(key);
         const builder = BEAST_BUILDERS[key];
-        const svg = builder
-            ? builder()
-            : wrapSvg(
-                `<polygon points="32,12 48,26 42,48 22,48 16,26" fill="#70806e" stroke="#1c241b" stroke-width="2"/>`
-                + `<circle cx="32" cy="32" r="6" fill="#e8c87b"/>`,
-                "custom-beast-svg", "#1b241d", "#b5a071", "#87a385"
-            );
+        const svg = builder ? builder() : buildProceduralBeastSvg(name);
         BEAST_CACHE.set(key, svg);
         return svg;
     }

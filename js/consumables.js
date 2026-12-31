@@ -100,16 +100,37 @@
         return total;
     }
 
+    function formatFlatDelta(v) {
+        const num = Number(v) || 0;
+        if (num <= 0) return "0";
+        if (num >= 10) return fmtNum(Math.round(num * 10) / 10);
+        const oneDec = Math.round(num * 10) / 10;
+        if (oneDec >= 0.1) return fmtNum(oneDec);
+        const twoDec = Math.round(num * 100) / 100;
+        return fmtNum(Math.max(0.01, twoDec));
+    }
+
+    function formatPctDelta(v, baseDecimals = 1) {
+        const num = Number(v) || 0;
+        if (num <= 0) return "0";
+        const pct = num * 100;
+        for (let d = baseDecimals; d <= 4; d++) {
+            const s = pct.toFixed(d).replace(/\.?0+$/, "");
+            if (s && s !== "0") return s;
+        }
+        return "0.0001";
+    }
+
     function formatStatDelta(statType, gain) {
-        if (statType === "strength") return `+${fmtNum(Math.round(gain * 10) / 10)} STR`;
-        if (statType === "vitality") return `+${fmtNum(Math.round(gain * 10) / 10)} VIT`;
-        if (statType === "dodge") return `+${(gain * 100).toFixed(2).replace(/\.?0+$/, "")}% DDG`;
-        if (statType === "qiMultiplier") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% Qi/d`;
-        if (statType === "xpMultiplier") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% XP`;
-        if (statType === "incomeMultiplier") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% SS`;
-        if (statType === "epiphanyBonus") return `+${(gain * 100).toFixed(1).replace(/\.0$/, "")}% Epiphany`;
-        if (statType === "hpRegenBonus") return `+${(gain * 100).toFixed(2).replace(/\.?0+$/, "")}% HP Regen`;
-        return `+${(Math.round(gain * 10) / 10)} Max Age`;
+        if (statType === "strength") return `+${formatFlatDelta(gain)} STR`;
+        if (statType === "vitality") return `+${formatFlatDelta(gain)} VIT`;
+        if (statType === "dodge") return `+${formatPctDelta(gain, 2)}% DDG`;
+        if (statType === "qiMultiplier") return `+${formatPctDelta(gain, 1)}% Qi/d`;
+        if (statType === "xpMultiplier") return `+${formatPctDelta(gain, 1)}% XP`;
+        if (statType === "incomeMultiplier") return `+${formatPctDelta(gain, 1)}% SS`;
+        if (statType === "epiphanyBonus") return `+${formatPctDelta(gain, 1)}% Epiphany`;
+        if (statType === "hpRegenBonus") return `+${formatPctDelta(gain, 2)}% HP Regen`;
+        return `+${formatFlatDelta(gain)} Max Age`;
     }
 
     function consumeElixir(recipeId, count = 1) {
@@ -178,13 +199,13 @@
         const loreEl = document.getElementById("materialInfoHistory");
         if (loreEl) {
             const list = [
-                `Strength: +${fmtNum(Math.round(cb.strength || 0))}`,
-                `Vitality: +${fmtNum(Math.round(cb.vitality || 0))}`,
-                `Dodge: +${((cb.dodge || 0) * 100).toFixed(2)}%`,
-                `Qi/Day: +${((cb.qiMultiplier || 0) * 100).toFixed(1)}%`,
-                `XP Multiplier: +${((cb.xpMultiplier || 0) * 100).toFixed(1)}%`,
-                `Spirit Stone Income: +${((cb.incomeMultiplier || 0) * 100).toFixed(1)}%`,
-                `Epiphany: +${((cb.epiphanyBonus || 0) * 100).toFixed(1)}%`,
+                `Strength: +${formatFlatDelta(cb.strength || 0)}`,
+                `Vitality: +${formatFlatDelta(cb.vitality || 0)}`,
+                `Dodge: +${((cb.dodge || 0) * 100).toFixed(2).replace(/\.?0+$/, "")}%`,
+                `Qi/Day: +${((cb.qiMultiplier || 0) * 100).toFixed(1).replace(/\.0$/, "")}%`,
+                `XP Multiplier: +${((cb.xpMultiplier || 0) * 100).toFixed(1).replace(/\.0$/, "")}%`,
+                `Spirit Stone Income: +${((cb.incomeMultiplier || 0) * 100).toFixed(1).replace(/\.0$/, "")}%`,
+                `Epiphany: +${((cb.epiphanyBonus || 0) * 100).toFixed(1).replace(/\.0$/, "")}%`,
                 `Lifespan: +${Math.round((cb.lifespanBonus || 0) * 10) / 10}y`,
                 `HP Regen: +${((cb.hpRegenBonus || 0) * 100).toFixed(2).replace(/\.?0+$/, "")}%/150d (Max 75% total)`,
             ];

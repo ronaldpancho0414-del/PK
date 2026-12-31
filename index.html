@@ -4,40 +4,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=107">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=123">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Ma+Shan+Zheng&display=swap">
-    <meta name="theme-color" content="#111a18">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Ma+Shan+Zheng&display=swap">
+    <meta name="theme-color" content="#0b1411">
     <meta name="description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <meta property="og:title" content="Cultivation Rebirth">
     <meta property="og:description" content="A cultivation idle game where you walk the mortal path, refine your qi, explore realms, hunt spirit beasts, and seek the Dao through rebirth.">
     <link rel="preload" as="script" href="js/HackTimer.js?v=4">
     <link rel="preload" as="script" href="js/classes.js?v=10">
-    <link rel="preload" as="script" href="js/items.js?v=13">
+    <link rel="preload" as="script" href="js/items.js?v=14">
     <link rel="preload" as="script" href="js/procedural_items.js?v=3">
     <link rel="preload" as="script" href="js/item_icons.js?v=9">
-    <link rel="preload" as="script" href="js/custom_icons.js?v=3">
-    <link rel="preload" as="script" href="js/audio.js?v=15">
+    <link rel="preload" as="script" href="js/custom_icons.js?v=4">
+    <link rel="preload" as="script" href="js/audio.js?v=16">
     <link rel="preload" as="script" href="js/encounters.js?v=28">
-    <link rel="preload" as="script" href="js/herbs.js?v=2">
-    <link rel="preload" as="script" href="js/materials.js?v=9">
-    <link rel="preload" as="script" href="js/sects.js?v=15">
-    <link rel="preload" as="script" href="js/blacksmith.js?v=11">
-    <link rel="preload" as="script" href="js/activities.js?v=3">
-    <link rel="preload" as="script" href="js/apothecary.js?v=6">
-    <link rel="preload" as="script" href="js/broker.js?v=7">
+    <link rel="preload" as="script" href="js/herbs.js?v=3">
+    <link rel="preload" as="script" href="js/materials.js?v=13">
+    <link rel="preload" as="script" href="js/sects.js?v=26">
+    <link rel="preload" as="script" href="js/blacksmith.js?v=14">
+    <link rel="preload" as="script" href="js/activities.js?v=4">
+    <link rel="preload" as="script" href="js/apothecary.js?v=9">
+    <link rel="preload" as="script" href="js/broker.js?v=8">
     <link rel="preload" as="script" href="js/lineage_data.js?v=1">
-    <link rel="preload" as="script" href="js/shrine.js?v=2">
+    <link rel="preload" as="script" href="js/shrine.js?v=3">
     <link rel="preload" as="script" href="js/consumables.js?v=4">
-    <link rel="preload" as="script" href="js/provinces.js?v=18">
-    <link rel="preload" as="script" href="js/settings.js?v=2">
-    <link rel="preload" as="script" href="js/save_system.js?v=9">
-    <link rel="preload" as="script" href="js/tutorial.js?v=5">
-    <link rel="preload" as="script" href="js/main.js?v=110">
+    <link rel="preload" as="script" href="js/southern_expansion.js?v=9">
+    <link rel="preload" as="script" href="js/world_bosses.js?v=6">
+    <link rel="preload" as="script" href="js/provinces.js?v=31">
+    <link rel="preload" as="script" href="js/world_map.js?v=14">
+    <link rel="preload" as="script" href="js/settings.js?v=4">
+    <link rel="preload" as="script" href="js/save_system.js?v=13">
+    <link rel="preload" as="script" href="js/tutorial.js?v=7">
+    <link rel="preload" as="script" href="js/boss_defeat_modal.js?v=1">
+    <link rel="preload" as="script" href="js/main.js?v=126">
     <title>Cultivation Rebirth</title>
     <script>
+        (function initEarlyTheme() {
+            var theme = "fancy";
+            try {
+                var stored = window.localStorage.getItem("cultivationRebirthTheme");
+                if (stored === "classic") theme = "classic";
+            } catch (e) {}
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.style.colorScheme = "dark";
+            var metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute("content", theme === "classic" ? "#17201c" : "#0b1411");
+            }
+        })();
         window.__pendingTab = null;
         window.setTab = function setTab(element, selectedTab) {
             window.__pendingTab = selectedTab;
@@ -592,119 +609,102 @@
                 <div class="tab" id="hunting">
                     <section id="huntingGrounds" class="world-panel" aria-label="World map and hunting">
                         <div id="cityRoute" class="world-map" aria-label="Clickable map of the seven mortal realm villages">
-                            <img class="world-map-art world-map-biome-img" src="assets/maps/mortal-realm-map.webp" alt="Illustrated Mortal Realm biome map" decoding="async" draggable="false">
-                            <div id="mortalProvincePins" class="mortal-province-pins" role="group" aria-label="Seven Mortal Realm villages"></div>
-                            <div id="sanctumMapLayer" class="sanctum-map-layer hidden" aria-label="Ashen Sovereign Sanctum second map">
-                                <svg class="sanctum-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Dark Elden-inspired sanctum realm map">
-                                    <defs>
-                                        <radialGradient id="sanctumAbyss" cx="50%" cy="50%" r="65%">
-                                            <stop offset="0" stop-color="#2a241a"/>
-                                            <stop offset="0.42" stop-color="#171918"/>
-                                            <stop offset="1" stop-color="#0a0c0c"/>
-                                        </radialGradient>
-                                        <radialGradient id="sanctumAltarGlow" cx="50%" cy="50%" r="50%">
-                                            <stop offset="0" stop-color="#d7b76a" stop-opacity="0.34"/>
-                                            <stop offset="0.55" stop-color="#8b4d3b" stop-opacity="0.12"/>
-                                            <stop offset="1" stop-color="#0a0c0c" stop-opacity="0"/>
-                                        </radialGradient>
-                                    </defs>
-                                    <rect width="1000" height="560" fill="url(#sanctumAbyss)"/>
-                                    <circle cx="500" cy="280" r="245" fill="url(#sanctumAltarGlow)"/>
-                                    <!-- Shattered stone continent silhouette & tarnished gold fractures -->
-                                    <path d="M128 158 192 94 282 76 364 114 446 66 544 68 642 108 730 78 828 112 888 182 864 268 906 342 848 430 758 476 662 454 576 504 448 502 356 462 248 482 154 424 108 336 136 246Z" fill="#141817" stroke="#6d5936" stroke-width="4"/>
-                                    <path d="M168 186 238 128 330 132 414 102 504 114 606 100 704 134 794 136 832 214 810 318 764 404 664 428 548 456 436 450 326 422 226 392 178 300Z" fill="none" stroke="#9e7f43" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.45"/>
-                                    <!-- Elden ring & concentric sanctum sigils -->
-                                    <circle cx="500" cy="280" r="205" fill="none" stroke="#7d6438" stroke-width="1.6" stroke-dasharray="14 8" opacity="0.45"/>
-                                    <circle cx="500" cy="280" r="142" fill="none" stroke="#b8934b" stroke-width="2" opacity="0.52"/>
-                                    <circle cx="500" cy="280" r="88" fill="#1a1d19" stroke="#d7b76a" stroke-width="2.4" opacity="0.72"/>
-                                    <circle cx="500" cy="280" r="56" fill="none" stroke="#ef6f66" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.55"/>
-                                    <!-- Cracked cardinal spirit bridges leading toward the Patriarch altar -->
-                                    <path d="M180 280 L412 280 M588 280 L820 280 M500 72 L500 192 M500 368 L500 488" stroke="#6f5a35" stroke-width="3" stroke-dasharray="18 7" opacity="0.68"/>
-                                    <path d="M240 130 L435 232 M760 130 L565 232 M240 430 L435 328 M760 430 L565 328" stroke="#57472c" stroke-width="1.8" opacity="0.55"/>
-                                    <!-- Ruined pillars & jagged cliffs -->
-                                    <g fill="#222521" stroke="#6b593a" stroke-width="1.8">
-                                        <polygon points="195,215 215,172 242,215"/>
-                                        <polygon points="758,208 784,164 812,208"/>
-                                        <polygon points="222,388 244,348 268,388"/>
-                                        <polygon points="736,386 762,344 786,386"/>
-                                    </g>
-                                </svg>
-                                <div class="sanctum-plaque">
-                                    <div class="sanctum-plaque-title">Ashen Sovereign Sanctum</div>
-                                    <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% <span class="blood-qi-badge" title="Blood Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="blood-qi-icon" aria-hidden="true"><path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/><path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/><path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/><path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/><ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/><circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/><polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/></svg><span class="blood-qi-text">Qi</span></span>/day</div>
-                                </div>
-                                <button id="sanctumBossNode" class="sanctum-boss-node" type="button" onclick="openBossDossier()">
-                                    <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.webp?v=2" alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"></span>
-                                    <span class="sanctum-boss-name">Ashen Dao Patriarch</span>
-                                    <span id="sanctumBossStatus" class="sanctum-boss-status">Click to inspect</span>
-                                </button>
-                                <aside id="bossDossierPanel" class="boss-dossier-panel hidden" aria-label="Ashen Dao Patriarch dossier">
-                                    <div id="bossDossierContent" class="boss-dossier-content">
-                                        <div class="boss-dossier-header">
-                                            <img class="boss-dossier-portrait" src="assets/images/boss_patriarch_ready.webp?v=2" alt="Ashen Dao Patriarch hand-inked monk portrait" loading="lazy" decoding="async" referrerPolicy="no-referrer">
-                                            <div class="boss-dossier-title-group">
-                                                <div class="boss-dossier-kicker">FINAL SANCTUM MONK</div>
-                                                <h3>Ashen Dao Patriarch</h3>
-                                                <p class="boss-dossier-lore">Fallen abbot of the First Meridian, awaiting a peerless disciple.</p>
-                                            </div>
-                                            <button id="closeBossDossierButton" class="w3-button boss-dossier-close" type="button" aria-label="Close boss dossier" onclick="closeBossDossier()">×</button>
-                                        </div>
-                                        <div id="bossDossierStats" class="boss-dossier-stats"></div>
-                                        <div class="boss-dossier-section">
-                                            <h4>Challenge Requirements</h4>
-                                            <ul id="bossReqList" class="city-req-list"></ul>
-                                        </div>
-                                        <div class="boss-dossier-section">
-                                            <div class="boss-moves-toggle-row">
-                                                <h4>Patriarch Cultivation Arts (10)</h4>
-                                            </div>
-                                            <ul id="bossMovesPreviewList" class="boss-moves-preview-list"></ul>
-                                        </div>
-                                        <p id="bossCooldownBanner" class="boss-cooldown-banner hidden"></p>
-                                        <div class="boss-dossier-actions">
-                                            <button id="challengeBossButton" class="w3-button boss-challenge-btn" type="button" onclick="startBossBattle()">Challenge Patriarch</button>
-                                            <button id="bossViewVictoryButton" class="w3-button boss-victory-review-btn hidden" type="button" onclick="openGameCompletedModal()">Victory Scroll</button>
-                                        </div>
+                            <div id="worldMapPanContainer" class="world-map-pan-container">
+                                <img class="world-map-art world-map-biome-img" src="assets/maps/mortal-realm-map.webp" alt="Illustrated Mortal Realm biome map" decoding="async" draggable="false">
+                                <div id="mortalProvincePins" class="mortal-province-pins" role="group" aria-label="Seven Mortal Realm villages"></div>
+                                <div id="sanctumMapLayer" class="sanctum-map-layer hidden" aria-label="Ashen Sovereign Sanctum second map">
+                                    <svg class="sanctum-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Dark Elden-inspired sanctum realm map">
+                                        <defs>
+                                            <radialGradient id="sanctumAbyss" cx="50%" cy="50%" r="65%">
+                                                <stop offset="0" stop-color="#2a241a"/>
+                                                <stop offset="0.42" stop-color="#171918"/>
+                                                <stop offset="1" stop-color="#0a0c0c"/>
+                                            </radialGradient>
+                                            <radialGradient id="sanctumAltarGlow" cx="50%" cy="50%" r="50%">
+                                                <stop offset="0" stop-color="#d7b76a" stop-opacity="0.34"/>
+                                                <stop offset="0.55" stop-color="#8b4d3b" stop-opacity="0.12"/>
+                                                <stop offset="1" stop-color="#0a0c0c" stop-opacity="0"/>
+                                            </radialGradient>
+                                        </defs>
+                                        <rect width="1000" height="560" fill="url(#sanctumAbyss)"/>
+                                        <circle cx="500" cy="280" r="245" fill="url(#sanctumAltarGlow)"/>
+                                        <!-- Shattered stone continent silhouette & tarnished gold fractures -->
+                                        <path d="M128 158 192 94 282 76 364 114 446 66 544 68 642 108 730 78 828 112 888 182 864 268 906 342 848 430 758 476 662 454 576 504 448 502 356 462 248 482 154 424 108 336 136 246Z" fill="#141817" stroke="#6d5936" stroke-width="4"/>
+                                        <path d="M168 186 238 128 330 132 414 102 504 114 606 100 704 134 794 136 832 214 810 318 764 404 664 428 548 456 436 450 326 422 226 392 178 300Z" fill="none" stroke="#9e7f43" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.45"/>
+                                        <!-- Elden ring & concentric sanctum sigils -->
+                                        <circle cx="500" cy="280" r="205" fill="none" stroke="#7d6438" stroke-width="1.6" stroke-dasharray="14 8" opacity="0.45"/>
+                                        <circle cx="500" cy="280" r="142" fill="none" stroke="#b8934b" stroke-width="2" opacity="0.52"/>
+                                        <circle cx="500" cy="280" r="88" fill="#1a1d19" stroke="#d7b76a" stroke-width="2.4" opacity="0.72"/>
+                                        <circle cx="500" cy="280" r="56" fill="none" stroke="#ef6f66" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.55"/>
+                                        <!-- Cracked cardinal spirit bridges leading toward the Patriarch altar -->
+                                        <path d="M180 280 L412 280 M588 280 L820 280 M500 72 L500 192 M500 368 L500 488" stroke="#6f5a35" stroke-width="3" stroke-dasharray="18 7" opacity="0.68"/>
+                                        <path d="M240 130 L435 232 M760 130 L565 232 M240 430 L435 328 M760 430 L565 328" stroke="#57472c" stroke-width="1.8" opacity="0.55"/>
+                                        <!-- Ruined pillars & jagged cliffs -->
+                                        <g fill="#222521" stroke="#6b593a" stroke-width="1.8">
+                                            <polygon points="195,215 215,172 242,215"/>
+                                            <polygon points="758,208 784,164 812,208"/>
+                                            <polygon points="222,388 244,348 268,388"/>
+                                            <polygon points="736,386 762,344 786,386"/>
+                                        </g>
+                                    </svg>
+                                    <div class="sanctum-plaque">
+                                        <div class="sanctum-plaque-title">Ashen Sovereign Sanctum</div>
+                                        <div id="sanctumBuffSummary" class="sanctum-plaque-buff">150% Qi Richness · +50% <span class="blood-qi-badge" title="Blood Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="blood-qi-icon" aria-hidden="true"><path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/><path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/><path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/><path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/><ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/><circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/><polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/></svg><span class="blood-qi-text">Qi</span></span>/day</div>
                                     </div>
-                                </aside>
-                            </div>
-                            <div id="sectMapLayer" class="sect-map-layer hidden" aria-label="Sect Domain map of the eight great sects">
-                                <svg class="sect-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Illustrated sect domain mountain realm">
-                                    <defs>
-                                        <linearGradient id="sectSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#192522"/>
-                                            <stop offset="0.52" stop-color="#22312a"/>
-                                            <stop offset="1" stop-color="#141e1b"/>
-                                        </linearGradient>
-                                        <radialGradient id="sectMistGlow" cx="50%" cy="46%" r="58%">
-                                            <stop offset="0" stop-color="#d8c38a" stop-opacity="0.16"/>
-                                            <stop offset="0.6" stop-color="#4e7a67" stop-opacity="0.08"/>
-                                            <stop offset="1" stop-color="#101815" stop-opacity="0"/>
-                                        </radialGradient>
-                                    </defs>
-                                    <rect width="1000" height="560" fill="url(#sectSkyGrad)"/>
-                                    <rect width="1000" height="560" fill="url(#sectMistGlow)"/>
-                                    <path d="M85 160 L195 92 L310 116 L435 66 L560 98 L685 68 L820 108 L925 170 L900 285 L940 390 L865 480 L710 495 L540 468 L395 505 L215 478 L100 412 L68 295Z" fill="#182420" stroke="#6f6443" stroke-width="4" opacity="0.92"/>
-                                    <path d="M135 280 Q320 205 500 278 T865 270" fill="none" stroke="#85a69b" stroke-width="16" opacity="0.14"/>
-                                    <path d="M180 190 L370 123 L610 128 L830 190 M220 370 L430 414 L640 404 L800 358 M370 123 L430 414 M610 128 L640 404" fill="none" stroke="#b99c62" stroke-width="2.2" stroke-dasharray="6 10" opacity="0.34"/>
-                                    <g fill="#26362f" stroke="#5c563f" stroke-width="1.6" opacity="0.8">
-                                        <polygon points="105,305 142,240 182,305"/>
-                                        <polygon points="455,215 498,136 544,215"/>
-                                        <polygon points="735,280 778,204 824,280"/>
-                                        <polygon points="278,448 318,382 362,448"/>
-                                        <polygon points="665,452 708,384 752,452"/>
-                                    </g>
-                                    <g fill="#dce6dd" opacity="0.08">
-                                        <ellipse cx="260" cy="240" rx="125" ry="22"/>
-                                        <ellipse cx="720" cy="310" rx="140" ry="24"/>
-                                        <ellipse cx="500" cy="445" rx="185" ry="20"/>
-                                    </g>
-                                </svg>
-                                <div class="sect-map-plaque">
-                                    <div class="sect-map-plaque-title">Ten-Thousand Peaks</div>
-                                    <div class="sect-map-plaque-sub">Choose a sect on the map or from the dropdown</div>
+                                    <button id="sanctumBossNode" class="sanctum-boss-node" type="button" onclick="openBossDossier()">
+                                        <span class="sanctum-boss-crest" aria-hidden="true"><img class="sanctum-boss-crest-img" src="assets/images/boss_patriarch_ready.webp?v=2" alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"></span>
+                                        <span class="sanctum-boss-name">Ashen Dao Patriarch</span>
+                                        <span id="sanctumBossStatus" class="sanctum-boss-status">Click to inspect</span>
+                                    </button>
                                 </div>
-                                <div id="sectMapPins" class="sect-map-pins" role="group" aria-label="Eight great sects"></div>
+                                <div id="sectMapLayer" class="sect-map-layer hidden" aria-label="Sect Domain map of the eight great sects">
+                                    <svg class="sect-map-art" viewBox="0 0 1000 560" preserveAspectRatio="none" role="img" aria-label="Illustrated sect domain mountain realm">
+                                        <defs>
+                                            <linearGradient id="sectSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0" stop-color="#192522"/>
+                                                <stop offset="0.52" stop-color="#22312a"/>
+                                                <stop offset="1" stop-color="#141e1b"/>
+                                            </linearGradient>
+                                            <radialGradient id="sectMistGlow" cx="50%" cy="46%" r="58%">
+                                                <stop offset="0" stop-color="#d8c38a" stop-opacity="0.16"/>
+                                                <stop offset="0.6" stop-color="#4e7a67" stop-opacity="0.08"/>
+                                                <stop offset="1" stop-color="#101815" stop-opacity="0"/>
+                                            </radialGradient>
+                                        </defs>
+                                        <rect width="1000" height="560" fill="url(#sectSkyGrad)"/>
+                                        <rect width="1000" height="560" fill="url(#sectMistGlow)"/>
+                                        <path d="M85 160 L195 92 L310 116 L435 66 L560 98 L685 68 L820 108 L925 170 L900 285 L940 390 L865 480 L710 495 L540 468 L395 505 L215 478 L100 412 L68 295Z" fill="#182420" stroke="#6f6443" stroke-width="4" opacity="0.92"/>
+                                        <path d="M135 280 Q320 205 500 278 T865 270" fill="none" stroke="#85a69b" stroke-width="16" opacity="0.14"/>
+                                        <path d="M180 190 L370 123 L610 128 L830 190 M220 370 L430 414 L640 404 L800 358 M370 123 L430 414 M610 128 L640 404" fill="none" stroke="#b99c62" stroke-width="2.2" stroke-dasharray="6 10" opacity="0.34"/>
+                                        <g fill="#26362f" stroke="#5c563f" stroke-width="1.6" opacity="0.8">
+                                            <polygon points="105,305 142,240 182,305"/>
+                                            <polygon points="455,215 498,136 544,215"/>
+                                            <polygon points="735,280 778,204 824,280"/>
+                                            <polygon points="278,448 318,382 362,448"/>
+                                            <polygon points="665,452 708,384 752,452"/>
+                                        </g>
+                                        <g fill="#dce6dd" opacity="0.08">
+                                            <ellipse cx="260" cy="240" rx="125" ry="22"/>
+                                            <ellipse cx="720" cy="310" rx="140" ry="24"/>
+                                            <ellipse cx="500" cy="445" rx="185" ry="20"/>
+                                        </g>
+                                    </svg>
+                                    <div class="sect-map-plaque">
+                                        <div class="sect-map-plaque-title">Ten-Thousand Peaks</div>
+                                        <div class="sect-map-plaque-sub">Choose a sect on the map or from the dropdown</div>
+                                    </div>
+                                    <div id="sectMapPins" class="sect-map-pins" role="group" aria-label="Eight great sects"></div>
+                                </div>
+                                <div id="worldMapFogLayer" class="world-map-fog-layer">
+                                    <div id="sanctumFog" class="map-fog-cloud fog-sanctum">
+                                        <span class="fog-label"><i class="fa-solid fa-cloud" aria-hidden="true"></i> Ashen Dao (Locked)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="map-zoom-controls">
+                                <button type="button" class="map-zoom-btn" onclick="zoomMapIn()" aria-label="Zoom In">+</button>
+                                <button type="button" class="map-zoom-btn" onclick="zoomMapOut()" aria-label="Zoom Out">-</button>
+                                <button type="button" class="map-zoom-btn" onclick="resetMapZoom()" aria-label="Reset Zoom">⊙</button>
                             </div>
                             <details id="sectDropdownDetails" class="map-actions sect-dropdown hidden">
                                 <summary aria-label="Select a Sect">
@@ -726,6 +726,35 @@
                                     <button id="switchWorldMapButton" class="w3-button hidden" type="button" onclick="toggleWorldMap('sanctum')">Ashen Sanctum</button>
                                 </div>
                             </details>
+                            <aside id="bossDossierPanel" class="boss-dossier-panel hidden" aria-label="Ashen Dao Patriarch dossier">
+                                <div id="bossDossierContent" class="boss-dossier-content">
+                                    <div class="boss-dossier-header">
+                                        <img class="boss-dossier-portrait" src="assets/images/boss_patriarch_ready.webp?v=2" alt="Ashen Dao Patriarch hand-inked monk portrait" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                                        <div class="boss-dossier-title-group">
+                                            <div class="boss-dossier-kicker">FINAL SANCTUM MONK</div>
+                                            <h3>Ashen Dao Patriarch</h3>
+                                            <p class="boss-dossier-lore">Fallen abbot of the First Meridian, awaiting a peerless disciple.</p>
+                                        </div>
+                                        <button id="closeBossDossierButton" class="w3-button boss-dossier-close" type="button" aria-label="Close boss dossier" onclick="closeBossDossier()">×</button>
+                                    </div>
+                                    <div id="bossDossierStats" class="boss-dossier-stats"></div>
+                                    <div class="boss-dossier-section">
+                                        <h4>Challenge Requirements</h4>
+                                        <ul id="bossReqList" class="city-req-list"></ul>
+                                    </div>
+                                    <div class="boss-dossier-section">
+                                        <div class="boss-moves-toggle-row">
+                                            <h4>Patriarch Cultivation Arts (10)</h4>
+                                        </div>
+                                        <ul id="bossMovesPreviewList" class="boss-moves-preview-list"></ul>
+                                    </div>
+                                    <p id="bossCooldownBanner" class="boss-cooldown-banner hidden"></p>
+                                    <div class="boss-dossier-actions">
+                                        <button id="challengeBossButton" class="w3-button boss-challenge-btn" type="button" onclick="startBossBattle()">Challenge Patriarch</button>
+                                        <button id="bossViewVictoryButton" class="w3-button boss-victory-review-btn hidden" type="button" onclick="openGameCompletedModal()">Victory Scroll</button>
+                                    </div>
+                                </div>
+                            </aside>
                             <section id="sectDetailOverlay" class="sect-detail-overlay hidden" aria-label="Sect details">
                                 <div class="sect-detail-shell">
                                     <aside class="sect-detail-left">
@@ -779,8 +808,8 @@
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="hunt" onclick="switchProvinceTab('hunt')">Hunt</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="activities" onclick="switchProvinceTab('activities')">Activities</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="villagers" onclick="switchProvinceTab('villagers')">Villagers</button>
-                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="blacksmith" onclick="switchProvinceTab('blacksmith')">Blacksmith</button>
-                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="apothecary" onclick="switchProvinceTab('apothecary')">Apothecary</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="blacksmith" onclick="switchProvinceTab('blacksmith')">Blacksm</button>
+                                                <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="apothecary" onclick="switchProvinceTab('apothecary')">Apothe</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="broker" onclick="switchProvinceTab('broker')">Broker</button>
                                                 <button type="button" class="w3-button sect-tab-btn prov-tab-btn" data-prov-tab="shrine" onclick="switchProvinceTab('shrine')">Shrine</button>
                                             </div>
@@ -1005,6 +1034,11 @@
                         <li>
                             <h2>Display</h2>
                             <div class="settings-display-controls">
+                                <div class="settings-theme-control" role="group" aria-label="Interface theme">
+                                    <span class="settings-zoom-label">Theme</span>
+                                    <button id="themeBtnFancy" class="w3-button button theme-choice-btn is-active" data-theme-option="fancy" type="button" aria-pressed="true" onClick="setTheme('fancy')">Fancy</button>
+                                    <button id="themeBtnClassic" class="w3-button button theme-choice-btn" data-theme-option="classic" type="button" aria-pressed="false" onClick="setTheme('classic')">Classic</button>
+                                </div>
                                 <button id="fullscreenButton" class="w3-button button" type="button" onClick="toggleFullscreen()">Fullscreen</button>
                                 <button id="breakthroughFxToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleBreakthroughFx()">Breakthrough FX: On</button>
                                 <button id="sidebarAutoScrollToggleButton" class="w3-button button" type="button" aria-pressed="true" onClick="toggleSidebarAutoScroll()">Sidebar Auto-Scroll: On</button>
@@ -1391,6 +1425,26 @@
                 <button class="w3-button boss-challenge-btn" type="button" onclick="document.getElementById('gameCompleteDialog').close()">Continue Playing</button>
                 <button class="w3-button button" type="button" onclick="exportGameData()">Export Save (.txt)</button>
                 <button class="w3-button button w3-red" type="button" onclick="resetGameData()">Start New Cycle</button>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="bossDefeatDialog" class="ascension-dialog game-complete-dialog boss-defeat-dialog" aria-labelledby="bossDefeatTitle">
+        <div class="boss-defeat-banner">
+            <div class="boss-defeat-portrait-wrap">
+                <img id="bossDefeatPortrait" class="boss-defeat-portrait" src="assets/images/boss_patriarch_ready.webp?v=2" alt="Defeated Boss Portrait" loading="lazy" decoding="async">
+            </div>
+            <div class="boss-defeat-head-copy">
+                <p id="bossDefeatKicker" class="eyebrow">SANCTUM DEFEAT</p>
+                <h2 id="bossDefeatTitle">Overwhelmed</h2>
+            </div>
+        </div>
+        <div class="game-complete-body">
+            <p id="bossDefeatLead" class="game-complete-lead">Your mortal cultivation could not withstand the enemy's arts. Recover your strength, refine higher pills, and challenge them again.</p>
+            <div id="bossDefeatSummaryGrid" class="game-complete-grid"></div>
+            <p id="bossDefeatTip" class="boss-defeat-tip">Tip: Refine tier 3 or 4 pills, enhance equipment at the blacksmith, or breakthrough to a higher realm before challenging again.</p>
+            <div class="game-complete-actions boss-defeat-actions">
+                <button id="bossDefeatInspectBtn" class="w3-button boss-challenge-btn" type="button">Open Boss Preview</button>
+                <button id="bossDefeatCloseBtn" class="w3-button button" type="button" onclick="document.getElementById('bossDefeatDialog').close()">Return to Map</button>
             </div>
         </div>
     </dialog>
@@ -1798,7 +1852,7 @@
                     <span class="boss-battle-stage-title">Midnight Reckoning · Dark Merchant Duel</span>
                     <span id="dmBattleTurnBadge" class="boss-battle-turn-badge">Turn 1</span>
                 </div>
-                <div id="dmBattleArena" class="boss-battle-arena">
+                <div id="dmBattleArena" class="boss-battle-arena is-shadow-land-arena">
                     <div class="battle-hud-plate battle-hud-enemy">
                         <div class="battle-hud-row">
                             <strong class="battle-hud-name">Dark Merchant</strong>
@@ -2093,28 +2147,32 @@
 
     <script type="text/javascript" src="js/HackTimer.js?v=4"></script>
     <script type="text/javascript" src="js/classes.js?v=10"></script>
-    <script type="text/javascript" src="js/items.js?v=13"></script>
+    <script type="text/javascript" src="js/items.js?v=14"></script>
     <script type="text/javascript" src="js/procedural_items.js?v=3"></script>
     <script type="text/javascript" src="js/item_icons.js?v=9"></script>
-    <script type="text/javascript" src="js/custom_icons.js?v=3"></script>
-    <script type="text/javascript" src="js/audio.js?v=15"></script>
+    <script type="text/javascript" src="js/custom_icons.js?v=4"></script>
+    <script type="text/javascript" src="js/audio.js?v=16"></script>
     <script type="text/javascript" src="js/encounters.js?v=28"></script>
-    <script type="text/javascript" src="js/herbs.js?v=2"></script>
-    <script type="text/javascript" src="js/materials.js?v=9"></script>
-    <script type="text/javascript" src="js/sects.js?v=15"></script>
-    <script type="text/javascript" src="js/blacksmith.js?v=11"></script>
-    <script type="text/javascript" src="js/activities.js?v=3"></script>
-    <script type="text/javascript" src="js/apothecary.js?v=6"></script>
-    <script type="text/javascript" src="js/broker.js?v=7"></script>
+    <script type="text/javascript" src="js/herbs.js?v=3"></script>
+    <script type="text/javascript" src="js/materials.js?v=13"></script>
+    <script type="text/javascript" src="js/sects.js?v=26"></script>
+    <script type="text/javascript" src="js/blacksmith.js?v=14"></script>
+    <script type="text/javascript" src="js/activities.js?v=4"></script>
+    <script type="text/javascript" src="js/apothecary.js?v=9"></script>
+    <script type="text/javascript" src="js/broker.js?v=8"></script>
     <script type="text/javascript" src="js/lineage_data.js?v=1"></script>
-    <script type="text/javascript" src="js/shrine.js?v=2"></script>
-    <script type="text/javascript" src="js/consumables.js?v=4"></script>
-    <script type="text/javascript" src="js/popularity.js?v=4"></script>
-    <script type="text/javascript" src="js/provinces.js?v=18"></script>
-    <script type="text/javascript" src="js/settings.js?v=2"></script>
-    <script type="text/javascript" src="js/save_system.js?v=9"></script>
-    <script type="text/javascript" src="js/tutorial.js?v=5"></script>
-    <script type="text/javascript" src="js/main.js?v=110"></script>
+    <script type="text/javascript" src="js/shrine.js?v=3"></script>
+    <script type="text/javascript" src="js/consumables.js?v=5"></script>
+    <script type="text/javascript" src="js/popularity.js?v=6"></script>
+    <script type="text/javascript" src="js/southern_expansion.js?v=9"></script>
+    <script type="text/javascript" src="js/world_bosses.js?v=6"></script>
+    <script type="text/javascript" src="js/provinces.js?v=31"></script>
+    <script type="text/javascript" src="js/world_map.js?v=14"></script>
+    <script type="text/javascript" src="js/settings.js?v=4"></script>
+    <script type="text/javascript" src="js/save_system.js?v=14"></script>
+    <script type="text/javascript" src="js/tutorial.js?v=7"></script>
+    <script type="text/javascript" src="js/boss_defeat_modal.js?v=1"></script>
+    <script type="text/javascript" src="js/main.js?v=127"></script>
 </body>
 
 </html>

@@ -137,7 +137,14 @@
     function getProvinceTierIndex(villageId) {
         const meta = Array.isArray(window.PROVINCE_META) ? window.PROVINCE_META : [];
         const idx = meta.findIndex(p => p.id === villageId);
-        return idx >= 0 ? idx : 0;
+        if (idx < 0) return 0;
+        const prov = meta[idx];
+        if (prov && prov.continent === "south") {
+            const southIds = ["crimson-spires", "ironcrag", "chasm-bridge", "sunvale", "khairia", "viema", "sea-rings"];
+            const sIdx = southIds.indexOf(villageId);
+            return Math.min(6, 5 + (sIdx >= 0 ? Math.floor(sIdx / 3) : 0));
+        }
+        return idx;
     }
 
     function getHighestVillagerFavor() {
@@ -795,10 +802,18 @@
         const mats = Array.isArray(window.MATERIAL_DATA) ? window.MATERIAL_DATA : [];
         const itemsPool = typeof huntItemData !== "undefined" && Array.isArray(huntItemData) ? huntItemData : [];
         const beasts = typeof enemyData !== "undefined" && Array.isArray(enemyData) ? enemyData : [];
+        const isSouthProv = Boolean(prov && prov.continent === "south");
 
         if (qKind === "deliver_herb" && herbs.length > 0) {
-            const eligibleHerbs = herbs.filter(h => (h.tierRank || 0) <= Math.min(5, rankTier + 1));
-            const pool = eligibleHerbs.length >= 10 ? eligibleHerbs : herbs;
+            let pool = [];
+            if (isSouthProv) {
+                const localSouth = herbs.filter(h => h.isSouthernHerb && h.biomeId === prov.id);
+                const allSouth = herbs.filter(h => h.isSouthernHerb);
+                pool = (localSouth.length > 0 && rng() < 0.7) ? localSouth : (allSouth.length > 0 ? allSouth : herbs);
+            } else {
+                const eligibleHerbs = herbs.filter(h => !h.isSouthernHerb && (h.tierRank || 0) <= Math.min(5, rankTier + 1));
+                pool = eligibleHerbs.length >= 10 ? eligibleHerbs : herbs;
+            }
             const herb = pool[Math.floor(rng() * pool.length)];
             const target = 2 + Math.floor(rng() * (3 + rankTier));
             return {
@@ -825,30 +840,47 @@
         }
 
         if (qKind === "deliver_material" && mats.length > 0) {
-            const eligibleMats = mats.filter(m => {
-                const e = beasts.find(b => b.name === m.enemy);
-                return !e || e.realm <= Math.max(1, provIdx + 2);
-            });
-            const pool = eligibleMats.length >= 5 ? eligibleMats : mats;
+            let pool = [];
+            if (isSouthProv) {
+                const localMats = mats.filter(m => m.isSouthernMaterial && m.provinceId === prov.id);
+                const allSouthMats = mats.filter(m => m.isSouthernMaterial);
+                pool = (localMats.length > 0 && rng() < 0.7) ? localMats : (allSouthMats.length > 0 ? allSouthMats : mats);
+            } else {
+                const eligibleMats = mats.filter(m => {
+                    if (m.isSouthernMaterial) return false;
+                    const e = beasts.find(b => b.name === m.enemy);
+                    return !e || e.realm <= Math.max(1, provIdx + 2);
+                });
+                pool = eligibleMats.length >= 5 ? eligibleMats : mats;
+            }
             const mat = pool[Math.floor(rng() * pool.length)];
             const target = 2 + Math.floor(rng() * (3 + Math.min(3, rankTier)));
+            const huntLoc = typeof window.getEnemyLocationText === "function" ? window.getEnemyLocationText(mat.enemy) : "";
             return {
                 ...base,
                 type: "deliver_material",
                 materialId: mat.id,
                 materialName: mat.name,
+                huntLocation: huntLoc,
                 target,
-                desc: `${villager.name} requests ${target}x ${mat.name} (dropped by ${mat.enemy}).`,
+                desc: `${villager.name} requests ${target}x ${mat.name} from ${mat.enemy}${huntLoc ? ` (${huntLoc})` : ""}.`,
             };
         }
 
         if (qKind === "deliver_item" && itemsPool.length > 0) {
             const tierOrder = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythical"];
-            const eligibleItems = itemsPool.filter(it => {
-                const idx = tierOrder.indexOf(it.tier);
-                return idx >= 0 && idx <= Math.min(4, rankTier + 1);
-            });
-            const pool = eligibleItems.length >= 5 ? eligibleItems : itemsPool;
+            let pool = [];
+            if (isSouthProv) {
+                const southItems = itemsPool.filter(it => it.isSouthernItem);
+                pool = (southItems.length >= 4 && rng() < 0.7) ? southItems : itemsPool;
+            } else {
+                const eligibleItems = itemsPool.filter(it => {
+                    if (it.isSouthernItem) return false;
+                    const idx = tierOrder.indexOf(it.tier);
+                    return idx >= 0 && idx <= Math.min(4, rankTier + 1);
+                });
+                pool = eligibleItems.length >= 5 ? eligibleItems : itemsPool;
+            }
             const itm = pool[Math.floor(rng() * pool.length)];
             const target = 1;
             return {
@@ -877,17 +909,26 @@
         }
 
         if (qKind === "hunt") {
-            const eligibleBeasts = beasts.filter(b => b.realm <= Math.max(1, provIdx + 2));
-            const useTargetBeast = eligibleBeasts.length > 0 && rng() < 0.65;
+            let eligibleBeasts = [];
+            if (isSouthProv) {
+                const localBeasts = beasts.filter(b => b.isSouthern && b.provinceId === prov.id);
+                const allSouthBeasts = beasts.filter(b => b.isSouthern);
+                eligibleBeasts = (localBeasts.length > 0 && rng() < 0.7) ? localBeasts : allSouthBeasts;
+            } else {
+                eligibleBeasts = beasts.filter(b => !b.isSouthern && b.realm <= Math.max(1, provIdx + 2));
+            }
+            const useTargetBeast = eligibleBeasts.length > 0 && rng() < (isSouthProv ? 0.8 : 0.65);
             if (useTargetBeast) {
                 const beast = eligibleBeasts[Math.floor(rng() * eligibleBeasts.length)];
                 const target = 2 + Math.floor(rng() * (4 + rankTier));
+                const huntLoc = typeof window.getEnemyLocationText === "function" ? window.getEnemyLocationText(beast.name) : "";
                 return {
                     ...base,
                     type: "hunt",
                     targetEnemy: beast.name,
+                    huntLocation: huntLoc,
                     target,
-                    desc: `${villager.name} asks you to defeat ${target}x ${beast.name}.`,
+                    desc: `${villager.name} asks you to defeat ${target}x ${beast.name}${huntLoc ? ` (${huntLoc})` : ""}.`,
                 };
             }
             const target = 3 + Math.floor(rng() * (6 + rankTier * 2));
@@ -900,7 +941,7 @@
         }
 
         if (qKind === "pickup_npc") {
-            const useSect = rng() < 0.45 && Array.isArray(window.SECT_DATA) && window.SECT_DATA.length > 0;
+            const useSect = !isSouthProv && rng() < 0.45 && Array.isArray(window.SECT_DATA) && window.SECT_DATA.length > 0;
             let contact = null;
             if (useSect) {
                 const sPool = window.SECT_DATA.filter(s => s && Array.isArray(s.members) && s.members.length > 0);
@@ -913,7 +954,16 @@
             if (!contact) {
                 const meta = Array.isArray(window.PROVINCE_META) ? window.PROVINCE_META : [];
                 const pPool = meta.filter(p => p && Array.isArray(p.villagers) && p.villagers.length > 0);
-                const otherProvs = pPool.filter(p => p.id !== prov.id);
+                let otherProvs = pPool.filter(p => p.id !== prov.id);
+                if (isSouthProv) {
+                    const southOthers = otherProvs.filter(p => p.continent === "south");
+                    if (southOthers.length > 0 && rng() < 0.75) {
+                        otherProvs = southOthers;
+                    }
+                } else {
+                    const northOthers = otherProvs.filter(p => p.continent !== "south");
+                    if (northOthers.length > 0) otherProvs = northOthers;
+                }
                 const chosenProv = (otherProvs.length ? otherProvs : pPool)[Math.floor(rng() * (otherProvs.length ? otherProvs.length : pPool.length))];
                 if (chosenProv) {
                     const vList = chosenProv.villagers.filter(x => !(chosenProv.id === prov.id && x.name === villager.name));
@@ -1207,6 +1257,13 @@
                     rewardsEl.appendChild(reqPill);
                 }
             }
+            const huntLocLabel = liveQ.huntLocation || (typeof window.getQuestHuntLocation === "function" ? window.getQuestHuntLocation(liveQ) : "");
+            if (huntLocLabel) {
+                const locPill = document.createElement("span");
+                locPill.className = "quest-reward-pill is-loc";
+                locPill.textContent = `Hunt: ${huntLocLabel}`;
+                rewardsEl.appendChild(locPill);
+            }
             const favPill = document.createElement("span");
             favPill.className = "quest-reward-pill is-favor";
             favPill.textContent = `+${q.favorReward.toFixed(2)}% Favor`;
@@ -1310,6 +1367,12 @@
                     mobReq.textContent = liveQ.pickedUp ? `Req: ${q.prereqLabel} (Met)` : `Req: ${q.prereqLabel}`;
                     mobMeta.appendChild(mobReq);
                 }
+            }
+            if (huntLocLabel) {
+                const mobLoc = document.createElement("span");
+                mobLoc.className = "quest-reward-pill is-loc";
+                mobLoc.textContent = `Hunt: ${huntLocLabel}`;
+                mobMeta.appendChild(mobLoc);
             }
             const mobFav = document.createElement("span");
             mobFav.className = "quest-reward-pill is-favor";

@@ -11,7 +11,7 @@
             id: "mortal-village",
             name: "Mortal Village",
             icon: "assets/provinces/berwick.webp",
-            x: 24, y: 27,
+            x: 16.5, y: 22.0,
             core: true,
             region: "West Hearthlands",
             established: "Year 312",
@@ -37,7 +37,7 @@
             id: "jadewood-forest",
             name: "Jadewood Forest",
             icon: "assets/provinces/crimsonforest.webp",
-            x: 49, y: 22,
+            x: 37.5, y: 9.8,
             core: true,
             region: "Northern Timber",
             established: "Year 408",
@@ -63,7 +63,7 @@
             id: "frostpeak",
             name: "Frostpeak Outpost",
             icon: "assets/provinces/frostpeak.webp",
-            x: 74, y: 19,
+            x: 76.0, y: 5.9,
             core: false,
             region: "Far North",
             established: "Year 715",
@@ -91,7 +91,7 @@
             id: "emberlands",
             name: "Emberlands",
             icon: "assets/provinces/emberlands.webp",
-            x: 22, y: 69,
+            x: 22.0, y: 34.4,
             core: false,
             region: "Far West",
             established: "Year 740",
@@ -119,7 +119,7 @@
             id: "azure-river-city",
             name: "Azure River City",
             icon: "assets/provinces/port-bayside.webp",
-            x: 70, y: 45,
+            x: 79.5, y: 22.5,
             core: true,
             region: "Eastern Delta",
             established: "Year 520",
@@ -145,7 +145,7 @@
             id: "cloudveil-summit",
             name: "Cloudveil Summit",
             icon: "assets/provinces/xinsummit.webp",
-            x: 50, y: 68,
+            x: 54.0, y: 24.0,
             core: true,
             region: "Central Highlands",
             established: "Year 610",
@@ -171,7 +171,7 @@
             id: "heavenly-capital",
             name: "Heavenly Capital",
             icon: "assets/provinces/heavenlypalace.webp",
-            x: 79, y: 74,
+            x: 84.5, y: 34.1,
             core: true,
             region: "Upper Domain",
             established: "Year 180",
@@ -193,6 +193,232 @@
                 { name: "Astrologer Ling", role: "Cloud Terrace", greeting: "The World-Eater Wyrm only crosses the upper horizon once in a long age.", reply: "Keep watching the quiet heavens while strengthening every realm foundation." },
             ],
         },
+        {
+            id: "crimson-spires",
+            name: "Crimson Spires",
+            icon: "assets/provinces/crimson-spires.webp",
+            x: 47.5, y: 58.0,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            region: "Crimson Peaks",
+            established: "Year 468 (Southern Era)",
+            leader: "Warden Kuang",
+            climate: "Crimson Citadel",
+            travelDays: 220,
+            enemies: ["Spire-Ridge Hound", "Basalt-Wing Hawk", "Chasm-Edge Wyvern", "Obsidian Fang Jackal", "Cinderhorn Ram", "Ember-Mantle Drake"],
+            historyParagraphs: [
+                "Carved into towering purple-crimson spires on the northern edge of the Beyond-Ashen Continent, Crimson Spires stands as the first stronghold reachable once Breakseal Rebirth parts the southern mists or Ashen Dao falls.",
+                "Travelers enter the outer ramparts to hunt the six crimson ridge beasts, harvest rare Southern herbs across thirteen mountain expeditions, and confront Malacor, the mountain-backed colossus roaming just west of the ridge.",
+                "Defeating Malacor unlocks the deeper southern road toward Ironcrag, Chasm Bridge, Viema, Sunvale, Khairia, and the coral lagoons of Sea Rings. Its fortified halls host a master Blacksmith and the Universal 920-Herb Apothecary."
+            ],
+            villagers: [
+                { name: "Warden Kuang", role: "Citadel Keeper", greeting: "Welcome past the broken seal. A living fortress called Malacor shakes our western peaks.", reply: "Travel west to confront Malacor and open the road deeper south toward Ironcrag and beyond. The Sun Wisp now roosts near Khairia." },
+                { name: "Smith Rao", role: "Spire Blacksmith", greeting: "Volcanic basalt makes clean sparks and stubborn steel. Bring boss cores or southern fangs when you forge.", reply: "Boss materials from Malacor and the Sun Wisp grant far stronger tempering boosts than ordinary beast drops." },
+                { name: "Crucible Master Fan", role: "Universal Alchemist", greeting: "My cauldron accepts all 920 herbs across both continents, combining Northern and Southern roots into billions of elixirs.", reply: "Mixing Northern and Southern herbs unlocks a +25% North-South Hybrid potency bonus." },
+                { name: "Scout Pei", role: "Canyon Watcher", greeting: "Obsidian Fang Jackals prowl the shadow gullies below the watchtower once dusk settles.", reply: "Report to Ironcrag once you slay Malacor, clear your first southern hunts, and fortify your cultivation." },
+                { name: "Herb-Sorter Yan", role: "Drying Terrace", greeting: "Southern cinder and void roots must dry slowly above warm vents so their aura stays intact.", reply: "Check the Activities tab for thirteen herb expeditions across the crimson peaks." },
+                { name: "Quartermaster Lin", role: "Gate Steward", greeting: "Every caravan bound for Chasm Bridge or Khairia stops here first for water skins and basalt salves.", reply: "Build favor with villagers across both continents to unlock rare milestone gifts and recurring tribute." },
+            ],
+        },
+        {
+            id: "ironcrag",
+            name: "Ironcrag",
+            icon: "assets/provinces/ironcrag.webp",
+            x: 19.0, y: 62.5,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            prevProvinceId: "crimson-spires",
+            unlockRealm: 5,
+            unlockStage: 6,
+            unlockHunts: 2,
+            requireMalacor: true,
+            region: "Frostbite Crags",
+            established: "Year 432 (Southern Era)",
+            leader: "Forgemaster Tie",
+            climate: "Snowy Alpine",
+            travelDays: 228,
+            enemies: ["Frostbite Tunnel Mole", "Cold-Iron Beetle", "Alpine Gale Wolf", "Glacial Tusk Boar", "Rime-Scale Wyvern", "Ironcrag Craghorn"],
+            historyParagraphs: [
+                "Hollowed into sheer frost-wrapped cliff faces west of Crimson Spires, Ironcrag guards the southern continent's deepest cold-iron seams and wind-carved alpine tunnels.",
+                "Miners and hunters brave freezing scree slopes to track Cold-Iron Beetles, Rime-Scale Wyverns, and the massive Ironcrag Craghorn while gathering rare alpine roots.",
+                "The stronghold maintains a rugged Blacksmith anvil and a quiet mountain Shrine where cultivators temper cold qi against high-altitude gales."
+            ],
+            villagers: [
+                { name: "Forgemaster Tie", role: "Mine Overseer", greeting: "Cold iron rings truer than any northern steel once hammered under alpine wind.", reply: "Bring Glacial Tusk Ivory or Malacor Citadel Slate if you want gear fit for high-realm hunts." },
+                { name: "Shrine Keeper Mo", role: "Frost Altar", greeting: "Quiet incense melts the frost from restless meridians before you climb higher crags.", reply: "Offer spare spirit energy at the Shrine to temper your foundation steadily." },
+                { name: "Scout Wen", role: "Snow-Pass Runner", greeting: "Crimson Spires sits east along the ridge trail, and Chasm Bridge lies southeast along the river.", reply: "Carry warm salves from Crimson Spires whenever gale winds sweep across the pass." },
+                { name: "Miner Diao", role: "Shaft Captain", greeting: "Frostbite Tunnel Moles chew right through timber supports if we forget to hang iron lanterns.", reply: "Their cold claws fetch fair coin from southern smiths and brokers alike." },
+                { name: "Houndkeeper Zhu", role: "Ridge Tracker", greeting: "Alpine Gale Wolves travel in silence during whiteouts. Watch the snow ridges before you descend.", reply: "Chasm Bridge merchants often ask for northern and southern pelts tied together." },
+                { name: "Herbalist Qin", role: "Cliff Forager", greeting: "Frozen cliff fissures shelter Void and Mist roots that only bloom beside cold-iron veins.", reply: "Explore the Activities tab to gather thirteen distinct Ironcrag botanicals." },
+            ],
+        },
+        {
+            id: "chasm-bridge",
+            name: "Chasm Bridge",
+            icon: "assets/provinces/chasm-bridge.webp",
+            x: 63.5, y: 69.5,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            prevProvinceId: "ironcrag",
+            unlockRealm: 5,
+            unlockStage: 8,
+            unlockHunts: 3,
+            requireMalacor: true,
+            region: "Chasm Crossing",
+            established: "Year 415 (Southern Era)",
+            leader: "Arch-Warden Shen",
+            climate: "Canyon Span",
+            travelDays: 235,
+            enemies: ["Arch-Span Harpy", "Canyon Mist Fox", "Stone-Pier Crab", "Gorge Wind Serpent", "Turquoise Cliff Roc", "Chasm Sovereign Stalker"],
+            historyParagraphs: [
+                "Spanning a turquoise river canyon at the heart of the Beyond-Ashen Continent, Chasm Bridge connects the western crags with Sunvale, Viema, and the eastern reefs.",
+                "Three monumental stone arches shelter caravans, wandering swordsmen, and rare gorge predators ranging from Arch-Span Harpies to the feared Chasm Sovereign Stalker.",
+                "Here, a busy Apothecary distills mist herbs above the roaring river while a canyon Broker trades southern spoils alongside select northern rarities."
+            ],
+            villagers: [
+                { name: "Arch-Warden Shen", role: "Bridge Captain", greeting: "Steady footing across the stone arch. Canyon gales shift without warning.", reply: "Clear Gorge Wind Serpents along the lower piers to keep the caravan route open to Sunvale." },
+                { name: "Apothecary Qiu", role: "Canyon Alchemist", greeting: "The river mist keeps rare Aether herbs cool even under bright afternoon sun.", reply: "Combine southern gorge herbs with northern Jadewood roots for a +25% hybrid brew." },
+                { name: "Broker Fen", role: "Canyon Span Broker", greeting: "My counter stocks mostly southern canyon trophies alongside prized northern finds.", reply: "Check the Broker tab for buy orders, barters, and mystery crates weighted toward the south." },
+                { name: "Surveyor Ling", role: "Cartographer", greeting: "From the center arch you can trace the trail west to Ironcrag, south to Viema, and southwest to Sunvale.", reply: "Every village elder appreciates swift dispatches carried across the canyon span." },
+                { name: "Guard Captain Han", role: "Pier Watch", greeting: "Stone-Pier Crabs cling beneath the wet footings and snap careless boat poles in half.", reply: "Hunt the six bridge beasts to gather scales and plumes for higher southern gear." },
+                { name: "Toll Collector Xu", role: "Caravan Clerk", greeting: "Pass through quietly and our merchants will always point you to fresh herb beds below.", reply: "Deliver parcels for villagers across the continent to raise city popularity." },
+            ],
+        },
+        {
+            id: "sunvale",
+            name: "Sunvale",
+            icon: "assets/provinces/sunvale.webp",
+            x: 57.5, y: 86.5,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            prevProvinceId: "chasm-bridge",
+            unlockRealm: 6,
+            unlockStage: 1,
+            unlockHunts: 4,
+            requireMalacor: true,
+            region: "Emerald Meadows",
+            established: "Year 398 (Southern Era)",
+            leader: "Steward Guo",
+            climate: "Fertile Plains",
+            travelDays: 242,
+            enemies: ["Meadow-Back Stag", "Golden-Grain Locust", "Orchard Shadow Lynx", "Dew-Horn Bull", "Verdant Gale Crane", "Sunvale Harvest Kirin"],
+            historyParagraphs: [
+                "Stretching across sunlit green meadows along the southwestern plain, Sunvale supplies the entire Beyond-Ashen Continent with grain, spirit tea, and hardy field herbs.",
+                "Wild herds of Meadow-Back Stags and Dew-Horn Bulls roam beside shadowed orchards hunted by lynxes and the rare Sunvale Harvest Kirin.",
+                "The settlement pairs a serene Apothecary terrace with a harvest Shrine overlooking the river bend that flows east toward Khairia."
+            ],
+            villagers: [
+                { name: "Steward Guo", role: "Granary Elder", greeting: "Warm southern rains keep our fields green while the high peaks stay white.", reply: "Protect our orchards from Golden-Grain Locusts and Dew-Horn Bulls to keep harvests steady." },
+                { name: "Herbalist Lian", role: "Meadow Apothecary", greeting: "Morning dew clings thickest right before the river bends east toward Khairia.", reply: "Our harvest tea roots blend cleanly with northern herbs inside the 920-herb cauldron." },
+                { name: "Shrine Tender Su", role: "Harvest Altar", greeting: "Step beneath the wooden eaves and breathe in the warm grain incense.", reply: "Visit the Shrine tab whenever you want to focus your cultivation energy." },
+                { name: "Farmer Bao", role: "Orchard Keeper", greeting: "Orchard Shadow Lynxes only step into the open when dusk settles over the plum rows.", reply: "Their pelts are prized by caravan brokers stationed in Khairia and Viema." },
+                { name: "Miller Tang", role: "Waterwheel Hand", greeting: "River reeds east of the wheel hide rare Aether and Mist blossoms after spring rain.", reply: "Try all thirteen Sunvale expeditions to fill your herb satchel." },
+                { name: "Ranger Ying", role: "Field Patrol", greeting: "A Sunvale Harvest Kirin only walks the lower meadow when spirit qi runs thick.", reply: "Build your strength before challenging the apex beasts of these plains." },
+            ],
+        },
+        {
+            id: "khairia",
+            name: "Khairia",
+            icon: "assets/provinces/khairia.webp",
+            x: 76.0, y: 81.5,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            prevProvinceId: "sunvale",
+            unlockRealm: 6,
+            unlockStage: 3,
+            unlockHunts: 5,
+            requireMalacor: true,
+            region: "River-Mouth Bay",
+            established: "Year 406 (Southern Era)",
+            leader: "Harbor Lord Qiao",
+            climate: "Coastal Fortress",
+            travelDays: 248,
+            enemies: ["Estuary Reef Crab", "Salt-Mist Osprey", "Tide-Gate Serpent", "Harbor Ironback Turtle", "Coral-Fang Leviathan", "Khairia Tidal Dragon"],
+            historyParagraphs: [
+                "Guarding the sunlit estuary overlooking the southeastern bay, Khairia's sandstone docks shelter traders sailing between Sunvale farms, Viema's mesas, and the coral rings.",
+                "Just east of the harbor, the radiant Sun Wisp whirls above Sun Wisp Hollow, daring strong cultivators to claim its prized solar blacksmithing catalysts.",
+                "Its harbor quarter houses a master Harborsmith for coastal gear and a bustling Harbor Broker handling southern maritime trade."
+            ],
+            villagers: [
+                { name: "Harbor Lord Qiao", role: "Port Warden", greeting: "Skiffs glide right beneath our watchtowers at high tide.", reply: "The Sun Wisp spirals east across the bay near Sun Wisp Hollow. Its cores forge unmatched blades." },
+                { name: "Harborsmith Jin", role: "Coastal Blacksmith", greeting: "Salt air rusts weak blades fast. Let me hammer turtle scute or solar boss cores into your gear.", reply: "Bring Khairia Tidal Dragon scales or Radiant Vortex Shards for top-tier reforging." },
+                { name: "Harbor Broker Qiao", role: "Estuary Trade Factor", greeting: "Every skiff docking at Khairia unloads southern coastal trophies alongside choice northern stock.", reply: "Stop by the Broker tab for southern-weighted herb parcels, beast crates, and barters." },
+                { name: "Boatman Tang", role: "River Ferry", greeting: "Cross north from the docks to reach Viema's sunlit canyon mesas and oasis wells.", reply: "Sea mist from the coral rings drifts straight into our estuary every evening." },
+                { name: "Dockhand Wu", role: "Pier Watch", greeting: "Estuary Reef Crabs jam the tide gates every full moon unless someone clears them out.", reply: "Check the Hunt tab to collect coastal plates and serpent pearls." },
+                { name: "Drying-Master He", role: "Kelp & Herb Yard", greeting: "Brine-kissed roots carry sharp Mist qi prized by every southern alchemist.", reply: "Explore Khairia's thirteen coastal expeditions under Activities." },
+            ],
+        },
+        {
+            id: "viema",
+            name: "Viema",
+            icon: "assets/provinces/viema.webp",
+            x: 46.0, y: 77.5,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            prevProvinceId: "khairia",
+            unlockRealm: 6,
+            unlockStage: 5,
+            unlockHunts: 6,
+            requireMalacor: true,
+            region: "Golden Mesa Dunes",
+            established: "Year 384 (Southern Era)",
+            leader: "Nomad Sage Bai",
+            climate: "Desert Oasis",
+            travelDays: 252,
+            enemies: ["Mirage Dune Scorpion", "Sandstone Viper", "Oasis Winged Jackal", "Sun-Mesa Basilisk", "Red-Gorge Chimera", "Viema Solar Sphinx"],
+            historyParagraphs: [
+                "Nested between striped sandstone mesas encircling a hidden emerald oasis, Viema shelters desert ascetics who temper qi under blazing midday suns and frigid desert nights.",
+                "Mirage Dune Scorpions and Sun-Mesa Basilisks roam the ochre ridges, while the Red-Gorge Chimera and Viema Solar Sphinx guard the outer ruins.",
+                "The oasis town sustains a sunlit Shrine of quiet stillness and a lively Caravan Broker trading southern desert curios with northern goods."
+            ],
+            villagers: [
+                { name: "Nomad Sage Bai", role: "Oasis Keeper", greeting: "Striped stone remembers every storm that crossed the southern sands.", reply: "Steady your breathing inside the Shrine before testing your strength against the Solar Sphinx." },
+                { name: "Shrine Acolyte Luo", role: "Sun Altar", greeting: "Cool sandstone shade turns harsh sunlight into calm inner focus.", reply: "Visit the Shrine tab to channel daily offerings into deeper progress." },
+                { name: "Caravan Broker Ruan", role: "Oasis Exchange Master", greeting: "Desert caravans trade mostly southern oasis treasures mixed with rare northern curios.", reply: "Browse the Broker tab for high-tier crates, barters, and daily buy orders." },
+                { name: "Dune Walker Xu", role: "Caravan Guide", greeting: "East of our dunes the sand gives way to the warm lagoons and atolls of Sea Rings.", reply: "Carry clean water and sturdy boots before crossing toward the eastern coast." },
+                { name: "Venom-Collector Lan", role: "Scorpion Hunter", greeting: "Sandstone Vipers hide right beneath cool shadow ledges around the oasis rim.", reply: "Bring beast drops to Khairia or Crimson Spires if you plan to reinforce armor." },
+                { name: "Herb-Seeker Zhou", role: "Mesa Forager", greeting: "Desert oasis blossoms soak up blazing Cinder and Aether qi before blooming at dawn.", reply: "Check Activities for thirteen rare desert herb expeditions." },
+            ],
+        },
+        {
+            id: "sea-rings",
+            name: "Sea Rings",
+            icon: "assets/provinces/sea-rings.webp",
+            x: 85.5, y: 89.5,
+            core: false,
+            continent: "south",
+            unlockedByBreakseal: true,
+            prevProvinceId: "viema",
+            unlockRealm: 6,
+            unlockStage: 8,
+            unlockHunts: 8,
+            requireMalacor: true,
+            region: "Ringed Coral Sea",
+            established: "Year 390 (Southern Era)",
+            leader: "Harbor Elder Shu",
+            climate: "Coral Atolls",
+            travelDays: 260,
+            enemies: ["Atoll-Pearl Jelly", "Lagoon Spine Ray", "Reef-Mist Siren", "Coral-Armor Turtle", "Sapphire Trench Wyrm", "Horizon Reef Sovereign"],
+            historyParagraphs: [
+                "Ringed by glowing turquoise coral reefs on the southeastern tip of the Beyond-Ashen Continent, Sea Rings is a sunlit archipelago prized by wanderers and deep-sea herbalists.",
+                "Translucent Atoll-Pearl Jellies drift over shallow shoals while Sapphire Trench Wyrms, the Horizon Reef Sovereign, and the mythic Star-Map Manta Ray patrol the outer lagoon.",
+                "Its coral walkways support a famed Reef Apothecary and an archipelago Broker exchanging the richest southern trophies across both continents."
+            ],
+            villagers: [
+                { name: "Harbor Elder Shu", role: "Lagoon Steward", greeting: "Warm lagoon mist settles softly around these coral rings.", reply: "Conquer the six reef beasts or challenge the Star-Map Manta Ray gliding north of the atoll." },
+                { name: "Reef Alchemist Yao", role: "Archipelago Apothecary", greeting: "Deep-reef pearls and luminous kelp unlock elixirs unseen anywhere north of the chasm.", reply: "Pair Sea Rings herbs with northern herbs for a +25% North-South Hybrid bonus." },
+                { name: "Reef Broker Ning", role: "Archipelago Trade Elder", greeting: "Warm coral breezes bring the richest southern archipelago goods alongside rare northern relics.", reply: "Check the Broker tab for mythic-weighted crates and southern-focused trade orders." },
+                { name: "Ferryman Dao", role: "Atoll Guide", greeting: "Our outer reefs hide Skyorchids unseen anywhere north of the turquoise canyon.", reply: "Travelers arriving from Viema always linger by the sunlit tide pools first." },
+                { name: "Pearl Diver Mei", role: "Lagoon Harvester", greeting: "Reef-Mist Sirens guard the deepest pearl shelves whenever the tide pulls far back.", reply: "Check the Hunt tab for coral plates, siren veils, and wyrm cores." },
+                { name: "Star-Watcher Chen", role: "Shoal Lookout", greeting: "Clear night skies mirror across the lagoon so brightly the Star-Map Manta Ray surfaces among constellations.", reply: "Harvest all thirteen Sea Rings expeditions under Activities." },
+            ],
+        },
     ];
 
     let selectedProvinceId = "mortal-village";
@@ -209,13 +435,63 @@
     function getSideProvinceRequirements(prov) {
         if (!prov || prov.core) return [];
         const reqs = [];
+        const getRealmName = idx => (typeof cultivationRealms !== "undefined" && cultivationRealms[idx] ? cultivationRealms[idx].name : `Realm ${idx + 1}`);
+        if (prov.unlockedByBreakseal || prov.unlockedByBoss || prov.continent === "south") {
+            const metSeal = (typeof window.isBreaksealUnlocked === "function" && window.isBreaksealUnlocked())
+                || (typeof gameData !== "undefined" && gameData?.bossDefeated === true);
+            reqs.push({
+                label: metSeal ? "Breakseal Rebirth or Ashen Dao cleared (Permanent)" : "Complete Breakseal Rebirth or defeat Ashen Dao",
+                met: metSeal,
+            });
+            if (prov.requireMalacor) {
+                const malDone = typeof gameData !== "undefined" && gameData?.malacorDefeated === true;
+                reqs.push({
+                    label: "Defeat Malacor (west of Crimson Spires)",
+                    met: malDone,
+                });
+            }
+            if (prov.requireSunWisp) {
+                const swDone = typeof gameData !== "undefined" && gameData?.sunWispDefeated === true;
+                reqs.push({
+                    label: "Defeat Sun Wisp (near Khairia)",
+                    met: swDone,
+                });
+            }
+            if (prov.prevProvinceId) {
+                const prevProv = PROVINCE_META.find(p => p.id === prov.prevProvinceId);
+                if (prevProv) {
+                    const prevMet = isProvinceUnlocked(prevProv);
+                    reqs.push({
+                        label: `Unlock ${prevProv.name} first`,
+                        met: prevMet,
+                    });
+                }
+            }
+            if (Number.isFinite(prov.unlockRealm)) {
+                const reqRealm = prov.unlockRealm;
+                const reqStage = prov.unlockStage || 1;
+                const metRealm = (gameData.realmIndex > reqRealm)
+                    || (gameData.realmIndex === reqRealm && gameData.stage >= reqStage);
+                reqs.push({
+                    label: `${getRealmName(reqRealm)} Stage ${reqStage}`,
+                    met: metRealm,
+                });
+            }
+            if (Number.isFinite(prov.unlockHunts) && prov.unlockHunts > 0) {
+                const wins = typeof gameData !== "undefined" ? Math.max(0, Math.floor(gameData?.southernHuntWins || 0)) : 0;
+                reqs.push({
+                    label: `Win ${prov.unlockHunts} South Hunts (${Math.min(wins, prov.unlockHunts)} / ${prov.unlockHunts})`,
+                    met: wins >= prov.unlockHunts,
+                });
+            }
+            return reqs;
+        }
         if (Number.isFinite(prov.unlockRealm)) {
             const reqRealm = prov.unlockRealm;
             const reqStage = prov.unlockStage || 1;
             const met = (gameData.realmIndex > reqRealm)
                 || (gameData.realmIndex === reqRealm && gameData.stage >= reqStage);
-            const rName = typeof realmData !== "undefined" && realmData[reqRealm] ? realmData[reqRealm].name : `Realm ${reqRealm + 1}`;
-            reqs.push({ label: `${rName} Stage ${reqStage}`, met });
+            reqs.push({ label: `${getRealmName(reqRealm)} Stage ${reqStage}`, met });
         }
         return reqs;
     }
@@ -240,18 +516,15 @@
     }
 
     function getCurrentLocationProvince() {
-        const curProv = gameData.currentProvinceId ? PROVINCE_META.find(p => p.id === gameData.currentProvinceId) : null;
-        if (curProv && !curProv.core) return curProv;
+        const curId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+        const curProv = PROVINCE_META.find(p => p.id === curId);
+        if (curProv) return curProv;
         return getProvinceMeta(gameData.currentCity || "mortal-village");
     }
 
     function isCurrentProvince(prov) {
-        if (!prov) return false;
-        if (gameData.travelDestination) return false;
-        if (prov.core) {
-            return gameData.currentCity === prov.id && (!gameData.currentProvinceId || gameData.currentProvinceId === prov.id || PROVINCE_META.find(p => p.id === gameData.currentProvinceId)?.core);
-        }
-        return gameData.currentProvinceId === prov.id;
+        if (!prov || gameData.travelDestination) return false;
+        return (gameData.currentProvinceId || gameData.currentCity || "mortal-village") === prov.id;
     }
 
     function getPlayerMapCoords() {
@@ -265,15 +538,20 @@
                 progress: tempTravelAnim.progress,
             };
         }
-        const origin = getCurrentLocationProvince();
+        const originId = gameData.travelOriginId || gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+        const origin = getProvinceMeta(originId);
         if (gameData.travelDestination && (gameData.travelDaysTotal || 0) > 0) {
-            const dest = getProvinceMeta(gameData.travelDestination);
+            const destLoc = window.UnifiedWorldMap?.getLocationById?.(gameData.travelDestination);
+            const originLoc = window.UnifiedWorldMap?.getLocationById?.(originId);
+            const fx = originLoc?.x ?? origin.x;
+            const fy = originLoc?.y ?? origin.y;
+            const dest = destLoc || getProvinceMeta(gameData.travelDestination);
             const total = Math.max(0.01, gameData.travelDaysTotal || 1);
             const rem = Math.max(0, Math.min(total, gameData.travelDaysRemaining || 0));
             const t = Math.max(0, Math.min(1, 1 - rem / total));
             return {
-                x: origin.x + (dest.x - origin.x) * t,
-                y: origin.y + (dest.y - origin.y) * t,
+                x: fx + (dest.x - fx) * t,
+                y: fy + (dest.y - fy) * t,
                 traveling: true,
                 from: origin,
                 to: dest,
@@ -312,20 +590,8 @@
         if (!layer) return;
         const pos = getPlayerMapCoords();
 
-        let routeSvg = document.getElementById("mortalTravelRouteSvg");
-        if (pos.traveling && pos.from && pos.to) {
-            if (!routeSvg) {
-                routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                routeSvg.id = "mortalTravelRouteSvg";
-                routeSvg.setAttribute("viewBox", "0 0 100 100");
-                routeSvg.setAttribute("preserveAspectRatio", "none");
-                routeSvg.setAttribute("class", "mortal-travel-route-svg");
-                layer.appendChild(routeSvg);
-            }
-            routeSvg.innerHTML = `<line x1="${pos.from.x}" y1="${pos.from.y}" x2="${pos.to.x}" y2="${pos.to.y}" class="mortal-travel-route-line" />`;
-        } else if (routeSvg) {
-            routeSvg.remove();
-        }
+        const legacyRouteSvg = document.getElementById("mortalTravelRouteSvg");
+        if (legacyRouteSvg) legacyRouteSvg.remove();
 
         let marker = document.getElementById("mortalPlayerMarker");
         if (!marker) {
@@ -333,15 +599,21 @@
             marker.id = "mortalPlayerMarker";
             marker.className = "mortal-player-marker";
             marker.setAttribute("aria-label", "Your cultivator location");
-            marker.innerHTML = `<span class="mortal-player-token"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#102920" stroke="#75f5b0" stroke-width="2.4"/><circle cx="18" cy="13" r="5.5" fill="#f7e4c6"/><path d="M12 11 C13 6 23 6 24 11 C21 9 15 9 12 11Z" fill="#20292b"/><circle cx="18" cy="6.2" r="2.1" fill="#e8c87b"/><path d="M8.5 29 C10 21 26 21 27.5 29Z" fill="#2a9c6d" stroke="#d8ffea" stroke-width="1.2"/></svg></span><span class="mortal-player-tag">You</span>`;
+            marker.innerHTML = `<span class="mortal-player-token"><img src="assets/images/monk_player_bust.jpg?v=1" alt="You" class="mortal-player-avatar" /></span><span class="mortal-player-tag">You</span>`;
             layer.appendChild(marker);
         }
         marker.style.left = `${pos.x}%`;
         marker.style.top = `${pos.y}%`;
         marker.classList.toggle("is-traveling", pos.traveling);
+        if (window.UnifiedWorldMap && typeof window.UnifiedWorldMap.sync === "function") {
+            window.UnifiedWorldMap.sync();
+        }
     }
 
     function renderProvincePins() {
+        if (window.UnifiedWorldMap && typeof window.UnifiedWorldMap.sync === "function") {
+            window.UnifiedWorldMap.sync();
+        }
         const container = document.getElementById("mortalProvincePins");
         if (!container) return;
         container.replaceChildren();
@@ -405,10 +677,12 @@
     function openProvincePanel(provId, tab = "history") {
         selectedProvinceId = PROVINCE_META.some(p => p.id === provId) ? provId : "mortal-village";
         const prov = getProvinceMeta(selectedProvinceId);
+        const hasSmith = typeof window.hasVillageBlacksmith === "function" ? window.hasVillageBlacksmith(prov.id) : true;
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
         const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
         const hasShrine = typeof window.hasVillageShrine === "function" && window.hasVillageShrine(prov.id);
-        const allowedTabs = ["history", "hunt", "activities", "villagers", "blacksmith"];
+        const allowedTabs = ["history", "hunt", "activities", "villagers"];
+        if (hasSmith) allowedTabs.push("blacksmith");
         if (hasApo) allowedTabs.push("apothecary");
         if (hasBroker) allowedTabs.push("broker");
         if (hasShrine) allowedTabs.push("shrine");
@@ -457,14 +731,17 @@
 
     function switchProvinceTab(tab) {
         const prov = getProvinceMeta(selectedProvinceId);
+        const hasSmith = typeof window.hasVillageBlacksmith === "function" ? window.hasVillageBlacksmith(prov.id) : true;
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
         const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
         const hasShrine = typeof window.hasVillageShrine === "function" && window.hasVillageShrine(prov.id);
-        const allowedTabs = ["history", "hunt", "activities", "villagers", "blacksmith"];
+        const allowedTabs = ["history", "hunt", "activities", "villagers"];
+        if (hasSmith) allowedTabs.push("blacksmith");
         if (hasApo) allowedTabs.push("apothecary");
         if (hasBroker) allowedTabs.push("broker");
         if (hasShrine) allowedTabs.push("shrine");
         if (!allowedTabs.includes(tab)) return;
+        if (tab === "blacksmith" && !hasSmith) return;
         if (tab === "apothecary" && !hasApo) return;
         if (tab === "broker" && !hasBroker) return;
         if (tab === "shrine" && !hasShrine) return;
@@ -519,11 +796,23 @@
     }
 
     function getProvinceTravelDays(prov) {
+        if (!prov) return 75;
+        const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+        if (originId === prov.id) return 0;
+        if (typeof window.getDynamicTravelDays === "function") {
+            return window.getDynamicTravelDays(originId, prov.id);
+        }
         const origin = getCurrentLocationProvince();
-        const dist = Math.hypot((prov.x || 50) - (origin.x || 50), (prov.y || 50) - (origin.y || 50));
-        const norm = Math.max(0, Math.min(1, dist / 85));
-        const rawDays = Math.round(120 + norm * 500);
-        return Math.max(120, Math.min(620, rawDays));
+        const isCross = (origin?.continent === "south") !== (prov.continent === "south");
+        const dx = (((prov.x || 50) - (origin.x || 50)) / 100) * 2200;
+        const dy = (((prov.y || 50) - (origin.y || 50)) / 100) * 2400;
+        const dist = Math.hypot(dx, dy);
+        if (isCross) {
+            const norm = Math.max(0, Math.min(1, (dist - 620) / (2050 - 620)));
+            return Math.max(175, Math.min(325, Math.round((350 + norm * 300) * 0.5)));
+        }
+        const norm = Math.max(0, Math.min(1, (dist - 190) / (1530 - 190)));
+        return Math.max(38, Math.min(150, Math.round((75 + norm * 225) * 0.5)));
     }
 
     function travelToProvince(prov) {
@@ -531,41 +820,49 @@
             if (typeof showToast === "function") showToast(`Requirements not yet met for ${prov.name}. Check Travel Status inside History.`, true);
             return;
         }
-        if (isCurrentProvince(prov)) {
+        if (typeof window.isImmortalRealm === "function" && window.isImmortalRealm() && typeof window.startImmortalTeleport === "function") {
+            provincePanelOpen = false;
+            const ov = document.getElementById("provinceDetailOverlay");
+            if (ov) ov.classList.add("hidden");
+            syncWorldMapOverlayFlag();
+            window.startImmortalTeleport(prov.id, prov.name);
+            return;
+        }
+        if (gameData.travelDestination) {
+            if (typeof showToast === "function") showToast("Already traveling on the road.", true);
+            return;
+        }
+        if (gameData.playerHp <= 0) {
+            if (typeof showToast === "function") showToast("Recover your HP before traveling.", true);
+            return;
+        }
+        const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+        if (originId === prov.id) {
             if (typeof showToast === "function") showToast(`Already at ${prov.name}.`);
             return;
         }
-        const fromProv = getCurrentLocationProvince();
         const travelDays = getProvinceTravelDays(prov);
-        // Consume travel days immediately on Mortal Age
-        gameData.days = (gameData.days || 0) + travelDays;
-        gameData.lifetimeDays = (gameData.lifetimeDays || 0) + travelDays;
+        const fromLoc = window.UnifiedWorldMap?.getLocationById?.(originId) || getCurrentLocationProvince();
         gameData.selectedEnemy = null;
-        gameData.travelDestination = null;
-        gameData.travelDaysRemaining = 0;
-        gameData.travelDaysTotal = 0;
-        if (prov.core) {
-            gameData.currentCity = prov.id;
-            gameData.currentProvinceId = prov.id;
-            if (typeof selectedWorldCityId !== "undefined") selectedWorldCityId = prov.id;
-        } else {
-            gameData.currentProvinceId = prov.id;
-        }
-        if (typeof enforceRegionalTaskConstraints === "function") enforceRegionalTaskConstraints(true);
-        if (typeof resolveTravelEncounter === "function") resolveTravelEncounter(prov);
-        if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", travelDays);
-        if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(travelDays);
-        if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(travelDays);
+        gameData.travelOriginId = originId;
+        gameData.travelDestination = prov.id;
+        gameData.travelDaysTotal = travelDays;
+        gameData.travelDaysRemaining = travelDays;
+        provincePanelOpen = false;
+        const ov = document.getElementById("provinceDetailOverlay");
+        if (ov) ov.classList.add("hidden");
+        syncWorldMapOverlayFlag();
         if (typeof window.playUiSfx === "function") window.playUiSfx("travel");
-        if (typeof addStoryEntry === "function") addStoryEntry(`Traveled from ${fromProv.name} to ${prov.name} (${travelDays} days passed).`);
-        if (typeof showToast === "function") showToast(`Arrived at ${prov.name} (+${travelDays} days aged).`);
+        if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true);
+        if (typeof addStoryEntry === "function") addStoryEntry(`Set out from ${fromLoc.name || "your camp"} for ${prov.name} (${travelDays} days journey).`);
+        if (typeof showToast === "function") showToast(`Traveling to ${prov.name} (${travelDays}d).`);
         if (typeof renderHunting === "function") renderHunting();
         if (typeof updateTravelReadout === "function") updateTravelReadout();
         if (typeof updateUI === "function") updateUI();
         if (typeof saveGameData === "function") saveGameData();
         renderProvincePins();
-        renderProvincePanel();
-        playMapTravelAnimation(fromProv, prov);
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync();
+        if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true);
     }
 
     function getEnemyFixedDrops(enemy) {
@@ -688,7 +985,7 @@
                 box.appendChild(p);
             });
 
-            if (!isMobile) {
+            if (!isMobile || !unlocked) {
                 const reqHeading = document.createElement("h4");
                 reqHeading.className = "sect-subheading";
                 reqHeading.textContent = unlocked ? "Travel Status" : "Unlock Requirements";
@@ -702,7 +999,8 @@
                     reqs.forEach(r => reqList.appendChild(buildReqListItem(r)));
                 }
                 box.append(reqHeading, reqList);
-
+            }
+            if (!isMobile) {
                 const h = document.createElement("h4");
                 h.className = "sect-subheading";
                 h.textContent = "Local Beasts & Drops";
@@ -730,6 +1028,10 @@
                 p.textContent = `Locked. Remaining: ${unmet || "Meet realm requirements."}`;
                 body.appendChild(p);
                 return;
+            }
+            if (prov.id === "crimson-spires") {
+                const swBanner = window.SOUTHERN_EXPANSION?.buildSunWispNoticeEl?.(prov);
+                if (swBanner) body.appendChild(swBanner);
             }
             const grid = document.createElement("div");
             grid.className = "sect-card-grid hunt-panel-grid";
@@ -812,6 +1114,10 @@
         }
 
         if (activeProvinceTab === "activities") {
+            if (prov.id === "crimson-spires" && unlocked) {
+                const swBanner = window.SOUTHERN_EXPANSION?.buildSunWispNoticeEl?.(prov);
+                if (swBanner) body.appendChild(swBanner);
+            }
             if (typeof window.renderActivitiesTab === "function") {
                 window.renderActivitiesTab(body, prov, isCurrentProvince(prov), unlocked);
             } else {
@@ -1024,10 +1330,10 @@
                     disabled: !vGift100.ready,
                 });
             }
-            if (isSmith) {
+            if (isSmith && (typeof window.hasVillageBlacksmith !== "function" || window.hasVillageBlacksmith(prov.id))) {
                 topicList.push({ label: "Make me a weapon", goBlacksmith: true, primary: true });
             }
-            if (isApo) {
+            if (isApo && (typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id))) {
                 topicList.push({ label: "Visit Apothecary", goApothecary: true, primary: true });
             }
             topicList.push(
@@ -1173,10 +1479,13 @@
     function renderProvincePanel() {
         const ov = document.getElementById("provinceDetailOverlay");
         if (!ov) return;
+        const mapEl = document.getElementById("cityRoute");
+        const atlasActive = Boolean(mapEl && mapEl.classList.contains("atlas-mode"));
         const inMortal = typeof gameData !== "undefined" && gameData.activeWorldMap === "mortal";
-        ov.classList.toggle("hidden", !provincePanelOpen || !inMortal);
+        const allowOverlay = provincePanelOpen && (atlasActive || inMortal);
+        ov.classList.toggle("hidden", !allowOverlay);
         syncWorldMapOverlayFlag();
-        if (!provincePanelOpen || !inMortal) return;
+        if (!allowOverlay) return;
 
         const prov = getProvinceMeta(selectedProvinceId);
         const banner = document.getElementById("provinceDetailBanner");
@@ -1203,16 +1512,32 @@
 
         const unlocked = isProvinceUnlocked(prov);
         const isHere = isCurrentProvince(prov);
+        const travelingHere = gameData.travelDestination === prov.id;
+        const travelingElsewhere = Boolean(gameData.travelDestination && gameData.travelDestination !== prov.id);
         const travelBtn = document.getElementById("provinceTravelButton");
         if (travelBtn) {
+            const tpNow = typeof window.isImmortalRealm === "function" && window.isImmortalRealm();
+            const tpState = typeof window.getTeleportState === "function" ? window.getTeleportState() : null;
             if (!unlocked) {
                 travelBtn.textContent = "Locked";
+                travelBtn.disabled = true;
+            } else if (tpState?.destId === prov.id) {
+                travelBtn.textContent = `Teleporting · ${Math.max(0.1, tpState.remainingSec).toFixed(1)}s`;
+                travelBtn.disabled = true;
+            } else if (tpState) {
+                travelBtn.textContent = "Teleporting...";
+                travelBtn.disabled = true;
+            } else if (travelingHere) {
+                travelBtn.textContent = `Traveling · ${Math.ceil(gameData.travelDaysRemaining || 0)}d left`;
+                travelBtn.disabled = true;
+            } else if (travelingElsewhere) {
+                travelBtn.textContent = "Traveling...";
                 travelBtn.disabled = true;
             } else if (isHere) {
                 travelBtn.textContent = "Current Location";
                 travelBtn.disabled = true;
             } else {
-                travelBtn.textContent = `Travel · ${getProvinceTravelDays(prov)}d`;
+                travelBtn.textContent = tpNow ? "Teleport · 0d" : `Travel · ${getProvinceTravelDays(prov)}d`;
                 travelBtn.disabled = false;
             }
             travelBtn.onclick = () => travelToProvince(prov);
@@ -1223,14 +1548,19 @@
             reqBtn.onclick = () => showProvinceReqDialog(reqBtn, prov);
         }
 
+        const hasSmith = typeof window.hasVillageBlacksmith === "function" ? window.hasVillageBlacksmith(prov.id) : true;
         const hasApo = typeof window.hasVillageApothecary === "function" && window.hasVillageApothecary(prov.id);
         const hasBroker = typeof window.hasVillageBroker === "function" && window.hasVillageBroker(prov.id);
         const hasShrine = typeof window.hasVillageShrine === "function" && window.hasVillageShrine(prov.id);
+        if (activeProvinceTab === "blacksmith" && !hasSmith) activeProvinceTab = "history";
         if (activeProvinceTab === "apothecary" && !hasApo) activeProvinceTab = "history";
         if (activeProvinceTab === "broker" && !hasBroker) activeProvinceTab = "history";
         if (activeProvinceTab === "shrine" && !hasShrine) activeProvinceTab = "history";
 
         ov.querySelectorAll(".prov-tab-btn").forEach(b => {
+            if (b.dataset.provTab === "blacksmith") {
+                b.classList.toggle("hidden", !hasSmith);
+            }
             if (b.dataset.provTab === "apothecary") {
                 b.classList.toggle("hidden", !hasApo);
             }
@@ -1267,6 +1597,7 @@
     window.getSelectedProvinceName = getSelectedProvinceName;
     window.getSelectedProvinceMeta = getSelectedProvinceMeta;
     window.isProvinceUnlocked = isProvinceUnlocked;
+    window.getProvinceRequirements = getProvinceRequirements;
     window.showProvinceReqDialog = showProvinceReqDialog;
     window.getProvinceTravelDays = getProvinceTravelDays;
     window.travelToProvinceById = id => travelToProvince(getProvinceMeta(id));

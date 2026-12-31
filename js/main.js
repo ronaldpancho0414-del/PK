@@ -34,6 +34,7 @@ var gameData = {
     recoveryUntil: 0,
     selectedEnemy: null,
     currentCity: "mortal-village",
+    travelOriginId: null,
     travelDestination: null,
     travelDaysRemaining: 0,
     travelDaysTotal: 0,
@@ -69,6 +70,20 @@ var gameData = {
     currentProvinceId: "mortal-village",
     bossDefeated: false,
     bossCooldownUntil: 0,
+    southernHerbs: {},
+    southernPills: {},
+    southernOwnedItems: [],
+    sunWispQuestAccepted: false,
+    sunWispDefeated: false,
+    sunWispCooldownUntil: 0,
+    malacorDefeated: false,
+    orochiDefeated: false,
+    mantaRayDefeated: false,
+    demonicLionNorthDefeated: false,
+    demonicLionSouthDefeated: false,
+    bossCooldowns: {},
+    southernHuntWins: 0,
+    discoveredCombinations: {},
     activeForge: null,
     activeHerbExpedition: null,
     activeApothecaryBrew: null,
@@ -498,7 +513,7 @@ const majorRebirthTiers = [
         vitality: 30,
         essenceBonus: 8,
         essenceMultiplier: 1.5,
-        unlocksLabel: "Demonic Qi (+0.01/d) · 2nd Map (Ashen Sanctum) · Foundation Rare (3.5x) + Breakseal sets",
+        unlocksLabel: "Demonic Qi (+0.01/d) · Ashen Sanctum & Beyond-Ashen Southern Continent (Permanent) · Foundation Rare (3.5x) + Breakseal sets",
         sets: {job: "Breakseal Jobs", skill: "Breakseal Paths", item: "Breakseal Misc"},
         unlocksDemonicQi: true,
     },
@@ -1403,7 +1418,7 @@ function getFoundationEffects(tierOverrides = null) {
 }
 
 function isInSanctumMap() {
-    return isBreaksealUnlocked() && gameData.activeWorldMap === "sanctum"
+    return isBreaksealUnlocked() && !gameData.travelDestination && gameData.currentProvinceId === "ashen-sanctum"
 }
 
 function getDemonicQiPerDay() {
@@ -2948,6 +2963,9 @@ function resolveHuntBattle(enemy) {
         addLifetimeCoins(stones)
         if (!gameData.enemyDefeats) gameData.enemyDefeats = {}
         gameData.enemyDefeats[enemy.name] = (gameData.enemyDefeats[enemy.name] || 0) + 1
+        if (enemy.isSouthern) {
+            gameData.southernHuntWins = Math.max(0, Math.floor(Number(gameData.southernHuntWins) || 0)) + 1
+        }
         awardCityProgress()
         const matIds = Array.isArray(enemy.materialDrops) && enemy.materialDrops.length
             ? enemy.materialDrops.slice(0, 2)
@@ -3493,15 +3511,153 @@ function getCity(cityId) {
     return worldCityData.find(city => city.id === cityId)
 }
 
+const TELEPORT_UNLOCK_REALM_INDEX = 4 // Spirit Severing
+
+function isImmortalRealm() {
+    return Boolean(typeof gameData !== "undefined" && Array.isArray(cultivationRealms) && gameData.realmIndex >= TELEPORT_UNLOCK_REALM_INDEX)
+}
+
+const TELEPORT_DURATION_MS = 5000
+let activeTeleport = null
+let teleportTimer = null
+let teleportArriveUntil = 0
+
+function isTeleporting() {
+    return Boolean(activeTeleport)
+}
+
+function getTeleportState() {
+    if (!activeTeleport) return null
+    const elapsed = Date.now() - activeTeleport.startedAt
+    const remainingMs = Math.max(0, activeTeleport.durationMs - elapsed)
+    return {
+        ...activeTeleport,
+        elapsed,
+        remainingMs,
+        remainingSec: remainingMs / 1000,
+    }
+}
+
+function isTeleportArriving() {
+    return Date.now() < teleportArriveUntil
+}
+
+function startImmortalTeleport(destId, destName) {
+    if (!destId) return false
+    if (gameData.travelDestination) {
+        showToast("Already traveling on the road.", true)
+        return false
+    }
+    if (activeTeleport) {
+        showToast("Already channeling a teleportation formation.", true)
+        return false
+    }
+    if (gameData.playerHp <= 0) {
+        showToast("Recover your HP before teleporting.", true)
+        return false
+    }
+    const originId = getCurrentTravelOriginId()
+    if (originId === destId) return false
+    const resolved = resolveTravelDestinationObject(destId)
+    const labelName = destName || resolved?.name || "destination"
+
+    gameData.selectedEnemy = null
+    activeHuntStartedAt = 0
+    huntPausedAt = null
+    huntPanelOpen = false
+    gameData.travelOriginId = null
+    gameData.travelDestination = null
+    gameData.travelDaysTotal = 0
+    gameData.travelDaysRemaining = 0
+
+    const cityActionsEl = document.getElementById("cityActions")
+    if (cityActionsEl) cityActionsEl.open = false
+    const provOverlay = document.getElementById("provinceDetailOverlay")
+    if (provOverlay) provOverlay.classList.add("hidden")
+    const sectOverlay = document.getElementById("sectDetailOverlay")
+    if (sectOverlay) sectOverlay.classList.add("hidden")
+    if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag()
+    if (resolved?.kind === "core") selectedWorldCityId = destId
+
+    activeTeleport = {
+        originId,
+        destId,
+        destName: labelName,
+        startedAt: Date.now(),
+        durationMs: TELEPORT_DURATION_MS,
+    }
+    if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
+    addStoryEntry(`Channeling spatial teleportation toward ${labelName} (0 days).`)
+    showToast(`Teleporting to ${labelName} (5s · 0d)...`)
+
+    if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+    if (typeof renderHunting === "function") renderHunting()
+    if (typeof updateTravelReadout === "function") updateTravelReadout()
+    updateUI()
+
+    if (teleportTimer) clearInterval(teleportTimer)
+    teleportTimer = setInterval(() => {
+        if (!activeTeleport) {
+            clearInterval(teleportTimer)
+            teleportTimer = null
+            return
+        }
+        const elapsed = Date.now() - activeTeleport.startedAt
+        if (elapsed >= activeTeleport.durationMs) {
+            const doneDest = activeTeleport.destId
+            const doneName = activeTeleport.destName
+            activeTeleport = null
+            clearInterval(teleportTimer)
+            teleportTimer = null
+            teleportArriveUntil = Date.now() + 950
+            finalizeArrival(doneDest, 0, true, doneName)
+            setTimeout(() => {
+                if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
+                    window.UnifiedWorldMap.syncPlayer()
+                }
+            }, 1000)
+            return
+        }
+        if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
+            window.UnifiedWorldMap.syncPlayer()
+        }
+        if (typeof updateTravelReadout === "function") updateTravelReadout()
+    }, 100)
+    return true
+}
+
+window.isImmortalRealm = isImmortalRealm
+window.isTeleporting = isTeleporting
+window.getTeleportState = getTeleportState
+window.isTeleportArriving = isTeleportArriving
+window.startImmortalTeleport = startImmortalTeleport
+
 function getTravelDays(fromCity, toCity) {
-    if (!fromCity || !toCity) return 120
+    if (isImmortalRealm()) return 0
+    const fromId = typeof fromCity === "string" ? fromCity : fromCity?.id
+    const toId = typeof toCity === "string" ? toCity : toCity?.id
+    if (fromId && toId && fromId === toId) return 0
+    if (typeof window.getDynamicTravelDays === "function" && fromId && toId) {
+        return window.getDynamicTravelDays(fromId, toId)
+    }
+    if (!fromCity || !toCity) return 38
     const fx = fromCity.mapX ?? fromCity.x ?? 50
     const fy = fromCity.mapY ?? fromCity.y ?? 50
     const tx = toCity.mapX ?? toCity.x ?? 50
     const ty = toCity.mapY ?? toCity.y ?? 50
-    const distance = Math.hypot(tx - fx, ty - fy)
-    const norm = Math.max(0, Math.min(1, distance / 85))
-    return Math.max(120, Math.min(620, Math.round(120 + norm * 500)))
+    const fromSouth = fromCity.continent === "south"
+    const toSouth = toCity.continent === "south"
+    const isCross = fromSouth !== toSouth
+    const dx = (((tx - fx) / 100) * 2200)
+    const dy = (((ty - fy) / 100) * 2400)
+    const distance = Math.hypot(dx, dy)
+    if (isCross) {
+        const norm = Math.max(0, Math.min(1, (distance - 620) / (2050 - 620)))
+        return Math.round(Math.max(350, Math.min(650, Math.round(350 + norm * 300))) * 0.5)
+    }
+    const norm = Math.max(0, Math.min(1, (distance - 190) / (1530 - 190)))
+    return Math.round(Math.max(75, Math.min(300, Math.round(75 + norm * 225))) * 0.5)
 }
 
 function getCityName(cityId) {
@@ -3548,8 +3704,10 @@ function renderCityRoute() {
         const metCount = requirements.filter(req => req.met).length
         node.setAttribute("aria-label", `${city.name}, ${unlocked ? "unlocked" : "locked"}, exploration ${getCityProgress(city)} of 3`)
         const travelDays = getTravelDays(getCity(gameData.currentCity), city)
+        const tpNow = isImmortalRealm()
+        const teleportingHere = activeTeleport?.destId === city.id
         node.title = unlocked
-            ? `${city.name} · ${current ? "Current location" : `${travelDays} travel days`} · ${getCityProgress(city)} / 3 exploration victories`
+            ? `${city.name} · ${current ? "Current location" : (tpNow ? "Instant teleport (0d)" : `${travelDays} travel days`)} · ${getCityProgress(city)} / 3 exploration victories`
             : `${city.name} locked · ${metCount} / ${requirements.length} requirements met`
         if (current) node.setAttribute("aria-current", "location")
         node.onclick = () => {
@@ -3573,9 +3731,10 @@ function renderCityRoute() {
         name.textContent = city.name
         const state = document.createElement("span")
         state.className = "city-node-state"
-        if (traveling) state.textContent = "Traveling"
+        if (teleportingHere) state.textContent = "Teleporting"
+        else if (traveling) state.textContent = "Traveling"
         else if (current) state.textContent = "Current location"
-        else if (unlocked) state.textContent = `${travelDays} travel days`
+        else if (unlocked) state.textContent = tpNow ? "Teleport · 0d" : `${travelDays} travel days`
         else {
             state.textContent = `Locked · ${metCount} / ${requirements.length}`
         }
@@ -3584,41 +3743,64 @@ function renderCityRoute() {
     })
 }
 
+function resolveTravelDestinationObject(destId) {
+    if (!destId) return null
+    const city = getCity(destId)
+    if (city) return { kind: "core", id: city.id, name: city.name, data: city }
+    if (Array.isArray(window.PROVINCE_META)) {
+        const prov = window.PROVINCE_META.find(p => p.id === destId)
+        if (prov) return { kind: prov.core ? "core" : "side", id: prov.id, name: prov.name, data: prov }
+    }
+    if (Array.isArray(window.SECT_DATA)) {
+        const sect = window.SECT_DATA.find(s => s.id === destId)
+        if (sect) return { kind: "sect", id: sect.id, name: sect.name, data: sect }
+    }
+    const loc = window.UnifiedWorldMap?.getLocationById?.(destId)
+    if (loc) return { kind: loc.type === "sect" ? "sect" : "side", id: loc.id, name: loc.name, data: loc }
+    return null
+}
+
+function getCurrentTravelOriginId() {
+    return gameData.currentProvinceId || gameData.currentCity || "mortal-village"
+}
+
 function travelToCity(cityId) {
     const city = getCity(cityId)
-    if (!city || !isCityUnlocked(city) || city.id === gameData.currentCity
-        || gameData.playerHp <= 0) return
-    const fromCity = getCity(gameData.currentCity)
-    const travelDays = getTravelDays(fromCity, city)
-    gameData.days = (gameData.days || 0) + travelDays
-    gameData.lifetimeDays = (gameData.lifetimeDays || 0) + travelDays
+    if (!city || !isCityUnlocked(city) || gameData.playerHp <= 0) return
+    if (isImmortalRealm()) {
+        startImmortalTeleport(city.id, city.name)
+        return
+    }
+    if (gameData.travelDestination) {
+        showToast("Already traveling on the road.", true)
+        return
+    }
+    const originId = getCurrentTravelOriginId()
+    if (originId === city.id) return
+    const originObj = resolveTravelDestinationObject(originId)
+    const travelDays = getTravelDays(originObj?.data || originId, city)
     gameData.selectedEnemy = null
     activeHuntStartedAt = 0
     huntPausedAt = null
-    gameData.currentCity = city.id
-    gameData.currentProvinceId = city.id
-    gameData.travelDestination = null
-    gameData.travelDaysTotal = 0
-    gameData.travelDaysRemaining = 0
+    gameData.travelOriginId = originId
+    gameData.travelDestination = city.id
+    gameData.travelDaysTotal = travelDays
+    gameData.travelDaysRemaining = travelDays
     huntPanelOpen = false
     const cityActionsEl = document.getElementById("cityActions")
     if (cityActionsEl) cityActionsEl.open = false
+    const provOverlay = document.getElementById("provinceDetailOverlay")
+    if (provOverlay) provOverlay.classList.add("hidden")
     selectedWorldCityId = city.id
     if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
-    enforceRegionalTaskConstraints(true)
-    resolveTravelEncounter(city)
-    if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", travelDays)
-    addStoryEntry(`Traveled from ${fromCity ? fromCity.name : "your camp"} to ${city.name} (${travelDays} days passed).`)
-    showToast(`Arrived at ${city.name} (+${travelDays} days aged).`)
+    if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true)
+    addStoryEntry(`Set out from ${originObj ? originObj.name : "your camp"} toward ${city.name} (${travelDays} days journey).`)
+    showToast(`Traveling to ${city.name} (${travelDays}d).`)
     renderHunting()
+    if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
     updateUI()
     saveGameData()
-    if (typeof window.playMapTravelAnimation === "function" && fromCity) {
-        window.playMapTravelAnimation(
-            { x: fromCity.mapX ?? 50, y: fromCity.mapY ?? 50 },
-            { x: city.mapX ?? 50, y: city.mapY ?? 50 }
-        )
-    }
 }
 
 function advanceTravel(gameDaysElapsed) {
@@ -3630,25 +3812,114 @@ function advanceTravel(gameDaysElapsed) {
     }
     if (gameDaysElapsed <= 0) return
     gameData.travelDaysRemaining = Math.max(0, gameData.travelDaysRemaining - gameDaysElapsed)
-    if (typeof window.updateMapTravelAvatar === "function") window.updateMapTravelAvatar()
+    if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true)
+    if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
+        window.UnifiedWorldMap.syncPlayer()
+    } else if (typeof window.updateMapTravelAvatar === "function") {
+        window.updateMapTravelAvatar()
+    }
     if (gameData.travelDaysRemaining > 0) return
 
-    const destination = getCity(gameData.travelDestination)
-    if (!destination) {
-        gameData.travelDestination = null
-        gameData.travelDaysRemaining = 0
-        gameData.travelDaysTotal = 0
-        return
-    }
-
-    gameData.currentCity = destination.id
+    const destId = gameData.travelDestination
+    const totalDays = Math.max(0, Math.round(gameData.travelDaysTotal || 0))
+    gameData.travelOriginId = null
     gameData.travelDestination = null
     gameData.travelDaysRemaining = 0
     gameData.travelDaysTotal = 0
-    selectedWorldCityId = destination.id
-    resolveTravelEncounter(destination)
-    addStoryEntry(`You arrived in ${destination.name}.`)
+    finalizeArrival(destId, totalDays, false)
+}
+
+function finalizeArrival(destId, totalDays = 0, viaTeleport = false, fallbackName = null) {
+    const dest = resolveTravelDestinationObject(destId)
+    const verb = viaTeleport ? "Teleported to" : "Arrived at"
+
+    if (destId === "sun-wisp-lair") {
+        gameData.currentProvinceId = "sun-wisp-lair"
+        gameData.activeWorldMap = "mortal"
+        if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(false)
+        if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive")
+        addStoryEntry(`You ${viaTeleport ? "teleported to" : "arrived at"} Sun Wisp Hollow. The golden gale awaits your challenge.`)
+        showToast(`${verb} Sun Wisp Hollow!`)
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+        if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+        if (typeof window.SOUTHERN_EXPANSION?.openSunWispDossier === "function") {
+            window.SOUTHERN_EXPANSION.openSunWispDossier()
+        }
+        updateUI()
+        saveGameData()
+        return
+    }
+
+    const arrivedWorldBoss = window.WORLD_BOSSES?.getBossByLocId?.(destId)
+    if (arrivedWorldBoss) {
+        gameData.currentProvinceId = destId
+        gameData.activeWorldMap = "mortal"
+        if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(false)
+        if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive")
+        addStoryEntry(`You ${viaTeleport ? "teleported" : "arrived"} before ${arrivedWorldBoss.name}. Prepare your guard and challenge when ready.`)
+        showToast(`${verb} ${arrivedWorldBoss.name}!`)
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+        if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+        window.WORLD_BOSSES.openBossDossier(arrivedWorldBoss.id)
+        updateUI()
+        saveGameData()
+        return
+    }
+
+    if (destId === "ashen-sanctum") {
+        gameData.currentProvinceId = "ashen-sanctum"
+        gameData.activeWorldMap = "sanctum"
+        enforceRegionalTaskConstraints(true)
+        if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(false)
+        if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive")
+        addStoryEntry(`You ${viaTeleport ? "teleported to" : "arrived at"} the Ashen Sovereign Sanctum (+50% Qi Richness, +50% Demonic Qi/day).`)
+        showToast(`${verb} Ashen Dao Sanctum!`)
+        renderHunting()
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+        if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+        openBossDossier()
+        updateUI()
+        saveGameData()
+        return
+    }
+
+    if (!dest) {
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+        if (fallbackName) showToast(`${verb} ${fallbackName}.`)
+        return
+    }
+
+    gameData.activeWorldMap = "mortal"
+    if (dest.kind === "core") {
+        gameData.currentCity = dest.id
+        gameData.currentProvinceId = dest.id
+        selectedWorldCityId = dest.id
+    } else if (dest.kind === "side") {
+        gameData.currentProvinceId = dest.id
+    } else if (dest.kind === "sect") {
+        gameData.currentSectLocationId = dest.id
+        gameData.currentProvinceId = dest.id
+    }
+
+    enforceRegionalTaskConstraints(true)
+    if (!viaTeleport && totalDays > 0) {
+        resolveTravelEncounter(dest.data)
+        if (typeof window.recordQuestProgress === "function") window.recordQuestProgress("days", totalDays)
+        if (typeof window.advanceHerbExpedition === "function") window.advanceHerbExpedition(totalDays)
+        if (typeof window.advanceApothecaryBrew === "function") window.advanceApothecaryBrew(totalDays)
+    }
+    if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(false)
+    if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive")
+    addStoryEntry(`You ${viaTeleport ? "teleported to" : "arrived at"} ${dest.name}.`)
+    showToast(`${verb} ${dest.name}.`)
     renderHunting()
+    if (typeof window.renderProvincePins === "function") window.renderProvincePins()
+    if (typeof window.renderProvincePanel === "function") window.renderProvincePanel()
+    if (typeof window.renderSectMapPins === "function") window.renderSectMapPins()
+    if (typeof window.populateSectDropdown === "function") window.populateSectDropdown()
+    if (typeof window.renderSectPanel === "function") window.renderSectPanel()
+    if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+    if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
     updateUI()
     saveGameData()
 }
@@ -3722,10 +3993,16 @@ function updateTravelReadout() {
         travelButton.classList.add("hidden")
     } else {
         travelButton.classList.remove("hidden")
-        if (gameData.travelDestination) {
-            const destination = getCity(gameData.travelDestination)
+        const originId = getCurrentTravelOriginId()
+        const tpState = getTeleportState()
+        const tpNow = isImmortalRealm()
+        if (tpState) {
+            travelButton.textContent = `Teleporting to ${tpState.destName} · ${Math.max(0.1, tpState.remainingSec).toFixed(1)}s`
+            travelButton.disabled = true
+        } else if (gameData.travelDestination) {
+            const dest = resolveTravelDestinationObject(gameData.travelDestination)
             travelButton.textContent =
-                `Traveling to ${destination?.name} · ${gameData.travelDaysRemaining.toFixed(1)} days`
+                `Traveling to ${dest?.name || "destination"} · ${Math.ceil(gameData.travelDaysRemaining)}d`
             travelButton.disabled = true
         } else if (!unlocked) {
             travelButton.textContent = `Req · ${isSideProv ? selectedProv.name : city.name}`
@@ -3734,14 +4011,18 @@ function updateTravelReadout() {
             if (gameData.currentProvinceId === selectedProv.id) {
                 travelButton.textContent = selectedProv.name
             } else {
-                travelButton.textContent = `Travel · ${selectedProv.travelDays || 5} days`
+                travelButton.textContent = tpNow
+                    ? "Teleport · 0d"
+                    : `Travel · ${getTravelDays(originId, selectedProv.id)} days`
             }
             travelButton.disabled = false
-        } else if (city.id === gameData.currentCity && (!gameData.currentProvinceId || gameData.currentProvinceId === city.id || !Array.isArray(window.PROVINCE_META) || window.PROVINCE_META.find(p => p.id === gameData.currentProvinceId)?.core)) {
+        } else if (originId === city.id) {
             travelButton.textContent = city.name
             travelButton.disabled = false
         } else {
-            travelButton.textContent = `Travel · ${getTravelDays(currentCity, city)} days`
+            travelButton.textContent = tpNow
+                ? "Teleport · 0d"
+                : `Travel · ${getTravelDays(originId, city.id)} days`
             travelButton.disabled = false
         }
     }
@@ -3778,7 +4059,7 @@ function renderCityDetails(cityId) {
     }
     const travelButton = document.getElementById("travelButton")
     travelButton.onclick = () => {
-        if (gameData.travelDestination) return
+        if (gameData.travelDestination || activeTeleport) return
         const selectedProv = typeof window.getSelectedProvinceMeta === "function" ? window.getSelectedProvinceMeta() : null
         const isSideProv = Boolean(selectedProv && !selectedProv.core)
         if (isSideProv) {
@@ -3799,7 +4080,7 @@ function renderCityDetails(cityId) {
             return
         }
         cityActions.open = false
-        if (city.id === gameData.currentCity && (!gameData.currentProvinceId || gameData.currentProvinceId === city.id || !Array.isArray(window.PROVINCE_META) || window.PROVINCE_META.find(p => p.id === gameData.currentProvinceId)?.core)) {
+        if (getCurrentTravelOriginId() === city.id) {
             if (typeof window.openProvincePanel === "function") {
                 window.openProvincePanel(city.id, "hunt")
             } else {
@@ -3811,7 +4092,6 @@ function renderCityDetails(cityId) {
             renderHunting()
             showToast("You will recover automatically in 15 seconds.")
         } else {
-            gameData.currentProvinceId = city.id
             travelToCity(city.id)
         }
     }
@@ -4070,27 +4350,46 @@ function getItemStatVal(item, sortKey) {
     }
 }
 
+function formatEquipmentPct(val) {
+    const pct = (Number(val) || 0) * 100
+    if (pct <= 0) return "0"
+    for (let d = 1; d <= 3; d++) {
+        const s = pct.toFixed(d).replace(/\.?0+$/, "")
+        if (s && s !== "0") return s
+    }
+    return "0.01"
+}
+
 function getItemEffectsList(stats) {
     if (!stats) return []
     const effects = []
     const age = daysToYears(gameData.days)
-    if (stats.strength) effects.push({ label: `+${format(stats.strength)} STR`, type: "str", full: `+${format(stats.strength)} Strength` })
-    if (stats.vitality) {
+    if (stats.strength > 0) effects.push({ label: `+${format(stats.strength)} STR`, type: "str", full: `+${format(stats.strength)} Strength` })
+    if (stats.vitality > 0) {
         effects.push({ label: `+${format(stats.vitality)} VIT`, type: "vit", full: `+${format(stats.vitality)} Vitality` })
         effects.push({ label: `+${format(stats.vitality * 20)} HP`, type: "hp", full: `+${format(stats.vitality * 20)} Max Health` })
     }
-    if (stats.dodge) effects.push({ label: `+${format(Math.round(stats.dodge * 100))}% DDG`, type: "ddg", full: `+${format(Math.round(stats.dodge * 100))}% Dodge` })
-    if (stats.epiphany) effects.push({ label: `+${format(Math.round(stats.epiphany * 100))}% Epiphany`, type: "epiphany", full: `+${format(Math.round(stats.epiphany * 100))}% Epiphany` })
-    if (stats.xpMultiplier) effects.push({ label: `+${format(Math.round(stats.xpMultiplier * 100))}% XP`, type: "xp", full: `+${format(Math.round(stats.xpMultiplier * 100))}% XP Multiplier` })
-    if (stats.flatQiPerSec) {
+    if (stats.dodge > 0) {
+        const ddgTxt = formatEquipmentPct(stats.dodge)
+        effects.push({ label: `+${ddgTxt}% DDG`, type: "ddg", full: `+${ddgTxt}% Dodge` })
+    }
+    if (stats.epiphany > 0) {
+        const epiTxt = formatEquipmentPct(stats.epiphany)
+        effects.push({ label: `+${epiTxt}% Epiphany`, type: "epiphany", full: `+${epiTxt}% Epiphany` })
+    }
+    if (stats.xpMultiplier > 0) {
+        const xpTxt = formatEquipmentPct(stats.xpMultiplier)
+        effects.push({ label: `+${xpTxt}% XP`, type: "xp", full: `+${xpTxt}% XP Multiplier` })
+    }
+    if (stats.flatQiPerSec > 0) {
         const perAge = stats.flatQiPerSecPerAge || 0
         const totalQi = stats.flatQiPerSec + perAge * age
         effects.push({ label: `+${format(totalQi)}/d Qi`, type: "qi", full: perAge ? `+${format(totalQi)}/d Flat Qi (+${format(perAge)}/age)` : `+${format(totalQi)}/d Flat Qi` })
-    } else if (stats.flatQiPerSecPerAge) {
+    } else if (stats.flatQiPerSecPerAge > 0) {
         effects.push({ label: `+${format(stats.flatQiPerSecPerAge)}/d/age Qi`, type: "qi", full: `+${format(stats.flatQiPerSecPerAge)}/d per age Flat Qi` })
     }
-    if (stats.maxAge) effects.push({ label: `+${format(stats.maxAge)} Yrs Age`, type: "lifespan", full: `+${format(stats.maxAge)} Max Age` })
-    if (stats.hpRegen) effects.push({ label: `+${formatHpRegenPct(stats.hpRegen)}% Regen`, type: "hpregen", full: `+${formatHpRegenPct(stats.hpRegen)}% Max HP Regen / 150d` })
+    if (stats.maxAge > 0) effects.push({ label: `+${format(stats.maxAge)} Yrs Age`, type: "lifespan", full: `+${format(stats.maxAge)} Max Age` })
+    if (stats.hpRegen > 0) effects.push({ label: `+${formatHpRegenPct(stats.hpRegen)}% Regen`, type: "hpregen", full: `+${formatHpRegenPct(stats.hpRegen)}% Max HP Regen / 150d` })
     return effects
 }
 
@@ -4265,6 +4564,13 @@ function renderMiscActiveQuests() {
                 reqPill.textContent = `Req: ${q.prereqLabel}`
                 effectsEl.appendChild(reqPill)
             }
+        }
+        const huntLocLabel = q.huntLocation || (typeof window.getQuestHuntLocation === "function" ? window.getQuestHuntLocation(q) : "")
+        if (huntLocLabel) {
+            const locPill = document.createElement("span")
+            locPill.className = "quest-reward-pill is-target"
+            locPill.textContent = `Hunt: ${huntLocLabel}`
+            effectsEl.appendChild(locPill)
         }
         const progPill = document.createElement("span")
         progPill.className = `quest-reward-pill is-prog${ready ? " is-done" : ""}`
@@ -4782,7 +5088,7 @@ const gameTipsData = [
         category: "requirements",
         badge: "Requirements",
         title: "Demonic Qi & Ashen Sanctum",
-        text: "Complete Breakseal Rebirth (requires Age 85+) to unlock Demonic Qi (+0.01/d base plus Dantian bonuses), Dark magic, and the Ashen Sovereign Sanctum map in World Actions."
+        text: "Complete Breakseal Rebirth (requires Age 85+) to unlock Demonic Qi (+0.01/d base plus Dantian bonuses), Dark magic, Ashen Sovereign Sanctum, and permanently unlock the Beyond-Ashen Southern Continent across all future rebirths."
     },
     {
         category: "requirements",
@@ -5514,6 +5820,7 @@ function getItemRowRefs(itemName) {
         row,
         button: row.getElementsByClassName("button")[0],
         active: row.getElementsByClassName("active")[0],
+        circleWrap: row.querySelector(".w3-circle"),
         desktopLabel: effectEl ? effectEl.querySelector(".effect-desktop-label") : null,
         mobileLabel: effectEl ? effectEl.querySelector(".effect-mobile-label") : null,
         expense: row.getElementsByClassName("expense")[0],
@@ -5636,7 +5943,11 @@ function updateItemRows() {
         const isDisabled = gameData.coins < expense
         if (refs.button.disabled !== isDisabled) refs.button.disabled = isDisabled
         var color = itemCategoryColorMap[item.name] || headerRowColors["Misc"]
-        const nextBg = gameData.currentMisc.includes(item) || item == gameData.currentProperty ? color : "white"
+        const isAttuned = gameData.currentMisc.includes(item) || item == gameData.currentProperty
+        const isClassicTheme = document.documentElement.dataset.theme === "classic"
+        setClassDirty(refs.active, "is-attuned", isAttuned)
+        if (refs.circleWrap) setClassDirty(refs.circleWrap, "is-attuned", isAttuned)
+        const nextBg = isAttuned ? color : (isClassicTheme ? "white" : "transparent")
         if (refs.active.style.backgroundColor !== nextBg) refs.active.style.backgroundColor = nextBg
         const desktopText = item.getEffectDescription()
         const mobileText = getMobileItemEffectLabel(item)
@@ -6640,7 +6951,9 @@ function rebirthReset() {
     gameData.tricksterDodgeBonus = 0
     gameData.selectedEnemy = null
     gameData.currentCity = worldCityData[0].id
+    gameData.currentProvinceId = worldCityData[0].id
     gameData.activeWorldMap = "mortal"
+    gameData.travelOriginId = null
     gameData.travelDestination = null
     gameData.travelDaysRemaining = 0
     gameData.travelDaysTotal = 0
@@ -7434,7 +7747,8 @@ function runSimulationStep(realDeltaSec, skipUi = false) {
     }
     if (!skipUi) {
         const perfNow = performance.now()
-        if (perfNow - lastUiUpdate >= 67) {
+        const mapInteracting = typeof window.UnifiedWorldMap?.isInteracting === "function" && window.UnifiedWorldMap.isInteracting()
+        if (perfNow - lastUiUpdate >= 67 && !mapInteracting) {
             lastUiUpdate = perfNow
             updateUI()
         }
@@ -7883,6 +8197,7 @@ async function initializeGame() {
     configureResponsiveSwitches()
     configureMajorEventDialog()
     configureSaveImport()
+    if (typeof loadThemeSetting === "function") loadThemeSetting()
     loadBreakthroughFxSetting()
     loadEventNotificationsSetting()
     loadToastNotificationsSetting()
@@ -9498,6 +9813,8 @@ const monkBattleArts = [
         ultimate: true,
     },
 ]
+window.MONK_BATTLE_ARTS = monkBattleArts
+window.MONK_READY_IMG = MONK_READY_IMG
 
 const patriarchBattleArts = [
     {
@@ -9635,28 +9952,32 @@ function formatCooldownTimer(ms) {
 }
 
 function getBossChallengeRequirements() {
-    const forbiddenDone = isMajorRebirthCompleted("forbidden")
-    const atLastRealm = gameData.realmIndex >= cultivationRealms.length - 1
+    const permanentlyConquered = gameData.bossDefeated === true
+    const forbiddenDone = permanentlyConquered || isMajorRebirthCompleted("forbidden")
+    const atLastRealm = permanentlyConquered || gameData.realmIndex >= cultivationRealms.length - 1
     const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Qi Gathering"
-    const {mastered, total} = getTaskMasteryProgress()
-    const {totalTiers, maxTotal, allMaxed: foundationMaxed} = getFoundationMasteryProgress()
+    const {totalTiers, maxTotal} = getFoundationMasteryProgress()
+    const halfFoundationTarget = Math.ceil(maxTotal / 2)
+    const foundationHalfMet = totalTiers >= halfFoundationTarget
     const cooldownMs = getBossRemainingCooldownMs()
     return [
         {
-            label: `Forbidden Rebirth completed (${forbiddenDone ? "Done" : "Locked"})`,
+            label: permanentlyConquered
+                ? "Forbidden Rebirth completed (Conquered — Permanent)"
+                : `Forbidden Rebirth completed (${forbiddenDone ? "Done" : "Locked"})`,
             met: forbiddenDone,
         },
         {
-            label: `Immortal Realm reached (${currentRealmName})`,
+            label: permanentlyConquered
+                ? "Immortal Realm reached (Conquered — Permanent)"
+                : `Immortal Realm reached (${currentRealmName})`,
             met: atLastRealm,
         },
         {
-            label: `All Jobs & Paths Lv.${masteryLevelRequirement}+ (${mastered} / ${total})`,
-            met: total > 0 && mastered >= total,
-        },
-        {
-            label: `Foundation Vessel maxed (${totalTiers} / ${maxTotal})`,
-            met: foundationMaxed,
+            label: permanentlyConquered
+                ? `Foundation Vessel ${halfFoundationTarget} / ${maxTotal} (Conquered — Permanent)`
+                : `Foundation Vessel half maxed (${totalTiers} / ${halfFoundationTarget})`,
+            met: permanentlyConquered || foundationHalfMet,
         },
         {
             label: cooldownMs > 0
@@ -9672,9 +9993,39 @@ function canChallengeBoss() {
 }
 
 function toggleWorldMap(targetMap = null) {
-    const nextMap = targetMap || (isInSanctumMap() ? "mortal" : (typeof window.isInSectMap === "function" && window.isInSectMap() ? "mortal" : "sanctum"))
-    if (nextMap === "sanctum" && !isBreaksealUnlocked()) {
-        showToast("Complete Breakseal Rebirth to enter the Ashen Sovereign Sanctum.", true)
+    const cityActions = document.getElementById("cityActions")
+    if (cityActions) cityActions.open = false
+    const hasAtlas = Boolean(window.UnifiedWorldMap && document.getElementById("cityRoute")?.classList.contains("atlas-mode"))
+
+    const nextMap = targetMap || (isInSanctumMap() ? "mortal" : "sanctum")
+    if (nextMap === "sects") {
+        if (hasAtlas) {
+            if (isInSanctumMap()) {
+                gameData.activeWorldMap = "mortal"
+                enforceRegionalTaskConstraints(false)
+            }
+            window.UnifiedWorldMap.flyToLocation("mount-hua-sect", 0.96)
+            window.UnifiedWorldMap.sync()
+            addStoryEntry("Surveyed the Ten-Thousand Peaks Sect Domain.")
+            renderHunting()
+            updateUI()
+            saveGameData()
+            return
+        }
+    }
+    if (nextMap === "sanctum" && hasAtlas) {
+        if (!isBreaksealUnlocked() && gameData.bossDefeated !== true) {
+            window.UnifiedWorldMap.flyToLocation("ashen-sanctum", 1.05)
+            showToast("Complete Breakseal Rebirth to dispel the mist shrouding Ashen Dao.", true)
+            return
+        }
+        window.UnifiedWorldMap.flyToLocation("ashen-sanctum", 1.25)
+        window.UnifiedWorldMap.sync()
+        openBossDossier()
+        return
+    }
+    if (nextMap === "sanctum" && !isBreaksealUnlocked() && gameData.bossDefeated !== true) {
+        showToast("Complete Breakseal Rebirth to dispel the mist shrouding Ashen Dao.", true)
         return
     }
     if (nextMap !== "mortal") {
@@ -9692,14 +10043,13 @@ function toggleWorldMap(targetMap = null) {
     }
     gameData.activeWorldMap = nextMap
     enforceRegionalTaskConstraints(nextMap === "sanctum")
-    const cityActions = document.getElementById("cityActions")
-    if (cityActions) cityActions.open = false
     if (nextMap === "sanctum") {
         addStoryEntry("Stepped into the Ashen Sovereign Sanctum (+50% Qi Richness, +50% Demonic Qi/day).")
     } else if (nextMap === "sects") {
         addStoryEntry("Entered the Ten-Thousand Peaks Sect Domain.")
     } else {
         addStoryEntry("Returned to the Mortal Realm map.")
+        if (hasAtlas) window.UnifiedWorldMap.centerOnPlayer(true)
     }
     renderHunting()
     updateUI()
@@ -9710,22 +10060,27 @@ function renderWorldMapMode() {
     const sanctum = isInSanctumMap()
     const inSects = typeof window.isInSectMap === "function" && window.isInSectMap()
     const mapContainer = document.getElementById("cityRoute")
+    const hasAtlas = Boolean(mapContainer?.classList.contains("atlas-mode"))
     const mortalArt = mapContainer?.querySelector(".world-map-art")
     const mortalPins = document.getElementById("mortalProvincePins")
     const mortalRoute = mapContainer?.querySelector(".city-route")
     const sanctumLayer = document.getElementById("sanctumMapLayer")
     const provOverlay = document.getElementById("provinceDetailOverlay")
     if (mapContainer) {
-        mapContainer.classList.toggle("sanctum-active", sanctum)
-        mapContainer.classList.toggle("sects-active", inSects)
+        mapContainer.classList.toggle("sanctum-active", !hasAtlas && sanctum)
+        mapContainer.classList.toggle("sects-active", !hasAtlas && inSects)
     }
-    if (mortalArt) mortalArt.classList.toggle("hidden", sanctum || inSects)
-    if (mortalPins) mortalPins.classList.toggle("hidden", sanctum || inSects)
-    if (mortalRoute) mortalRoute.classList.add("hidden")
-    if (sanctumLayer) sanctumLayer.classList.toggle("hidden", !sanctum)
-    if ((sanctum || inSects) && provOverlay) provOverlay.classList.add("hidden")
-    if (!sanctum && !inSects && typeof window.renderProvincePins === "function") window.renderProvincePins()
-    if (typeof window.renderSectMapLayer === "function") window.renderSectMapLayer()
+    if (hasAtlas) {
+        if (window.UnifiedWorldMap) window.UnifiedWorldMap.sync()
+    } else {
+        if (mortalArt) mortalArt.classList.toggle("hidden", sanctum || inSects)
+        if (mortalPins) mortalPins.classList.toggle("hidden", sanctum || inSects)
+        if (mortalRoute) mortalRoute.classList.add("hidden")
+        if (sanctumLayer) sanctumLayer.classList.toggle("hidden", !sanctum)
+        if ((sanctum || inSects) && provOverlay) provOverlay.classList.add("hidden")
+        if (!sanctum && !inSects && typeof window.renderProvincePins === "function") window.renderProvincePins()
+        if (typeof window.renderSectMapLayer === "function") window.renderSectMapLayer()
+    }
     updateSanctumLiveStatus()
     syncBossDossierContainer()
 }
@@ -9742,7 +10097,7 @@ function syncBossDossierContainer() {
         if (content.parentNode !== desktopPanel) desktopPanel.appendChild(content)
         const mobileDialog = document.getElementById("bossDossierDialog")
         if (mobileDialog?.open) mobileDialog.close()
-        desktopPanel.classList.toggle("hidden", !(isInSanctumMap() && bossDossierOpen))
+        desktopPanel.classList.toggle("hidden", !bossDossierOpen)
     }
 }
 
@@ -9753,7 +10108,7 @@ function updateSanctumLiveStatus(force = false) {
     const cooldownSec = Math.ceil(cooldownMs / 1000)
     const reqs = getBossChallengeRequirements()
     const met = reqs.filter(req => req.met).length
-    const isDesktopOpen = isInSanctumMap() && bossDossierOpen && !isMobileViewport()
+    const isDesktopOpen = bossDossierOpen && !isMobileViewport()
     const mobileDialog = document.getElementById("bossDossierDialog")
     const dossierVisible = isDesktopOpen || Boolean(mobileDialog?.open)
     const {mastered} = getTaskMasteryProgress()
@@ -9850,11 +10205,31 @@ function populateBossDossier() {
     }
     const challengeBtn = document.getElementById("challengeBossButton")
     if (challengeBtn) {
-        const ready = canChallengeBoss()
-        challengeBtn.disabled = !ready
-        challengeBtn.textContent = cooldownMs > 0
-            ? `Wait ${formatCooldownTimer(cooldownMs)}`
-            : (gameData.bossDefeated ? "Rematch Patriarch" : "Challenge Patriarch")
+        const atSanctum = isInSanctumMap()
+        if (!atSanctum) {
+            const originId = getCurrentTravelOriginId()
+            const tpNow = isImmortalRealm()
+            const tpState = getTeleportState()
+            const days = tpNow ? 0 : (typeof window.getDynamicTravelDays === "function"
+                ? window.getDynamicTravelDays(originId, "ashen-sanctum")
+                : 95)
+            const travelingHere = gameData.travelDestination === "ashen-sanctum"
+            const tpHere = tpState?.destId === "ashen-sanctum"
+            challengeBtn.disabled = Boolean(gameData.travelDestination || tpState)
+            challengeBtn.textContent = tpHere
+                ? `Teleporting (${Math.max(0.1, tpState.remainingSec).toFixed(1)}s)`
+                : (tpState
+                    ? "Teleporting..."
+                    : (travelingHere
+                        ? `Traveling (${Math.ceil(gameData.travelDaysRemaining || 0)}d)`
+                        : (gameData.travelDestination ? "Already Traveling" : (tpNow ? "Teleport Here (0d)" : `Travel Here (${days}d)`))))
+        } else {
+            const ready = canChallengeBoss()
+            challengeBtn.disabled = !ready
+            challengeBtn.textContent = cooldownMs > 0
+                ? `Wait ${formatCooldownTimer(cooldownMs)}`
+                : (gameData.bossDefeated ? "Rematch Patriarch" : "Challenge Patriarch")
+        }
     }
     const victoryBtn = document.getElementById("bossViewVictoryButton")
     if (victoryBtn) {
@@ -9862,8 +10237,51 @@ function populateBossDossier() {
     }
 }
 
+function travelToAshenSanctum() {
+    if (!isBreaksealUnlocked() && gameData.bossDefeated !== true) {
+        showToast("Complete Breakseal Rebirth to dispel the mist shrouding Ashen Dao.", true)
+        return
+    }
+    if (isInSanctumMap()) return
+    if (isImmortalRealm()) {
+        closeBossDossier()
+        startImmortalTeleport("ashen-sanctum", "Ashen Dao Sanctum")
+        return
+    }
+    if (gameData.travelDestination) {
+        showToast("Already traveling on the road.", true)
+        return
+    }
+    const originId = getCurrentTravelOriginId()
+    const travelDays = typeof window.getDynamicTravelDays === "function"
+        ? window.getDynamicTravelDays(originId, "ashen-sanctum")
+        : 95
+    gameData.selectedEnemy = null
+    activeHuntStartedAt = 0
+    huntPausedAt = null
+    gameData.travelOriginId = originId
+    gameData.travelDestination = "ashen-sanctum"
+    gameData.travelDaysTotal = travelDays
+    gameData.travelDaysRemaining = travelDays
+    closeBossDossier()
+    if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
+    if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true)
+    addStoryEntry(`Set out for Ashen Dao Sanctum (${travelDays} days journey).`)
+    showToast(`Traveling to Ashen Dao Sanctum (${travelDays}d)...`)
+    if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+    updateUI()
+    saveGameData()
+}
+
 function openBossDossier() {
-    if (!isInSanctumMap()) return
+    if (!isBreaksealUnlocked() && gameData.bossDefeated !== true) {
+        showToast("Complete Breakseal Rebirth to inspect Ashen Dao Sanctum.", true)
+        return
+    }
+    if (typeof window.SOUTHERN_EXPANSION?.closeSunWispDossier === "function") {
+        window.SOUTHERN_EXPANSION.closeSunWispDossier()
+    }
     const cityActions = document.getElementById("cityActions")
     if (cityActions) cityActions.open = false
     bossDossierOpen = true
@@ -9889,6 +10307,10 @@ function closeBossDossier() {
 }
 
 function startBossBattle() {
+    if (!isInSanctumMap()) {
+        travelToAshenSanctum()
+        return
+    }
     if (!canChallengeBoss()) {
         showToast("Meet all Patriarch challenge requirements and wait out any cooldown first.", true)
         return
@@ -10294,6 +10716,10 @@ function retreatFromBossBattle() {
 }
 
 function handleBossDefeat() {
+    const s = bossBattleState
+    const turns = s?.turn || 0
+    const bossHp = s?.bossHp || 0
+    const bossMaxHp = s?.bossMaxHp || 100000
     cleanupBossBattleLoop()
     const dialog = document.getElementById("bossBattleDialog")
     if (dialog?.open) dialog.close()
@@ -10311,6 +10737,23 @@ function handleBossDefeat() {
     updateRebirthPanel()
     updateUI()
     saveGameData()
+
+    if (typeof window.showBossDefeatModal === "function") {
+        window.showBossDefeatModal({
+            bossName: "Ashen Dao Patriarch",
+            kicker: "SANCTUM DUEL DEFEAT",
+            title: "Fallen Before the Patriarch",
+            portraitSrc: "assets/images/boss_patriarch_ready.webp?v=2",
+            lead: "Your mortal cultivation arts were shattered by the Ashen Dao Patriarch's final ink strokes. Recover your strength for 15 minutes before rematching.",
+            stats: [
+                ["Turns Survived", `${turns} Turns`],
+                ["Patriarch Remaining", `${format(bossHp)} / ${format(bossMaxHp)} HP`],
+                ["Rematch Cooldown", "15:00 Minutes"],
+            ],
+            tip: "Tip: Refine tier 3 or 4 Universal pills, equip high-grade artifacts from the blacksmith, or complete a Breakseal rebirth to surpass your limits.",
+            onInspect: openBossDossier
+        })
+    }
 }
 
 function handleBossVictory() {
@@ -10364,5 +10807,6 @@ function openGameCompletedModal() {
     if (!dialog.open) dialog.showModal()
 }
 
+window.isMobileViewport = isMobileViewport
 loadUiZoom()
 initializeGame().catch(error => reportSaveError("start the game", error))
