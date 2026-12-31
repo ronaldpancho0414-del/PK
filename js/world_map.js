@@ -868,6 +868,7 @@
             } else if (loc.type === "boss") {
                 const img = document.createElement("img");
                 const bossSprites = {
+                    "jiuwei-fox-lair": "assets/images/boss_jiuwei_fox.webp?v=1",
                     "malacor-lair": "assets/images/boss_malacor.webp?v=1",
                     "orochi-lair": "assets/images/boss_orochi.webp?v=1",
                     "manta-ray-lair": "assets/images/boss_manta_ray.webp?v=1",
@@ -965,9 +966,6 @@
                 if (loc.type === "province" && locked) {
                     stateDot.innerHTML = `<i class="fa-solid fa-lock" aria-hidden="true"></i>`;
                     stateDot.className = "atlas-pin-state is-lock";
-                } else if (joined) {
-                    stateDot.innerHTML = `<i class="fa-solid fa-star" aria-hidden="true"></i>`;
-                    stateDot.className = "atlas-pin-state is-joined";
                 } else if (current) {
                     stateDot.innerHTML = "";
                     stateDot.className = "atlas-pin-state is-here";

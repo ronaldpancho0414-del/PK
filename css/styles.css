@@ -138,6 +138,7 @@ button {
 .cultivation-header {
     display: grid;
     min-height: 92px;
+    align-items: center;
     grid-template-columns: auto minmax(180px, 1fr) minmax(250px, 380px) minmax(250px, 380px);
     align-items: stretch;
     gap: 14px;
@@ -14063,19 +14064,24 @@ body:not(.is-mobile-layout) .province-req-btn {
 .quest-inv-rewards {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    align-items: center;
+    gap: 4px 6px;
+    min-width: 0;
 }
 
 .quest-reward-pill {
     display: inline-flex;
     align-items: center;
-    padding: 2px 6px;
+    max-width: 100%;
+    padding: 2px 7px;
     border-radius: 5px;
     font: 700 10px/1.2 var(--ui-font, system-ui, sans-serif);
     border: 1px solid rgba(255, 255, 255, 0.25);
     background: rgba(15, 24, 20, 0.85);
     color: #ffffff;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .quest-reward-pill.is-merit {
@@ -20681,15 +20687,15 @@ dialog:not([open]) * {
 }
 
 .atlas-hud-btn {
-    width: 36px;
-    height: 36px;
+    width: 48px;
+    height: 48px;
     display: grid;
     place-items: center;
     border: 1px solid #8d7451;
-    border-radius: 6px;
+    border-radius: 7px;
     background: rgba(246, 240, 227, 0.95);
     color: #7c241f;
-    font-size: 14px;
+    font-size: 18px;
 }
 
 .atlas-hud-btn:hover {

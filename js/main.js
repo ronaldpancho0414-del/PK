@@ -3598,6 +3598,10 @@ function startImmortalTeleport(destId, destName) {
 
     if (teleportTimer) clearInterval(teleportTimer)
     teleportTimer = setInterval(() => {
+        if (typeof isEffectivelyPaused === "function" && isEffectivelyPaused()) {
+            if (activeTeleport) activeTeleport.startedAt += 100
+            return
+        }
         if (!activeTeleport) {
             clearInterval(teleportTimer)
             teleportTimer = null
@@ -7757,9 +7761,24 @@ function runSimulationStep(realDeltaSec, skipUi = false) {
 
 function update() {
     const now = Date.now()
-    const realDeltaSec = Math.max(0, Math.min(5, (now - lastPlayTimeTickAt) / 1000))
+    const realDeltaMs = Math.max(0, Math.min(5000, now - (lastPlayTimeTickAt > 0 ? lastPlayTimeTickAt : now)))
+    const realDeltaSec = realDeltaMs / 1000
     lastPlayTimeTickAt = now
-    if (introScrollActive || chronicleScrollOpen) return
+    if (isEffectivelyPaused()) {
+        if (gameData && realDeltaMs > 0) {
+            if (gameData.bossCooldowns && typeof gameData.bossCooldowns === "object") {
+                for (const k of Object.keys(gameData.bossCooldowns)) {
+                    if (gameData.bossCooldowns[k] > now) {
+                        gameData.bossCooldowns[k] += realDeltaMs
+                    }
+                }
+            }
+            if (Number.isFinite(gameData.sunWispCooldownUntil) && gameData.sunWispCooldownUntil > now) {
+                gameData.sunWispCooldownUntil += realDeltaMs
+            }
+        }
+    }
+    if (introScrollActive || chronicleScrollOpen || isEffectivelyPaused() || !isAlive()) return
     runSimulationStep(realDeltaSec, false)
 }
 
