@@ -8690,7 +8690,8 @@ function runSimulationStep(realDeltaSec, skipUi = false) {
     if (!skipUi) {
         const perfNow = performance.now()
         const mapInteracting = typeof window.UnifiedWorldMap?.isInteracting === "function" && window.UnifiedWorldMap.isInteracting()
-        if (perfNow - lastUiUpdate >= 67 && !mapInteracting) {
+        const elapsedUiMs = perfNow - lastUiUpdate
+        if (elapsedUiMs >= 67 && (!mapInteracting || elapsedUiMs >= 500)) {
             lastUiUpdate = perfNow
             updateUI()
         }

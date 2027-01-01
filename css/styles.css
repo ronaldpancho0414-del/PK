@@ -6748,6 +6748,12 @@ dialog.boss-battle-dialog {
     zoom: var(--ui-inv-zoom, 1);
 }
 
+dialog.boss-battle-dialog::backdrop {
+    background: rgba(4, 9, 7, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
 .boss-battle-shell {
     display: grid;
     gap: 10px;
@@ -23757,6 +23763,10 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     font: 700 11.5px/1.2 var(--ui-font, system-ui, sans-serif);
 }
 
+.foundation-scroll-card .foundation-upgrade-btn {
+    flex: 0 0 auto;
+}
+
 .foundation-upgrade-btn .foundation-btn-cost {
     display: inline-flex;
     align-items: center;
@@ -25387,15 +25397,182 @@ dialog.mq-overview-dialog {
     animation: mqMedallionLunge 420ms ease;
 }
 
+/* Subtle archetype idle motions so static sprites feel alive */
+.mq-battle-medallion.idle-serene { animation: mqIdleSerene 3.2s ease-in-out infinite; }
+.mq-battle-medallion.idle-hover { animation: mqIdleHover 2.2s ease-in-out infinite; }
+.mq-battle-medallion.idle-slither { animation: mqIdleSlither 2.6s ease-in-out infinite; }
+.mq-battle-medallion.idle-majestic { animation: mqIdleMajestic 3.0s ease-in-out infinite; }
+.mq-battle-medallion.idle-heavy { animation: mqIdleHeavy 3.4s ease-in-out infinite; }
+.mq-battle-medallion.idle-paw { animation: mqIdlePaw 2.5s ease-in-out infinite; }
+.mq-battle-medallion.idle-skitter { animation: mqIdleSkitter 1.9s ease-in-out infinite; }
+.mq-battle-medallion.idle-float { animation: mqIdleFloat 2.8s ease-in-out infinite; }
+.mq-battle-medallion.idle-prowl { animation: mqIdleProwl 2.4s ease-in-out infinite; }
+
+/* Distinct attack choreographies (override idle while active) */
+.mq-battle-medallion.anim-enemy-pounce { animation: mqAtkPounce 580ms cubic-bezier(0.18, 0.88, 0.25, 1); }
+.mq-battle-medallion.anim-enemy-claw-dart { animation: mqAtkClawDart 520ms cubic-bezier(0.2, 0.9, 0.2, 1); }
+.mq-battle-medallion.anim-enemy-swoop { animation: mqAtkSwoop 620ms cubic-bezier(0.2, 0.84, 0.25, 1); }
+.mq-battle-medallion.anim-enemy-wing-gust { animation: mqAtkWingGust 540ms ease-in-out; }
+.mq-battle-medallion.anim-enemy-coil-strike { animation: mqAtkCoilStrike 580ms cubic-bezier(0.16, 0.92, 0.24, 1); }
+.mq-battle-medallion.anim-enemy-whip-lash { animation: mqAtkWhipLash 520ms cubic-bezier(0.2, 0.86, 0.26, 1); }
+.mq-battle-medallion.anim-enemy-charge { animation: mqAtkCharge 600ms cubic-bezier(0.22, 0.9, 0.28, 1); }
+.mq-battle-medallion.anim-enemy-gore-hop { animation: mqAtkGoreHop 560ms cubic-bezier(0.2, 0.88, 0.25, 1); }
+.mq-battle-medallion.anim-enemy-stomp { animation: mqAtkStomp 640ms cubic-bezier(0.24, 0.92, 0.26, 1); }
+.mq-battle-medallion.anim-enemy-quake-slam { animation: mqAtkQuakeSlam 640ms cubic-bezier(0.24, 0.92, 0.26, 1); }
+.mq-battle-medallion.anim-enemy-skitter { animation: mqAtkSkitter 520ms ease-in-out; }
+.mq-battle-medallion.anim-enemy-stinger-arc { animation: mqAtkStingerArc 560ms cubic-bezier(0.18, 0.9, 0.25, 1); }
+.mq-battle-medallion.anim-enemy-channel { animation: mqAtkChannel 600ms ease-in-out; }
+.mq-battle-medallion.anim-enemy-palm-dash { animation: mqAtkPalmDash 540ms cubic-bezier(0.14, 0.9, 0.2, 1); }
+.mq-battle-medallion.anim-enemy-roar-surge { animation: mqAtkRoarSurge 640ms cubic-bezier(0.18, 0.88, 0.26, 1); }
+
+/* Inner portrait subtle zoom/tilt follow-through during attacks */
+.mq-battle-medallion.anim-enemy-pounce .battle-sprite-img,
+.mq-battle-medallion.anim-enemy-charge .battle-sprite-img,
+.mq-battle-medallion.anim-enemy-palm-dash .battle-sprite-img {
+    animation: mqSpriteForwardZoom 540ms ease-out;
+}
+.mq-battle-medallion.anim-enemy-roar-surge .battle-sprite-img,
+.mq-battle-medallion.anim-enemy-channel .battle-sprite-img {
+    animation: mqSpritePulseGlow 600ms ease-in-out;
+}
+
+.boss-battle-arena.is-screen-shake { animation: mqArenaShakeLight 280ms ease; }
+.boss-battle-arena.is-screen-shake-heavy { animation: mqArenaShakeHeavy 380ms ease; }
+
+@keyframes mqIdleSerene { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes mqIdleHover { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-9px) rotate(1.5deg); } }
+@keyframes mqIdleSlither { 0%, 100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-4px) rotate(-2.5deg); } 75% { transform: translateX(4px) rotate(2.5deg); } }
+@keyframes mqIdleMajestic { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.03); } }
+@keyframes mqIdleHeavy { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97) translateY(2px); } }
+@keyframes mqIdlePaw { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-3px) scale(1.02); } }
+@keyframes mqIdleSkitter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2px, -2px); } 50% { transform: translate(2px, 0); } 75% { transform: translate(-1px, 2px); } }
+@keyframes mqIdleFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes mqIdleProwl { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-3px, 2px) scale(1.02, 0.98); } }
+
+@keyframes mqAtkPounce {
+    0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    22% { transform: translate(12px, 8px) scale(1.06, 0.88) rotate(6deg); }
+    52% { transform: translate(-44px, -16px) scale(1.16) rotate(-10deg); }
+    72% { transform: translate(-36px, 8px) scale(1.08, 0.94) rotate(-5deg); }
+}
+@keyframes mqAtkClawDart {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-36px, -6px) rotate(-10deg) scale(1.1); }
+    48% { transform: translate(-14px, 6px) rotate(4deg); }
+    70% { transform: translate(-42px, 4px) rotate(-8deg) scale(1.12); }
+}
+@keyframes mqAtkSwoop {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    28% { transform: translate(14px, -32px) rotate(12deg) scale(0.96); }
+    58% { transform: translate(-48px, 16px) rotate(-16deg) scale(1.16); }
+    80% { transform: translate(-16px, -6px) rotate(-4deg); }
+}
+@keyframes mqAtkWingGust {
+    0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    24% { transform: translate(8px, -12px) scale(1.1, 0.94) rotate(8deg); }
+    52% { transform: translate(-32px, 2px) scale(0.96, 1.1) rotate(-10deg); }
+    76% { transform: translate(-18px, -4px) rotate(-4deg); }
+}
+@keyframes mqAtkCoilStrike {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    28% { transform: translate(18px, 4px) rotate(14deg) scale(0.94, 1.08); }
+    56% { transform: translate(-52px, -4px) rotate(-12deg) scale(1.18, 0.92); }
+    78% { transform: translate(-24px, 6px) rotate(6deg); }
+}
+@keyframes mqAtkWhipLash {
+    0%, 100% { transform: translate(0, 0) skewX(0deg); }
+    22% { transform: translate(10px, -4px) skewX(-10deg); }
+    50% { transform: translate(-38px, 6px) skewX(14deg) scale(1.08); }
+    75% { transform: translate(-18px, -4px) skewX(-6deg); }
+}
+@keyframes mqAtkCharge {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    18% { transform: translate(10px, 2px) rotate(3deg); }
+    32% { transform: translate(14px, 4px) scale(1.06, 0.92) rotate(5deg); }
+    60% { transform: translate(-56px, 4px) scale(1.14, 0.95) rotate(-6deg); }
+    82% { transform: translate(-34px, 0) rotate(2deg); }
+}
+@keyframes mqAtkGoreHop {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(8px, 6px) scale(1.04, 0.9); }
+    52% { transform: translate(-42px, -18px) rotate(-12deg) scale(1.12); }
+    72% { transform: translate(-44px, 10px) rotate(6deg) scale(1.08, 0.92); }
+}
+@keyframes mqAtkStomp {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    32% { transform: translate(-14px, -36px) scale(0.95, 1.08); }
+    62% { transform: translate(-26px, 16px) scale(1.2, 0.8); }
+    80% { transform: translate(-18px, 2px) scale(0.96, 1.06); }
+}
+@keyframes mqAtkQuakeSlam {
+    0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    26% { transform: translate(4px, -28px) rotate(6deg) scale(1.04); }
+    55% { transform: translate(-34px, 18px) rotate(-6deg) scale(1.22, 0.78); }
+    75% { transform: translate(-22px, 6px) scale(1.05, 0.95); }
+}
+@keyframes mqAtkSkitter {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-16px, -10px) rotate(-8deg); }
+    40% { transform: translate(-34px, 8px) rotate(8deg) scale(1.08); }
+    60% { transform: translate(-44px, -6px) rotate(-10deg) scale(1.1); }
+    80% { transform: translate(-20px, 4px) rotate(4deg); }
+}
+@keyframes mqAtkStingerArc {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    26% { transform: translate(14px, 10px) rotate(16deg); }
+    56% { transform: translate(-46px, -14px) rotate(-20deg) scale(1.14); }
+    78% { transform: translate(-22px, 6px) rotate(6deg); }
+}
+@keyframes mqAtkChannel {
+    0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    40% { transform: translate(-8px, -18px) scale(1.1); filter: brightness(1.32); }
+    70% { transform: translate(-18px, -6px) scale(1.05); filter: brightness(1.18); }
+}
+@keyframes mqAtkPalmDash {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    22% { transform: translate(12px, 2px) scale(0.95, 1.04); }
+    50% { transform: translate(-50px, 4px) scale(1.16) rotate(-5deg); }
+    76% { transform: translate(-22px, 0) scale(1.04); }
+}
+@keyframes mqAtkRoarSurge {
+    0%, 100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+    24% { transform: translate(10px, 6px) scale(0.92, 0.9); filter: brightness(1.15); }
+    52% { transform: translate(-24px, -10px) scale(1.24); filter: brightness(1.42); }
+    78% { transform: translate(-14px, -2px) scale(1.1); filter: brightness(1.2); }
+}
+
+@keyframes mqSpriteForwardZoom {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    48% { transform: scale(1.16) rotate(-6deg); }
+}
+@keyframes mqSpritePulseGlow {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    45% { transform: scale(1.14); filter: brightness(1.35) saturate(1.25); }
+}
+
+@keyframes mqArenaShakeLight {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 2px); }
+    50% { transform: translate(4px, -2px); }
+    75% { transform: translate(-2px, 1px); }
+}
+@keyframes mqArenaShakeHeavy {
+    0%, 100% { transform: translate(0, 0); }
+    18% { transform: translate(-7px, 4px); }
+    36% { transform: translate(7px, -4px); }
+    54% { transform: translate(-5px, -3px); }
+    72% { transform: translate(5px, 3px); }
+}
+
 @keyframes mqMedallionHit {
     0%, 100% { transform: translateX(0); filter: brightness(1); }
-    25% { transform: translateX(9px); filter: brightness(1.45); }
-    65% { transform: translateX(-6px); }
+    25% { transform: translateX(11px) rotate(4deg); filter: brightness(1.55); }
+    65% { transform: translateX(-7px) rotate(-3deg); }
 }
 
 @keyframes mqMedallionLunge {
     0%, 100% { transform: translateX(0) scale(1); }
-    45% { transform: translate(-22px, 10px) scale(1.08); }
+    45% { transform: translate(-34px, 10px) scale(1.12); }
 }
 
 .mq-svg-layer {
@@ -26015,3 +26192,281 @@ button.mq-act-pill:hover {
     font-weight: 700;
     white-space: nowrap;
 }
+
+/* ============================================================================
+   Desktop Readability: Foundation Right Panel & World Map Icons (+50%)
+   ============================================================================ */
+@media (min-width: 761px) and (min-height: 501px) {
+    body:not(.is-mobile-layout) .foundation-split-layout {
+        grid-template-columns: minmax(0, 58fr) minmax(380px, 42fr);
+        gap: 14px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-inspect-sidebar {
+        gap: 10px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-path-switch {
+        padding: 4px;
+        gap: 6px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-path-btn {
+        padding: 10px 12px;
+        font-size: 13.5px;
+        letter-spacing: 0.03em;
+    }
+
+    body:not(.is-mobile-layout) .foundation-part-chips {
+        gap: 6px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-part-chip {
+        padding: 8px 4px;
+        gap: 3px;
+        font-size: 11.5px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-part-chip b {
+        font-size: 14px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-scroll-card {
+        gap: 12px;
+        padding: 16px 18px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-scroll-head {
+        gap: 10px;
+        padding-bottom: 10px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-inspect-path-tag {
+        margin-bottom: 3px;
+        font-size: 11.5px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-scroll-head h3 {
+        font-size: 26px;
+        line-height: 1.15;
+    }
+
+    body:not(.is-mobile-layout) .foundation-inspect-subtitle {
+        margin-top: 2px;
+        font-size: 13px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-inspect-tier-badge {
+        padding: 4px 10px;
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-inspect-desc {
+        font-size: 14px;
+        line-height: 1.48;
+    }
+
+    body:not(.is-mobile-layout) .foundation-mastery-wrap {
+        gap: 6px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-mastery-meta {
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-mastery-track {
+        height: 10px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-compare-head,
+    body:not(.is-mobile-layout) .foundation-compare-row {
+        padding: 9px 12px;
+        gap: 8px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-compare-head {
+        font-size: 11.5px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-compare-row {
+        font-size: 13.5px;
+        line-height: 1.35;
+    }
+
+    body:not(.is-mobile-layout) .foundation-resonance-box {
+        padding: 10px 12px;
+        gap: 4px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-res-title {
+        font-size: 13px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-res-desc {
+        font-size: 12.5px;
+        line-height: 1.42;
+    }
+
+    body:not(.is-mobile-layout) .foundation-warning-line {
+        padding: 8px 10px;
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .foundation-scroll-card .foundation-upgrade-btn {
+        flex: 0 0 auto;
+        margin-top: auto;
+        min-height: 48px;
+        padding: 10px 16px;
+        font-size: 14.5px;
+        letter-spacing: 0.03em;
+    }
+
+    body:not(.is-mobile-layout) .foundation-scroll-card .foundation-upgrade-btn .spirit-qi-icon,
+    body:not(.is-mobile-layout) .foundation-scroll-card .foundation-upgrade-btn .blood-qi-icon {
+        width: 17px;
+        height: 17px;
+    }
+}
+
+@media (min-width: 821px) and (min-height: 501px) {
+    body:not(.is-mobile-layout) .atlas-pin {
+        translate: -50% -25.5px;
+        transform-origin: 50% 25.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-badge,
+    body:not(.is-mobile-layout) .atlas-pin-sect .atlas-pin-badge {
+        width: 51px;
+        height: 51px;
+        border-radius: 8px;
+        border-width: 2.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-sanctum {
+        translate: -50% -28.5px;
+        transform-origin: 50% 28.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-sanctum .atlas-pin-badge {
+        width: 57px;
+        height: 57px;
+        border-radius: 11px;
+        border-width: 2.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-boss {
+        translate: -50% -30px;
+        transform-origin: 50% 30px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-boss .atlas-pin-badge {
+        width: 60px;
+        height: 60px;
+        border-width: 3px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-state {
+        min-width: 19px;
+        height: 19px;
+        font-size: 10px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-mission {
+        translate: -50% -27px;
+        transform-origin: 50% 27px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-mission-badge {
+        width: 54px;
+        height: 54px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-mission-badge svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-mission-halo {
+        top: -6px;
+        width: 66px;
+        height: 66px;
+        margin-left: -33px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-crisis {
+        translate: -50% -18px;
+        transform-origin: 50% 18px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-crisis .atlas-crisis-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        font-size: 19px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-crisis .atlas-crisis-pulse {
+        top: 18px;
+        width: 51px;
+        height: 51px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-player-seal {
+        width: 54px;
+        height: 54px;
+        border-width: 2.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-player-stem {
+        width: 3px;
+        height: 13px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-teleport-ring {
+        left: -42px;
+        top: -42px;
+        width: 84px;
+        height: 84px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-teleport-pill {
+        left: 38px;
+        top: -14px;
+        font-size: 12px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-pin-label,
+    html[data-theme="fancy"] body:not(.is-mobile-layout) .atlas-pin-label {
+        margin-top: 3px;
+        padding: 2px 7px;
+        font-size: 13.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-player-name {
+        padding: 2px 8px;
+        font-size: 13.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-crisis-label {
+        margin-top: 4px;
+        padding: 2px 7px;
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-hud-btn {
+        width: 56px;
+        height: 56px;
+        font-size: 22px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-zoom-btn {
+        width: 38px;
+        height: 34px;
+        font-size: 18px;
+    }
+
+    body:not(.is-mobile-layout) .atlas-zoom-badge {
+        font-size: 11px;
+    }
+}
+

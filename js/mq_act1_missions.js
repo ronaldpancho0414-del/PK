@@ -150,7 +150,7 @@
 
     function b(name, title, portrait, element, maxHp, baseAtk, defense, m1, m2) {
         return {
-            name, title, portrait, element, maxHp, baseAtk, defense,
+            name, title, portrait, element, maxHp: Math.round(maxHp * 2.5), baseAtk: Math.round(baseAtk * 2.5), defense,
             moves: [
                 { name: m1[0], tag: m1[1], fx: m1[2], multiplier: m1[3], hits: m1[4] || 1 },
                 { name: m2[0], tag: m2[1], fx: m2[2], multiplier: m2[3], hits: m2[4] || 1, pierce: Boolean(m2[5]), empowerNext: Boolean(m2[6]) }
@@ -164,7 +164,7 @@
             : VALID_MONK_IDX[Math.abs(monkIdx) % VALID_MONK_IDX.length];
         const file = safeIdx <= 1 ? "monk.webp" : `monk${safeIdx}.webp`;
         const enemy = {
-            name, title, portrait: `${MQ}/${file}`, element, maxHp, baseAtk, defense,
+            name, title, portrait: `${MQ}/${file}`, element, maxHp: Math.round(maxHp * 2.5), baseAtk: Math.round(baseAtk * 2.5), defense,
             moves: [
                 { name: m1[0], tag: m1[1], fx: m1[2], multiplier: m1[3], hits: m1[4] || 1 },
                 { name: m2[0], tag: m2[1], fx: m2[2], multiplier: m2[3], hits: m2[4] || 1, pierce: Boolean(m2[5]), empowerNext: Boolean(m2[6]) }
@@ -185,48 +185,48 @@
         let hp, atk, def, stones, qi, de;
         if (num <= 18) {
             const t = (num - 1) / 17;
-            hp = Math.round(62 + t * 540);
-            atk = Math.round(9 + t * 38);
+            hp = Math.round((62 + t * 540) * 2.5);
+            atk = Math.round((9 + t * 38) * 2.5);
             def = +(0.03 + t * 0.05).toFixed(2);
             stones = Math.round(32 + num * 24);
             qi = Math.round(28 + num * 22);
             de = num === 18 ? 1 : 0;
         } else if (num <= 70) {
             const t = (num - 19) / 51;
-            hp = Math.round(640 + t * 5800);
-            atk = Math.round(48 + t * 185);
+            hp = Math.round((640 + t * 5800) * 2.5);
+            atk = Math.round((48 + t * 185) * 2.5);
             def = +(0.08 + t * 0.07).toFixed(2);
             stones = Math.round(260 + t * 4800);
             qi = Math.round(220 + t * 3900);
             de = num % 9 === 0 || num === 36 || num === 70 ? 1 : 0;
         } else if (num <= 170) {
             const t = (num - 71) / 99;
-            hp = Math.round(5200 + t * 23000);
-            atk = Math.round(220 + t * 660);
+            hp = Math.round((5200 + t * 23000) * 2.5);
+            atk = Math.round((220 + t * 660) * 2.5);
             def = +(0.14 + t * 0.05).toFixed(2);
             stones = Math.round(4200 + t * 42000);
             qi = Math.round(3500 + t * 36000);
             de = num % 10 === 0 ? 1 : 0;
         } else if (num <= 240) {
             const t = (num - 171) / 69;
-            hp = Math.round(27500 + t * 54000);
-            atk = Math.round(860 + t * 1550);
+            hp = Math.round((27500 + t * 54000) * 2.5);
+            atk = Math.round((860 + t * 1550) * 2.5);
             def = +(0.18 + t * 0.04).toFixed(2);
             stones = Math.round(38000 + t * 120000);
             qi = Math.round(30000 + t * 98000);
             de = num % 7 === 0 ? 2 : 0;
         } else if (num <= 360) {
             const t = (num - 241) / 119;
-            hp = Math.round(78000 + t * 185000);
-            atk = Math.round(2350 + t * 3600);
+            hp = Math.round((78000 + t * 185000) * 2.5);
+            atk = Math.round((2350 + t * 3600) * 2.5);
             def = +(0.21 + t * 0.04).toFixed(2);
             stones = Math.round(135000 + t * 340000);
             qi = Math.round(110000 + t * 280000);
             de = num % 12 === 0 ? 2 : 0;
         } else {
             const t = (num - 361) / 14;
-            hp = Math.round(260000 + t * 390000);
-            atk = Math.round(5900 + t * 6200);
+            hp = Math.round((260000 + t * 390000) * 2.5);
+            atk = Math.round((5900 + t * 6200) * 2.5);
             def = +(0.23 + t * 0.04).toFixed(2);
             stones = Math.round(450000 + t * 550000);
             qi = Math.round(380000 + t * 480000);

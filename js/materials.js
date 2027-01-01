@@ -463,12 +463,6 @@
                 }
             }
         }
-        for (let i = 0; i < MATERIAL_DATA.length; i++) {
-            const m = MATERIAL_DATA[i];
-            if (m.isQuestItem && (gameData.materials[m.id] === undefined || gameData.materials[m.id] < 1)) {
-                gameData.materials[m.id] = 1;
-            }
-        }
         return gameData.materials;
     }
 

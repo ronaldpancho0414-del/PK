@@ -93,7 +93,9 @@
     let dragMoved = false;
     let dragStart = { x: 0, y: 0, camX: 0, camY: 0 };
     let lastPointer = { x: 0, y: 0, t: 0 };
+    let lastPointerActivityAt = 0;
     let pinchState = null;
+    let lastTimerBadgeHtml = "";
 
     // DOM references
     let viewportEl = null;
@@ -480,28 +482,37 @@
         let needsMore = false;
 
         if (targetCam) {
-            const ease = 1 - Math.pow(0.0008, dt);
-            const dx = targetCam.x - camX;
-            const dy = targetCam.y - camY;
-            const dz = targetCam.zoom - camZoom;
-            camX += dx * ease;
-            camY += dy * ease;
-            camZoom += dz * ease;
-            if (Math.abs(dx) < 0.6 && Math.abs(dy) < 0.6 && Math.abs(dz) < 0.003) {
-                camX = targetCam.x;
-                camY = targetCam.y;
-                camZoom = targetCam.zoom;
+            if (!Number.isFinite(targetCam.x) || !Number.isFinite(targetCam.y) || !Number.isFinite(targetCam.zoom)) {
                 targetCam = null;
             } else {
-                needsMore = true;
+                const ease = 1 - Math.pow(0.0008, dt);
+                const dx = targetCam.x - camX;
+                const dy = targetCam.y - camY;
+                const dz = targetCam.zoom - camZoom;
+                camX += dx * ease;
+                camY += dy * ease;
+                camZoom += dz * ease;
+                if (Math.abs(dx) < 0.6 && Math.abs(dy) < 0.6 && Math.abs(dz) < 0.003) {
+                    camX = targetCam.x;
+                    camY = targetCam.y;
+                    camZoom = targetCam.zoom;
+                    targetCam = null;
+                } else {
+                    needsMore = true;
+                }
             }
         } else if (!isDragging && !pinchState && (Math.abs(velX) > 6 || Math.abs(velY) > 6)) {
-            camX += (velX / camZoom) * dt;
-            camY += (velY / camZoom) * dt;
-            const friction = Math.pow(0.06, dt);
-            velX *= friction;
-            velY *= friction;
-            needsMore = true;
+            if (!Number.isFinite(velX) || !Number.isFinite(velY) || !Number.isFinite(camZoom) || camZoom <= 0) {
+                velX = 0;
+                velY = 0;
+            } else {
+                camX += (velX / camZoom) * dt;
+                camY += (velY / camZoom) * dt;
+                const friction = Math.pow(0.06, dt);
+                velX *= friction;
+                velY *= friction;
+                needsMore = true;
+            }
         } else {
             velX = 0;
             velY = 0;
@@ -518,6 +529,9 @@
     function updateStageTransformOnly() {
         if (!viewportEl || !stageEl) return null;
         const { w, h } = getViewportSize();
+        if (!Number.isFinite(camZoom) || camZoom <= 0) camZoom = 0.9;
+        if (!Number.isFinite(camX)) camX = mapData.width / 2;
+        if (!Number.isFinite(camY)) camY = mapData.height / 2;
         if (w > 4 && h > 4) {
             const coverZoom = Math.max(w / mapData.width, h / mapData.height);
             if (camZoom < coverZoom) camZoom = coverZoom;
@@ -545,12 +559,13 @@
         return { w, h };
     }
 
-    function projectPlayerMarkerOnly(pinScaleStr) {
+    function projectPlayerMarkerOnly(pinScaleStr, isMobileMap) {
         if (!playerMarkerEl) return;
         const playerPos = getPlayerCoordsPct();
         const wx = (playerPos.x / 100) * mapData.width * camZoom;
         const wy = (playerPos.y / 100) * mapData.height * camZoom;
-        const pt = `translate3d(${wx.toFixed(1)}px, ${(wy - 26).toFixed(1)}px, 0) scale(${pinScaleStr})`;
+        const yOffset = isMobileMap ? 26 : 38;
+        const pt = `translate3d(${wx.toFixed(1)}px, ${(wy - yOffset).toFixed(1)}px, 0) scale(${pinScaleStr})`;
         if (lastPlayerTransform !== pt) {
             playerMarkerEl.style.transform = pt;
             lastPlayerTransform = pt;
@@ -632,7 +647,7 @@
 
         // During panning and inertia glide, camZoom does not change: #atlasScreenWorld translation alone
         // moves all pins, labels, and fog cards in a single GPU transform with zero per-child DOM work!
-        const zoomChanged = Math.abs(camZoom - lastProjectedZoom) > 0.0002;
+        const zoomChanged = Math.abs(camZoom - lastProjectedZoom) > 0.006;
         if (!zoomChanged && !markersDirty) {
             return;
         }
@@ -748,14 +763,10 @@
         };
 
         for (const entry of fogNodes) {
-            const { zone, el, labelEl } = entry;
+            const { zone, labelEl } = entry;
             const unlocked = zone.lockType === "ashenBoss"
                 ? isAshenBossDefeated()
                 : (zone.lockType === "breakseal" && isSanctumRevealed());
-            if (entry.lastDispersed !== unlocked) {
-                el.classList.toggle("is-dispersed", unlocked);
-                entry.lastDispersed = unlocked;
-            }
             if (labelEl) {
                 const vis = (!unlocked && layers.reqPanels) ? "visible" : "hidden";
                 if (entry.lastVis !== vis) {
@@ -777,20 +788,13 @@
             }
         }
 
-        // On desktop, always show requirement text unless cards physically collide.
-        // On compact mobile viewports when zoomed out, start compact to prevent stacking.
         const preferCompact = isMobileMap && camZoom < 0.82;
 
         for (let i = 0; i < sortedLocFogEntries.length; i++) {
             const entry = sortedLocFogEntries[i];
-            const { loc, el, labelEl, titleEl, hintEl } = entry;
+            const { loc, labelEl, titleEl, hintEl } = entry;
             const fogState = getCachedFogState(loc);
             const showLocalFog = fogState.fogged && !fogState.hiddenFromContinent;
-            const dispersed = !showLocalFog;
-            if (entry.lastDispersed !== dispersed) {
-                el.classList.toggle("is-dispersed", dispersed);
-                entry.lastDispersed = dispersed;
-            }
             if (!labelEl) continue;
 
             if (!showLocalFog || !layers.reqPanels) {
@@ -846,7 +850,7 @@
         }
 
         projectMissionPin(pinScaleStr);
-        projectPlayerMarkerOnly(pinScaleStr);
+        projectPlayerMarkerOnly(pinScaleStr, isMobileMap);
     }
 
     function projectMissionPin(pinScaleStr) {
@@ -911,6 +915,7 @@
                 btn.addEventListener("click", (e) => {
                     e.stopPropagation();
                     if (dragMoved) return;
+                    resetPointerInteraction();
                     if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
                     if (typeof window.MAIN_QUEST?.selectCrisisNode === "function") {
                         selectedLocId = "__quest_pin__";
@@ -1004,18 +1009,11 @@
         fogLayerEl.innerHTML = "";
         fogNodes.length = 0;
         locFogNodes.clear();
+        sortedLocFogEntries.length = 0;
         screenWorldEl?.querySelectorAll(".atlas-fog-label").forEach(n => n.remove());
 
         for (const zone of mapData.fogZones || []) {
             const isContinent = zone.id === "southern-continent-fog";
-            const el = document.createElement("div");
-            el.className = `atlas-fog-zone${isContinent ? " is-continent-fog" : ""}`;
-            el.style.left = `${zone.x}%`;
-            el.style.top = `${zone.y}%`;
-            el.style.width = `${zone.rx * (isContinent ? 2.18 : 2.35)}%`;
-            el.style.height = `${zone.ry * (isContinent ? 2.12 : 2.45)}%`;
-            fogLayerEl.appendChild(el);
-
             const labelEl = document.createElement("button");
             labelEl.type = "button";
             labelEl.className = `atlas-fog-label is-interactive is-panel-req${isContinent ? " is-continent-fog-label" : ""}`;
@@ -1034,19 +1032,13 @@
             });
 
             screenWorldEl?.appendChild(labelEl);
-            fogNodes.push({ zone, el, labelEl });
+            fogNodes.push({ zone, labelEl });
         }
 
-        // Per-location zero-blur shadowy fog clouds + parchment ??? requirement cards
+        // Per-location requirement cards (e.g. "??? Unlock Emberlands")
         sortedLocFogEntries.length = 0;
         for (const loc of mapData.locations || []) {
             if (loc.type !== "province" && loc.type !== "sect") continue;
-            const el = document.createElement("div");
-            el.className = "atlas-fog-zone is-local-fog is-dispersed";
-            el.style.left = `${loc.x}%`;
-            el.style.top = `${loc.y}%`;
-            fogLayerEl.appendChild(el);
-
             const labelEl = document.createElement("button");
             labelEl.type = "button";
             labelEl.className = "atlas-fog-label is-interactive is-panel-req is-local-fog-label";
@@ -1067,7 +1059,7 @@
             });
 
             screenWorldEl?.appendChild(labelEl);
-            const entry = { loc, el, labelEl, titleEl, hintEl };
+            const entry = { loc, labelEl, titleEl, hintEl };
             locFogNodes.set(loc.id, entry);
             sortedLocFogEntries.push(entry);
         }
@@ -1456,7 +1448,11 @@
             timerBadge.classList.remove("hidden");
             timerBadge.classList.toggle("is-urgent", Boolean(timer.isUrgent));
             const icon = timer.isUrgent ? "⏳" : "⏱";
-            timerBadge.innerHTML = `<span aria-hidden="true">${icon}</span> <span>${timer.label}</span>`;
+            const nextHtml = `<span aria-hidden="true">${icon}</span> <span>${timer.label}</span>`;
+            if (lastTimerBadgeHtml !== nextHtml) {
+                timerBadge.innerHTML = nextHtml;
+                lastTimerBadgeHtml = nextHtml;
+            }
         }
 
         if (selectedLocId === "__quest_pin__" && barNameEl) {
@@ -1826,6 +1822,14 @@
         scheduleRender();
     }
 
+    function resetPointerInteraction() {
+        activePointers.clear();
+        isDragging = false;
+        dragMoved = false;
+        pinchState = null;
+        if (viewportEl) viewportEl.classList.remove("is-dragging");
+    }
+
     function bindInputEvents() {
         if (!viewportEl) return;
 
@@ -1834,6 +1838,12 @@
             if (e.target.closest(".atlas-drawer, .atlas-bottom-bar, .atlas-hud-btn, .atlas-zoom-controls, .mq-map-tracker, .map-actions, .sect-detail-overlay, .boss-dossier-panel, #huntOverlay")) {
                 return;
             }
+            const now = performance.now();
+            // Clear any orphaned pointers whose pointerup was lost (e.g., modal/tab/detached pin)
+            if (activePointers.size > 0 && now - lastPointerActivityAt > 1200) {
+                resetPointerInteraction();
+            }
+            lastPointerActivityAt = now;
             targetCam = null;
             velX = 0;
             velY = 0;
@@ -1844,7 +1854,7 @@
                 isDragging = true;
                 dragMoved = false;
                 dragStart = { x: e.clientX, y: e.clientY, camX, camY };
-                lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
+                lastPointer = { x: e.clientX, y: e.clientY, t: now };
                 viewportEl.classList.add("is-dragging");
             } else if (activePointers.size === 2) {
                 isDragging = false;
@@ -1861,6 +1871,7 @@
 
         viewportEl.addEventListener("pointermove", (e) => {
             if (!activePointers.has(e.pointerId)) return;
+            lastPointerActivityAt = performance.now();
             activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
             if (pinchState && activePointers.size >= 2) {
@@ -1945,6 +1956,13 @@
 
         viewportEl.addEventListener("pointerup", endPointer);
         viewportEl.addEventListener("pointercancel", endPointer);
+        viewportEl.addEventListener("lostpointercapture", endPointer);
+        window.addEventListener("pointerup", endPointer);
+        window.addEventListener("pointercancel", endPointer);
+        window.addEventListener("blur", resetPointerInteraction);
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) resetPointerInteraction();
+        });
 
         viewportEl.addEventListener("wheel", (e) => {
             if (e.target.closest(".atlas-drawer, .mq-map-tracker, .sect-detail-overlay, .boss-dossier-panel, #huntOverlay, .map-action-menu")) return;
@@ -2126,7 +2144,7 @@
         const pinScale = isMobileMap
             ? (camZoom <= 0.65 ? 1 : Math.min(1.88, 1.12 + (camZoom - 0.65) * 0.44))
             : (camZoom <= 0.72 ? 1 : Math.min(1.48, 1 + (camZoom - 0.72) * 0.28));
-        projectPlayerMarkerOnly(pinScale.toFixed(3));
+        projectPlayerMarkerOnly(pinScale.toFixed(3), isMobileMap);
         if (barSubEl && selectedLocId) {
             const tpState = typeof window.getTeleportState === "function" ? window.getTeleportState() : null;
             if (selectedLocId === "__quest_pin__") {
@@ -2174,7 +2192,14 @@
         getTravelDays: getDynamicTravelDays,
         getLocationById,
         refresh: refreshPinStates,
-        isInteracting: () => isDragging || Boolean(pinchState) || Boolean(targetCam) || Math.abs(velX) > 6 || Math.abs(velY) > 6
+        isInteracting: () => {
+            const now = performance.now();
+            if ((isDragging || pinchState || activePointers.size > 0) && now - lastPointerActivityAt > 1200) {
+                resetPointerInteraction();
+            }
+            const animating = rafId !== 0 && (Boolean(targetCam) || Math.abs(velX) > 6 || Math.abs(velY) > 6);
+            return isDragging || Boolean(pinchState) || animating;
+        }
     };
 
     // Legacy zoom control wrappers

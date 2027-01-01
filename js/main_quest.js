@@ -1425,30 +1425,142 @@
         actBannerTimer = setTimeout(() => finish(false), 3600);
     }
 
-    function getElementSvg(fxType) {
-        const type = String(fxType || "jade-slash");
-        if (type.startsWith("flame")) {
-            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-flame"><defs><radialGradient id="mqgF" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff0a8" stop-opacity="0.9"/><stop offset="55%" stop-color="#ff5e1a" stop-opacity="0.7"/><stop offset="100%" stop-color="#a81208" stop-opacity="0"/></radialGradient></defs><circle cx="90" cy="90" r="76" fill="url(#mqgF)"/><path d="M90 14 C118 52 148 76 138 118 C132 146 112 162 90 162 C68 162 48 146 42 118 C32 76 62 52 90 14 Z" fill="none" stroke="#ffae38" stroke-width="4" stroke-dasharray="14 8"/><path d="M36 132 Q90 36 146 52" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round"/></svg>`;
+    let mqSvgSeq = 0;
+
+    function getElementPalette(fxType, fallbackElement) {
+        const type = String(fxType || fallbackElement || "jade");
+        if (type.startsWith("flame") || fallbackElement === "flame") return { c1: "#fff0a8", c2: "#ff6b1a", c3: "#b91c1c", key: "flame" };
+        if (type.startsWith("tide") || fallbackElement === "tide") return { c1: "#cffafe", c2: "#38bdf8", c3: "#0284c7", key: "tide" };
+        if (type.startsWith("thunder") || fallbackElement === "thunder") return { c1: "#f0f9ff", c2: "#7dd3fc", c3: "#38bdf8", key: "thunder" };
+        if (type.startsWith("star") || fallbackElement === "star") return { c1: "#fef9c3", c2: "#facc15", c3: "#ca8a04", key: "star" };
+        if (type.startsWith("crimson") || fallbackElement === "crimson") return { c1: "#fee2e2", c2: "#ef4444", c3: "#991b1b", key: "crimson" };
+        if (type.startsWith("void") || fallbackElement === "void") return { c1: "#f3e8ff", c2: "#c084fc", c3: "#7e22ce", key: "void" };
+        if (type.startsWith("earth") || fallbackElement === "earth") return { c1: "#fef3c7", c2: "#f59e0b", c3: "#92400e", key: "earth" };
+        return { c1: "#d1fae5", c2: "#34d399", c3: "#047857", key: "jade" };
+    }
+
+    function getEnemyArchetype(enemy) {
+        const src = String(enemy?.portrait || "").toLowerCase();
+        const nm = String(enemy?.name || "").toLowerCase();
+        const key = `${src} ${nm}`;
+        if (/monk\d*\.webp/.test(src) || /\b(monk|elder|disciple|cultist|abbot|patriarch|scribe|hermit|warden|acolyte|bandit)\b/.test(nm)) {
+            return { kind: "monk", idle: "idle-serene", anims: ["anim-enemy-channel", "anim-enemy-palm-dash"], heavy: false };
         }
-        if (type.startsWith("tide")) {
+        if (/(viper|serpent|basilisk|wyrm|python|world_eater)/.test(key)) {
+            return { kind: "serpent", idle: "idle-slither", anims: ["anim-enemy-coil-strike", "anim-enemy-whip-lash"], heavy: false };
+        }
+        if (/(drake|dragon|leviathan|kirin|pixiu|horizon_sovereign)/.test(key)) {
+            return { kind: "dragon", idle: "idle-majestic", anims: ["anim-enemy-swoop", "anim-enemy-roar-surge"], heavy: true };
+        }
+        if (/(crow|hawk|crane|eagle|owl|harpy|roc|phoenix|osprey|wyvern|moth|locust|zhuque)/.test(key)) {
+            return { kind: "avian", idle: "idle-hover", anims: ["anim-enemy-swoop", "anim-enemy-wing-gust"], heavy: false };
+        }
+        if (/(boar|bull|ram|stag|elk|craghorn|cinderhorn)/.test(key)) {
+            return { kind: "charger", idle: "idle-paw", anims: ["anim-enemy-charge", "anim-enemy-gore-hop"], heavy: true };
+        }
+        if (/(golem|yeti|sentinel|turtle|xuanwu|obsidian)/.test(key)) {
+            return { kind: "colossus", idle: "idle-heavy", anims: ["anim-enemy-stomp", "anim-enemy-quake-slam"], heavy: true };
+        }
+        if (/scorpion/.test(key)) {
+            return { kind: "scorpion", idle: "idle-skitter", anims: ["anim-enemy-skitter", "anim-enemy-stinger-arc"], heavy: false };
+        }
+        if (/spider/.test(key)) {
+            return { kind: "spider", idle: "idle-skitter", anims: ["anim-enemy-skitter", "anim-enemy-pounce"], heavy: false };
+        }
+        if (/(crab|beetle|mole)/.test(key)) {
+            return { kind: "shell", idle: "idle-skitter", anims: ["anim-enemy-skitter", "anim-enemy-charge"], heavy: false };
+        }
+        if (/(jelly|ray|siren)/.test(key)) {
+            return { kind: "aquatic", idle: "idle-float", anims: ["anim-enemy-channel", "anim-enemy-whip-lash"], heavy: false };
+        }
+        if (/sphinx/.test(key)) {
+            return { kind: "monk", idle: "idle-serene", anims: ["anim-enemy-roar-surge", "anim-enemy-channel"], heavy: true };
+        }
+        return { kind: "beast", idle: "idle-prowl", anims: ["anim-enemy-pounce", "anim-enemy-claw-dart"], heavy: false };
+    }
+
+    function getElementSvg(fxType) {
+        const pal = getElementPalette(fxType);
+        const gid = `mqg${++mqSvgSeq}`;
+        const f = String(fxType || "");
+        if (f === "fx-palm-ring") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><defs><radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff8dc" stop-opacity="0.9"/><stop offset="60%" stop-color="${pal.c2}" stop-opacity="0.5"/><stop offset="100%" stop-color="${pal.c3}" stop-opacity="0"/></radialGradient></defs><circle cx="90" cy="90" r="68" fill="url(#${gid})"/><circle cx="90" cy="90" r="46" fill="none" stroke="${pal.c1}" stroke-width="5" stroke-dasharray="14 8"/><circle cx="90" cy="90" r="72" fill="none" stroke="${pal.c2}" stroke-width="3"/><path d="M76 116 L76 72 M88 118 L88 64 M100 116 L100 70 M112 110 L112 80" stroke="#fff8e1" stroke-width="4" stroke-linecap="round" opacity="0.7"/></svg>`;
+        }
+        if (f === "fx-arc-slash" || f === "fx-triple-stroke") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M18 142 Q88 30 162 42" fill="none" stroke="${pal.c1}" stroke-width="6.5" stroke-linecap="round"/><path d="M28 158 Q96 58 168 68" fill="none" stroke="${pal.c2}" stroke-width="4.5" stroke-linecap="round"/><path d="M12 122 Q78 24 148 26" fill="none" stroke="${pal.c3}" stroke-width="3" stroke-linecap="round" opacity="0.85"/></svg>`;
+        }
+        if (f === "fx-lotus-seal") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-star"><circle cx="90" cy="90" r="72" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="10 7"/><path d="M90 22 C110 56 110 124 90 158 C70 124 70 56 90 22 Z" fill="rgba(254,240,138,0.22)" stroke="#fef08a" stroke-width="2.8"/><path d="M22 90 C56 70 124 70 158 90 C124 110 56 110 22 90 Z" fill="rgba(254,240,138,0.22)" stroke="#fef08a" stroke-width="2.8"/><circle cx="90" cy="90" r="14" fill="rgba(255,251,235,0.65)" stroke="#facc15" stroke-width="2.5"/></svg>`;
+        }
+        if (f === "fx-needle-volley" || f === "fx-pinpoint-pierce") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-thunder"><polygon points="24,52 152,82 132,90 152,98" fill="${pal.c1}" opacity="0.85"/><line x1="16" y1="38" x2="156" y2="74" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/><line x1="10" y1="90" x2="168" y2="90" stroke="#7dd3fc" stroke-width="5.5" stroke-linecap="round"/><line x1="16" y1="142" x2="156" y2="106" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/><circle cx="136" cy="90" r="18" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
+        }
+        if (f === "fx-crater-shock") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-earth"><polygon points="90,14 156,52 156,128 90,166 24,128 24,52" fill="rgba(245,158,11,0.2)" stroke="#fbbf24" stroke-width="4"/><path d="M90 90 L38 42 M90 90 L146 46 M90 90 L152 132 M90 90 L90 162 M90 90 L28 128" stroke="#fef3c7" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="90" r="30" fill="none" stroke="#f59e0b" stroke-width="4.5"/></svg>`;
+        }
+        if (f === "fx-cross-cleave" || f === "fx-ult-severance") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-crimson"><circle cx="90" cy="90" r="74" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="16 8"/><path d="M18 24 L162 156 M162 24 L18 156" stroke="#fff7ed" stroke-width="7.5" stroke-linecap="round"/><path d="M18 24 L162 156 M162 24 L18 156" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+        }
+        if (f === "fx-cyclone-lines") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-jade"><ellipse cx="90" cy="90" rx="76" ry="26" transform="rotate(-18 90 90)" fill="none" stroke="#a7f3d0" stroke-width="4"/><ellipse cx="90" cy="90" rx="68" ry="22" transform="rotate(24 90 90)" fill="none" stroke="#34d399" stroke-width="3.5"/><ellipse cx="90" cy="90" rx="46" ry="15" transform="rotate(-48 90 90)" fill="none" stroke="#ecfdf5" stroke-width="3"/></svg>`;
+        }
+        if (pal.key === "flame") {
+            return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-flame"><defs><radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff0a8" stop-opacity="0.9"/><stop offset="55%" stop-color="#ff5e1a" stop-opacity="0.7"/><stop offset="100%" stop-color="#a81208" stop-opacity="0"/></radialGradient></defs><circle cx="90" cy="90" r="76" fill="url(#${gid})"/><path d="M90 14 C118 52 148 76 138 118 C132 146 112 162 90 162 C68 162 48 146 42 118 C32 76 62 52 90 14 Z" fill="none" stroke="#ffae38" stroke-width="4" stroke-dasharray="14 8"/><path d="M36 132 Q90 36 146 52" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round"/></svg>`;
+        }
+        if (pal.key === "tide") {
             return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-tide"><circle cx="90" cy="90" r="68" fill="none" stroke="#4cc9f0" stroke-width="3.5" stroke-dasharray="16 10"/><path d="M22 104 Q56 60 90 94 T158 84" fill="none" stroke="#90e0ef" stroke-width="5" stroke-linecap="round"/><path d="M26 126 Q62 84 94 116 T154 108" fill="none" stroke="#0096c7" stroke-width="4" stroke-linecap="round"/></svg>`;
         }
-        if (type.startsWith("thunder")) {
+        if (pal.key === "thunder") {
             return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-thunder"><circle cx="90" cy="90" r="70" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="10 6"/><polygon points="104,16 62,88 92,88 74,164 128,76 96,76" fill="rgba(186,230,253,0.45)" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round"/></svg>`;
         }
-        if (type.startsWith("star")) {
+        if (pal.key === "star") {
             return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-star"><circle cx="90" cy="90" r="72" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="8 8"/><polygon points="90,14 107,68 164,68 118,102 136,158 90,124 44,158 62,102 16,68 73,68" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="2.8"/></svg>`;
         }
-        if (type.startsWith("crimson")) {
+        if (pal.key === "crimson") {
             return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-crimson"><circle cx="90" cy="90" r="68" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="18 7"/><path d="M26 36 L154 144 M154 36 L26 144" stroke="#fca5a5" stroke-width="5.5" stroke-linecap="round"/></svg>`;
         }
-        if (type.startsWith("void")) {
+        if (pal.key === "void") {
             return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-void"><circle cx="90" cy="90" r="70" fill="rgba(88,28,135,0.25)" stroke="#c084fc" stroke-width="3.5"/><ellipse cx="90" cy="90" rx="76" ry="26" transform="rotate(-24 90 90)" fill="none" stroke="#e9d5ff" stroke-width="3"/><ellipse cx="90" cy="90" rx="76" ry="26" transform="rotate(24 90 90)" fill="none" stroke="#a855f7" stroke-width="3"/></svg>`;
         }
-        if (type.startsWith("earth")) {
+        if (pal.key === "earth") {
             return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-earth"><polygon points="90,16 154,54 154,126 90,164 26,126 26,54" fill="rgba(217,119,6,0.2)" stroke="#f59e0b" stroke-width="3.5"/><polygon points="90,34 138,62 138,118 90,146 42,118 42,62" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="8 6"/></svg>`;
         }
         return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-jade"><circle cx="90" cy="90" r="68" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="14 8"/><path d="M30 138 Q92 48 152 38" fill="none" stroke="#a7f3d0" stroke-width="5.5" stroke-linecap="round"/><path d="M44 152 Q100 66 158 58" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+    }
+
+    function getBeastAttackSvg(enemy, move) {
+        const arch = getEnemyArchetype(enemy);
+        const pal = getElementPalette(move?.fx, enemy?.element);
+        const gid = `mqb${++mqSvgSeq}`;
+        const alt = Boolean(move && (move.pierce || move.empowerNext || (move.hits || 1) > 1));
+
+        switch (arch.kind) {
+            case "avian":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.c1}"/><stop offset="100%" stop-color="${pal.c2}"/></linearGradient></defs><path d="M148 20 C112 46 66 72 22 146 C64 114 106 90 156 58 Z" fill="${pal.c2}" fill-opacity="0.32" stroke="url(#${gid})" stroke-width="4"/><path d="M164 68 Q94 64 26 116" fill="none" stroke="${pal.c1}" stroke-width="5.5" stroke-linecap="round"/><path d="M150 112 Q92 104 38 156" fill="none" stroke="${pal.c2}" stroke-width="4" stroke-linecap="round"/><path d="M62 36 L44 64 M92 26 L78 56 M124 28 L112 52" stroke="${pal.c1}" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+            case "serpent":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M22 140 C48 164 82 118 90 90 C98 62 132 16 158 40 C138 78 106 98 90 90 C74 82 42 102 22 140 Z" fill="${pal.c2}" fill-opacity="0.18" stroke="${pal.c2}" stroke-width="4.5" stroke-linejoin="round"/><path d="M56 54 L94 94 L68 106 Z" fill="${pal.c1}" opacity="0.92"/><path d="M124 126 L86 86 L112 74 Z" fill="${pal.c1}" opacity="0.92"/><circle cx="90" cy="90" r="22" fill="none" stroke="${pal.c1}" stroke-width="3" stroke-dasharray="9 6"/></svg>`;
+            case "dragon":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><defs><radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${pal.c1}" stop-opacity="0.95"/><stop offset="55%" stop-color="${pal.c2}" stop-opacity="0.55"/><stop offset="100%" stop-color="${pal.c3}" stop-opacity="0"/></radialGradient></defs><circle cx="90" cy="90" r="76" fill="url(#${gid})"/><path d="M20 90 C44 26 136 26 160 90 C136 154 44 154 20 90 Z" fill="none" stroke="${pal.c1}" stroke-width="3.5" stroke-dasharray="14 8"/><path d="M36 136 Q84 42 152 38" fill="none" stroke="${pal.c1}" stroke-width="6" stroke-linecap="round"/><path d="M26 112 Q88 64 162 72" fill="none" stroke="${pal.c2}" stroke-width="5" stroke-linecap="round"/><path d="M44 150 Q106 86 154 114" fill="none" stroke="${pal.c3}" stroke-width="4" stroke-linecap="round"/></svg>`;
+            case "charger":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M148 34 C104 42 66 56 26 84 C68 74 106 72 154 62 Z" fill="${pal.c1}" fill-opacity="0.82" stroke="${pal.c2}" stroke-width="3"/><path d="M148 146 C104 138 66 124 26 96 C68 106 106 108 154 118 Z" fill="${pal.c1}" fill-opacity="0.82" stroke="${pal.c2}" stroke-width="3"/><path d="M118 46 L78 90 L118 134 M142 54 L106 90 L142 126" fill="none" stroke="${pal.c2}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            case "colossus":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><polygon points="90,14 158,52 158,128 90,166 22,128 22,52" fill="${pal.c2}" fill-opacity="0.22" stroke="${pal.c1}" stroke-width="4.5"/><path d="M90 90 L26 42 M90 90 L156 38 M90 90 L164 128 M90 90 L98 166 M90 90 L20 132" stroke="${pal.c1}" stroke-width="4.5" stroke-linecap="round"/><circle cx="90" cy="90" r="34" fill="none" stroke="${pal.c2}" stroke-width="5"/><circle cx="90" cy="90" r="56" fill="none" stroke="${pal.c3}" stroke-width="3" stroke-dasharray="12 8"/></svg>`;
+            case "scorpion":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M138 148 C166 96 146 28 84 32 C62 34 46 50 38 72" fill="none" stroke="${pal.c2}" stroke-width="7.5" stroke-linecap="round"/><path d="M38 72 L24 106 L58 84 Z" fill="${pal.c1}" stroke="${pal.c3}" stroke-width="2.5"/><path d="M22 106 L74 148 M54 88 L98 134" stroke="${pal.c1}" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="76" r="18" fill="none" stroke="${pal.c1}" stroke-width="2.5" stroke-dasharray="6 5"/></svg>`;
+            case "spider":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><circle cx="90" cy="90" r="68" fill="none" stroke="${pal.c1}" stroke-width="2" stroke-dasharray="6 6"/><circle cx="90" cy="90" r="44" fill="none" stroke="${pal.c2}" stroke-width="2.2"/><circle cx="90" cy="90" r="20" fill="${pal.c2}" fill-opacity="0.24" stroke="${pal.c1}" stroke-width="2.2"/><path d="M90 14 L90 166 M14 90 L166 90 M34 34 L146 146 M146 34 L34 146" stroke="${pal.c1}" stroke-width="2.5" stroke-linecap="round"/><path d="M62 66 Q90 96 118 66" fill="none" stroke="${pal.c2}" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+            case "shell":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M40 44 C18 76 34 114 78 90 C36 90 54 68 72 52 Z" fill="${pal.c1}" fill-opacity="0.82" stroke="${pal.c2}" stroke-width="3"/><path d="M140 136 C162 104 146 66 102 90 C144 90 126 112 108 128 Z" fill="${pal.c1}" fill-opacity="0.82" stroke="${pal.c2}" stroke-width="3"/><circle cx="90" cy="90" r="32" fill="none" stroke="${pal.c2}" stroke-width="3.5" stroke-dasharray="10 6"/></svg>`;
+            case "aquatic":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><circle cx="90" cy="90" r="66" fill="none" stroke="${pal.c2}" stroke-width="3" stroke-dasharray="14 8"/><path d="M16 74 Q48 42 84 74 T164 68" fill="none" stroke="${pal.c1}" stroke-width="4.5" stroke-linecap="round"/><path d="M18 106 Q52 74 88 106 T162 100" fill="none" stroke="${pal.c2}" stroke-width="4.5" stroke-linecap="round"/><path d="M26 136 Q60 112 96 136 T156 128" fill="none" stroke="${pal.c3}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+            case "monk":
+                return `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><polygon points="90,14 144,36 166,90 144,144 90,166 36,144 14,90 36,36" fill="${pal.c2}" fill-opacity="0.16" stroke="${pal.c1}" stroke-width="3"/><circle cx="90" cy="90" r="46" fill="none" stroke="${pal.c2}" stroke-width="3" stroke-dasharray="12 7"/>${alt ? `<path d="M24 32 L156 148 M156 32 L24 148" stroke="${pal.c1}" stroke-width="5.5" stroke-linecap="round"/>` : `<path d="M36 90 Q90 22 144 90 Q90 158 36 90 Z" fill="none" stroke="${pal.c1}" stroke-width="4"/>`}</svg>`;
+            default:
+                // Beast (wolf, fox, lynx, hound, lion, jackal, hare, chimera, stalker)
+                return alt
+                    ? `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M38 42 L58 84 L74 44 L90 88 L106 44 L122 84 L142 42" fill="${pal.c1}" fill-opacity="0.88" stroke="${pal.c2}" stroke-width="3" stroke-linejoin="round"/><path d="M38 138 L58 96 L74 136 L90 92 L106 136 L122 96 L142 138" fill="${pal.c1}" fill-opacity="0.88" stroke="${pal.c2}" stroke-width="3" stroke-linejoin="round"/></svg>`
+                    : `<svg viewBox="0 0 180 180" class="mq-svg-vfx is-${pal.key}"><path d="M26 144 Q86 72 152 24" fill="none" stroke="${pal.c1}" stroke-width="7.5" stroke-linecap="round"/><path d="M18 118 Q76 52 134 18" fill="none" stroke="${pal.c2}" stroke-width="5.5" stroke-linecap="round"/><path d="M44 160 Q100 94 162 48" fill="none" stroke="${pal.c2}" stroke-width="5.5" stroke-linecap="round"/><path d="M26 144 Q86 72 152 24" fill="none" stroke="${pal.c3}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        }
     }
 
     function buildBattleMarkup(m) {
@@ -1528,11 +1640,14 @@
     }
 
     function getPlayerArts() {
-        if (Array.isArray(window.monkBattleArts) && window.monkBattleArts.length) return window.monkBattleArts;
+        const arts = (Array.isArray(window.MONK_BATTLE_ARTS) && window.MONK_BATTLE_ARTS.length)
+            ? window.MONK_BATTLE_ARTS
+            : (Array.isArray(window.monkBattleArts) && window.monkBattleArts.length ? window.monkBattleArts : null);
+        if (arts) return arts;
         return [
-            { id: "palm", name: "Opening Palm", tag: "Basic", multiplier: 1.0, bonusMomentum: 15, description: "Focused palm strike." },
-            { id: "guard", name: "Lotus Mudra", tag: "Guard", multiplier: 0.72, guardBonus: 0.35, healPct: 0.14, description: "Raises Qi Guard and restores 14% HP." },
-            { id: "ult", name: "Nine-Bead Severance", tag: "Ultimate", multiplier: 2.05, pierce: true, ultimate: true, description: "Defense-piercing Dao burst." }
+            { id: "palm", name: "Opening Palm", tag: "Basic", fx: "fx-palm-ring", multiplier: 1.0, bonusMomentum: 15, description: "Focused palm strike." },
+            { id: "guard", name: "Lotus Mudra", tag: "Guard", fx: "fx-lotus-seal", multiplier: 0.72, guardBonus: 0.35, healPct: 0.14, description: "Raises Qi Guard and restores 14% HP." },
+            { id: "ult", name: "Nine-Bead Severance", tag: "Ultimate", fx: "fx-ult-severance", multiplier: 2.05, pierce: true, ultimate: true, description: "Defense-piercing Dao burst." }
         ];
     }
 
@@ -1564,25 +1679,63 @@
         animTimeouts.set("player", tid);
     }
 
-    function triggerEnemyAnim(animClass) {
-        const el = document.getElementById("mqEnemyMedallion");
-        if (!el) return;
-        el.classList.remove("is-hit", "is-lunge", "is-windup");
-        void el.offsetWidth;
-        if (animClass) el.classList.add(animClass);
+    const MQ_ENEMY_ACTION_CLASSES = [
+        "is-hit", "is-lunge", "is-windup",
+        "anim-enemy-pounce", "anim-enemy-claw-dart",
+        "anim-enemy-swoop", "anim-enemy-wing-gust",
+        "anim-enemy-coil-strike", "anim-enemy-whip-lash",
+        "anim-enemy-charge", "anim-enemy-gore-hop",
+        "anim-enemy-stomp", "anim-enemy-quake-slam",
+        "anim-enemy-skitter", "anim-enemy-stinger-arc",
+        "anim-enemy-channel", "anim-enemy-palm-dash",
+        "anim-enemy-roar-surge"
+    ];
+    const MQ_ENEMY_IDLE_CLASSES = [
+        "idle-serene", "idle-slither", "idle-majestic", "idle-hover",
+        "idle-paw", "idle-heavy", "idle-skitter", "idle-float", "idle-prowl"
+    ];
+
+    function triggerArenaShake(strong) {
+        const arena = document.getElementById("mqBattleArena");
+        if (!arena) return;
+        arena.classList.remove("is-screen-shake", "is-screen-shake-heavy");
+        void arena.offsetWidth;
+        arena.classList.add(strong ? "is-screen-shake-heavy" : "is-screen-shake");
+        if (animTimeouts.has("arenaShake")) clearTimeout(animTimeouts.get("arenaShake"));
+        animTimeouts.set("arenaShake", setTimeout(() => {
+            animTimeouts.delete("arenaShake");
+            arena.classList.remove("is-screen-shake", "is-screen-shake-heavy");
+        }, Math.max(200, Math.round(420 / battleSpeed))));
     }
 
-    function playSvgVfx(containerId, fxType) {
+    function triggerEnemyAnim(animClass, isHeavy = false) {
+        const el = document.getElementById("mqEnemyMedallion");
+        if (!el) return;
+        if (animTimeouts.has("enemy")) clearTimeout(animTimeouts.get("enemy"));
+        el.classList.remove(...MQ_ENEMY_ACTION_CLASSES);
+        void el.offsetWidth;
+        if (animClass) el.classList.add(animClass);
+        const ms = Math.max(240, Math.round(720 / battleSpeed));
+        animTimeouts.set("enemy", setTimeout(() => {
+            animTimeouts.delete("enemy");
+            if (el) el.classList.remove(...MQ_ENEMY_ACTION_CLASSES);
+        }, ms));
+        if (isHeavy) triggerArenaShake(true);
+    }
+
+    function playSvgVfx(containerId, fxType, customMarkup = "") {
         const layer = document.getElementById(containerId);
         if (!layer) return;
-        layer.innerHTML = getElementSvg(fxType);
+        if (animTimeouts.has(containerId)) clearTimeout(animTimeouts.get(containerId));
+        layer.innerHTML = customMarkup || getElementSvg(fxType);
         layer.classList.remove("is-playing");
         void layer.offsetWidth;
         layer.classList.add("is-playing");
-        const ms = Math.max(220, Math.round(640 / battleSpeed));
-        setTimeout(() => {
+        const ms = Math.max(240, Math.round(680 / battleSpeed));
+        animTimeouts.set(containerId, setTimeout(() => {
+            animTimeouts.delete(containerId);
             if (layer) layer.classList.remove("is-playing");
-        }, ms);
+        }, ms));
     }
 
     function showPopup(popupId, text, variant = "") {
@@ -1611,7 +1764,22 @@
 
         const med = document.getElementById("mqEnemyMedallion");
         const img = document.getElementById("mqEnemySprite");
-        if (med) med.className = `mq-battle-medallion element-${enemy.element}`;
+        if (med) {
+            const elemClass = `element-${enemy.element}`;
+            const arch = getEnemyArchetype(enemy);
+            const hasElem = med.classList.contains(elemClass);
+            const hasIdle = med.classList.contains(arch.idle);
+            if (!hasElem) {
+                Array.from(med.classList).forEach(cls => {
+                    if (cls.startsWith("element-")) med.classList.remove(cls);
+                });
+                med.classList.add(elemClass);
+            }
+            if (!hasIdle) {
+                med.classList.remove(...MQ_ENEMY_IDLE_CLASSES);
+                med.classList.add(arch.idle);
+            }
+        }
         const desiredSrc = (s.surged && enemy.surgePortrait) ? enemy.surgePortrait : enemy.portrait;
         if (img && img.getAttribute("src") !== desiredSrc) img.src = desiredSrc;
 
@@ -1669,8 +1837,8 @@
             }
 
             triggerPlayerAnim(art.anim || "anim-player-lunge", art.poseSrc || readyMonk, readyMonk);
-            triggerEnemyAnim("is-hit");
-            playSvgVfx("mqEnemySvgLayer", enemy.element === "jade" ? "star-burst" : "jade-slash");
+            triggerEnemyAnim("is-hit", Boolean(art.ultimate || critOccurred));
+            playSvgVfx("mqEnemySvgLayer", art.fx || (enemy.element === "jade" ? "star-burst" : "jade-slash"));
             showPopup("mqEnemyDamagePopup", `-${fmtNum(totalDamage)}${critOccurred ? "!" : ""}`, critOccurred ? "dmg-crit" : "");
             s.lastLog = `Turn ${s.turn} : You cast ${art.name} for ${fmtNum(totalDamage)} damage.${extraNote}`;
 
@@ -1725,7 +1893,9 @@
                 totalDamage += Math.round(enemy.baseAtk * move.multiplier * empowerMult * guardMult * (0.9 + Math.random() * 0.2));
             }
         }
-        triggerEnemyAnim("is-lunge");
+        const arch = getEnemyArchetype(enemy);
+        const enemyAnim = arch.anims[(s.enemyMoveIdx - 1) % arch.anims.length];
+        triggerEnemyAnim(enemyAnim, Boolean(arch.heavy || move.pierce));
         s.playerHp = Math.max(0, s.playerHp - totalDamage);
         if (landedHits > 0) {
             const pEl = document.getElementById("mqPlayerSprite");
@@ -1734,7 +1904,7 @@
                 void pEl.offsetWidth;
                 pEl.classList.add("anim-hit-shake");
             }
-            playSvgVfx("mqPlayerSvgLayer", move.fx);
+            playSvgVfx("mqPlayerSvgLayer", move.fx, getBeastAttackSvg(enemy, move));
             showPopup("mqPlayerDamagePopup", `-${fmtNum(totalDamage)}`, move.pierce ? "dmg-crit" : "");
             s.lastLog = `Turn ${s.turn} : ${enemy.name} casts ${move.name} (${move.tag})! Took ${fmtNum(totalDamage)} damage.`;
         } else {
