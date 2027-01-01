@@ -450,6 +450,22 @@
         "heavenly-demonic-cult": { bg: "#211226", rim: "#cf6d8e", robe: "#3b1c36", trim: "#f2a596", hair: "#1a0e1f", accent: "#f5c75d", aura: "#a63a72", prop: "orb" },
         "wudang-sect": { bg: "#112424", rim: "#72cfc9", robe: "#2b7375", trim: "#e6faf8", hair: "#232a2c", accent: "#d9f7b5", aura: "#4cc2b8", prop: "taiji" },
         "radiant-sun": { bg: "#2b1d0d", rim: "#f5c65b", robe: "#c9791a", trim: "#fff0bf", hair: "#2e1a0c", accent: "#fff49e", aura: "#ffae36", prop: "sun" },
+        // Northern Continent Provinces (unique biome clothing per province)
+        "mortal-village": { bg: "#17241a", rim: "#86c48a", robe: "#3f6e4b", trim: "#e7e4ce", hair: "#20241d", accent: "#c7db88", aura: "#5fa86e", prop: "bamboo" },
+        "jadewood-forest": { bg: "#0f2219", rim: "#5cc88e", robe: "#245940", trim: "#c5f0d1", hair: "#16211c", accent: "#88e09e", aura: "#3db37a", prop: "bamboo" },
+        "frostpeak": { bg: "#11202c", rim: "#89cff0", robe: "#3c6d8e", trim: "#e6f5ff", hair: "#252e38", accent: "#9be0ff", aura: "#5bb4e0", prop: "moon" },
+        "emberlands": { bg: "#29130f", rim: "#e87846", robe: "#8f3224", trim: "#ffd9b5", hair: "#241916", accent: "#ff8c42", aura: "#d95b34", prop: "sun" },
+        "azure-river-city": { bg: "#0e2226", rim: "#5ec4d4", robe: "#246670", trim: "#d7f6fa", hair: "#182428", accent: "#6dd5e0", aura: "#45aebf", prop: "taiji" },
+        "cloudveil-summit": { bg: "#181d29", rim: "#b5c4df", robe: "#56617a", trim: "#f0f2f7", hair: "#242833", accent: "#c4d0ed", aura: "#8fa4cc", prop: "sword" },
+        "heavenly-capital": { bg: "#291f0e", rim: "#f0c869", robe: "#9e7322", trim: "#fff4cf", hair: "#261e12", accent: "#ffd66b", aura: "#e0ad43", prop: "sun" },
+        // Southern Continent Provinces (unique biome clothing per province)
+        "crimson-spires": { bg: "#240e14", rim: "#d95b72", robe: "#6e1d2f", trim: "#f5ccd4", hair: "#1c1216", accent: "#e85d75", aura: "#b8354e", prop: "halberd" },
+        "ironcrag": { bg: "#171c22", rim: "#9ba7b8", robe: "#48515c", trim: "#dce2eb", hair: "#1f2329", accent: "#d9a062", aura: "#798699", prop: "halberd" },
+        "chasm-bridge": { bg: "#241b12", rim: "#c9a06d", robe: "#6e5638", trim: "#f0e3cc", hair: "#241c15", accent: "#d4ab74", aura: "#a88152", prop: "sword" },
+        "sunvale": { bg: "#1c2410", rim: "#c8cf5e", robe: "#58732a", trim: "#f2f5cc", hair: "#212416", accent: "#e0cf5e", aura: "#9bb340", prop: "lotus" },
+        "khairia": { bg: "#0f1e2e", rim: "#60a3e8", robe: "#214b78", trim: "#d4e8ff", hair: "#16202b", accent: "#6eb2f0", aura: "#3e82cc", prop: "taiji" },
+        "viema": { bg: "#291c0d", rim: "#e3aa56", robe: "#a36c24", trim: "#faebd2", hair: "#261c10", accent: "#f0b85b", aura: "#c98b32", prop: "sun" },
+        "sea-rings": { bg: "#0e2424", rim: "#5fd0c4", robe: "#1e6e6b", trim: "#ffe0df", hair: "#162426", accent: "#f09086", aura: "#46a8a2", prop: "lotus" },
     };
 
     function buildPropSvg(prop, accent, trim) {

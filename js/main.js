@@ -55,7 +55,10 @@ var gameData = {
     eventEndsAtDay: 0,
     nextRewardEventDay: 0,
     majorRebirthsCompleted: [],
-    foundation: {skin: 0, bone: 0, organs: 0, dantian: 0},
+    foundation: {
+        skin: 0, flesh: 0, bone: 0, sinew: 0, organs: 0,
+        crown: 0, meridians: 0, heart: 0, dantian: 0, marrow: 0,
+    },
     activeWorldMap: "mortal",
     sectMerit: 0,
     sectMeritBySect: {},
@@ -67,6 +70,18 @@ var gameData = {
     activeQuests: [],
     completedQuestIds: {},
     dialogueTipsClaimed: {},
+    mainQuest: {
+        missionIndex: 0,
+        stepIndex: 0,
+        actOneComplete: false,
+        mortalVillageRevealed: false,
+        ashenDaoLearned: false,
+        playerX: 12.6,
+        playerY: 25.0,
+        playerProvinceId: "mortal-village",
+        atQuestPin: false,
+        travel: null
+    },
     currentProvinceId: "mortal-village",
     bossDefeated: false,
     bossCooldownUntil: 0,
@@ -330,6 +345,8 @@ const worldCityData = [
         icon: "tree",
         mapX: 49,
         mapY: 22,
+        prevCityId: "emberlands",
+        requiredMissionNum: 36,
         realm: 0,
         stage: 8,
         unlockAge: 20,
@@ -348,6 +365,8 @@ const worldCityData = [
         icon: "water",
         mapX: 70,
         mapY: 45,
+        prevCityId: "frostpeak",
+        requiredMissionNum: 170,
         realm: 1,
         stage: 5,
         unlockAge: 28,
@@ -366,6 +385,8 @@ const worldCityData = [
         icon: "mountain-sun",
         mapX: 50,
         mapY: 68,
+        prevCityId: "azure-river-city",
+        requiredMissionNum: 205,
         realm: 2,
         stage: 4,
         unlockAge: 32,
@@ -384,6 +405,8 @@ const worldCityData = [
         icon: "torii-gate",
         mapX: 79,
         mapY: 74,
+        prevCityId: "cloudveil-summit",
+        requiredMissionNum: 240,
         realm: 4,
         stage: 4,
         unlockAge: 50,
@@ -441,31 +464,91 @@ function getFoundationTierStyle(tier = 0) {
 }
 
 const foundationPartData = [
+    // Path 1: Body Tampering (Always Unlocked)
     {
         id: "skin",
+        path: "tampering",
         name: "Skin",
-        description: "Tempers the outer vessel, strengthening strikes and daily practice.",
+        subtitle: "Outer Vessel",
+        description: "Tempers the outer vessel against harsh forces, strengthening strikes and daily practice speed.",
         side: "right",
     },
     {
-        id: "bone",
-        name: "Bone",
-        description: "Hardens the inner frame for endurance, strength, and worldly labor.",
+        id: "flesh",
+        path: "tampering",
+        name: "Flesh",
+        subtitle: "Muscle Density",
+        description: "Forges dense muscular fibers to boost raw attack power and accelerate HP recovery each day.",
         side: "left",
     },
     {
+        id: "bone",
+        path: "tampering",
+        name: "Bones",
+        subtitle: "Inner Frame",
+        description: "Hardens the skeletal frame for endurance, strength, and improved worldly labor returns.",
+        side: "left",
+    },
+    {
+        id: "sinew",
+        path: "tampering",
+        name: "Sinew",
+        subtitle: "Tendons & Reflex",
+        description: "Draws tendons taut like bowstrings, improving evasion and lessening incoming combat damage.",
+        side: "right",
+    },
+    {
         id: "organs",
+        path: "tampering",
         name: "Organs",
-        description: "Nourishes the five viscera to deepen vitality and extend lifespan.",
+        subtitle: "Five Viscera",
+        description: "Nourishes the five viscera to deepen vitality multipliers and extend natural lifespan.",
+        side: "right",
+    },
+    // Path 2: Body Refinement (Unlocked at Breakseal Ascension)
+    {
+        id: "crown",
+        path: "refinement",
+        name: "Mind",
+        subtitle: "Shen · Consciousness",
+        description: "Awakens spiritual awareness in the sea of consciousness, boosting Epiphany and path comprehension.",
+        side: "right",
+    },
+    {
+        id: "meridians",
+        path: "refinement",
+        name: "Meridians",
+        subtitle: "Jingluo · Channels",
+        description: "Widens the subtle qi pathways to accelerate skill training and amplify total Qi flow.",
+        side: "left",
+    },
+    {
+        id: "heart",
+        path: "refinement",
+        name: "Heart",
+        subtitle: "XueMai · Bloodline",
+        description: "Refines the bloodline core to multiply max health, siphon life in battle, and form a protective Qi guard.",
         side: "right",
     },
     {
         id: "dantian",
+        path: "refinement",
         name: "Dantian",
-        description: "Expands the spirit sea at your core to draw Qi, Epiphany, and Demonic Qi.",
+        subtitle: "Qi Sea Core",
+        description: "Expands the spirit sea at your core to generate base Qi/day, Epiphany, and Demonic Qi/day.",
+        side: "left",
+    },
+    {
+        id: "marrow",
+        path: "refinement",
+        name: "Marrow",
+        subtitle: "GuSui · Deep Core",
+        description: "Cleanses bone marrow to permanently multiply Strength, Vitality, resilience, and lifespan.",
         side: "left",
     },
 ]
+
+const foundationResonanceMilestones = [3, 6, 9, 12, 15]
 
 const majorRebirthTiers = [
     {
@@ -578,7 +661,7 @@ const majorRebirthTiers = [
         vitality: 220,
         essenceBonus: 60,
         essenceMultiplier: 3.5,
-        unlocksLabel: "Foundation Mythic (15x) · Unlock Ashen Patriarch Duel & Apex Finale",
+        unlocksLabel: "Foundation Mythic (15x) · Unlock Ashen Patriarch Duel, Apex Finale & 20 Realms Beyond Immortal",
         sets: null,
         forbidden: true,
     },
@@ -1059,6 +1142,9 @@ const cultivationCategories = {
     "Nirvana Misc": "Nirvana Relics",
 }
 
+const BASE_MAX_REALM_INDEX = 7
+const IMMORTAL_REALM_INDEX = 7
+
 const cultivationRealms = [
     {name: "Qi Gathering", threshold: 0},
     {name: "Foundation Establishment", threshold: 10},
@@ -1068,7 +1154,28 @@ const cultivationRealms = [
     {name: "Dao Seeking", threshold: 160},
     {name: "Immortal Ascendant", threshold: 240},
     {name: "Immortal", threshold: 360},
+    {name: "Earthly Immortal", threshold: 500, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Heavenly Immortal", threshold: 660, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "True Immortal", threshold: 840, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Profound Immortal", threshold: 1040, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Golden Immortal", threshold: 1260, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Supreme Unity Immortal", threshold: 1500, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Zenith Heaven Immortal", threshold: 1760, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Immortal Lord", threshold: 2040, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Immortal King", threshold: 2340, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Immortal Emperor", threshold: 2660, requiresForbidden: true, tierGroup: "immortal"},
+    {name: "Half-Step God", threshold: 3000, requiresForbidden: true, tierGroup: "god"},
+    {name: "True God", threshold: 3360, requiresForbidden: true, tierGroup: "god"},
+    {name: "Heavenly God", threshold: 3740, requiresForbidden: true, tierGroup: "god"},
+    {name: "God King", threshold: 4140, requiresForbidden: true, tierGroup: "god"},
+    {name: "God Emperor", threshold: 4560, requiresForbidden: true, tierGroup: "god"},
+    {name: "Quasi-Sage", threshold: 5000, requiresForbidden: true, tierGroup: "saint"},
+    {name: "Law Saint", threshold: 5460, requiresForbidden: true, tierGroup: "saint"},
+    {name: "Primordial Saint", threshold: 5940, requiresForbidden: true, tierGroup: "saint"},
+    {name: "Grand Sage", threshold: 6440, requiresForbidden: true, tierGroup: "saint"},
+    {name: "Sovereign Sage", threshold: 7000, requiresForbidden: true, tierGroup: "saint"},
 ]
+window.cultivationRealms = cultivationRealms
 
 const headerRowColors = {
     "Common work": "#587d56",
@@ -1297,10 +1404,35 @@ function showRegionalTaskDetails(taskName, triggerEl) {
     )
 }
 
+function hasForbiddenRealmsUnlocked() {
+    return isMajorRebirthCompleted("forbidden")
+}
+
+function getMaxUnlockedRealmIndex() {
+    return hasForbiddenRealmsUnlocked() ? cultivationRealms.length - 1 : BASE_MAX_REALM_INDEX
+}
+
+function getPostForbiddenAscensionCount(realmIndex = gameData?.realmIndex) {
+    if (!hasForbiddenRealmsUnlocked()) return 0
+    return Math.max(0, Math.floor(Number(realmIndex) || 0) - BASE_MAX_REALM_INDEX)
+}
+
+function getImmortalAscensionQiMultiplier(realmIndex = gameData?.realmIndex) {
+    const steps = getPostForbiddenAscensionCount(realmIndex)
+    return steps > 0 ? Math.pow(1.75, steps) : 1
+}
+
+function getImmortalAscensionStatMultiplier(realmIndex = gameData?.realmIndex) {
+    const steps = getPostForbiddenAscensionCount(realmIndex)
+    return steps > 0 ? Math.pow(1.18, steps) : 1
+}
+
 function getCultivationProfile() {
     const daoInsight = (gameData.taskData["Meditation"]?.level || 0)
         + (gameData.taskData["Concentration"]?.level || 0)
-    const realm = cultivationRealms[gameData.realmIndex] || cultivationRealms[cultivationRealms.length - 1]
+    const maxUnlocked = getMaxUnlockedRealmIndex()
+    const safeIndex = Math.max(0, Math.min(maxUnlocked, Math.floor(Number(gameData.realmIndex) || 0)))
+    const realm = cultivationRealms[safeIndex] || cultivationRealms[BASE_MAX_REALM_INDEX]
     const requiredQi = getStageQiRequirement()
     const progress = gameData.stage >= 12 ? 100 : Math.min(100, (gameData.qi / requiredQi) * 100)
     const progressPercent = Math.max(1, Math.ceil(progress))
@@ -1312,11 +1444,18 @@ const STAGE_QI_BASE = 750
 const STAGE_QI_GROWTH = 1.22
 const REALM_QI_BRIDGE_MULTIPLIER = 1.30
 const REALM_QI_STEP = Math.pow(STAGE_QI_GROWTH, 11) * REALM_QI_BRIDGE_MULTIPLIER
+const POST_FORBIDDEN_REALM_QI_STEP = 2.65
+const IMMORTAL_CAP_STAGE12_QI = STAGE_QI_BASE * Math.pow(REALM_QI_STEP, BASE_MAX_REALM_INDEX) * Math.pow(STAGE_QI_GROWTH, 11)
 
 function getStageQiRequirement(realmIndex = gameData.realmIndex, stage = gameData.stage) {
-    const safeRealm = Math.max(0, Math.floor(Number(realmIndex) || 0))
+    const safeRealm = Math.max(0, Math.min(cultivationRealms.length - 1, Math.floor(Number(realmIndex) || 0)))
     const safeStage = Math.max(1, Math.min(12, Math.floor(Number(stage) || 1)))
-    return Math.round(STAGE_QI_BASE * Math.pow(REALM_QI_STEP, safeRealm) * Math.pow(STAGE_QI_GROWTH, safeStage - 1))
+    if (safeRealm <= BASE_MAX_REALM_INDEX) {
+        return Math.round(STAGE_QI_BASE * Math.pow(REALM_QI_STEP, safeRealm) * Math.pow(STAGE_QI_GROWTH, safeStage - 1))
+    }
+    const extraRealms = safeRealm - BASE_MAX_REALM_INDEX
+    const realmBase = IMMORTAL_CAP_STAGE12_QI * 1.35 * Math.pow(POST_FORBIDDEN_REALM_QI_STEP, extraRealms - 1)
+    return Math.round(realmBase * Math.pow(STAGE_QI_GROWTH, safeStage - 1))
 }
 
 function getEquippedTotals() {
@@ -1358,11 +1497,16 @@ function getEquippedItemStat(key) {
 }
 
 function isFoundationUnlocked() {
-    return Array.isArray(gameData.majorRebirthsCompleted) && gameData.majorRebirthsCompleted.length > 0
+    // Body Tampering is always unlocked from the start of the game.
+    return true
 }
 
 function isBreaksealUnlocked() {
     return isMajorRebirthCompleted("breakseal")
+}
+
+function isFoundationRefinementUnlocked() {
+    return isBreaksealUnlocked()
 }
 
 function getFoundationRarity() {
@@ -1376,13 +1520,40 @@ function getFoundationRarity() {
     return current
 }
 
-function getFoundationUpgradeCost(currentTier) {
+function getFoundationUpgradeCost(currentTier, partId = "skin") {
     const nextTier = currentTier + 1
+    const part = foundationPartData.find(p => p.id === partId)
+    const isRefinement = part?.path === "refinement"
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const discount = sectP ? Math.max(0, Math.min(0.6, sectP.foundationDiscount || 0)) : 0
-    const qiCost = Math.max(1, Math.round(5000 * Math.pow(2.4, currentTier) * (1 - discount)))
-    const demonicQiCost = foundationDemonicQiTiers[nextTier] || 0
+    const base = isRefinement ? 5000 : 1000
+    const growth = isRefinement ? 2.4 : 2.15
+    const qiCost = Math.max(1, Math.round(base * Math.pow(growth, currentTier) * (1 - discount)))
+    const demonicQiCost = isRefinement ? (foundationDemonicQiTiers[nextTier] || 0) : 0
     return {nextTier, qiCost, demonicQiCost}
+}
+
+function getFoundationResonance(tierOverrides = null) {
+    const f = tierOverrides || gameData.foundation || {}
+    const tamperingParts = foundationPartData.filter(p => p.path === "tampering")
+    const refinementParts = foundationPartData.filter(p => p.path === "refinement")
+    const minTampering = tamperingParts.reduce((min, p) => Math.min(min, f[p.id] || 0), maxFoundationTier)
+    const minRefinement = refinementParts.reduce((min, p) => Math.min(min, f[p.id] || 0), maxFoundationTier)
+    const tamperingRank = foundationResonanceMilestones.filter(m => minTampering >= m).length
+    const refinementRank = isFoundationRefinementUnlocked()
+        ? foundationResonanceMilestones.filter(m => minRefinement >= m).length
+        : 0
+    return {
+        minTampering,
+        minRefinement,
+        tamperingRank,
+        refinementRank,
+        nextTamperingMilestone: foundationResonanceMilestones.find(m => minTampering < m) || null,
+        nextRefinementMilestone: foundationResonanceMilestones.find(m => minRefinement < m) || null,
+        tamperingStatPct: tamperingRank * 0.06,
+        refinementQiPct: refinementRank * 0.08,
+        refinementStatPct: refinementRank * 0.08,
+    }
 }
 
 function getFoundationEffects(tierOverrides = null) {
@@ -1392,30 +1563,118 @@ function getFoundationEffects(tierOverrides = null) {
     const rarity = getFoundationRarity()
     const mult = rarity.multiplier
     const f = tierOverrides || gameData.foundation || {}
+    const refinementUnlocked = isFoundationRefinementUnlocked()
+    const refMult = refinementUnlocked ? mult : 0
+
+    // Body Tampering (Always active)
     const skinTier = f.skin || 0
+    const fleshTier = f.flesh || 0
     const boneTier = f.bone || 0
+    const sinewTier = f.sinew || 0
     const organsTier = f.organs || 0
+
+    // Body Refinement (Active when Breakseal Ascension is completed)
+    const crownTier = f.crown || 0
+    const meridiansTier = f.meridians || 0
+    const heartTier = f.heart || 0
     const dantianTier = f.dantian || 0
-    const breaksealUnlocked = isBreaksealUnlocked()
+    const marrowTier = f.marrow || 0
+
+    const resonance = getFoundationResonance(f)
+    const skinStrength = Math.round((10 + skinTier * 5) * mult)
+    const skinPractice = (0.04 + skinTier * 0.025) * mult
+    const fleshStrength = Math.round((8 + fleshTier * 6) * mult)
+    const fleshHpRegen = (1.5 + fleshTier * 1.2) * mult
+    const boneVitality = Math.round((10 + boneTier * 10) * mult)
+    const boneStrength = Math.round((8 + boneTier * 9) * mult)
+    const boneJobBonus = (0.015 + boneTier * 0.015) * mult
+    const sinewDodge = Math.min(0.18, (0.004 + sinewTier * 0.004) * Math.min(2.5, mult * 0.6 + 0.4))
+    const sinewMitigation = Math.min(0.28, (0.01 + sinewTier * 0.012) * Math.min(2.0, 1 + (rarity.rank || 0) * 0.12))
+    const organsVitalityPct = (0.08 + organsTier * 0.045) * mult
+    const organsLifespanPct = (0.04 + organsTier * 0.045) * mult
+
+    // Body Refinement values (preview values computed even when locked; active* gated by refMult)
+    const crownEpiphany = (0.06 + crownTier * 0.045) * refMult
+    const crownSkillXp = (0.05 + crownTier * 0.03) * refMult
+    const meridiansSkillXp = (0.05 + meridiansTier * 0.03) * refMult
+    const meridiansQiMult = (0.06 + meridiansTier * 0.05) * refMult
+    const heartMaxHpPct = (0.08 + heartTier * 0.055) * refMult
+    const heartLifesteal = refinementUnlocked ? Math.min(0.22, 0.015 + heartTier * 0.012) : 0
+    const heartMitigation = refinementUnlocked ? Math.min(0.24, 0.015 + heartTier * 0.012) : 0
+    const dantianPractice = (0.05 + dantianTier * 0.025) * refMult
+    const dantianQiPerDay = (15 + dantianTier * 25) * refMult
+    const dantianEpiphany = (0.05 + dantianTier * 0.05) * refMult
+    const dantianDemonicQiPerDay = (0.125 + dantianTier * 0.125) * refMult
+    const marrowStrPct = (0.05 + marrowTier * 0.04) * refMult
+    const marrowVitPct = (0.05 + marrowTier * 0.04) * refMult
+    const marrowLifespanPct = (0.04 + marrowTier * 0.035) * refMult
+    const marrowMitigation = refinementUnlocked ? Math.min(0.20, 0.01 + marrowTier * 0.01) : 0
+
+    const totalDamageMitigation = Math.min(0.55, sinewMitigation + heartMitigation + marrowMitigation)
     const result = {
         rarity,
-        breaksealUnlocked,
-        skinStrength: Math.round((15 + skinTier * 5) * mult),
-        skinPractice: (0.05 + skinTier * 0.03) * mult,
-        boneVitality: Math.round((10 + boneTier * 10) * mult),
-        boneStrength: Math.round((10 + boneTier * 10) * mult),
-        boneJobBonus: (0.015 + boneTier * 0.015) * mult,
-        organsVitalityPct: (0.10 + organsTier * 0.05) * mult,
-        organsLifespanPct: (0.05 + organsTier * 0.05) * mult,
-        dantianPractice: (0.05 + dantianTier * 0.025) * mult,
-        dantianQiPerDay: (15 + dantianTier * 25) * mult,
-        dantianEpiphany: (0.05 + dantianTier * 0.05) * mult,
-        dantianDemonicQiPerDay: (0.125 + dantianTier * 0.125) * mult,
-        activeDemonicQiPerDay: breaksealUnlocked ? (0.125 + dantianTier * 0.125) * mult : 0,
+        breaksealUnlocked: refinementUnlocked,
+        refinementUnlocked,
+        resonance,
+        skinStrength,
+        skinPractice,
+        fleshStrength,
+        fleshHpRegen,
+        boneVitality,
+        boneStrength,
+        boneJobBonus,
+        sinewDodge,
+        sinewMitigation,
+        organsVitalityPct,
+        organsLifespanPct,
+        crownEpiphany,
+        crownSkillXp,
+        meridiansSkillXp,
+        meridiansQiMult,
+        heartMaxHpPct,
+        heartLifesteal,
+        heartMitigation,
+        dantianPractice,
+        dantianQiPerDay,
+        dantianEpiphany,
+        dantianDemonicQiPerDay,
+        activeDemonicQiPerDay: dantianDemonicQiPerDay,
+        marrowStrPct,
+        marrowVitPct,
+        marrowLifespanPct,
+        marrowMitigation,
+        totalDamageMitigation,
+        totalLifesteal: heartLifesteal,
     }
     if (!tierOverrides && statMemoScopeDepth > 0) statCacheFoundation = result
     return result
 }
+
+function getFoundationMasteryProgress() {
+    const f = gameData.foundation || {}
+    const tamperingParts = foundationPartData.filter(p => p.path === "tampering")
+    const refinementParts = foundationPartData.filter(p => p.path === "refinement")
+    const tamperingTiers = tamperingParts.reduce((sum, p) => sum + (f[p.id] || 0), 0)
+    const refinementTiers = refinementParts.reduce((sum, p) => sum + (f[p.id] || 0), 0)
+    const totalTiers = tamperingTiers + refinementTiers
+    const maxTampering = tamperingParts.length * maxFoundationTier
+    const maxRefinement = refinementParts.length * maxFoundationTier
+    const maxTotal = foundationPartData.length * maxFoundationTier
+    const allMaxed = foundationPartData.every(part => (f[part.id] || 0) >= maxFoundationTier)
+    return {
+        totalTiers,
+        maxTotal,
+        allMaxed,
+        tamperingTiers,
+        maxTampering,
+        refinementTiers,
+        maxRefinement,
+    }
+}
+
+window.getFoundationEffects = getFoundationEffects
+window.getFoundationDamageMitigation = () => getFoundationEffects().totalDamageMitigation || 0
+window.getFoundationLifesteal = () => getFoundationEffects().totalLifesteal || 0
 
 function isInSanctumMap() {
     return isBreaksealUnlocked() && !gameData.travelDestination && gameData.currentProvinceId === "ashen-sanctum"
@@ -1427,7 +1686,7 @@ function getDemonicQiPerDay() {
         if (statMemoScopeDepth > 0) statCacheDemonicQi = 0
         return 0
     }
-    const foundationBonus = isFoundationUnlocked() ? getFoundationEffects().dantianDemonicQiPerDay : 0
+    const foundationBonus = getFoundationEffects().dantianDemonicQiPerDay
     const sanctumMult = isInSanctumMap() ? 1.5 : 1
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.demonicMult || 0 : 0)
@@ -1440,17 +1699,10 @@ function getDemonicQiPerDay() {
     return val
 }
 
-function getFoundationMasteryProgress() {
-    const f = gameData.foundation || {}
-    const totalTiers = foundationPartData.reduce((sum, part) => sum + (f[part.id] || 0), 0)
-    const maxTotal = foundationPartData.length * maxFoundationTier
-    const allMaxed = foundationPartData.every(part => (f[part.id] || 0) >= maxFoundationTier)
-    return {totalTiers, maxTotal, allMaxed}
-}
-
 function getEpiphanyMultiplier() {
     if (statMemoScopeDepth > 0 && statCacheEpiphany !== null) return statCacheEpiphany
-    const foundationEpiphany = isFoundationUnlocked() ? getFoundationEffects().dantianEpiphany : 0
+    const fe = getFoundationEffects()
+    const foundationEpiphany = fe.dantianEpiphany + fe.crownEpiphany
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectMult = 1 + (sectP ? sectP.epiphanyMult || 0 : 0)
     const alchemyEpiphany = 1 + (gameData.consumableBonuses?.epiphanyBonus || 0)
@@ -1497,12 +1749,14 @@ function getHpRegenRatePer150Days() {
     const base = BASE_HP_REGEN_RATE
     const itemBonus = Math.max(0, getEquippedItemStat("hpRegen"))
     const elixirBonus = Math.max(0, gameData.consumableBonuses?.hpRegenBonus || 0)
-    const rawTotal = base + itemBonus + elixirBonus
+    const foundationBonus = Math.min(0.25, Math.max(0, (getFoundationEffects().fleshHpRegen || 0) * 0.002))
+    const rawTotal = base + itemBonus + elixirBonus + foundationBonus
     const total = Math.min(MAX_HP_REGEN_RATE, rawTotal)
     return {
         base,
         itemBonus,
         elixirBonus,
+        foundationBonus,
         rawTotal,
         total,
         maxCap: MAX_HP_REGEN_RATE,
@@ -1524,7 +1778,9 @@ function getQiPerDay() {
         : (gameData.travelDestination ? 0.85 : getCityQiMultiplier(city))
     const epiphanyBonus = getEpiphanyMultiplier()
     const legacyQiBonus = Math.pow(1.08, gameData.rebirthUpgrades?.qi || 0)
-    const foundationQiBonus = isFoundationUnlocked() ? getFoundationEffects().dantianQiPerDay : 0
+    const fe = getFoundationEffects()
+    const foundationQiBonus = fe.dantianQiPerDay
+    const foundationQiMult = (1 + fe.meridiansQiMult) * (1 + (fe.resonance?.refinementQiPct || 0))
     const miscQiBonus = (gameData.currentMisc || []).reduce(
         (multiplier, item) => item.baseData?.description === "Qi generation"
             ? multiplier * item.getEffect()
@@ -1541,8 +1797,9 @@ function getQiPerDay() {
     const flatGearQiPerDay = getFlatQiPerDay()
     const val = (2 + meditation * 0.05 + currentArtLevel * 0.01 + foundationQiBonus)
         * (1 + pathBonus) * localRichness * epiphanyBonus * legacyQiBonus * miscQiBonus
-        * confluenceQiBonus * sovereignQiBonus * sectQiMult * alchemyQiMult * lineageQiMult
+        * confluenceQiBonus * sovereignQiBonus * sectQiMult * alchemyQiMult * lineageQiMult * foundationQiMult
         * getMajorEventMultiplier("qiMultiplier")
+        * getImmortalAscensionQiMultiplier()
         + flatGearQiPerDay
     if (statMemoScopeDepth > 0) statCacheQiPerDay = val
     return val
@@ -1833,27 +2090,37 @@ function gainCultivationQi() {
             addLifetimeEvil(demonicGain)
         }
     }
-    const atFinalRealmCap = gameData.realmIndex >= cultivationRealms.length - 1 && gameData.stage >= 12
-    if (gameData.stage >= 12 && !atFinalRealmCap) {
-        attemptBreakthrough()
-        return
+    const maxUnlockedRealm = getMaxUnlockedRealmIndex()
+    const atFinalRealmCap = gameData.realmIndex >= maxUnlockedRealm && gameData.stage >= 12
+    if (gameData.stage >= 12 && !atFinalRealmCap && !tempData.breakthroughNoticeShown) {
+        tempData.breakthroughNoticeShown = true
+        const realmName = cultivationRealms[gameData.realmIndex]?.name || "Realm"
+        addStoryEntry(`${realmName} Stage 12 reached. Click Breakthrough beside your realm when ready to face Heavenly Tribulation.`)
     }
     const qiGained = getQiPerDay() * applySpeed(1)
     gameData.qi += qiGained
     gameData.totalQi += qiGained
     addLifetimeQi(qiGained)
-    if (!atFinalRealmCap && gameData.qi >= getStageQiRequirement()) {
+    if (!atFinalRealmCap && gameData.stage < 12 && gameData.qi >= getStageQiRequirement()) {
         gameData.qi -= getStageQiRequirement()
         gameData.stage += 1
         gameData.lifespanBonus += 2
         gameData.lifespanStagesGranted += 1
         renderHunting()
         const realmName = cultivationRealms[gameData.realmIndex].name
-        const prevRealmIndex = gameData.realmIndex
-        if (gameData.stage >= 12) attemptBreakthrough()
-        if (gameData.realmIndex === prevRealmIndex) {
-            triggerBreakthroughFx("stage", realmName, `Stage ${gameData.stage} Breakthrough`)
+        if (gameData.stage >= 12) {
+            if (gameData.realmIndex < maxUnlockedRealm) {
+                tempData.breakthroughNoticeShown = true
+                addStoryEntry(`${realmName} Stage 12 reached! Click Breakthrough beside your realm when ready to face Heavenly Tribulation.`)
+            } else {
+                addStoryEntry(
+                    hasForbiddenRealmsUnlocked()
+                        ? `${realmName} Stage 12 reached — you stand at the supreme zenith of all realms!`
+                        : `${realmName} Stage 12 reached — complete Forbidden Rebirth to shatter the realms beyond Immortal.`
+                )
+            }
         }
+        triggerBreakthroughFx("stage", realmName, `Stage ${gameData.stage} Breakthrough`)
     }
 }
 
@@ -2013,16 +2280,18 @@ function getCultivationFocus() {
     var meditationEffect = getBindedTaskEffect("Meditation")
     var butlerEffect = getBindedItemEffect("Butler")
     const legacyStudyBonus = Math.pow(1.04, gameData.rebirthUpgrades?.study || 0)
-    const foundationPractice = isFoundationUnlocked() ? getFoundationEffects() : null
-    const skinXpBonus = foundationPractice ? foundationPractice.skinPractice : 0
-    const dantianXpBonus = foundationPractice ? foundationPractice.dantianPractice : 0
+    const foundationPractice = getFoundationEffects()
+    const skinXpBonus = foundationPractice.skinPractice
+    const dantianXpBonus = foundationPractice.dantianPractice
+    const crownXpBonus = foundationPractice.crownSkillXp
+    const meridiansXpBonus = foundationPractice.meridiansSkillXp
     const tricksterXpBonus = Number.isFinite(gameData.tricksterXpBonus) ? gameData.tricksterXpBonus : 0
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const sectXpBonus = sectP ? sectP.xpMult || 0 : 0
     const alchemyXpBonus = gameData.consumableBonuses?.xpMultiplier || 0
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
     const lineageXpBonus = lin ? lin.xpMult || 0 : 0
-    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + tricksterXpBonus + sectXpBonus + alchemyXpBonus + lineageXpBonus
+    const combinedXpPool = 1 + getEquippedItemStat("xpMultiplier") + skinXpBonus + dantianXpBonus + crownXpBonus + meridiansXpBonus + tricksterXpBonus + sectXpBonus + alchemyXpBonus + lineageXpBonus
     const val = meditationEffect() * butlerEffect() * gameData.currentProperty.getEffect()
         * legacyStudyBonus * combinedXpPool
     if (statMemoScopeDepth > 0) statCacheCultivationFocus = val
@@ -2034,8 +2303,10 @@ function getEvil() {
 }
 
 function applyMultipliers(value, multipliers) {
+    if (!Array.isArray(multipliers)) return value
     var finalMultiplier = 1
     multipliers.forEach(function(multiplierFunction) {
+        if (typeof multiplierFunction !== "function") return
         var multiplier = multiplierFunction()
         finalMultiplier *= multiplier
     })
@@ -2350,13 +2621,13 @@ function getTaskMasteryProgress() {
 function checkGameCompletion() {
     if (gameData.gameCompleted) return true
     const forbiddenDone = isMajorRebirthCompleted("forbidden")
-    const atLastRealm = gameData.realmIndex >= cultivationRealms.length - 1
+    const atImmortalRealm = gameData.realmIndex >= IMMORTAL_REALM_INDEX
     const {mastered, total} = getTaskMasteryProgress()
     const {allMaxed: foundationMaxed} = getFoundationMasteryProgress()
     const bossDone = gameData.bossDefeated === true
-    if (forbiddenDone && atLastRealm && mastered >= total && total > 0 && foundationMaxed && bossDone) {
+    if (forbiddenDone && atImmortalRealm && mastered >= total && total > 0 && foundationMaxed && bossDone) {
         gameData.gameCompleted = true
-        addStoryEntry("Game Completed! You defeated the Ashen Dao Patriarch, mastered every job and Dao path, maxed your Foundation vessel, completed Forbidden Rebirth, and ascended as a True Immortal.", true, "event")
+        addStoryEntry("Game Completed! You defeated the Ashen Dao Patriarch, mastered every job and Dao path, maxed your Foundation vessel, completed Forbidden Rebirth, and reached the Immortal realm.", true, "event")
         showToast("Game Completed! True Immortality Achieved.")
         saveGameData()
         return true
@@ -2514,7 +2785,7 @@ function updateRebirthPanel() {
         if (tier.forbidden) {
             const {mastered, total} = getTaskMasteryProgress()
             const {totalTiers, maxTotal} = getFoundationMasteryProgress()
-            const realmDone = gameData.realmIndex >= cultivationRealms.length - 1
+            const realmDone = gameData.realmIndex >= IMMORTAL_REALM_INDEX
             const forbiddenDone = isMajorRebirthCompleted("forbidden")
             const bossDone = gameData.bossDefeated === true
             finaleBox.textContent = `Finale: Forbidden ${forbiddenDone ? "✓" : "✗"} · Immortal ${realmDone ? "✓" : "✗"} · Jobs & Paths Lv.${format(masteryLevelRequirement)}+: ${format(mastered)}/${format(total)} · Foundation ${format(totalTiers)}/${format(maxTotal)} · Patriarch ${bossDone ? "✓" : "✗"}`
@@ -2749,7 +3020,7 @@ function getAttributes() {
     if (statMemoScopeDepth > 0 && statCacheAttributes) return statCacheAttributes
     const t = getEquippedTotals()
     const legacyHuntBonus = Math.pow(1.08, gameData.rebirthUpgrades?.hunt || 0)
-    const f = isFoundationUnlocked() ? getFoundationEffects() : null
+    const f = getFoundationEffects()
     const barkStrength = gameData.taskData["Ancient Bark Body"]?.getEffect() || 1
     const upperStrength = gameData.taskData["Upper-Realm Longevity"]?.getEffect() || 1
     const verdantVitality = gameData.taskData["Verdant Vitality Sutra"]?.getEffect() || 1
@@ -2763,15 +3034,18 @@ function getAttributes() {
     const sectP = typeof window.getSectPassives === "function" ? window.getSectPassives() : null
     const cBon = gameData.consumableBonuses || {}
     const lin = typeof window.getLineageBonuses === "function" ? window.getLineageBonuses() : null
+    const resMult = 1 + (f.resonance?.tamperingStatPct || 0) + (f.resonance?.refinementStatPct || 0)
+    const immortalStatMult = getImmortalAscensionStatMultiplier()
     const strength = (10 + (gameData.taskData["Strength"]?.level || 0) + t.strength
-        + (f ? f.skinStrength + f.boneStrength : 0) + tStr + (cBon.strength || 0))
-        * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0)) * (1 + (lin ? lin.strMult || 0 : 0))
+        + f.skinStrength + f.fleshStrength + f.boneStrength + tStr + (cBon.strength || 0))
+        * (1 + f.marrowStrPct) * resMult
+        * legacyHuntBonus * barkStrength * upperStrength * (1 + (sectP ? sectP.strMult || 0 : 0)) * (1 + (lin ? lin.strMult || 0 : 0)) * immortalStatMult
     const vitality = (10 + (gameData.taskData["Meditation"]?.level || 0) + t.vitality
-        + (f ? f.boneVitality : 0) + tVit + (cBon.vitality || 0))
-        * (1 + (f ? f.organsVitalityPct : 0)) * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0)) * (1 + (lin ? lin.vitMult || 0 : 0))
-    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + t.dodge + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0) + (lin ? lin.dodgeAdd || 0 : 0))
-    const maxHealth = Math.round((100 + vitality * 20) * (1 + (sectP ? sectP.hpMult || 0 : 0)) * (1 + (lin ? lin.hpMult || 0 : 0)))
-    const attrs = {strength, vitality, dodge, maxHealth}
+        + f.boneVitality + tVit + (cBon.vitality || 0))
+        * (1 + f.organsVitalityPct) * (1 + f.marrowVitPct) * resMult * verdantVitality * (1 + (sectP ? sectP.vitMult || 0 : 0)) * (1 + (lin ? lin.vitMult || 0 : 0)) * immortalStatMult
+    const dodge = Math.min(0.65, 0.02 + (gameData.taskData["Battle tactics"]?.level || 0) * 0.001 + t.dodge + f.sinewDodge + mirageDodge + tDodge + (cBon.dodge || 0) + (sectP ? sectP.dodgeAdd || 0 : 0) + (lin ? lin.dodgeAdd || 0 : 0))
+    const maxHealth = Math.round((100 + vitality * 20) * (1 + f.heartMaxHpPct) * (1 + (sectP ? sectP.hpMult || 0 : 0)) * (1 + (lin ? lin.hpMult || 0 : 0)))
+    const attrs = {strength, vitality, dodge, maxHealth, hpRegenBonus: f.fleshHpRegen, damageMitigation: f.totalDamageMitigation, lifesteal: f.totalLifesteal}
     if (statMemoScopeDepth > 0) statCacheAttributes = attrs
     return attrs
 }
@@ -2815,6 +3089,30 @@ function getCityUnlockRequirements(city) {
     const index = worldCityData.indexOf(city)
     if (index <= 0) return []
     const requirements = []
+    if (city.prevCityId) {
+        const prevMeta = Array.isArray(window.PROVINCE_META) ? window.PROVINCE_META.find(p => p.id === city.prevCityId) : null
+        const prevCity = worldCityData.find(c => c.id === city.prevCityId)
+        const prevName = prevMeta?.name || prevCity?.name || city.prevCityId
+        const prevMet = prevMeta && typeof window.isProvinceUnlocked === "function"
+            ? window.isProvinceUnlocked(prevMeta)
+            : (prevCity ? isCityUnlocked(prevCity) : true)
+        requirements.push({
+            label: `Unlock ${prevName} first`,
+            met: Boolean(prevMet),
+        })
+    }
+    if (Number.isFinite(city.requiredMissionNum)) {
+        const reqDone = typeof window.MAIN_QUEST?.isMissionCompleted === "function"
+            ? window.MAIN_QUEST.isMissionCompleted(city.requiredMissionNum)
+            : false
+        const mTitle = typeof window.MAIN_QUEST?.getMissionTitle === "function"
+            ? window.MAIN_QUEST.getMissionTitle(city.requiredMissionNum)
+            : `Quest ${city.requiredMissionNum}`
+        requirements.push({
+            label: `Main Quest: Complete "${mTitle}"`,
+            met: Boolean(reqDone),
+        })
+    }
     if (city.unlockAge) {
         const currentAge = daysToYears(gameData.days)
         requirements.push({
@@ -3496,6 +3794,7 @@ function renderHunting(force = false) {
     renderCityRoute()
     renderWorldMapMode()
     renderCityDetails(selectedWorldCityId || gameData.currentCity)
+    if (typeof window.MAIN_QUEST?.updateTracker === "function") window.MAIN_QUEST.updateTracker()
     invalidateHuntProgressCache()
 }
 
@@ -3566,6 +3865,8 @@ function startImmortalTeleport(destId, destName) {
     huntPausedAt = null
     huntPanelOpen = false
     gameData.travelOriginId = null
+    gameData.travelOriginX = null
+    gameData.travelOriginY = null
     gameData.travelDestination = null
     gameData.travelDaysTotal = 0
     gameData.travelDaysRemaining = 0
@@ -3631,11 +3932,83 @@ function startImmortalTeleport(destId, destName) {
     return true
 }
 
+function startQuestPinTeleport(pinName, onArrive) {
+    if (gameData.travelDestination || gameData.mainQuest?.travel) {
+        showToast("Already traveling on the road.", true)
+        return false
+    }
+    if (activeTeleport) {
+        showToast("Already channeling a teleportation formation.", true)
+        return false
+    }
+    if (gameData.playerHp <= 0) {
+        showToast("Recover your HP before teleporting.", true)
+        return false
+    }
+    const cityActionsEl = document.getElementById("cityActions")
+    if (cityActionsEl) cityActionsEl.open = false
+    const provOverlay = document.getElementById("provinceDetailOverlay")
+    if (provOverlay) provOverlay.classList.add("hidden")
+    const sectOverlay = document.getElementById("sectDetailOverlay")
+    if (sectOverlay) sectOverlay.classList.add("hidden")
+    if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag()
+    const labelName = pinName || "Quest Pin"
+    activeTeleport = {
+        isQuestPin: true,
+        originId: getCurrentTravelOriginId(),
+        destId: "__quest_pin__",
+        destName: labelName,
+        startedAt: Date.now(),
+        durationMs: TELEPORT_DURATION_MS,
+    }
+    if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
+    addStoryEntry(`Channeling spatial teleportation toward ${labelName} (0 days).`)
+    showToast(`Teleporting to ${labelName} (5s : 0d)...`)
+
+    if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
+    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+    if (typeof updateTravelReadout === "function") updateTravelReadout()
+    updateUI()
+
+    if (teleportTimer) clearInterval(teleportTimer)
+    teleportTimer = setInterval(() => {
+        if (typeof isEffectivelyPaused === "function" && isEffectivelyPaused()) {
+            if (activeTeleport) activeTeleport.startedAt += 100
+            return
+        }
+        if (!activeTeleport) {
+            clearInterval(teleportTimer)
+            teleportTimer = null
+            return
+        }
+        const elapsed = Date.now() - activeTeleport.startedAt
+        if (elapsed >= activeTeleport.durationMs) {
+            activeTeleport = null
+            clearInterval(teleportTimer)
+            teleportTimer = null
+            teleportArriveUntil = Date.now() + 950
+            if (typeof onArrive === "function") onArrive()
+            setTimeout(() => {
+                if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
+                    window.UnifiedWorldMap.syncPlayer()
+                }
+            }, 1000)
+            return
+        }
+        if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
+            window.UnifiedWorldMap.syncPlayer()
+        }
+        if (typeof updateTravelReadout === "function") updateTravelReadout()
+    }, 100)
+    return true
+}
+
 window.isImmortalRealm = isImmortalRealm
 window.isTeleporting = isTeleporting
 window.getTeleportState = getTeleportState
 window.isTeleportArriving = isTeleportArriving
 window.startImmortalTeleport = startImmortalTeleport
+window.startQuestPinTeleport = startQuestPinTeleport
 
 function getTravelDays(fromCity, toCity) {
     if (isImmortalRealm()) return 0
@@ -3786,10 +4159,19 @@ function travelToCity(cityId) {
     gameData.selectedEnemy = null
     activeHuntStartedAt = 0
     huntPausedAt = null
+    const mqPos = typeof window.MAIN_QUEST?.getPlayerCoordsOverride === "function" ? window.MAIN_QUEST.getPlayerCoordsOverride() : null
     gameData.travelOriginId = originId
+    gameData.travelOriginX = (mqPos && Number.isFinite(mqPos.x)) ? mqPos.x : null
+    gameData.travelOriginY = (mqPos && Number.isFinite(mqPos.y)) ? mqPos.y : null
     gameData.travelDestination = city.id
     gameData.travelDaysTotal = travelDays
     gameData.travelDaysRemaining = travelDays
+    if (typeof window.MAIN_QUEST?.ensureState === "function") {
+        const mq = window.MAIN_QUEST.ensureState()
+        mq.travel = null
+        mq.atQuestPin = false
+        mq.playerProvinceId = null
+    }
     huntPanelOpen = false
     const cityActionsEl = document.getElementById("cityActions")
     if (cityActionsEl) cityActionsEl.open = false
@@ -3808,6 +4190,9 @@ function travelToCity(cityId) {
 }
 
 function advanceTravel(gameDaysElapsed) {
+    if (typeof window.MAIN_QUEST?.advanceQuestTravel === "function") {
+        window.MAIN_QUEST.advanceQuestTravel(gameDaysElapsed)
+    }
     if (!gameData.travelDestination) return
     if (gameData.selectedEnemy !== null) {
         gameData.selectedEnemy = null
@@ -3827,6 +4212,8 @@ function advanceTravel(gameDaysElapsed) {
     const destId = gameData.travelDestination
     const totalDays = Math.max(0, Math.round(gameData.travelDaysTotal || 0))
     gameData.travelOriginId = null
+    gameData.travelOriginX = null
+    gameData.travelOriginY = null
     gameData.travelDestination = null
     gameData.travelDaysRemaining = 0
     gameData.travelDaysTotal = 0
@@ -3924,6 +4311,7 @@ function finalizeArrival(destId, totalDays = 0, viaTeleport = false, fallbackNam
     if (typeof window.renderSectPanel === "function") window.renderSectPanel()
     if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
     if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
+    if (typeof window.MAIN_QUEST?.onArriveAtLocation === "function") window.MAIN_QUEST.onArriveAtLocation(destId)
     updateUI()
     saveGameData()
 }
@@ -3947,7 +4335,7 @@ function resolveTravelEncounter(destination) {
         addStoryEntry(`A mountain fever weakened you on the road to ${destination.name} (-${format(damage)} health).`)
     } else {
         const qiGain = Math.max(1, Math.round(getStageQiRequirement() * 0.04))
-        gameData.qi = Math.min(getStageQiRequirement(), gameData.qi + qiGain)
+        gameData.qi += qiGain
         gameData.totalQi += qiGain
         addLifetimeQi(qiGain)
         addStoryEntry(`A benevolent spirit blessed your journey to ${destination.name} (+${format(qiGain)} qi).`)
@@ -4001,6 +4389,8 @@ function updateTravelReadout() {
         const tpState = getTeleportState()
         const tpNow = isImmortalRealm()
         if (tpState) {
+            const cityActionsEl = document.getElementById("cityActions")
+            if (cityActionsEl && cityActionsEl.open) cityActionsEl.open = false
             travelButton.textContent = `Teleporting to ${tpState.destName} · ${Math.max(0.1, tpState.remainingSec).toFixed(1)}s`
             travelButton.disabled = true
         } else if (gameData.travelDestination) {
@@ -4965,42 +5355,549 @@ function renderLogs(force = false) {
     battleLog.appendChild(battleFrag)
 }
 
-function attemptBreakthrough() {
-    if (gameData.stage < 12) return
-    if (gameData.realmIndex >= cultivationRealms.length - 1) {
-        addStoryEntry("You have reached the highest recorded realm; the Dao ahead remains unknowable.")
+const BREAKTHROUGH_PILL_BONUS_BY_TIER = {
+    Common: 0.05,
+    Uncommon: 0.07,
+    Rare: 0.09,
+    Epic: 0.11,
+    Legendary: 0.13,
+    Mythic: 0.15,
+}
+const btSelectedPills = new Map() // recipeId -> qty
+
+function isBreakthroughReady() {
+    return gameData.stage >= 12 && gameData.realmIndex < getMaxUnlockedRealmIndex()
+}
+
+function getBreakthroughAvailablePills() {
+    const ownedMap = gameData.consumables || {}
+    const list = []
+    for (const [rawId, rawQty] of Object.entries(ownedMap)) {
+        const qty = Math.floor(Number(rawQty) || 0)
+        if (qty <= 0) continue
+        const numericId = Number(rawId)
+        let elixir = null
+        let rec = null
+        if (typeof window.getApothecaryHistoryEntry === "function") {
+            rec = window.getApothecaryHistoryEntry(numericId)
+        } else if (Array.isArray(gameData.apothecaryHistory)) {
+            rec = gameData.apothecaryHistory.find(e => e && Number(e.recipeId) === numericId) || null
+        }
+        if (rec && typeof window.decodeRecordedElixir === "function") {
+            elixir = window.decodeRecordedElixir(rec)
+        } else if (typeof window.decodeRecipeFromId === "function") {
+            elixir = window.decodeRecipeFromId(numericId)
+        }
+        const isEligible = typeof window.isBreakthroughEligibleRecipeId === "function"
+            ? window.isBreakthroughEligibleRecipeId(numericId)
+            : Boolean(elixir?.breakthroughEligible)
+        if (!elixir || !isEligible) continue
+        const tier = elixir?.tier || "Common"
+        const bonus = BREAKTHROUGH_PILL_BONUS_BY_TIER[tier] || 0.05
+        list.push({
+            recipeId: String(rawId),
+            name: elixir?.name || `Spirit Pill #${rawId}`,
+            tier,
+            tierIdx: Number.isInteger(elixir?.tierIdx) ? elixir.tierIdx : 0,
+            owned: qty,
+            bonusPerPill: bonus,
+            elixir,
+        })
+    }
+    list.sort((a, b) => (b.tierIdx - a.tierIdx) || a.name.localeCompare(b.name))
+    return list
+}
+
+function getBreakthroughOdds() {
+    const realmIdx = Math.max(0, gameData.realmIndex || 0)
+    const baseRate = Math.max(0.25, 0.70 - realmIdx * 0.06)
+    const daoInsight = (gameData.taskData["Meditation"]?.level || 0) + (gameData.taskData["Concentration"]?.level || 0)
+    const insightBonus = Math.min(0.12, Math.floor(daoInsight / 25) * 0.01)
+    const mastery = getFoundationMasteryProgress()
+    const foundationBonus = Math.min(0.15, mastery.totalTiers * 0.0015)
+    const city = worldCityData.find(c => c.id === gameData.currentCity)
+    const localRichness = isInSanctumMap() ? 1.5 : (gameData.travelDestination ? 0.85 : getCityQiMultiplier(city))
+    const richnessBonus = Math.max(0, Math.min(0.05, (localRichness - 1) * 0.06))
+
+    const available = getBreakthroughAvailablePills()
+    let pillBonus = 0
+    const sacrificed = []
+    available.forEach(p => {
+        const chosen = Math.max(0, Math.min(p.owned, btSelectedPills.get(p.recipeId) || 0))
+        if (chosen > 0) {
+            const subBonus = chosen * p.bonusPerPill
+            pillBonus += subBonus
+            sacrificed.push({
+                recipeId: p.recipeId,
+                name: p.name,
+                tier: p.tier,
+                qty: chosen,
+                bonusPerPill: p.bonusPerPill,
+                totalBonus: subBonus,
+            })
+        }
+    })
+    const rawTotal = baseRate + insightBonus + foundationBonus + richnessBonus + pillBonus
+    const total = Math.max(0.10, Math.min(0.98, rawTotal))
+    return {
+        baseRate,
+        insightBonus,
+        foundationBonus,
+        richnessBonus,
+        pillBonus,
+        rawTotal,
+        total,
+        sacrificed,
+        realmIdx,
+        localRichness,
+        daoInsight,
+        totalFoundationTiers: mastery.totalTiers,
+    }
+}
+
+function renderBreakthroughChamber() {
+    const maxUnlocked = getMaxUnlockedRealmIndex()
+    const curRealm = cultivationRealms[gameData.realmIndex]?.name || "Unknown"
+    const nextRealmIdx = Math.min(maxUnlocked, gameData.realmIndex + 1)
+    const nextRealm = cultivationRealms[nextRealmIdx]?.name || "Immortal Peak"
+    const subEl = document.getElementById("btChamberSubtitle")
+    if (subEl) subEl.textContent = `${curRealm} Stage 12 to ${nextRealm}`
+
+    const odds = getBreakthroughOdds()
+    const totalEl = document.getElementById("btChamberTotalChance")
+    if (totalEl) totalEl.textContent = `${Math.round(odds.total * 100)}%`
+
+    const breakdownEl = document.getElementById("btChamberBreakdown")
+    if (breakdownEl) {
+        const fmtPct = v => `${v >= 0 ? "+" : ""}${Math.round(v * 100)}%`
+        const rows = [
+            {label: "Realm Base Rate", value: `${Math.round(odds.baseRate * 100)}%`, cls: ""},
+            {label: `Insight (${format(odds.daoInsight)})`, value: fmtPct(odds.insightBonus), cls: odds.insightBonus > 0 ? "is-pos" : ""},
+            {label: `Foundation (${odds.totalFoundationTiers} tiers)`, value: fmtPct(odds.foundationBonus), cls: odds.foundationBonus > 0 ? "is-pos" : ""},
+            {label: `Qi Richness (${odds.localRichness.toFixed(2)}x)`, value: fmtPct(odds.richnessBonus), cls: odds.richnessBonus > 0 ? "is-pos" : ""},
+            {label: "Pill Sacrifices", value: fmtPct(odds.pillBonus), cls: odds.pillBonus > 0 ? "is-gold" : ""},
+        ]
+        breakdownEl.innerHTML = rows.map(r => `<div class="bt-odds-row"><span>${r.label}</span><strong class="${r.cls}">${r.value}</strong></div>`).join("")
+    }
+
+    const listEl = document.getElementById("btChamberPillList")
+    if (listEl) {
+        const pills = getBreakthroughAvailablePills()
+        if (!pills.length) {
+            listEl.innerHTML = `<div class="bt-pills-empty">No breakthrough-attuned pills or elixirs in inventory. About 40% of brewed Apothecary pills carry a Breakthrough bonus.</div>`
+        } else {
+            listEl.replaceChildren()
+            pills.forEach(p => {
+                const selected = Math.max(0, Math.min(p.owned, btSelectedPills.get(p.recipeId) || 0))
+                const row = document.createElement("div")
+                row.className = `bt-pill-row tier-${p.tier.toLowerCase()}${selected > 0 ? " is-selected" : ""}`
+                const safeName = p.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                row.innerHTML = `
+                    <div class="bt-pill-info">
+                        <span class="bt-pill-name">${safeName}</span>
+                        <span class="bt-pill-meta">${p.tier} · Owned x${format(p.owned)} · +${Math.round(p.bonusPerPill * 100)}% each</span>
+                    </div>
+                    <div class="bt-pill-controls">
+                        <button type="button" class="w3-button button bt-qty-btn" aria-label="Remove one ${safeName}" ${selected <= 0 ? "disabled" : ""}>−</button>
+                        <span class="bt-pill-qty">${selected}</span>
+                        <button type="button" class="w3-button button bt-qty-btn" aria-label="Sacrifice one ${safeName}" ${selected >= p.owned ? "disabled" : ""}>+</button>
+                    </div>
+                `
+                const btns = row.querySelectorAll("button")
+                btns[0].addEventListener("click", () => adjustBreakthroughPill(p.recipeId, -1))
+                btns[1].addEventListener("click", () => adjustBreakthroughPill(p.recipeId, 1))
+                listEl.appendChild(row)
+            })
+        }
+    }
+
+    const attemptBtn = document.getElementById("btAttemptBtn")
+    if (attemptBtn) {
+        attemptBtn.disabled = !isBreakthroughReady()
+        attemptBtn.textContent = `Breakthrough (${Math.round(odds.total * 100)}%)`
+    }
+    const clearBtn = document.getElementById("btClearPillsBtn")
+    if (clearBtn) clearBtn.disabled = odds.sacrificed.length === 0
+}
+
+function openBreakthroughChamber() {
+    if (!isBreakthroughReady()) {
+        showToast("Reach Stage 12 to enter the Breakthrough Chamber.", true)
+        return
+    }
+    const dialog = document.getElementById("breakthroughChamberDialog")
+    if (!dialog) return
+    renderBreakthroughChamber()
+    if (!dialog.open) dialog.showModal()
+}
+
+function closeBreakthroughPillRatesPopover() {
+    const pop = document.getElementById("btPillRatesPopover")
+    const btn = document.getElementById("btPillRatesInfoBtn")
+    if (pop) pop.classList.add("hidden")
+    if (btn) btn.setAttribute("aria-expanded", "false")
+}
+
+function toggleBreakthroughPillRatesPopover(btn) {
+    const pop = document.getElementById("btPillRatesPopover")
+    if (!pop) return
+    const openNext = pop.classList.contains("hidden")
+    pop.classList.toggle("hidden", !openNext)
+    if (btn) btn.setAttribute("aria-expanded", openNext ? "true" : "false")
+}
+
+function closeBreakthroughChamber() {
+    closeBreakthroughPillRatesPopover()
+    const dialog = document.getElementById("breakthroughChamberDialog")
+    if (dialog?.open) dialog.close()
+}
+
+function adjustBreakthroughPill(recipeId, delta) {
+    const pills = getBreakthroughAvailablePills()
+    const match = pills.find(p => p.recipeId === String(recipeId))
+    if (!match) return
+    const cur = btSelectedPills.get(match.recipeId) || 0
+    const next = Math.max(0, Math.min(match.owned, cur + delta))
+    if (next <= 0) btSelectedPills.delete(match.recipeId)
+    else btSelectedPills.set(match.recipeId, next)
+    renderBreakthroughChamber()
+}
+
+function clearBreakthroughPills() {
+    btSelectedPills.clear()
+    renderBreakthroughChamber()
+}
+
+function openTribulationFailureDialog(report) {
+    const dialog = document.getElementById("tribulationFailureDialog")
+    if (!dialog || !report) return
+
+    const host = document.getElementById("tribFailDiagramHost")
+    const srcSvg = document.getElementById("foundationSvg")
+    if (host && srcSvg) {
+        const clone = srcSvg.cloneNode(true)
+        clone.removeAttribute("id")
+        clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"))
+        clone.setAttribute("class", "foundation-svg trib-fail-svg")
+        clone.setAttribute("data-path", activeFoundationPath || "tampering")
+        host.replaceChildren(clone)
+    }
+
+    const sevBadge = document.getElementById("tribFailSeverityBadge")
+    if (sevBadge) {
+        sevBadge.textContent = report.severityLabel
+        sevBadge.className = `trib-severity-badge is-${report.severityKey}`
+    }
+    const vesselStatus = document.getElementById("tribFailVesselStatus")
+    if (vesselStatus) vesselStatus.textContent = `${report.severityLabel.toUpperCase()} · -${report.stageDrop} STAGES`
+
+    const titleEl = document.getElementById("tribFailTitle")
+    if (titleEl) titleEl.textContent = "Heavenly Tribulation Failed"
+    const subEl = document.getElementById("tribFailSubtitle")
+    if (subEl) subEl.textContent = `${report.fromRealm} to ${report.targetRealm} (Failed)`
+
+    const grid = document.getElementById("tribFailSummaryGrid")
+    if (grid) {
+        grid.innerHTML = `
+            <div class="trib-stat-card"><span>Final Odds</span><strong>${Math.round(report.chance * 100)}%</strong></div>
+            <div class="trib-stat-card"><span>Tribulation Roll</span><strong class="is-fail">${Math.round(report.roll * 100)}%</strong></div>
+            <div class="trib-stat-card"><span>Stage Result</span><strong class="is-fail">${report.prevStage} to ${report.newStage}</strong></div>
+            <div class="trib-stat-card"><span>Lifespan Penalty</span><strong class="is-fail">-${report.lifePenalty} yrs</strong></div>
+        `
+    }
+
+    const pillsBox = document.getElementById("tribFailPillsUsed")
+    if (pillsBox) {
+        if (!report.sacrificed.length) {
+            pillsBox.innerHTML = `<div class="trib-empty-note">No pills or elixirs were sacrificed during this tribulation.</div>`
+        } else {
+            pillsBox.innerHTML = report.sacrificed.map(p => {
+                const safeName = p.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                return `<div class="trib-pill-chip tier-${p.tier.toLowerCase()}"><span>${safeName} x${p.qty}</span><strong>+${Math.round(p.totalBonus * 100)}%</strong></div>`
+            }).join("")
+        }
+    }
+
+    const dedList = document.getElementById("tribFailDeductions")
+    if (dedList) {
+        const rows = [
+            `<li><span>Cultivation Stage Setback</span><strong class="is-fail">-${report.stageDrop} stages (Stage ${report.prevStage} to ${report.newStage})</strong></li>`,
+            `<li><span>Lifespan Shortened</span><strong class="is-fail">-${report.lifePenalty} years</strong></li>`,
+            `<li><span>Residual Qi Dissipated</span><strong class="is-fail">-${format(Math.floor(report.qiLost))} Qi</strong></li>`,
+            `<li><span>Pill Offerings Consumed</span><strong class="is-warn">${report.sacrificed.reduce((s, p) => s + p.qty, 0)} pill(s) lost (+${Math.round(report.pillBonus * 100)}% bonus spent)</strong></li>`,
+        ]
+        if (Array.isArray(report.foundationDrops) && report.foundationDrops.length > 0) {
+            report.foundationDrops.forEach(d => {
+                rows.push(`<li><span>${d.pathLabel} Crack: ${d.name}</span><strong class="is-fail">Tier ${d.prevTier} to ${d.newTier} (-${d.drop})</strong></li>`)
+            })
+        } else {
+            rows.push(`<li><span>Foundation Vessel</span><strong class="is-warn">Intact (no tier lost)</strong></li>`)
+        }
+        dedList.innerHTML = rows.join("")
+    }
+
+    // Re-trigger thunder animations
+    dialog.classList.remove("is-thundering")
+    if (!dialog.open) dialog.showModal()
+    window.requestAnimationFrame(() => dialog.classList.add("is-thundering"))
+    if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+}
+
+function closeTribulationFailureDialog() {
+    const dialog = document.getElementById("tribulationFailureDialog")
+    if (dialog) {
+        dialog.classList.remove("is-thundering")
+        if (dialog.open) dialog.close()
+    }
+}
+
+function openTribulationSuccessDialog(report) {
+    const dialog = document.getElementById("tribulationSuccessDialog")
+    if (!dialog || !report) return
+
+    const host = document.getElementById("tribSuccessDiagramHost")
+    const srcSvg = document.getElementById("foundationSvg")
+    if (host && srcSvg) {
+        const clone = srcSvg.cloneNode(true)
+        clone.removeAttribute("id")
+        clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"))
+        clone.setAttribute("class", "foundation-svg trib-success-svg")
+        clone.setAttribute("data-path", activeFoundationPath || "tampering")
+        host.replaceChildren(clone)
+    }
+
+    const badge = document.getElementById("tribSuccessBadge")
+    if (badge) badge.textContent = "Realm Ascended"
+    const vesselStatus = document.getElementById("tribSuccessVesselStatus")
+    if (vesselStatus) vesselStatus.textContent = `ASCENDED TO ${report.toRealm.toUpperCase()}`
+
+    const titleEl = document.getElementById("tribSuccessTitle")
+    if (titleEl) titleEl.textContent = "Realm Breakthrough Succeeded"
+    const subEl = document.getElementById("tribSuccessSubtitle")
+    if (subEl) subEl.textContent = `${report.fromRealm} Stage 12 to ${report.toRealm} Stage 1`
+
+    const grid = document.getElementById("tribSuccessSummaryGrid")
+    if (grid) {
+        grid.innerHTML = `
+            <div class="trib-stat-card"><span>Final Odds</span><strong class="is-ok">${Math.round(report.chance * 100)}%</strong></div>
+            <div class="trib-stat-card"><span>Tribulation Roll</span><strong class="is-ok">${Math.round(report.roll * 100)}%</strong></div>
+            <div class="trib-stat-card"><span>Realm Reached</span><strong class="is-ok">${report.toRealm}</strong></div>
+            <div class="trib-stat-card"><span>Lifespan Gained</span><strong class="is-ok">${report.lifeGainLabel}</strong></div>
+        `
+    }
+
+    const pillsBox = document.getElementById("tribSuccessPillsUsed")
+    if (pillsBox) {
+        if (!report.sacrificed.length) {
+            pillsBox.innerHTML = `<div class="trib-empty-note">Pure cultivation alone carried you past the tribulation.</div>`
+        } else {
+            pillsBox.innerHTML = report.sacrificed.map(p => {
+                const safeName = p.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                return `<div class="trib-pill-chip tier-${p.tier.toLowerCase()}"><span>${safeName} x${p.qty}</span><strong>+${Math.round(p.totalBonus * 100)}%</strong></div>`
+            }).join("")
+        }
+    }
+
+    const gainsList = document.getElementById("tribSuccessGains")
+    if (gainsList) {
+        const rows = [
+            `<li><span>New Realm</span><strong class="is-ok">${report.fromRealm} to ${report.toRealm}</strong></li>`,
+            `<li><span>Cultivation Stage</span><strong class="is-ok">Stage 1 / 12</strong></li>`,
+            `<li><span>Lifespan Extended</span><strong class="is-ok">${report.lifeGainLabel}</strong></li>`,
+        ]
+        if (report.immortalQiMult && report.immortalQiMult > 1) {
+            rows.push(`<li><span>Transcendent Qi Resonance</span><strong class="is-ok">x${format(report.immortalQiMult)} Qi/day · x${format(report.immortalStatMult)} STR &amp; VIT</strong></li>`)
+        }
+        rows.push(`<li><span>Pill Offerings Consumed</span><strong class="is-gold">${report.sacrificed.reduce((s, p) => s + p.qty, 0)} pill(s) (+${Math.round(report.pillBonus * 100)}% bonus)</strong></li>`)
+        gainsList.innerHTML = rows.join("")
+    }
+
+    dialog.classList.remove("is-ascending")
+    if (!dialog.open) dialog.showModal()
+    window.requestAnimationFrame(() => dialog.classList.add("is-ascending"))
+}
+
+function closeTribulationSuccessDialog() {
+    const dialog = document.getElementById("tribulationSuccessDialog")
+    if (dialog) {
+        dialog.classList.remove("is-ascending")
+        if (dialog.open) dialog.close()
+    }
+}
+
+function applyTribulationFoundationDamage(severityKey) {
+    if (!gameData.foundation || typeof gameData.foundation !== "object") return []
+    const chance = severityKey === "catastrophic" ? 0.75 : (severityKey === "severe" ? 0.60 : 0.45)
+    if (Math.random() >= chance) return []
+
+    const refUnlocked = isFoundationRefinementUnlocked()
+    const candidates = foundationPartData.filter(p => {
+        if (p.path === "refinement" && !refUnlocked) return false
+        return (gameData.foundation[p.id] || 0) >= 1
+    })
+    if (!candidates.length) return []
+
+    const maxPartsHit = severityKey === "catastrophic" && candidates.length >= 2 ? 2 : 1
+    const drops = []
+    const pool = candidates.slice()
+    for (let i = 0; i < maxPartsHit && pool.length > 0; i++) {
+        const pickIdx = Math.floor(Math.random() * pool.length)
+        const part = pool.splice(pickIdx, 1)[0]
+        const prevTier = gameData.foundation[part.id] || 0
+        const maxDrop = severityKey === "catastrophic" && prevTier >= 2 ? 2 : 1
+        const drop = Math.min(prevTier, maxDrop)
+        const newTier = Math.max(0, prevTier - drop)
+        gameData.foundation[part.id] = newTier
+        drops.push({
+            partId: part.id,
+            name: part.name,
+            pathLabel: part.path === "refinement" ? "Body Refinement" : "Body Tampering",
+            prevTier,
+            newTier,
+            drop,
+        })
+    }
+    if (drops.length > 0) {
+        if (typeof invalidateStatCache === "function") invalidateStatCache()
+        lastFoundationRenderKey = ""
+    }
+    return drops
+}
+
+function executeManualBreakthrough() {
+    if (!isBreakthroughReady()) return
+    const odds = getBreakthroughOdds()
+    const fromRealm = cultivationRealms[gameData.realmIndex]?.name || "Unknown"
+    const targetRealm = cultivationRealms[gameData.realmIndex + 1]?.name || "Next Realm"
+    const prevStage = gameData.stage
+    const qiLost = Math.max(0, gameData.qi || 0)
+
+    // Consume selected pills from inventory
+    if (!gameData.consumables) gameData.consumables = {}
+    odds.sacrificed.forEach(p => {
+        const cur = Math.max(0, Math.floor(Number(gameData.consumables[p.recipeId]) || 0))
+        const left = Math.max(0, cur - p.qty)
+        if (left <= 0) delete gameData.consumables[p.recipeId]
+        else gameData.consumables[p.recipeId] = left
+    })
+    btSelectedPills.clear()
+    closeBreakthroughChamber()
+    tempData.breakthroughNoticeShown = false
+
+    const roll = Math.random()
+    if (roll < odds.total) {
+        const stageReq = getStageQiRequirement()
+        gameData.realmIndex += 1
+        gameData.stage = 1
+        gameData.qi = Math.max(0, (gameData.qi || 0) - stageReq)
+        gameData.lifespanBonus += 7
+        const realmName = cultivationRealms[gameData.realmIndex].name
+        const immortalQiMult = getImmortalAscensionQiMultiplier(gameData.realmIndex)
+        const immortalStatMult = getImmortalAscensionStatMultiplier(gameData.realmIndex)
+        let lifeGainLabel = "+7 yrs"
+        if (gameData.realmIndex === 6) {
+            lifeGainLabel = "+10,000 yrs"
+            addStoryEntry(`Tribulation overcome (${Math.round(odds.total * 100)}% odds). Broke through to ${realmName} and gained +10,000 years of lifespan!`)
+        } else if (gameData.realmIndex === 7) {
+            lifeGainLabel = "Infinite"
+            addStoryEntry(`Tribulation overcome (${Math.round(odds.total * 100)}% odds). Ascended to ${realmName}. Your lifespan is now infinite!`)
+        } else if (gameData.realmIndex >= 8) {
+            lifeGainLabel = "Eternal"
+            addStoryEntry(`Tribulation overcome (${Math.round(odds.total * 100)}% odds). Transcended into ${realmName} (x${format(immortalQiMult)} Qi/d, x${format(immortalStatMult)} STR & VIT)!`)
+        } else {
+            addStoryEntry(`Tribulation overcome (${Math.round(odds.total * 100)}% odds). Broke through to ${realmName} and gained 7 years of lifespan.`)
+        }
+        const successReport = {
+            fromRealm,
+            toRealm: realmName,
+            chance: odds.total,
+            roll,
+            lifeGainLabel,
+            immortalQiMult,
+            immortalStatMult,
+            sacrificed: odds.sacrificed,
+            pillBonus: odds.pillBonus,
+        }
+        triggerBreakthroughFx("realm", realmName, "Realm Breakthrough", true, () => {
+            openTribulationSuccessDialog(successReport)
+        })
+        if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade")
+        checkGameCompletion()
+        window.setTimeout(renderHunting, 120)
+        renderFoundation()
+        updateUI()
+        saveGameData()
         return
     }
 
-    if (Math.random() < 0.65) {
-        gameData.realmIndex += 1
-        gameData.stage = 1
-        gameData.qi = 0
-        gameData.lifespanBonus += 7
-        const realmName = cultivationRealms[gameData.realmIndex].name
-        if (gameData.realmIndex === 6) {
-            addStoryEntry(`Tribulation overcome. You broke through to ${realmName} and gained +10,000 years of lifespan!`)
-            showToast("Immortal Ascendant reached · +10,000 max age!")
-        } else if (gameData.realmIndex === 7) {
-            addStoryEntry(`Tribulation overcome. You ascended to ${realmName}. Your lifespan is now infinite!`)
-            showToast("Immortal realm reached · Infinite lifespan!")
-        } else {
-            addStoryEntry(`Tribulation overcome. You broke through to ${realmName} and gained 7 years of lifespan.`)
-        }
-        triggerBreakthroughFx("realm", realmName, "Realm Breakthrough")
-        checkGameCompletion()
-        window.setTimeout(renderHunting, 120)
-        updateUI()
-        return
-    } else {
-        gameData.stage = Math.max(1, gameData.stage - 3)
-        gameData.qi = 0
-        gameData.lifespanPenalty += 3
-        addStoryEntry("Tribulation failed. Your cultivation slipped, and your lifespan limit shortened by 3 years.")
+    // Failure: determine severity based on how badly the roll missed the target odds
+    const margin = roll - odds.total
+    let stageDrop = 2
+    let lifePenalty = 2
+    let severityKey = "minor"
+    let severityLabel = "Minor Backlash"
+    if (margin >= 0.35 || roll >= 0.90) {
+        stageDrop = 5
+        lifePenalty = 5
+        severityKey = "catastrophic"
+        severityLabel = "Catastrophic Backlash"
+    } else if (margin >= 0.16) {
+        stageDrop = 4
+        lifePenalty = 3
+        severityKey = "severe"
+        severityLabel = "Severe Backlash"
+    }
+
+    const newStage = Math.max(1, prevStage - stageDrop)
+    gameData.stage = newStage
+    gameData.qi = 0
+    gameData.lifespanPenalty += lifePenalty
+    const foundationDrops = applyTribulationFoundationDamage(severityKey)
+    const dropSummary = foundationDrops.length
+        ? ` Foundation damaged: ${foundationDrops.map(d => `${d.name} ${d.prevTier} to ${d.newTier}`).join(", ")}.`
+        : ""
+    addStoryEntry(`Heavenly Tribulation failed (${severityLabel}, ${Math.round(odds.total * 100)}% odds vs ${Math.round(roll * 100)}% roll). Dropped ${prevStage - newStage} stages and lost ${lifePenalty} years of lifespan.${dropSummary}`)
+
+    const report = {
+        fromRealm,
+        targetRealm,
+        chance: odds.total,
+        roll,
+        prevStage,
+        newStage,
+        stageDrop: prevStage - newStage,
+        lifePenalty,
+        qiLost,
+        severityKey,
+        severityLabel,
+        sacrificed: odds.sacrificed,
+        pillBonus: odds.pillBonus,
+        foundationDrops,
     }
     renderHunting()
+    renderFoundation()
     updateUI()
+    saveGameData()
+
+    // Play the exact same realm breakthrough FX in RED/FAILED mode, then open the thundered failure report modal!
+    triggerBreakthroughFx("fail", "Tribulation Failed", `${severityLabel} · -${report.stageDrop} Stages`, true, () => {
+        openTribulationFailureDialog(report)
+    })
 }
+
+function attemptBreakthrough() {
+    // Legacy entry point now routes to the manual Breakthrough Chamber
+    openBreakthroughChamber()
+}
+
+window.openBreakthroughChamber = openBreakthroughChamber
+window.closeBreakthroughChamber = closeBreakthroughChamber
+window.toggleBreakthroughPillRatesPopover = toggleBreakthroughPillRatesPopover
+window.clearBreakthroughPills = clearBreakthroughPills
+window.executeManualBreakthrough = executeManualBreakthrough
+window.closeTribulationFailureDialog = closeTribulationFailureDialog
+window.openTribulationSuccessDialog = openTribulationSuccessDialog
+window.closeTribulationSuccessDialog = closeTribulationSuccessDialog
 
 
 const gameTipsData = [
@@ -5074,7 +5971,7 @@ const gameTipsData = [
         category: "requirements",
         badge: "Requirements",
         title: "How to Unlock Time Array",
-        text: "Reach Formation Adept (Mage) stage 10. To unlock the Formation track first, reach Focused Mind stage 200 and Dao Meditation stage 200 to open Scripture Student, then advance Qi Circulation to 400 and Scripture Student to 10 for Formation Apprentice, then Qi Circulation to 700 and Formation Apprentice to 10 for Formation Adept."
+        text: "Reach Formation Adept (Mage) stage 10. To unlock the Formation track first, reach Focused Mind stage 200 and Dao Meditation stage 200 to open Scripture Student, then advance Qi Circulation to 250 and Scripture Student to 10 for Formation Apprentice, then Qi Circulation to 400 and Formation Apprentice to 10 for Formation Adept."
     },
     {
         category: "requirements",
@@ -5258,6 +6155,8 @@ function closeStoryDialog() {
 }
 
 
+let breakthroughFxCompleteCb = null
+
 function stopBreakthroughFx() {
     if (breakthroughFxRaf) {
         window.cancelAnimationFrame(breakthroughFxRaf)
@@ -5269,28 +6168,41 @@ function stopBreakthroughFx() {
     }
     const overlay = document.getElementById("breakthroughFxOverlay")
     if (overlay) {
-        overlay.classList.remove("is-active")
+        overlay.classList.remove("is-active", "is-fail")
         overlay.classList.add("hidden")
+    }
+    const sealEl = document.getElementById("breakthroughFxSeal")
+    if (sealEl) sealEl.textContent = "印"
+    if (typeof breakthroughFxCompleteCb === "function") {
+        const cb = breakthroughFxCompleteCb
+        breakthroughFxCompleteCb = null
+        cb()
     }
 }
 
-function triggerBreakthroughFx(kind, titleText, subtitleText, force = false) {
-    if (!force) {
+function triggerBreakthroughFx(kind, titleText, subtitleText, force = false, onComplete = null) {
+    const isFail = kind === "fail"
+    if (!force && !isFail) {
         if (!breakthroughFxEnabled) return
         if (BREAKTHROUGH_FX_MODE === "off") return
         if (BREAKTHROUGH_FX_MODE !== "both" && BREAKTHROUGH_FX_MODE !== kind) return
     }
     const now = performance.now()
-    if (!force && now - lastBreakthroughFxAt < 900) return
+    if (!force && !isFail && now - lastBreakthroughFxAt < 900) return
     lastBreakthroughFxAt = now
 
     const overlay = document.getElementById("breakthroughFxOverlay")
     const titleEl = document.getElementById("breakthroughFxTitle")
     const subtitleEl = document.getElementById("breakthroughFxSubtitle")
-    if (!overlay) return
+    const sealEl = document.getElementById("breakthroughFxSeal")
+    if (!overlay) {
+        if (typeof onComplete === "function") onComplete()
+        return
+    }
 
-    if (titleEl) titleEl.textContent = titleText || "Ascension"
-    if (subtitleEl) subtitleEl.textContent = subtitleText || "Realm Breakthrough"
+    if (titleEl) titleEl.textContent = titleText || (isFail ? "Tribulation Failed" : "Ascension")
+    if (subtitleEl) subtitleEl.textContent = subtitleText || (isFail ? "Foundation Shaken" : "Realm Breakthrough")
+    if (sealEl) sealEl.textContent = isFail ? "敗" : "印"
 
     if (breakthroughFxRaf) {
         window.cancelAnimationFrame(breakthroughFxRaf)
@@ -5300,10 +6212,11 @@ function triggerBreakthroughFx(kind, titleText, subtitleText, force = false) {
         window.clearTimeout(breakthroughFxTimer)
         breakthroughFxTimer = null
     }
+    breakthroughFxCompleteCb = typeof onComplete === "function" ? onComplete : null
 
     // Restart GPU-only CSS animations cleanly without a forced synchronous layout reflow.
-    overlay.classList.remove("is-active")
-    overlay.classList.remove("hidden")
+    overlay.classList.remove("is-active", "hidden")
+    overlay.classList.toggle("is-fail", isFail)
     breakthroughFxRaf = window.requestAnimationFrame(() => {
         breakthroughFxRaf = window.requestAnimationFrame(() => {
             breakthroughFxRaf = null
@@ -5316,6 +6229,9 @@ function triggerBreakthroughFx(kind, titleText, subtitleText, force = false) {
 
 window.previewBreakthroughFx = (title = "Golden Core", subtitle = "Realm Breakthrough") => {
     triggerBreakthroughFx("realm", title, subtitle, true)
+}
+window.previewTribulationFailFx = () => {
+    triggerBreakthroughFx("fail", "Tribulation Failed", "Severe Backlash · -4 Stages", true)
 }
 
 function createData(data, baseData) {
@@ -6323,8 +7239,12 @@ function updateText() {
         setTextDirty(r.evilGainDisplay, evilGain >= 1000 ? format(evilGain) : evilGain.toFixed(1))
     }
     setTextDirty(r.daoEssenceDisplay, format(gameData.daoEssence))
-    setClassDirty(r.foundationTabButton, "hidden", !isFoundationUnlocked())
-    if (isFoundationUnlocked() && !isFoundationDialogDragging) {
+    setClassDirty(r.foundationTabButton, "hidden", false)
+    const btBtn = document.getElementById("realmBreakthroughBtn")
+    if (btBtn) setClassDirty(btBtn, "hidden", !isBreakthroughReady())
+    const realmPathBtn = document.getElementById("realmHierarchyBtn")
+    if (realmPathBtn) setClassDirty(realmPathBtn, "hidden", !hasForbiddenRealmsUnlocked())
+    if (!isFoundationDialogDragging) {
         if (activeTabId === "foundation") {
             renderFoundation()
         }
@@ -6358,8 +7278,7 @@ function updateText() {
     setTextDirty(r.qiDisplay, qiAmountText)
     setTextDirty(r.daoDisplay, daoText)
     setTextDirty(r.stageDisplay, stageText)
-    const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
-    const totalQiPerDay = stopPreBreakthroughQi ? 0 : getQiPerDay()
+    const totalQiPerDay = getQiPerDay()
     const qiRateText = format(Number(totalQiPerDay.toFixed(2)))
     setTextDirty(r.qiRateDisplay, `(+${qiRateText}/d)`)
     setTextDirty(r.qiFlatRateDisplay, "")
@@ -6740,7 +7659,7 @@ function setTestBossReady() {
         }
     })
     gameData.rebirthOneCount = Math.max(gameData.rebirthOneCount || 0, priorIds.length)
-    gameData.realmIndex = cultivationRealms.length - 1
+    gameData.realmIndex = IMMORTAL_REALM_INDEX
     gameData.stage = 12
     const minYears = forbiddenTier ? forbiddenTier.age : 200
     gameData.days = Math.max(gameData.days || 0, yearsToDays(minYears))
@@ -6897,9 +7816,14 @@ function completeRebirth(mode) {
     const essenceGained = getDaoEssenceReward(mode)
     gameData.daoEssence += essenceGained
     rebirthReset()
-    const unlockedNotice = tier.sets ? ` Unlocked ${tier.unlocksLabel}.` : ""
+    const unlockedNotice = tier.forbidden
+        ? " The seals beyond Immortal shattered — 20 Higher Realms (Earthly Immortal to Sovereign Sage) have awakened!"
+        : (tier.sets ? ` Unlocked ${tier.unlocksLabel}.` : "")
     addStoryEntry(`A new life begins after ${tier.title}. You gained ${essenceGained} Dao Essence.${unlockedNotice}`)
-    showToast(`${tier.title} complete · +${essenceGained} DE${tier.sets || tier.unlocksDemonicQi ? " · New upgrades unlocked!" : ""}`)
+    const toastSuffix = tier.forbidden
+        ? " · 20 Higher Realms unlocked!"
+        : (tier.sets || tier.unlocksDemonicQi ? " · New upgrades unlocked!" : "")
+    showToast(`${tier.title} complete · +${essenceGained} DE${toastSuffix}`)
     updateRebirthPanel()
     renderFoundation()
     renderHunting()
@@ -6984,12 +7908,19 @@ function rebirthReset() {
     invalidateStatCache()
     autoLearnDirty = true
     pendingQuestDays = 0
+    tempData.breakthroughNoticeShown = false
+    if (typeof btSelectedPills !== "undefined" && btSelectedPills) btSelectedPills.clear()
     if (typeof window.resetBrokerCycleState === "function") {
         window.resetBrokerCycleState()
     }
     if (typeof window.resetShrineCycleState === "function") {
         window.resetShrineCycleState()
     }
+    if (gameData.mainQuest && typeof gameData.mainQuest === "object") {
+        gameData.mainQuest.travel = null
+        gameData.mainQuest.atQuestPin = false
+    }
+    if (typeof window.MAIN_QUEST?.sync === "function") window.MAIN_QUEST.sync()
 }
 
 function getLifespan() {
@@ -7004,7 +7935,8 @@ function getLifespan() {
         .filter(item => item.equipped)
         .reduce((bonus, item) => bonus + (item.stats?.maxAge || 0), 0)
     const ascendantBonus = gameData.realmIndex >= 6 ? 10000 : 0
-    const organsBonus = isFoundationUnlocked() ? getFoundationEffects().organsLifespanPct : 0
+    const fe = getFoundationEffects()
+    const organsBonus = fe.organsLifespanPct + fe.marrowLifespanPct
     const alchemyLifeBonus = gameData.consumableBonuses?.lifespanBonus || 0
     var lifespan = baseLifespan * immortality.getEffect() * superImmortality.getEffect()
         * (goldenElixir ? goldenElixir.getEffect() : 1)
@@ -7047,11 +7979,14 @@ function assignMethods() {
         if (Object.hasOwn(jobBaseData, task.name)) {
             task.baseData = jobBaseData[task.name]
             task = Object.assign(new Job(jobBaseData[task.name]), task)
-
+            task.incomeMultipliers = []
         } else {
             task.baseData = skillBaseData[task.name]
             task = Object.assign(new Skill(skillBaseData[task.name]), task)
         }
+        task.xpMultipliers = []
+        task.xpSkillBonusFns = []
+        task.xpItemBonusFns = []
         gameData.taskData[key] = task
     }
 
@@ -7059,6 +7994,7 @@ function assignMethods() {
         var item = gameData.itemData[key]
         item.baseData = itemBaseData[item.name]
         item = Object.assign(new Item(itemBaseData[item.name]), item)
+        item.expenseMultipliers = []
         gameData.itemData[key] = item
     }
 
@@ -7241,6 +8177,8 @@ function restoreGameData(savedGameData) {
     selectedWorldCityId = gameData.travelDestination || gameData.currentCity
     if (needsYearMigration) gameData.lastLoggedYear = daysToYears(gameData.days)
     assignMethods()
+    setCustomEffects()
+    addMultipliers()
     // Roll over any saved task whose XP meets or exceeds a rebalanced lower maxXp so "Needed" never goes negative.
     for (const key in gameData.taskData) {
         const task = gameData.taskData[key]
@@ -7278,6 +8216,7 @@ function restoreGameData(savedGameData) {
     autoLearnDirty = true
     if (typeof window.rebuildApothecaryHistoryIndex === "function") window.rebuildApothecaryHistoryIndex()
     enforceRegionalTaskConstraints(false)
+    if (typeof window.MAIN_QUEST?.sync === "function") window.MAIN_QUEST.sync()
 }
 
 
@@ -7374,8 +8313,7 @@ function renderChronicleScrollStats() {
     const playTime = formatPlayTimeHours(gameData.lifetimePlaySeconds || 0)
     const showDemonic = isBreaksealUnlocked() || lifetimeEvil > 0
 
-    const stopPreBreakthroughQi = gameData.stage >= 12 && gameData.realmIndex < cultivationRealms.length - 1
-    const totalQiPerDay = stopPreBreakthroughQi ? 0 : getQiPerDay()
+    const totalQiPerDay = getQiPerDay()
     const qiRateText = format(Number(totalQiPerDay.toFixed(2)))
     const qiTail = ` (+${qiRateText}/d)`
 
@@ -7759,8 +8697,12 @@ function runSimulationStep(realDeltaSec, skipUi = false) {
     }
 }
 
+let lastSimulationTickAt = Date.now()
+let nativeLoopFallbackId = null
+
 function update() {
     const now = Date.now()
+    lastSimulationTickAt = now
     const realDeltaMs = Math.max(0, Math.min(5000, now - (lastPlayTimeTickAt > 0 ? lastPlayTimeTickAt : now)))
     const realDeltaSec = realDeltaMs / 1000
     lastPlayTimeTickAt = now
@@ -7779,7 +8721,11 @@ function update() {
         }
     }
     if (introScrollActive || chronicleScrollOpen || isEffectivelyPaused() || !isAlive()) return
-    runSimulationStep(realDeltaSec, false)
+    try {
+        runSimulationStep(realDeltaSec, false)
+    } catch (error) {
+        console.error("Cultivation Rebirth simulation tick failed:", error)
+    }
 }
 
 function applyBackgroundCatchUp(uncaughtSec) {
@@ -7968,15 +8914,15 @@ gameData.requirements = {
     "Veteran knight": new TaskRequirement([getTaskElement("Veteran knight")], [{task: "Battle tactics", requirement: 150}, {task: "Knight", requirement: 10}]),
     "Elite knight": new TaskRequirement([getTaskElement("Elite knight")], [{task: "Strength", requirement: 300}, {task: "Veteran knight", requirement: 10}]),
     "Holy knight": new TaskRequirement([getTaskElement("Holy knight")], [{task: "Mana control", requirement: 500}, {task: "Elite knight", requirement: 10}]),
-    "Legendary knight": new TaskRequirement([getTaskElement("Legendary knight")], [{task: "Mana control", requirement: 1000}, {task: "Battle tactics", requirement: 1000}, {task: "Holy knight", requirement: 10}]),
+    "Legendary knight": new TaskRequirement([getTaskElement("Legendary knight")], [{task: "Mana control", requirement: 800}, {task: "Battle tactics", requirement: 1000}, {task: "Holy knight", requirement: 10}]),
 
     //The Arcane Association
     "Student": new TaskRequirement([getTaskElement("Student")], [{task: "Concentration", requirement: 200}, {task: "Meditation", requirement: 200}]),
-    "Apprentice mage": new TaskRequirement([getTaskElement("Apprentice mage")], [{task: "Mana control", requirement: 400}, {task: "Student", requirement: 10}]),
-    "Mage": new TaskRequirement([getTaskElement("Mage")], [{task: "Mana control", requirement: 700}, {task: "Apprentice mage", requirement: 10}]),
-    "Wizard": new TaskRequirement([getTaskElement("Wizard")], [{task: "Mana control", requirement: 1000}, {task: "Mage", requirement: 10}]),
-    "Master wizard": new TaskRequirement([getTaskElement("Master wizard")], [{task: "Mana control", requirement: 1500}, {task: "Wizard", requirement: 10}]),
-    "Chairman": new TaskRequirement([getTaskElement("Chairman")], [{task: "Mana control", requirement: 2000}, {task: "Master wizard", requirement: 10}]),
+    "Apprentice mage": new TaskRequirement([getTaskElement("Apprentice mage")], [{task: "Mana control", requirement: 250}, {task: "Student", requirement: 10}]),
+    "Mage": new TaskRequirement([getTaskElement("Mage")], [{task: "Mana control", requirement: 400}, {task: "Apprentice mage", requirement: 10}]),
+    "Wizard": new TaskRequirement([getTaskElement("Wizard")], [{task: "Mana control", requirement: 550}, {task: "Mage", requirement: 10}]),
+    "Master wizard": new TaskRequirement([getTaskElement("Master wizard")], [{task: "Mana control", requirement: 750}, {task: "Wizard", requirement: 10}]),
+    "Chairman": new TaskRequirement([getTaskElement("Chairman")], [{task: "Mana control", requirement: 950}, {task: "Master wizard", requirement: 10}]),
 
     //Fundamentals
     "Concentration": new TaskRequirement([getTaskElement("Concentration")], []),
@@ -8137,7 +9083,7 @@ gameData.requirements = {
     "Grand Canal Guildmaster": new TaskRequirement([getTaskElement("Grand Canal Guildmaster")], [{task: "Tide-Lock Harbormaster", requirement: 10}, {task: "Merchant", requirement: 60}]),
     "Mist-Peak Pill Gatherer": new RebirthRequirement([getTaskElement("Mist-Peak Pill Gatherer")], [{realm: 2, stage: 4}, {task: "Mana control", requirement: 250}]),
     "Cloudsea Envoy": new TaskRequirement([getTaskElement("Cloudsea Envoy")], [{task: "Mist-Peak Pill Gatherer", requirement: 10}, {task: "Mana control", requirement: 600}]),
-    "Imperial Decree Scribe": new RebirthRequirement([getTaskElement("Imperial Decree Scribe")], [{realm: 4, stage: 4}, {task: "Mana control", requirement: 1200}]),
+    "Imperial Decree Scribe": new RebirthRequirement([getTaskElement("Imperial Decree Scribe")], [{realm: 4, stage: 4}, {task: "Mana control", requirement: 650}]),
     "Celestial Court Chancellor": new TaskRequirement([getTaskElement("Celestial Court Chancellor")], [{task: "Imperial Decree Scribe", requirement: 10}, {task: "Concentration", requirement: 1200}]),
 
     //Regional Paths
@@ -8242,10 +9188,17 @@ async function initializeGame() {
     configureInitialChronicleScroll()
     invalidateHuntProgressCache()
     ensureHuntProgressLoop()
+    lastSimulationTickAt = Date.now()
     if (typeof window.createBackgroundInterval === "function") {
         window.createBackgroundInterval(update, 1000 / updateSpeed)
+        setInterval(() => {
+            if (document.hidden || nativeLoopFallbackId !== null) return
+            if (Date.now() - lastSimulationTickAt > 1500) {
+                nativeLoopFallbackId = setInterval(update, 1000 / updateSpeed)
+            }
+        }, 1000)
     } else {
-        setInterval(update, 1000 / updateSpeed)
+        nativeLoopFallbackId = setInterval(update, 1000 / updateSpeed)
     }
     setInterval(saveGameData, 25000)
     document.addEventListener("keydown", event => {
@@ -8370,6 +9323,76 @@ const milestoneAchievements = [
         progress: () => ({current: Math.min(6, gameData.realmIndex), target: 6}),
     },
     {
+        id: "realm_earthly_immortal",
+        category: "realm",
+        icon: "fa-gem",
+        title: "Earthly Transcendence",
+        desc: "Ascend to the Earthly Immortal realm.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 8,
+        progress: () => ({current: Math.min(8, gameData.realmIndex), target: 8}),
+    },
+    {
+        id: "realm_golden_immortal",
+        category: "realm",
+        icon: "fa-crown",
+        title: "Undying Golden Body",
+        desc: "Reach the Golden Immortal realm.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 12,
+        progress: () => ({current: Math.min(12, gameData.realmIndex), target: 12}),
+    },
+    {
+        id: "realm_immortal_emperor",
+        category: "realm",
+        icon: "fa-crown",
+        title: "Sovereign of Immortals",
+        desc: "Reach the Immortal Emperor realm.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 17,
+        progress: () => ({current: Math.min(17, gameData.realmIndex), target: 17}),
+    },
+    {
+        id: "realm_true_god",
+        category: "realm",
+        icon: "fa-star",
+        title: "Divine Apotheosis",
+        desc: "Ascend to the True God realm.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 19,
+        progress: () => ({current: Math.min(19, gameData.realmIndex), target: 19}),
+    },
+    {
+        id: "realm_god_emperor",
+        category: "realm",
+        icon: "fa-star",
+        title: "Throne of the Gods",
+        desc: "Reach the God Emperor realm.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 22,
+        progress: () => ({current: Math.min(22, gameData.realmIndex), target: 22}),
+    },
+    {
+        id: "realm_quasi_sage",
+        category: "realm",
+        icon: "fa-yin-yang",
+        title: "Edge of Sainthood",
+        desc: "Step into the Quasi-Sage realm.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 23,
+        progress: () => ({current: Math.min(23, gameData.realmIndex), target: 23}),
+    },
+    {
+        id: "realm_sovereign_sage",
+        category: "realm",
+        icon: "fa-infinity",
+        title: "Sovereign Sage",
+        desc: "Reach the Sovereign Sage realm, apex of all heavens.",
+        requiresForbidden: true,
+        check: () => hasForbiddenRealmsUnlocked() && gameData.realmIndex >= 27,
+        progress: () => ({current: Math.min(27, gameData.realmIndex), target: 27}),
+    },
+    {
         id: "realm_rebirth_1",
         category: "realm",
         icon: "fa-rotate",
@@ -8414,14 +9437,8 @@ const milestoneAchievements = [
         icon: "fa-heart-pulse",
         title: "Tempered Body",
         desc: "Reach 10 combined Foundation levels.",
-        check: () => {
-            const f = gameData.foundation || {}
-            return ((f.skin || 0) + (f.bone || 0) + (f.organs || 0) + (f.dantian || 0)) >= 10
-        },
-        progress: () => {
-            const f = gameData.foundation || {}
-            return {current: (f.skin || 0) + (f.bone || 0) + (f.organs || 0) + (f.dantian || 0), target: 10}
-        },
+        check: () => getFoundationMasteryProgress().totalTiers >= 10,
+        progress: () => ({current: getFoundationMasteryProgress().totalTiers, target: 10}),
     },
     {
         id: "realm_found_40",
@@ -8429,14 +9446,8 @@ const milestoneAchievements = [
         icon: "fa-shield",
         title: "Diamond Vessel",
         desc: "Reach 40 combined Foundation levels.",
-        check: () => {
-            const f = gameData.foundation || {}
-            return ((f.skin || 0) + (f.bone || 0) + (f.organs || 0) + (f.dantian || 0)) >= 40
-        },
-        progress: () => {
-            const f = gameData.foundation || {}
-            return {current: (f.skin || 0) + (f.bone || 0) + (f.organs || 0) + (f.dantian || 0), target: 40}
-        },
+        check: () => getFoundationMasteryProgress().totalTiers >= 40,
+        progress: () => ({current: getFoundationMasteryProgress().totalTiers, target: 40}),
     },
     {
         id: "realm_qi_1m",
@@ -9165,10 +10176,16 @@ function setAchievementFilter(filter) {
     renderAchievements()
 }
 
+function getVisibleMilestoneAchievements() {
+    const forbiddenDone = hasForbiddenRealmsUnlocked()
+    const unlockedSet = new Set(Array.isArray(gameData.achievements) ? gameData.achievements : [])
+    return milestoneAchievements.filter(ach => !ach.requiresForbidden || forbiddenDone || unlockedSet.has(ach.id))
+}
+
 function checkAchievements() {
     if (!Array.isArray(gameData.achievements)) gameData.achievements = []
     let newlyUnlocked = false
-    milestoneAchievements.forEach(ach => {
+    getVisibleMilestoneAchievements().forEach(ach => {
         if (!gameData.achievements.includes(ach.id)) {
             try {
                 if (ach.check()) {
@@ -9195,8 +10212,9 @@ function renderAchievements() {
     const fill = document.getElementById("achievementsProgressFill")
     if (!grid) return
 
-    const totalCount = milestoneAchievements.length
-    const unlockedCount = milestoneAchievements.filter(ach => gameData.achievements.includes(ach.id)).length
+    const visibleAchievements = getVisibleMilestoneAchievements()
+    const totalCount = visibleAchievements.length
+    const unlockedCount = visibleAchievements.filter(ach => gameData.achievements.includes(ach.id)).length
     if (summary) {
         summary.textContent = `${format(unlockedCount)} / ${format(totalCount)}`
         summary.classList.toggle("all-complete", unlockedCount >= totalCount && totalCount > 0)
@@ -9211,8 +10229,8 @@ function renderAchievements() {
     })
 
     const filtered = selectedAchievementFilter === "all"
-        ? milestoneAchievements
-        : milestoneAchievements.filter(ach => ach.category === selectedAchievementFilter)
+        ? visibleAchievements
+        : visibleAchievements.filter(ach => ach.category === selectedAchievementFilter)
 
     grid.replaceChildren()
     filtered.forEach(ach => {
@@ -9383,46 +10401,371 @@ function setFoundationSelectedPart(partId) {
     }
 }
 
-function getFoundationPartEffectLines(partId) {
-    const f = getFoundationEffects()
-    if (partId === "skin") {
-        return [
-            {label: "Strength:", value: `+${format(f.skinStrength)}`},
-            {label: "XP multiplier:", value: `+${format(Math.round(f.skinPractice * 100))}%`},
-        ]
+let activeFoundationPath = "tampering"
+let selectedFoundationPartId = null
+let foundationStageInteractionsReady = false
+let foundationDiagramResizeObserver = null
+
+const FOUNDATION_SPIRIT_QI_SVG = '<svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="spirit-qi-icon" aria-hidden="true"><circle cx="12" cy="13.2" r="8.2" fill="#1e9c63" opacity="0.25"/><path d="M12 2.4 C15.2 6.8 18.8 9.9 18.8 14.3 A6.8 6.8 0 0 1 5.2 14.3 C5.2 9.9 8.8 6.8 12 2.4 Z" fill="#082e1f" stroke="#8df2b8" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.3 C14.6 7.9 17.4 10.6 17.4 14.2 A5.4 5.4 0 0 1 6.6 14.2 C6.6 10.6 9.4 7.9 12 4.3 Z" fill="#1da86e"/><path d="M7.5 14.7 A4.6 4.6 0 0 0 16.5 14.7 C16.3 13 15.3 11.9 14.3 11.3 C14.8 13.8 12.6 16.6 9.5 16.2 C8.5 16.1 7.9 15.5 7.5 14.7 Z" fill="#4de69b" opacity="0.92"/><path d="M11.7 17.9 C14.3 17.5 15.3 15.1 13.9 13.1 C12.9 11.7 11.2 11.4 11.1 9.6 C11 8.6 11.7 7.8 12.5 7.3" fill="none" stroke="#e4fff0" stroke-width="1.15" stroke-linecap="round" opacity="0.95"/><ellipse cx="9.6" cy="12.4" rx="1.1" ry="2.1" transform="rotate(24 9.6 12.4)" fill="#f2fff8" opacity="0.88"/><circle cx="13.9" cy="10.7" r="0.72" fill="#e8fff2" opacity="0.94"/><polygon points="12,1.1 13,2.7 12,4.1 11,2.7" fill="#d9ffd6" opacity="0.9"/></svg>'
+const FOUNDATION_BLOOD_QI_SVG = '<svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="blood-qi-icon" aria-hidden="true"><path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/><path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/><path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/><path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/><ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/><circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/><polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/></svg>'
+
+function syncFoundationDiagramSize() {
+    const slot = document.querySelector(".foundation-diagram-slot")
+    const wrap = document.getElementById("foundationDiagramWrap")
+    if (!slot || !wrap) return
+    const rect = slot.getBoundingClientRect()
+    const w = Math.floor(rect.width)
+    const h = Math.floor(rect.height)
+    if (w <= 0 || h <= 0) return
+    const aspect = 16 / 9
+    let targetW = w
+    let targetH = Math.floor(w / aspect)
+    if (targetH > h) {
+        targetH = h
+        targetW = Math.floor(h * aspect)
     }
-    if (partId === "bone") {
-        const jobPct = f.boneJobBonus * 100
-        return [
-            {label: "Vitality:", value: `+${format(f.boneVitality)}`},
-            {label: "Strength:", value: `+${format(f.boneStrength)}`},
-            {label: "Job XP & Income:", value: `+${jobPct >= 1000 ? format(jobPct) : jobPct.toFixed(1)}%`},
-        ]
+    wrap.style.width = `${Math.max(180, targetW)}px`
+    wrap.style.height = `${Math.max(101, targetH)}px`
+}
+
+function initFoundationStageInteractions() {
+    if (foundationStageInteractionsReady) return
+    const stageMain = document.querySelector(".foundation-stage-main")
+    const slot = document.querySelector(".foundation-diagram-slot")
+    if (!stageMain || !slot) return
+    foundationStageInteractionsReady = true
+
+    stageMain.addEventListener("click", (ev) => {
+        if (ev.target.closest(".foundation-label, .foundation-hud-v2, button")) return
+        if (selectedFoundationPartId !== null) {
+            selectFoundationPart(null)
+        }
+    })
+
+    if (typeof ResizeObserver === "function") {
+        foundationDiagramResizeObserver = new ResizeObserver(() => {
+            syncFoundationDiagramSize()
+        })
+        foundationDiagramResizeObserver.observe(slot)
+    } else {
+        window.addEventListener("resize", syncFoundationDiagramSize)
     }
-    if (partId === "organs") {
-        return [
-            {label: "Vitality:", value: `+${format(Math.round(f.organsVitalityPct * 100))}% (compounded)`},
-            {label: "Max Age:", value: `+${format(Math.round(f.organsLifespanPct * 100))}%`},
-        ]
+}
+
+function getFoundationInfoDescription() {
+    const prog = getFoundationMasteryProgress()
+    return `Body Tampering: ${prog.tamperingTiers}/${prog.maxTampering} · Body Refinement: ${prog.refinementTiers}/${prog.maxRefinement} · Total: ${prog.totalTiers}/${prog.maxTotal}. `
+        + `Body Tampering (Skin, Flesh, Bones, Sinew, Organs) is always unlocked. Body Refinement (Mind, Meridians, Heart, Dantian, Marrow) unlocks upon Breakseal Ascension (Age 85+). Reach Tier 3/6/9/12/15 across all 5 parts in a path to activate Cultivation Resonance.`
+}
+
+function showFoundationInfo(button) {
+    showEffectInfo("Foundation", getFoundationInfoDescription(), button)
+}
+
+function refreshOpenFoundationInfo() {
+    const dialog = document.getElementById("effectInfoDialog")
+    const titleEl = document.getElementById("effectInfoDialogTitle")
+    const descEl = document.getElementById("effectInfoDialogDescription")
+    if (dialog?.open && titleEl?.textContent === "Foundation" && descEl) {
+        descEl.textContent = getFoundationInfoDescription()
     }
-    return [
-        {label: "XP multiplier:", value: `+${format(Math.round(f.dantianPractice * 100))}%`},
-        {label: "Base Qi/day:", value: `+${format(Math.round(f.dantianQiPerDay))}`},
-        {label: "Epiphany:", value: `+${format(Math.round(f.dantianEpiphany * 100))}% (compounded)`},
-        {label: "Demonic Qi/day:", value: `+${f.dantianDemonicQiPerDay >= 1000 ? format(f.dantianDemonicQiPerDay) : f.dantianDemonicQiPerDay.toFixed(3).replace(/\.?0+$/, "")}${f.breaksealUnlocked ? "" : " (postponed)"}`},
-    ]
+}
+
+function setFoundationPath(path, triggerBtn = null) {
+    if (path !== "tampering" && path !== "refinement") return
+    if (path === "refinement" && !isFoundationRefinementUnlocked()) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        const anchor = triggerBtn || document.getElementById("foundationPathRefinementBtn")
+        showEffectInfo("Body Refinement", "Need Breakseal Ascension (Age 85+) to unlock Body Refinement.", anchor)
+        return
+    }
+    activeFoundationPath = path
+    selectedFoundationPartId = null
+    setFoundationSelectedPart(null)
+    lastFoundationRenderKey = ""
+    renderFoundation()
+}
+
+function selectFoundationPart(partId) {
+    if (!partId || partId === selectedFoundationPartId) {
+        selectedFoundationPartId = null
+        setFoundationSelectedPart(null)
+        lastFoundationRenderKey = ""
+        renderFoundation()
+        return
+    }
+    const part = foundationPartData.find(p => p.id === partId)
+    if (!part) return
+    if (part.path === "refinement" && !isFoundationRefinementUnlocked()) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        const anchor = document.getElementById("foundationPathRefinementBtn")
+        showEffectInfo("Body Refinement", "Need Breakseal Ascension (Age 85+) to unlock Body Refinement.", anchor)
+        return
+    }
+    activeFoundationPath = part.path
+    selectedFoundationPartId = partId
+    setFoundationSelectedPart(partId)
+    lastFoundationRenderKey = ""
+    renderFoundation()
+}
+
+window.showFoundationInfo = showFoundationInfo
+window.setFoundationPath = setFoundationPath
+window.selectFoundationPart = selectFoundationPart
+
+function getFoundationPartEffectLines(partId, tierOverrides = null) {
+    const f = getFoundationEffects(tierOverrides)
+    const refLocked = !f.refinementUnlocked
+    const suffix = refLocked ? " (at Breakseal)" : ""
+    const fmtDemonic = v => (v >= 1000 ? format(v) : v.toFixed(3).replace(/\.?0+$/, ""))
+    switch (partId) {
+        case "skin":
+            return [
+                {label: "Strength", value: `+${format(f.skinStrength)}`},
+                {label: "XP multiplier", value: `+${format(Math.round(f.skinPractice * 100))}%`},
+            ]
+        case "flesh":
+            return [
+                {label: "Strength", value: `+${format(f.fleshStrength)}`},
+                {label: "HP Regen / 150d", value: `+${Math.min(25, f.fleshHpRegen * 0.2).toFixed(1)}%`},
+            ]
+        case "bone": {
+            const jobPct = f.boneJobBonus * 100
+            return [
+                {label: "Vitality", value: `+${format(f.boneVitality)}`},
+                {label: "Strength", value: `+${format(f.boneStrength)}`},
+                {label: "Job XP & Income", value: `+${jobPct >= 1000 ? format(jobPct) : jobPct.toFixed(1)}%`},
+            ]
+        }
+        case "sinew":
+            return [
+                {label: "Dodge", value: `+${(f.sinewDodge * 100).toFixed(1)}%`},
+                {label: "Dmg Mitigation", value: `+${(f.sinewMitigation * 100).toFixed(1)}%`},
+            ]
+        case "organs":
+            return [
+                {label: "Vitality", value: `+${format(Math.round(f.organsVitalityPct * 100))}%`},
+                {label: "Max Age", value: `+${format(Math.round(f.organsLifespanPct * 100))}%`},
+            ]
+        case "crown":
+            return [
+                {label: "Epiphany", value: `+${format(Math.round(f.crownEpiphany * 100))}%${suffix}`},
+                {label: "XP multiplier", value: `+${format(Math.round(f.crownSkillXp * 100))}%${suffix}`},
+            ]
+        case "meridians":
+            return [
+                {label: "XP multiplier", value: `+${format(Math.round(f.meridiansSkillXp * 100))}%${suffix}`},
+                {label: "Total Qi mult", value: `+${format(Math.round(f.meridiansQiMult * 100))}%${suffix}`},
+            ]
+        case "heart":
+            return [
+                {label: "Max Health", value: `+${format(Math.round(f.heartMaxHpPct * 100))}%${suffix}`},
+                {label: "Lifesteal", value: `+${(f.heartLifesteal * 100).toFixed(1)}%${suffix}`},
+                {label: "Qi Guard (Mit.)", value: `+${(f.heartMitigation * 100).toFixed(1)}%${suffix}`},
+            ]
+        case "dantian":
+            return [
+                {label: "XP multiplier", value: `+${format(Math.round(f.dantianPractice * 100))}%${suffix}`},
+                {label: "Base Qi/day", value: `+${format(Math.round(f.dantianQiPerDay))}${suffix}`},
+                {label: "Epiphany", value: `+${format(Math.round(f.dantianEpiphany * 100))}%${suffix}`},
+                {label: "Demonic Qi/day", value: `+${fmtDemonic(f.dantianDemonicQiPerDay)}${suffix}`},
+            ]
+        case "marrow":
+            return [
+                {label: "Strength mult", value: `+${format(Math.round(f.marrowStrPct * 100))}%${suffix}`},
+                {label: "Vitality mult", value: `+${format(Math.round(f.marrowVitPct * 100))}%${suffix}`},
+                {label: "Max Age", value: `+${format(Math.round(f.marrowLifespanPct * 100))}%${suffix}`},
+                {label: "Dmg Mitigation", value: `+${(f.marrowMitigation * 100).toFixed(1)}%${suffix}`},
+            ]
+        default:
+            return []
+    }
+}
+
+function renderFoundationInspectSidebar() {
+    const refUnlocked = isFoundationRefinementUnlocked()
+    const pathParts = foundationPartData.filter(p => p.path === activeFoundationPath)
+    const isRefinementPath = activeFoundationPath === "refinement"
+
+    // Part quick-select chips (show tier color clearly even when nothing is selected)
+    const chipsHost = document.getElementById("foundationPartChips")
+    if (chipsHost) {
+        chipsHost.replaceChildren()
+        pathParts.forEach(p => {
+            const t = gameData.foundation?.[p.id] || 0
+            const ts = getFoundationTierStyle(t)
+            const isSelected = p.id === selectedFoundationPartId
+            const btn = document.createElement("button")
+            btn.type = "button"
+            btn.className = `foundation-part-chip${isSelected ? " is-active" : ""}`
+            btn.style.borderColor = isSelected ? ts.color : (t > 0 ? ts.color : "")
+            btn.innerHTML = `<span>${p.name}</span><b style="color:${ts.color}">${t}</b>`
+            btn.onclick = () => selectFoundationPart(p.id)
+            chipsHost.appendChild(btn)
+        })
+    }
+
+    const pathTagEl = document.getElementById("foundationInspectPathTag")
+    const titleEl = document.getElementById("foundationInspectTitle")
+    const subEl = document.getElementById("foundationInspectSubtitle")
+    const tierBadge = document.getElementById("foundationInspectTierBadge")
+    const descEl = document.getElementById("foundationInspectDesc")
+    const masteryWrap = document.getElementById("foundationMasteryWrap")
+    const compareBox = document.getElementById("foundationCompareBox")
+    const resBox = document.getElementById("foundationResonanceBox")
+    const warnEl = document.getElementById("foundationInspectWarning")
+    const upgradeBtn = document.getElementById("foundationInspectUpgradeBtn")
+
+    const part = selectedFoundationPartId ? pathParts.find(p => p.id === selectedFoundationPartId) : null
+
+    // Resonance summary (shown in both overview and selected views)
+    if (resBox) {
+        const res = getFoundationResonance()
+        if (!isRefinementPath) {
+            const bonusPct = Math.round(res.tamperingStatPct * 100)
+            const nextTarget = res.nextTamperingMilestone
+            resBox.innerHTML = `<div class="foundation-res-title">Tampering Resonance · Rank ${res.tamperingRank}</div>`
+                + `<div class="foundation-res-desc">Active: <b>+${bonusPct}%</b> STR &amp; VIT${nextTarget ? ` · Next milestone: All 5 parts at Tier ${nextTarget} (min: ${res.minTampering})` : " · All milestones awakened!"}</div>`
+        } else {
+            const bonusPct = Math.round(res.refinementStatPct * 100)
+            const nextTarget = res.nextRefinementMilestone
+            resBox.innerHTML = `<div class="foundation-res-title">Refinement Resonance · Rank ${res.refinementRank}</div>`
+                + `<div class="foundation-res-desc">${refUnlocked ? `Active: <b>+${bonusPct}%</b> Qi/d, STR &amp; VIT` : "Complete Breakseal Ascension to awaken spiritual resonance."}${nextTarget ? ` · Next: All 5 at Tier ${nextTarget} (min: ${res.minRefinement})` : ""}</div>`
+        }
+    }
+
+    if (!part) {
+        const totalPathTiers = pathParts.reduce((sum, p) => sum + (gameData.foundation?.[p.id] || 0), 0)
+        const maxPathTiers = pathParts.length * maxFoundationTier
+        const upgradedParts = pathParts.filter(p => (gameData.foundation?.[p.id] || 0) > 0).length
+        if (pathTagEl) pathTagEl.textContent = isRefinementPath ? "Body Refinement" : "Body Tampering"
+        if (titleEl) titleEl.textContent = isRefinementPath ? "Inner Vessel" : "Mortal Vessel"
+        if (subEl) subEl.textContent = `${upgradedParts}/${pathParts.length} Parts Tempered`
+        if (tierBadge) {
+            tierBadge.textContent = `${totalPathTiers}/${maxPathTiers}`
+            tierBadge.style.color = "#f0dfb1"
+            tierBadge.style.borderColor = "rgba(215, 183, 106, 0.52)"
+        }
+        if (descEl) descEl.textContent = "All vessel part colors are visible on the diagram. Click any part on the diagram or above to inspect and upgrade it."
+        if (masteryWrap) masteryWrap.classList.add("hidden")
+        if (compareBox) compareBox.classList.add("hidden")
+        if (warnEl) warnEl.classList.add("hidden")
+        if (upgradeBtn) upgradeBtn.classList.add("hidden")
+        return
+    }
+
+    const isRefinement = part.path === "refinement"
+    const pathLocked = isRefinement && !refUnlocked
+    const currentTier = gameData.foundation?.[part.id] || 0
+    const tierStyle = getFoundationTierStyle(currentTier)
+    const isMax = currentTier >= maxFoundationTier
+    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier, part.id)
+    const canAffordQi = gameData.qi >= qiCost
+    const canAffordDemonic = gameData.evil >= demonicQiCost
+
+    if (pathTagEl) pathTagEl.textContent = isRefinement ? "Body Refinement" : "Body Tampering"
+    if (titleEl) titleEl.textContent = part.name
+    if (subEl) subEl.textContent = part.subtitle || ""
+    if (tierBadge) {
+        tierBadge.textContent = `${tierStyle.name} · ${currentTier}/${maxFoundationTier}`
+        tierBadge.style.color = tierStyle.color
+        tierBadge.style.borderColor = tierStyle.color
+    }
+    if (descEl) descEl.textContent = part.description
+
+    if (masteryWrap) masteryWrap.classList.remove("hidden")
+    if (compareBox) compareBox.classList.remove("hidden")
+
+    const pct = Math.round((currentTier / maxFoundationTier) * 100)
+    const pctEl = document.getElementById("foundationInspectMasteryPct")
+    if (pctEl) pctEl.textContent = `${pct}%`
+    const fillEl = document.getElementById("foundationInspectMasteryFill")
+    if (fillEl) {
+        fillEl.style.width = `${pct}%`
+        fillEl.style.background = tierStyle.color
+    }
+
+    // Current vs Next Tier comparison rows
+    const curLines = getFoundationPartEffectLines(part.id)
+    const nextOverrides = {...(gameData.foundation || {}), [part.id]: Math.min(maxFoundationTier, currentTier + 1)}
+    const nextLines = isMax ? curLines : getFoundationPartEffectLines(part.id, nextOverrides)
+    const compareHost = document.getElementById("foundationInspectCompareRows")
+    if (compareHost) {
+        compareHost.replaceChildren()
+        curLines.forEach((line, idx) => {
+            const nextVal = nextLines[idx]?.value || line.value
+            const row = document.createElement("div")
+            row.className = "foundation-compare-row"
+            row.innerHTML = `<span>${line.label}</span><b>${line.value}</b><strong class="${isMax ? "" : "is-upgrade"}">${isMax ? "MAX" : nextVal}</strong>`
+            compareHost.appendChild(row)
+        })
+    }
+
+    if (warnEl) {
+        warnEl.classList.toggle("hidden", !pathLocked)
+        if (pathLocked) warnEl.textContent = "Preview mode: Body Refinement effects activate after Breakseal Ascension."
+    }
+
+    if (upgradeBtn) {
+        upgradeBtn.classList.remove("hidden")
+        if (pathLocked) {
+            upgradeBtn.textContent = "Breakseal Ascension Required"
+            upgradeBtn.disabled = true
+        } else if (isMax) {
+            upgradeBtn.textContent = "Maxed (15/15)"
+            upgradeBtn.disabled = true
+        } else {
+            const verb = isRefinement ? "Refine" : "Temper"
+            const costHtml = `<span class="foundation-btn-cost">${format(qiCost)} ${FOUNDATION_SPIRIT_QI_SVG} Qi${demonicQiCost > 0 ? ` + ${demonicQiCost} ${FOUNDATION_BLOOD_QI_SVG} Qi` : ""}</span>`
+            upgradeBtn.innerHTML = `<span>${verb} to Tier ${nextTier}:</span> ${costHtml}`
+            upgradeBtn.disabled = !canAffordQi || !canAffordDemonic
+        }
+        upgradeBtn.onclick = () => upgradeFoundationPart(part.id)
+    }
 }
 
 function renderFoundation() {
+    initFoundationStageInteractions()
     const rarity = getFoundationRarity()
     const rarityRank = Math.max(0, Math.min(6, rarity.rank ?? 0))
+    const refUnlocked = isFoundationRefinementUnlocked()
+    if (activeFoundationPath === "refinement" && !refUnlocked) {
+        activeFoundationPath = "tampering"
+        selectedFoundationPartId = null
+    }
     const f = gameData.foundation || {}
-    const renderKey = `${rarityRank}|${f.skin || 0}|${f.bone || 0}|${f.organs || 0}|${f.dantian || 0}`
+    const tiersKey = foundationPartData.map(p => f[p.id] || 0).join(",")
+    const affordKey = `${Math.floor(gameData.qi || 0)}|${Math.floor(gameData.evil || 0)}`
+    const selKey = selectedFoundationPartId || "none"
+    const renderKey = `${rarityRank}|${refUnlocked ? 1 : 0}|${activeFoundationPath}|${selKey}|${tiersKey}|${affordKey}`
     if (renderKey === lastFoundationRenderKey) return
     lastFoundationRenderKey = renderKey
 
+    const wrap = document.getElementById("foundationDiagramWrap")
+    if (wrap) {
+        wrap.setAttribute("data-path", activeFoundationPath)
+        if (selectedFoundationPartId) {
+            wrap.setAttribute("data-selected", selectedFoundationPartId)
+        } else {
+            wrap.removeAttribute("data-selected")
+        }
+    }
+    syncFoundationDiagramSize()
     const svg = document.getElementById("foundationSvg")
     if (svg) svg.setAttribute("data-rarity", String(rarityRank))
+
+    const tampBtn = document.getElementById("foundationPathTamperingBtn")
+    const refBtn = document.getElementById("foundationPathRefinementBtn")
+    if (tampBtn) {
+        tampBtn.classList.toggle("is-active", activeFoundationPath === "tampering")
+        tampBtn.setAttribute("aria-selected", activeFoundationPath === "tampering" ? "true" : "false")
+    }
+    if (refBtn) {
+        refBtn.classList.toggle("is-active", activeFoundationPath === "refinement")
+        refBtn.setAttribute("aria-selected", activeFoundationPath === "refinement" ? "true" : "false")
+        refBtn.setAttribute("aria-disabled", refUnlocked ? "false" : "true")
+        refBtn.classList.toggle("is-locked", !refUnlocked)
+    }
 
     const badge = document.getElementById("foundationRarityBadge")
     if (badge) {
@@ -9430,11 +10773,8 @@ function renderFoundation() {
         badge.style.color = "#f0dfb1"
         badge.style.borderColor = "rgba(215, 183, 106, 0.52)"
     }
-    const {totalTiers, maxTotal} = getFoundationMasteryProgress()
-    const summary = document.getElementById("foundationSummaryText")
-    if (summary) {
-        summary.textContent = `Tier ${totalTiers} / ${maxTotal} total`
-    }
+    refreshOpenFoundationInfo()
+
     foundationPartData.forEach(part => {
         const tier = f[part.id] || 0
         const tierStyle = getFoundationTierStyle(tier)
@@ -9459,10 +10799,13 @@ function renderFoundation() {
         if (labelBtn) {
             labelBtn.style.color = tierStyle.color
             labelBtn.style.borderColor = tierStyle.color
+            labelBtn.classList.toggle("is-active", part.id === selectedFoundationPartId)
             const tierSpan = labelBtn.querySelector(".foundation-label-tier")
             if (tierSpan) tierSpan.textContent = `${tier}/${maxFoundationTier}`
         }
     })
+
+    renderFoundationInspectSidebar()
 }
 
 function populateFoundationDialog(partId) {
@@ -9472,7 +10815,7 @@ function populateFoundationDialog(partId) {
     const currentTier = gameData.foundation?.[partId] || 0
     const tierStyle = getFoundationTierStyle(currentTier)
     const isMax = currentTier >= maxFoundationTier
-    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier)
+    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier, partId)
     const canAffordQi = gameData.qi >= qiCost
     const canAffordDemonic = gameData.evil >= demonicQiCost
     const breaksealUnlocked = isBreaksealUnlocked()
@@ -9652,29 +10995,41 @@ function toggleFoundationDetails(button, partName) {
 function upgradeFoundationPart(partId) {
     const part = foundationPartData.find(candidate => candidate.id === partId)
     if (!part) return
-    if (!gameData.foundation) gameData.foundation = {skin: 0, bone: 0, organs: 0, dantian: 0}
+    if (part.path === "refinement" && !isFoundationRefinementUnlocked()) {
+        if (typeof window.playUiSfx === "function") window.playUiSfx("error")
+        showToast("Complete Breakseal Ascension to unlock Body Refinement.", true)
+        return
+    }
+    if (!gameData.foundation || typeof gameData.foundation !== "object") {
+        gameData.foundation = {}
+        foundationPartData.forEach(p => { gameData.foundation[p.id] = 0 })
+    }
     const currentTier = gameData.foundation[partId] || 0
     if (currentTier >= maxFoundationTier) return
-    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier)
+    const {nextTier, qiCost, demonicQiCost} = getFoundationUpgradeCost(currentTier, partId)
     if (gameData.qi < qiCost) {
         if (typeof window.playUiSfx === "function") window.playUiSfx("error")
-        showToast(`Need ${format(qiCost)} Qi to upgrade ${part.name}.`, true)
+        showToast(`Need ${format(qiCost)} Qi to ${part.path === "refinement" ? "refine" : "temper"} ${part.name}.`, true)
         return
     }
     if (gameData.evil < demonicQiCost) {
         if (typeof window.playUiSfx === "function") window.playUiSfx("error")
-        showToast(`Need ${demonicQiCost} Demonic Qi to upgrade ${part.name}.`, true)
+        showToast(`Need ${demonicQiCost} Demonic Qi to refine ${part.name}.`, true)
         return
     }
     gameData.qi = Math.max(0, gameData.qi - qiCost)
     if (demonicQiCost > 0) gameData.evil = Math.max(0, gameData.evil - demonicQiCost)
     gameData.foundation[partId] = nextTier
+    invalidateStatCache()
     gameData.playerHp = Math.min(getAttributes().maxHealth, gameData.playerHp)
     if (typeof window.playUiSfx === "function") window.playUiSfx("upgrade")
-    addStoryEntry(`Refined Foundation ${part.name} to Tier ${nextTier}.`)
-    showToast(`${part.name} refined to Tier ${nextTier}!`)
+    addStoryEntry(`${part.path === "refinement" ? "Refined" : "Tempered"} Foundation ${part.name} to Tier ${nextTier}.`)
+    showToast(`${part.name} ${part.path === "refinement" ? "refined" : "tempered"} to Tier ${nextTier}!`)
+    lastFoundationRenderKey = ""
     renderFoundation()
-    if (activeFoundationPartId === partId) populateFoundationDialog(partId)
+    if (activeFoundationPartId === partId && document.getElementById("foundationPartDialog")?.open) {
+        populateFoundationDialog(partId)
+    }
     updateUI()
     saveGameData()
 }
@@ -9973,30 +11328,39 @@ function formatCooldownTimer(ms) {
 function getBossChallengeRequirements() {
     const permanentlyConquered = gameData.bossDefeated === true
     const forbiddenDone = permanentlyConquered || isMajorRebirthCompleted("forbidden")
-    const atLastRealm = permanentlyConquered || gameData.realmIndex >= cultivationRealms.length - 1
+    const atLastRealm = permanentlyConquered || gameData.realmIndex >= IMMORTAL_REALM_INDEX
     const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Qi Gathering"
     const {totalTiers, maxTotal} = getFoundationMasteryProgress()
     const halfFoundationTarget = Math.ceil(maxTotal / 2)
     const foundationHalfMet = totalTiers >= halfFoundationTarget
+    const mqState = typeof window.MAIN_QUEST?.ensureState === "function" ? window.MAIN_QUEST.ensureState() : null
+    const mqDoneCount = mqState ? Math.min(374, mqState.missionIndex || 0) : 0
+    const mainQuestReady = permanentlyConquered || (typeof window.MAIN_QUEST?.isPatriarchQuestReady === "function" ? window.MAIN_QUEST.isPatriarchQuestReady() : false)
     const cooldownMs = getBossRemainingCooldownMs()
     return [
         {
             label: permanentlyConquered
-                ? "Forbidden Rebirth completed (Conquered — Permanent)"
+                ? "Forbidden Rebirth completed (Conquered, Permanent)"
                 : `Forbidden Rebirth completed (${forbiddenDone ? "Done" : "Locked"})`,
             met: forbiddenDone,
         },
         {
             label: permanentlyConquered
-                ? "Immortal Realm reached (Conquered — Permanent)"
+                ? "Immortal Realm reached (Conquered, Permanent)"
                 : `Immortal Realm reached (${currentRealmName})`,
             met: atLastRealm,
         },
         {
             label: permanentlyConquered
-                ? `Foundation Vessel ${halfFoundationTarget} / ${maxTotal} (Conquered — Permanent)`
+                ? `Foundation Vessel ${halfFoundationTarget} / ${maxTotal} (Conquered, Permanent)`
                 : `Foundation Vessel half maxed (${totalTiers} / ${halfFoundationTarget})`,
             met: permanentlyConquered || foundationHalfMet,
+        },
+        {
+            label: permanentlyConquered
+                ? "Main Quest: Ashen Finale Q374 / 374 Cleared (Permanent)"
+                : `Main Quest: Reach Ashen Finale (${mqDoneCount} / 374 Quests Cleared)`,
+            met: mainQuestReady,
         },
         {
             label: cooldownMs > 0
@@ -10278,10 +11642,19 @@ function travelToAshenSanctum() {
     gameData.selectedEnemy = null
     activeHuntStartedAt = 0
     huntPausedAt = null
+    const mqPos = typeof window.MAIN_QUEST?.getPlayerCoordsOverride === "function" ? window.MAIN_QUEST.getPlayerCoordsOverride() : null
     gameData.travelOriginId = originId
+    gameData.travelOriginX = (mqPos && Number.isFinite(mqPos.x)) ? mqPos.x : null
+    gameData.travelOriginY = (mqPos && Number.isFinite(mqPos.y)) ? mqPos.y : null
     gameData.travelDestination = "ashen-sanctum"
     gameData.travelDaysTotal = travelDays
     gameData.travelDaysRemaining = travelDays
+    if (typeof window.MAIN_QUEST?.ensureState === "function") {
+        const mq = window.MAIN_QUEST.ensureState()
+        mq.travel = null
+        mq.atQuestPin = false
+        mq.playerProvinceId = null
+    }
     closeBossDossier()
     if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
     if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true)
@@ -10793,8 +12166,16 @@ function handleBossVictory() {
     updateRebirthPanel()
     updateUI()
     saveGameData()
-    if (newlyCompleted || gameData.gameCompleted) {
-        openGameCompletedModal()
+    const finishCompleteModal = () => {
+        if (newlyCompleted || gameData.gameCompleted) {
+            openGameCompletedModal()
+        }
+    }
+    if (typeof window.MAIN_QUEST?.onPatriarchDefeated === "function") {
+        const handled = window.MAIN_QUEST.onPatriarchDefeated(finishCompleteModal)
+        if (!handled) finishCompleteModal()
+    } else {
+        finishCompleteModal()
     }
 }
 
@@ -10826,6 +12207,61 @@ function openGameCompletedModal() {
     if (!dialog.open) dialog.showModal()
 }
 
+function openRealmCodex() {
+    if (!hasForbiddenRealmsUnlocked()) return
+    const dialog = document.getElementById("realmCodexDialog")
+    const listEl = document.getElementById("realmCodexList")
+    const statsEl = document.getElementById("realmCodexStats")
+    if (!dialog || !listEl) return
+
+    const qiMult = getImmortalAscensionQiMultiplier()
+    const statMult = getImmortalAscensionStatMultiplier()
+    const curIdx = Math.max(0, Math.min(getMaxUnlockedRealmIndex(), Math.floor(Number(gameData.realmIndex) || 0)))
+    if (statsEl) {
+        statsEl.innerHTML = `
+            <span>Current: <strong>${cultivationRealms[curIdx]?.name || "Qi Gathering"} (Stage ${format(gameData.stage)}/12)</strong></span>
+            <span>Ascension Resonance: <strong>x${format(qiMult)} Qi/d · x${format(statMult)} STR &amp; VIT</strong></span>
+        `
+    }
+
+    const groups = [
+        {key: "base", label: "Mortal & Immortal Foundation (1–8)", items: []},
+        {key: "immortal", label: "Immortal Hierarchy (9–18)", items: []},
+        {key: "god", label: "Divine Pantheon (19–23)", items: []},
+        {key: "saint", label: "Saint & Sage Apex (24–28)", items: []},
+    ]
+    cultivationRealms.forEach((realm, idx) => {
+        const key = realm.tierGroup || "base"
+        const bucket = groups.find(g => g.key === key) || groups[0]
+        bucket.items.push({realm, idx})
+    })
+
+    listEl.innerHTML = groups.filter(g => g.items.length > 0).map(g => {
+        const rows = g.items.map(({realm, idx}) => {
+            const stateCls = idx === curIdx ? "is-current" : (idx < curIdx ? "is-passed" : "is-locked")
+            const bonusSteps = Math.max(0, idx - BASE_MAX_REALM_INDEX)
+            const bonusText = bonusSteps > 0
+                ? `x${format(Math.pow(1.75, bonusSteps))} Qi/d`
+                : (idx === 7 ? "Infinite Lifespan" : "Mortal Path")
+            return `<li class="realm-codex-item ${stateCls}">
+                <span class="realm-codex-num">${idx + 1}.</span>
+                <span class="realm-codex-name">${realm.name}</span>
+                <span class="realm-codex-bonus">${bonusText}</span>
+            </li>`
+        }).join("")
+        return `<section class="realm-codex-group"><h4>${g.label}</h4><ul>${rows}</ul></section>`
+    }).join("")
+
+    if (!dialog.open) dialog.showModal()
+}
+
+function closeRealmCodex() {
+    const dialog = document.getElementById("realmCodexDialog")
+    if (dialog?.open) dialog.close()
+}
+
+window.openRealmCodex = openRealmCodex
+window.closeRealmCodex = closeRealmCodex
 window.isMobileViewport = isMobileViewport
 loadUiZoom()
 initializeGame().catch(error => reportSaveError("start the game", error))

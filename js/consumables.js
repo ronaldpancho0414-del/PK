@@ -242,7 +242,10 @@
         if (titleEl) titleEl.textContent = elixir.name;
         const metaEl = document.getElementById("materialInfoMeta");
         if (metaEl) {
-            metaEl.textContent = `${elixir.tier} Elixir · Owned: x${fmtNum(owned)} · Consumed: ${fmtNum(consumed)}x · Next Sip: ${formatStatDelta(elixir.statType, nextGain)}`;
+            const btMeta = elixir.breakthroughEligible
+                ? ` · Breakthrough: +${Math.round((elixir.breakthroughBonus || 0) * 100)}%`
+                : "";
+            metaEl.textContent = `${elixir.tier} Elixir · Owned: x${fmtNum(owned)} · Consumed: ${fmtNum(consumed)}x · Next Sip: ${formatStatDelta(elixir.statType, nextGain)}${btMeta}`;
         }
         const loreEl = document.getElementById("materialInfoHistory");
         if (loreEl) {
@@ -539,6 +542,7 @@
                         <div class="inventory-card-effects">
                             <span class="effect-tag ${isFirst ? "con-tag-first" : "con-tag-repeat"}">${isFirst ? `First Use: ${formatStatDelta(elixir.statType, nextGain)} (100%)` : `Next Repeat: ${formatStatDelta(elixir.statType, nextGain)}`}</span>
                             <span class="effect-tag">Taken: ${fmtNum(prior)}x</span>
+                            ${elixir.breakthroughEligible ? `<span class="effect-tag con-tag-breakthrough">Breakthrough +${Math.round((elixir.breakthroughBonus || 0) * 100)}%</span>` : ""}
                         </div>
                     </div>
                 </div>

@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" type="text/css" href="css/fontawesome-icons.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/styles.css?v=123">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v=140">
     <link rel="manifest" href="assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,28 +18,30 @@
     <link rel="preload" as="script" href="js/items.js?v=14">
     <link rel="preload" as="script" href="js/procedural_items.js?v=3">
     <link rel="preload" as="script" href="js/item_icons.js?v=9">
-    <link rel="preload" as="script" href="js/custom_icons.js?v=4">
-    <link rel="preload" as="script" href="js/audio.js?v=16">
+    <link rel="preload" as="script" href="js/custom_icons.js?v=5">
+    <link rel="preload" as="script" href="js/audio.js?v=17">
     <link rel="preload" as="script" href="js/encounters.js?v=28">
     <link rel="preload" as="script" href="js/herbs.js?v=3">
     <link rel="preload" as="script" href="js/materials.js?v=13">
     <link rel="preload" as="script" href="js/sects.js?v=26">
     <link rel="preload" as="script" href="js/blacksmith.js?v=14">
     <link rel="preload" as="script" href="js/activities.js?v=4">
-    <link rel="preload" as="script" href="js/apothecary.js?v=9">
+    <link rel="preload" as="script" href="js/apothecary.js?v=10">
     <link rel="preload" as="script" href="js/broker.js?v=8">
     <link rel="preload" as="script" href="js/lineage_data.js?v=1">
     <link rel="preload" as="script" href="js/shrine.js?v=3">
-    <link rel="preload" as="script" href="js/consumables.js?v=4">
+    <link rel="preload" as="script" href="js/consumables.js?v=6">
     <link rel="preload" as="script" href="js/southern_expansion.js?v=9">
     <link rel="preload" as="script" href="js/world_bosses.js?v=6">
-    <link rel="preload" as="script" href="js/provinces.js?v=31">
-    <link rel="preload" as="script" href="js/world_map.js?v=14">
+    <link rel="preload" as="script" href="js/provinces.js?v=38">
+    <link rel="preload" as="script" href="js/world_map.js?v=25">
+    <link rel="preload" as="script" href="js/mq_act1_missions.js?v=15">
+    <link rel="preload" as="script" href="js/main_quest.js?v=11">
     <link rel="preload" as="script" href="js/settings.js?v=4">
-    <link rel="preload" as="script" href="js/save_system.js?v=13">
+    <link rel="preload" as="script" href="js/save_system.js?v=21">
     <link rel="preload" as="script" href="js/tutorial.js?v=7">
     <link rel="preload" as="script" href="js/boss_defeat_modal.js?v=1">
-    <link rel="preload" as="script" href="js/main.js?v=126">
+    <link rel="preload" as="script" href="js/main.js?v=140">
     <title>Cultivation Rebirth</title>
     <script>
         (function initEarlyTheme() {
@@ -102,7 +104,7 @@
                 </div>
             </div>
             <div class="realm-card" aria-live="polite">
-                <div class="realm-card-top"><span id="realmName">Qi Gathering</span><span id="realmLandscapeProgress" class="realm-landscape-progress">1%</span><span class="realm-seal">REALM</span></div>
+                <div class="realm-card-top"><span id="realmName">Qi Gathering</span><span id="realmLandscapeProgress" class="realm-landscape-progress">1%</span><button id="realmBreakthroughBtn" class="realm-breakthrough-btn hidden" type="button" onclick="openBreakthroughChamber()">Breakthrough</button><button id="realmHierarchyBtn" class="qi-richness-info-button hidden" type="button" aria-label="View Forbidden Ascension Realms" title="Higher Realms" onclick="openRealmCodex()">!</button><span class="realm-seal">REALM</span></div>
                 <div class="realm-progress"><span id="realmProgress"></span></div>
                 <div class="realm-stats realm-stage-stats realm-desktop-stats"><span>Stage <b id="stageDisplay">1</b> / 12</span><span class="realm-qi-group"><span><b id="qiDisplay">0</b> <span class="spirit-qi-badge" title="Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="spirit-qi-icon" aria-hidden="true"><circle cx="12" cy="13.2" r="8.2" fill="#1e9c63" opacity="0.25"/><path d="M12 2.4 C15.2 6.8 18.8 9.9 18.8 14.3 A6.8 6.8 0 0 1 5.2 14.3 C5.2 9.9 8.8 6.8 12 2.4 Z" fill="#082e1f" stroke="#8df2b8" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.3 C14.6 7.9 17.4 10.6 17.4 14.2 A5.4 5.4 0 0 1 6.6 14.2 C6.6 10.6 9.4 7.9 12 4.3 Z" fill="#1da86e"/><path d="M7.5 14.7 A4.6 4.6 0 0 0 16.5 14.7 C16.3 13 15.3 11.9 14.3 11.3 C14.8 13.8 12.6 16.6 9.5 16.2 C8.5 16.1 7.9 15.5 7.5 14.7 Z" fill="#4de69b" opacity="0.92"/><path d="M11.7 17.9 C14.3 17.5 15.3 15.1 13.9 13.1 C12.9 11.7 11.2 11.4 11.1 9.6 C11 8.6 11.7 7.8 12.5 7.3" fill="none" stroke="#e4fff0" stroke-width="1.15" stroke-linecap="round" opacity="0.95"/><ellipse cx="9.6" cy="12.4" rx="1.1" ry="2.1" transform="rotate(24 9.6 12.4)" fill="#f2fff8" opacity="0.88"/><circle cx="13.9" cy="10.7" r="0.72" fill="#e8fff2" opacity="0.94"/><polygon points="12,1.1 13,2.7 12,4.1 11,2.7" fill="#d9ffd6" opacity="0.9"/></svg><span class="spirit-qi-text">Qi</span></span></span><span id="evilStatGroup" class="realm-demonic-stat hidden"><b id="evilDisplay">0.0</b> <span class="blood-qi-badge" title="Blood Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="blood-qi-icon" aria-hidden="true"><path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/><path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/><path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/><path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/><ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/><circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/><polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/></svg><span class="blood-qi-text">Qi</span></span></span></span></div>
                 <div class="realm-stats realm-rate-stats realm-desktop-stats"><span title="Combined Meditation and Concentration levels; a tracker, not a separate bonus.">Insight: <b id="daoDisplay">0</b> <button class="qi-richness-info-button" type="button" aria-label="About Insight" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Insight', 'Insight is the combined sum of your Concentration and Meditation stages. It mainly tracks your mental cultivation depth (and contributes to critical strike chance in the Patriarch duel), rather than acting as a separate global XP or Qi multiplier on top of those two paths.', this)">!</button></span><span class="realm-qi-group"><span><span class="spirit-qi-badge" title="Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="spirit-qi-icon" aria-hidden="true"><circle cx="12" cy="13.2" r="8.2" fill="#1e9c63" opacity="0.25"/><path d="M12 2.4 C15.2 6.8 18.8 9.9 18.8 14.3 A6.8 6.8 0 0 1 5.2 14.3 C5.2 9.9 8.8 6.8 12 2.4 Z" fill="#082e1f" stroke="#8df2b8" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.3 C14.6 7.9 17.4 10.6 17.4 14.2 A5.4 5.4 0 0 1 6.6 14.2 C6.6 10.6 9.4 7.9 12 4.3 Z" fill="#1da86e"/><path d="M7.5 14.7 A4.6 4.6 0 0 0 16.5 14.7 C16.3 13 15.3 11.9 14.3 11.3 C14.8 13.8 12.6 16.6 9.5 16.2 C8.5 16.1 7.9 15.5 7.5 14.7 Z" fill="#4de69b" opacity="0.92"/><path d="M11.7 17.9 C14.3 17.5 15.3 15.1 13.9 13.1 C12.9 11.7 11.2 11.4 11.1 9.6 C11 8.6 11.7 7.8 12.5 7.3" fill="none" stroke="#e4fff0" stroke-width="1.15" stroke-linecap="round" opacity="0.95"/><ellipse cx="9.6" cy="12.4" rx="1.1" ry="2.1" transform="rotate(24 9.6 12.4)" fill="#f2fff8" opacity="0.88"/><circle cx="13.9" cy="10.7" r="0.72" fill="#e8fff2" opacity="0.94"/><polygon points="12,1.1 13,2.7 12,4.1 11,2.7" fill="#d9ffd6" opacity="0.9"/></svg><span class="spirit-qi-text">Qi</span></span> <b id="qiRateDisplay">(+0/d)</b><span id="qiFlatRateDisplay" class="qi-flat-rate-desktop"></span></span><span id="evilRateStatGroup" class="realm-demonic-stat hidden"><b id="evilRateDisplay">(+0.01/d)</b> <span class="blood-qi-badge" title="Blood Qi"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" class="blood-qi-icon" aria-hidden="true"><path d="M12 1.8 C12 1.8 4.4 9.7 4.4 15 A7.6 7.6 0 0 0 19.6 15 C19.6 9.7 12 1.8 12 1.8 Z" fill="#9c1426" opacity="0.28"/><path d="M12 2.9 C12 2.9 5.5 10 5.5 14.9 A6.5 6.5 0 0 0 18.5 14.9 C18.5 10 12 2.9 12 2.9 Z" fill="#3d0710" stroke="#f0897a" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.7 C12 4.7 6.8 10.6 6.8 14.8 A5.2 5.2 0 0 0 17.2 14.8 C17.2 10.6 12 4.7 12 4.7 Z" fill="#b8172c"/><path d="M7.6 15.2 A4.4 4.4 0 0 0 16.4 15.2 C16.4 13.7 15.6 12.6 14.6 12.1 C14.9 14.7 12.4 17.2 9.4 16.8 C8.5 16.6 7.9 16 7.6 15.2 Z" fill="#e62d42" opacity="0.92"/><path d="M11.6 18.4 C14.1 18.2 15.3 15.8 14.1 13.7 C13.2 12.2 11.4 12.1 11.2 10.3 C11.1 9.5 11.6 8.6 12.2 8.1" fill="none" stroke="#ffd2bf" stroke-width="1.15" stroke-linecap="round" opacity="0.92"/><ellipse cx="9.6" cy="12.7" rx="1.15" ry="2.2" transform="rotate(24 9.6 12.7)" fill="#fff0ec" opacity="0.86"/><circle cx="13.7" cy="11.2" r="0.72" fill="#ffe6d6" opacity="0.92"/><polygon points="12,1.2 12.9,2.8 12,4.1 11.1,2.8" fill="#f7ca90" opacity="0.86"/></svg><span class="blood-qi-text">Qi</span></span></span></span></div>
@@ -267,7 +269,7 @@
             <div class="panel w3-margin-left tab-bar">
                 <div class="w3-button w3-bar-item tabButton" id="jobTabButton" onClick="setTab(this, 'jobs')">Job</div>
                 <div class="w3-button w3-bar-item tabButton" onClick="setTab(this, 'skills')">Paths</div>
-                <button class="w3-button w3-bar-item tabButton hidden" id="foundationTabButton" type="button" onClick="setTab(this, 'foundation')">Foundation</button>
+                <button class="w3-button w3-bar-item tabButton" id="foundationTabButton" type="button" onClick="setTab(this, 'foundation')">Foundation</button>
                 <button class="w3-button w3-bar-item tabButton" id="miscTabButton" type="button" onClick="setTab(this, 'hunting')">World</button>
                 <div class="w3-button w3-bar-item tabButton" id="shopTabButton" onClick="setTab(this, 'shop')">Market</div>
                 <div class="w3-button w3-bar-item tabButton" onClick="setTab(this, 'chronicle')">Logs</div>
@@ -395,194 +397,257 @@
                 </div>
 
                 <div class="tab" id="foundation">
-                    <section class="foundation-panel" aria-label="Cultivation Foundation vessel">
-                        <div class="foundation-stage">
-                            <div class="foundation-hud">
-                                <div class="foundation-hud-left">
-                                    <button class="qi-richness-info-button" type="button" aria-label="Foundation hint" aria-haspopup="dialog" aria-expanded="false" onclick="showEffectInfo('Foundation', 'Each part\'s color reflects its own Tier (0–15). Vessel Rarity strengthens the body outlines and awakens chakra points and meridian nerves across the whole body. You can drag or move the panels. Double-click any part name for full details.', this)">!</button>
-                                    <span id="foundationRarityBadge" class="foundation-rarity-badge">Common · 1x</span>
+                    <section class="foundation-panel foundation-panel-v2" aria-label="Cultivation Foundation vessel">
+                        <div class="foundation-stage foundation-stage-v2">
+                            <div class="foundation-split-layout">
+                                <div class="foundation-stage-main">
+                                    <div class="foundation-hud foundation-hud-v2">
+                                        <div class="foundation-hud-left">
+                                            <button id="foundationInfoBtn" class="qi-richness-info-button" type="button" aria-label="Foundation hint" aria-haspopup="dialog" aria-expanded="false" onclick="showFoundationInfo(this)">!</button>
+                                            <span id="foundationRarityBadge" class="foundation-rarity-badge">Common · 1x</span>
+                                        </div>
+                                    </div>
+                                    <div class="foundation-diagram-slot">
+                                    <div id="foundationDiagramWrap" class="foundation-diagram-wrap foundation-diagram-v2" data-path="tampering">
+                                        <svg id="foundationSvg" class="foundation-svg" viewBox="0 0 640 360" data-rarity="0" role="img" aria-label="Interactive anatomical diagram of meditating cultivator">
+                                            <defs>
+                                                <radialGradient id="foundationAura" cx="50%" cy="52%" r="46%">
+                                                    <stop offset="0%" stop-color="#3d7755" stop-opacity="0.3"/>
+                                                    <stop offset="55%" stop-color="#1c2f27" stop-opacity="0.16"/>
+                                                    <stop offset="100%" stop-color="#101914" stop-opacity="0"/>
+                                                </radialGradient>
+                                                <radialGradient id="dantianGlow" cx="50%" cy="50%" r="50%">
+                                                    <stop id="dantianGlowInner" offset="0%" stop-color="#e5e7eb" stop-opacity="0.95"/>
+                                                    <stop id="dantianGlowMid" offset="50%" stop-color="#e5e7eb" stop-opacity="0.58"/>
+                                                    <stop id="dantianGlowOuter" offset="100%" stop-color="#e5e7eb" stop-opacity="0"/>
+                                                </radialGradient>
+                                                <radialGradient id="crownGlow" cx="50%" cy="50%" r="50%">
+                                                    <stop id="crownGlowInner" offset="0%" stop-color="#f0dfb1" stop-opacity="0.9"/>
+                                                    <stop id="crownGlowOuter" offset="100%" stop-color="#f0dfb1" stop-opacity="0"/>
+                                                </radialGradient>
+                                            </defs>
+                                            <circle cx="320" cy="184" r="158" fill="url(#foundationAura)"/>
+                                            <circle class="foundation-array-outer" cx="320" cy="184" r="142" fill="none" stroke="rgb(215 183 106 / 20%)" stroke-width="1" stroke-dasharray="6 8"/>
+                                            <circle class="foundation-array-inner" cx="320" cy="184" r="112" fill="none" stroke="rgb(143 200 154 / 22%)" stroke-width="1"/>
+                                            <ellipse class="foundation-array-base" cx="320" cy="306" rx="118" ry="18" fill="none" stroke="rgb(215 183 106 / 26%)" stroke-width="1.2"/>
+
+                                            <g id="foundationHaloLayer" class="foundation-halo-layer" aria-hidden="true" fill="none" stroke="#efe2b6">
+                                                <circle class="meridian-stage meridian-tier-3" cx="320" cy="88" r="44" stroke-width="1.1" stroke-dasharray="3 5" stroke-opacity="0.45"/>
+                                                <circle class="meridian-stage meridian-tier-5" cx="320" cy="88" r="56" stroke-width="1.6" stroke-opacity="0.52"/>
+                                                <path class="meridian-stage meridian-tier-5" d="M266 306 Q293 292 320 306 Q347 292 374 306 M236 308 Q278 290 320 308 Q362 290 404 308" stroke-width="1.3" stroke-opacity="0.44"/>
+                                                <circle class="meridian-stage meridian-tier-6" cx="320" cy="184" r="152" stroke-width="1.8" stroke-dasharray="14 6 2 6" stroke-opacity="0.52"/>
+                                            </g>
+
+                                            <!-- Base silhouette always subtly visible -->
+                                            <g class="foundation-base-silhouette" aria-hidden="true" fill="rgb(229 231 235 / 4%)" stroke="rgb(229 231 235 / 22%)" stroke-width="1.3" stroke-linejoin="round">
+                                                <ellipse cx="320" cy="54" rx="11" ry="8"/>
+                                                <ellipse cx="320" cy="88" rx="26" ry="31"/>
+                                                <path d="M306 116 L306 130 Q272 135 256 154 L232 222 Q226 238 238 242 L264 238 L272 192 L274 252 L212 280 Q196 289 208 304 Q256 320 320 318 Q384 320 432 304 Q444 289 428 280 L366 252 L368 192 L376 238 L402 242 Q414 238 408 222 L384 154 Q368 135 334 130 L334 116 Z"/>
+                                            </g>
+
+                                            <!-- TAMPERING: SKIN -->
+                                            <g id="foundationLayerSkin" class="foundation-part-layer foundation-layer-skin" data-part="skin" data-path="tampering">
+                                                <ellipse class="f-stroke-thin" cx="320" cy="54" rx="11" ry="8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.4"/>
+                                                <ellipse class="f-stroke-main" cx="320" cy="88" rx="26" ry="31" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2"/>
+                                                <path class="f-stroke-main" d="M306 116 L306 130 Q272 135 256 154 L232 222 Q226 238 238 242 L264 238 L272 192 L274 252 L212 280 Q196 289 208 304 Q256 320 320 318 Q384 320 432 304 Q444 289 428 280 L366 252 L368 192 L376 238 L402 242 Q414 238 408 222 L384 154 Q368 135 334 130 L334 116 Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                                <ellipse class="f-stroke-thin" cx="226" cy="242" rx="13" ry="7" transform="rotate(-10 226 242)" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
+                                                <ellipse class="f-stroke-thin" cx="414" cy="242" rx="13" ry="7" transform="rotate(10 414 242)" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
+                                            </g>
+
+                                            <!-- TAMPERING: FLESH (muscular contour bands) -->
+                                            <g id="foundationLayerFlesh" class="foundation-part-layer foundation-layer-flesh" data-part="flesh" data-path="tampering">
+                                                <path d="M276 144 Q298 158 318 156 Q298 176 276 178 Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.2"/>
+                                                <path d="M364 144 Q342 158 322 156 Q342 176 364 178 Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.2"/>
+                                                <path d="M262 158 Q248 186 244 218 L258 214 Q266 190 272 174 Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.1"/>
+                                                <path d="M378 158 Q392 186 396 218 L382 214 Q374 190 368 174 Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.1"/>
+                                                <path d="M294 194 Q320 202 346 194 L344 226 Q320 232 296 226 Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.1"/>
+                                            </g>
+
+                                            <!-- TAMPERING: BONES -->
+                                            <g id="foundationLayerBone" class="foundation-part-layer foundation-layer-bone" data-part="bone" data-path="tampering">
+                                                <line class="f-bone-spine" x1="320" y1="118" x2="320" y2="254" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.88"/>
+                                                <circle cx="320" cy="134" r="3" fill="currentColor" fill-opacity="0.86"/>
+                                                <circle cx="320" cy="152" r="3" fill="currentColor" fill-opacity="0.86"/>
+                                                <circle cx="320" cy="170" r="3" fill="currentColor" fill-opacity="0.86"/>
+                                                <circle cx="320" cy="188" r="3" fill="currentColor" fill-opacity="0.86"/>
+                                                <circle cx="320" cy="206" r="2.8" fill="currentColor" fill-opacity="0.78"/>
+                                                <path class="f-bone-main" d="M276 144 Q298 136 320 142 Q342 136 364 144" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.9"/>
+                                                <path class="f-bone-rib" d="M286 156 Q320 148 354 156 M282 169 Q320 160 358 169 M286 182 Q320 174 354 182 M292 195 Q320 188 348 195" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.84"/>
+                                                <path class="f-bone-main" d="M274 146 L256 186 L234 236 M366 146 L384 186 L406 236" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.86"/>
+                                                <path class="f-bone-main" d="M288 250 Q320 264 352 250 M290 256 L222 290 L308 304 M350 256 L418 290 L332 304" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8"/>
+                                            </g>
+
+                                            <!-- TAMPERING: SINEW (tension tendons across shoulders, arms & legs) -->
+                                            <g id="foundationLayerSinew" class="foundation-part-layer foundation-layer-sinew" data-part="sinew" data-path="tampering" fill="none" stroke="currentColor" stroke-linecap="round">
+                                                <path d="M306 124 Q282 142 260 174 Q244 206 230 238" stroke-width="2.1" stroke-dasharray="6 3"/>
+                                                <path d="M334 124 Q358 142 380 174 Q396 206 410 238" stroke-width="2.1" stroke-dasharray="6 3"/>
+                                                <path d="M292 250 Q258 274 218 294" stroke-width="2" stroke-dasharray="5 3"/>
+                                                <path d="M348 250 Q382 274 422 294" stroke-width="2" stroke-dasharray="5 3"/>
+                                                <circle cx="256" cy="186" r="4" fill="currentColor" fill-opacity="0.72"/>
+                                                <circle cx="384" cy="186" r="4" fill="currentColor" fill-opacity="0.72"/>
+                                                <circle cx="226" cy="292" r="3.5" fill="currentColor" fill-opacity="0.7"/>
+                                                <circle cx="414" cy="292" r="3.5" fill="currentColor" fill-opacity="0.7"/>
+                                            </g>
+
+                                            <!-- TAMPERING: ORGANS -->
+                                            <g id="foundationLayerOrgans" class="foundation-part-layer foundation-layer-organs" data-part="organs" data-path="tampering">
+                                                <path class="f-stroke-thin" d="M316 154 C296 150 288 168 291 186 C294 198 308 196 316 190 Z" fill="currentColor" fill-opacity="0.38" stroke="currentColor" stroke-width="1.5"/>
+                                                <path class="f-stroke-thin" d="M324 154 C344 150 352 168 349 186 C346 198 332 196 324 190 Z" fill="currentColor" fill-opacity="0.38" stroke="currentColor" stroke-width="1.5"/>
+                                                <ellipse class="f-stroke-thin" cx="308" cy="204" rx="14" ry="8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.2"/>
+                                                <ellipse class="f-stroke-thin" cx="332" cy="206" rx="12" ry="7" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.2"/>
+                                            </g>
+
+                                            <!-- REFINEMENT: CROWN (Shen / Consciousness) -->
+                                            <g id="foundationLayerCrown" class="foundation-part-layer foundation-layer-crown" data-part="crown" data-path="refinement">
+                                                <circle cx="320" cy="70" r="32" fill="url(#crownGlow)"/>
+                                                <circle cx="320" cy="54" r="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4"/>
+                                                <circle cx="320" cy="72" r="8" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="1.8"/>
+                                                <circle cx="320" cy="72" r="3.4" fill="#fff7dc"/>
+                                                <path d="M294 74 Q320 42 346 74" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.82"/>
+                                            </g>
+
+                                            <!-- REFINEMENT: MERIDIANS (Jingluo) -->
+                                            <g id="foundationLayerMeridians" class="foundation-part-layer foundation-layer-meridians" data-part="meridians" data-path="refinement" fill="none" stroke="currentColor">
+                                                <path d="M320 86 L320 264" stroke-width="2.6" stroke-opacity="0.9"/>
+                                                <path d="M320 112 Q284 128 264 156 L246 196 L226 242" stroke-width="2" stroke-opacity="0.86"/>
+                                                <path d="M320 112 Q356 128 376 156 L394 196 L414 242" stroke-width="2" stroke-opacity="0.86"/>
+                                                <path d="M320 118 Q298 150 320 176 Q342 204 320 250" stroke-width="1.5" stroke-dasharray="5 3"/>
+                                                <path d="M320 118 Q342 150 320 176 Q298 204 320 250" stroke-width="1.5" stroke-dasharray="5 3"/>
+                                                <path d="M320 250 Q274 268 218 292 M320 250 Q366 268 422 292" stroke-width="2" stroke-opacity="0.82"/>
+                                                <circle cx="264" cy="156" r="3.4" fill="currentColor"/>
+                                                <circle cx="376" cy="156" r="3.4" fill="currentColor"/>
+                                                <circle cx="226" cy="242" r="3.8" fill="currentColor"/>
+                                                <circle cx="414" cy="242" r="3.8" fill="currentColor"/>
+                                            </g>
+
+                                            <!-- REFINEMENT: HEART / BLOODLINE (XueMai) -->
+                                            <g id="foundationLayerHeart" class="foundation-part-layer foundation-layer-heart" data-part="heart" data-path="refinement">
+                                                <circle cx="326" cy="174" r="22" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 4"/>
+                                                <path d="M326 168 C321 158 308 162 311 175 C314 185 326 192 326 192 C326 192 338 185 341 175 C344 162 331 158 326 168 Z" fill="currentColor" fill-opacity="0.72" stroke="currentColor" stroke-width="1.8"/>
+                                                <path d="M326 164 Q306 150 286 156 M326 164 Q346 150 366 156" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.72"/>
+                                            </g>
+
+                                            <!-- REFINEMENT: DANTIAN (Qi Sea Core) -->
+                                            <g id="foundationLayerDantian" class="foundation-part-layer foundation-layer-dantian" data-part="dantian" data-path="refinement">
+                                                <circle cx="320" cy="232" r="28" fill="url(#dantianGlow)"/>
+                                                <circle class="dantian-orbit-ring" cx="320" cy="232" r="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 5" stroke-opacity="0.82"/>
+                                                <circle class="f-stroke-main" cx="320" cy="232" r="13.5" fill="currentColor" fill-opacity="0.46" stroke="currentColor" stroke-width="2"/>
+                                                <circle id="dantianCoreOrb" cx="320" cy="232" r="7.5" fill="currentColor" fill-opacity="0.96"/>
+                                                <circle cx="317.5" cy="229.5" r="2.2" fill="#ffffff" fill-opacity="0.36"/>
+                                            </g>
+
+                                            <!-- REFINEMENT: MARROW (GuSui) -->
+                                            <g id="foundationLayerMarrow" class="foundation-part-layer foundation-layer-marrow" data-part="marrow" data-path="refinement">
+                                                <line x1="320" y1="128" x2="320" y2="254" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-opacity="0.65"/>
+                                                <line x1="320" y1="128" x2="320" y2="254" stroke="#fff7e2" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="8 6"/>
+                                                <path d="M292 256 L228 288 L302 302 M348 256 L412 288 L338 302" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.72"/>
+                                                <circle cx="292" cy="256" r="4" fill="#fff7e2" stroke="currentColor" stroke-width="1.5"/>
+                                                <circle cx="348" cy="256" r="4" fill="#fff7e2" stroke="currentColor" stroke-width="1.5"/>
+                                            </g>
+
+                                            <!-- Rarity meridian glow network -->
+                                            <g id="foundationMeridianNetwork" class="foundation-meridian-network" aria-hidden="true">
+                                                <g class="meridian-stage meridian-tier-1">
+                                                    <path class="meridian-nerve" d="M320 56 L320 264"/>
+                                                    <circle class="chakra-node chakra-core" cx="320" cy="56" r="3.4"/>
+                                                    <circle class="chakra-node chakra-core" cx="320" cy="172" r="4"/>
+                                                    <circle class="chakra-node chakra-core" cx="320" cy="232" r="3.8"/>
+                                                </g>
+                                                <g class="meridian-stage meridian-tier-2">
+                                                    <path class="meridian-nerve meridian-thin" d="M320 82 Q302 108 320 130 Q338 152 320 172 Q302 194 320 210 Q338 228 320 264"/>
+                                                    <path class="meridian-nerve meridian-thin" d="M320 82 Q338 108 320 130 Q302 152 320 172 Q338 194 320 210 Q302 228 320 264"/>
+                                                </g>
+                                                <g class="meridian-stage meridian-tier-3">
+                                                    <path class="meridian-nerve" d="M320 132 Q284 136 264 156 L246 196 L226 242"/>
+                                                    <path class="meridian-nerve" d="M320 132 Q356 136 376 156 L394 196 L414 242"/>
+                                                </g>
+                                                <g class="meridian-stage meridian-tier-4">
+                                                    <path class="meridian-nerve" d="M320 250 Q288 258 262 274 L218 292 Q264 308 308 306"/>
+                                                    <path class="meridian-nerve" d="M320 250 Q352 258 378 274 L422 292 Q376 308 332 306"/>
+                                                </g>
+                                                <g class="meridian-stage meridian-tier-6">
+                                                    <circle class="chakra-pulse-ring" cx="320" cy="56" r="9"/>
+                                                    <circle class="chakra-pulse-ring" cx="320" cy="172" r="10"/>
+                                                    <circle class="chakra-pulse-ring" cx="226" cy="242" r="8.5"/>
+                                                    <circle class="chakra-pulse-ring" cx="414" cy="242" r="8.5"/>
+                                                </g>
+                                            </g>
+
+                                            <!-- Leader lines for all 10 parts (toggled by data-path) -->
+                                            <g class="foundation-leader-lines" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                                                <!-- Tampering -->
+                                                <path id="foundationLineSkin" class="foundation-leader-item" data-part="skin" data-path="tampering" d="M372 138 L468 92 L566 92" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotSkin" class="foundation-leader-item" data-part="skin" data-path="tampering" cx="372" cy="138" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineFlesh" class="foundation-leader-item" data-part="flesh" data-path="tampering" d="M268 168 L170 112 L74 112" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotFlesh" class="foundation-leader-item" data-part="flesh" data-path="tampering" cx="268" cy="168" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineBone" class="foundation-leader-item" data-part="bone" data-path="tampering" d="M292 192 L176 218 L74 218" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotBone" class="foundation-leader-item" data-part="bone" data-path="tampering" cx="292" cy="192" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineSinew" class="foundation-leader-item" data-part="sinew" data-path="tampering" d="M392 196 L468 200 L566 200" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotSinew" class="foundation-leader-item" data-part="sinew" data-path="tampering" cx="392" cy="196" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineOrgans" class="foundation-leader-item" data-part="organs" data-path="tampering" d="M342 186 L468 278 L566 278" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotOrgans" class="foundation-leader-item" data-part="organs" data-path="tampering" cx="342" cy="186" r="3.6" fill="#e5e7eb"/>
+                                                <!-- Refinement -->
+                                                <path id="foundationLineCrown" class="foundation-leader-item" data-part="crown" data-path="refinement" d="M332 68 L468 74 L566 74" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotCrown" class="foundation-leader-item" data-part="crown" data-path="refinement" cx="332" cy="68" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineMeridians" class="foundation-leader-item" data-part="meridians" data-path="refinement" d="M256 174 L170 132 L74 132" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotMeridians" class="foundation-leader-item" data-part="meridians" data-path="refinement" cx="256" cy="174" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineHeart" class="foundation-leader-item" data-part="heart" data-path="refinement" d="M338 176 L468 188 L566 188" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotHeart" class="foundation-leader-item" data-part="heart" data-path="refinement" cx="338" cy="176" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineDantian" class="foundation-leader-item" data-part="dantian" data-path="refinement" d="M308 232 L176 236 L74 236" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotDantian" class="foundation-leader-item" data-part="dantian" data-path="refinement" cx="308" cy="232" r="3.6" fill="#e5e7eb"/>
+                                                <path id="foundationLineMarrow" class="foundation-leader-item" data-part="marrow" data-path="refinement" d="M348 262 L468 286 L566 286" stroke="#e5e7eb" stroke-width="2"/>
+                                                <circle id="foundationDotMarrow" class="foundation-leader-item" data-part="marrow" data-path="refinement" cx="348" cy="262" r="3.6" fill="#e5e7eb"/>
+                                            </g>
+                                        </svg>
+
+                                        <!-- Clickable anchor buttons (Tampering) -->
+                                        <button id="foundationLabelSkin" class="foundation-label foundation-pos-r1" data-part="skin" data-path="tampering" type="button" onclick="selectFoundationPart('skin')"><span class="foundation-label-name">Skin</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelFlesh" class="foundation-label foundation-pos-l1" data-part="flesh" data-path="tampering" type="button" onclick="selectFoundationPart('flesh')"><span class="foundation-label-name">Flesh</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelBone" class="foundation-label foundation-pos-l2" data-part="bone" data-path="tampering" type="button" onclick="selectFoundationPart('bone')"><span class="foundation-label-name">Bones</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelSinew" class="foundation-label foundation-pos-r2" data-part="sinew" data-path="tampering" type="button" onclick="selectFoundationPart('sinew')"><span class="foundation-label-name">Sinew</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelOrgans" class="foundation-label foundation-pos-r3" data-part="organs" data-path="tampering" type="button" onclick="selectFoundationPart('organs')"><span class="foundation-label-name">Organs</span><span class="foundation-label-tier">0/15</span></button>
+
+                                        <!-- Clickable anchor buttons (Refinement) -->
+                                        <button id="foundationLabelCrown" class="foundation-label foundation-pos-ref-r1" data-part="crown" data-path="refinement" type="button" onclick="selectFoundationPart('crown')"><span class="foundation-label-name">Mind</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelMeridians" class="foundation-label foundation-pos-ref-l1" data-part="meridians" data-path="refinement" type="button" onclick="selectFoundationPart('meridians')"><span class="foundation-label-name">Meridians</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelHeart" class="foundation-label foundation-pos-ref-r2" data-part="heart" data-path="refinement" type="button" onclick="selectFoundationPart('heart')"><span class="foundation-label-name">Heart</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelDantian" class="foundation-label foundation-pos-ref-l2" data-part="dantian" data-path="refinement" type="button" onclick="selectFoundationPart('dantian')"><span class="foundation-label-name">Dantian</span><span class="foundation-label-tier">0/15</span></button>
+                                        <button id="foundationLabelMarrow" class="foundation-label foundation-pos-ref-r3" data-part="marrow" data-path="refinement" type="button" onclick="selectFoundationPart('marrow')"><span class="foundation-label-name">Marrow</span><span class="foundation-label-tier">0/15</span></button>
+                                    </div>
+                                    </div>
                                 </div>
-                                <span id="foundationSummaryText" class="foundation-summary-text">Tier 0 / 60 total</span>
-                            </div>
-                            <div class="foundation-stage-body">
-                                <div id="foundationDiagramWrap" class="foundation-diagram-wrap">
-                                <svg id="foundationSvg" class="foundation-svg" viewBox="0 0 640 360" data-rarity="0" role="img" aria-label="Transparent meditating cultivator showing skin, bone, organs, dantian, and meridian chakra network">
-                                    <defs>
-                                        <radialGradient id="foundationAura" cx="50%" cy="52%" r="46%">
-                                            <stop offset="0%" stop-color="#3d7755" stop-opacity="0.28"/>
-                                            <stop offset="55%" stop-color="#1c2f27" stop-opacity="0.16"/>
-                                            <stop offset="100%" stop-color="#101914" stop-opacity="0"/>
-                                        </radialGradient>
-                                        <radialGradient id="dantianGlow" cx="50%" cy="50%" r="50%">
-                                            <stop id="dantianGlowInner" offset="0%" stop-color="#e5e7eb" stop-opacity="0.95"/>
-                                            <stop id="dantianGlowMid" offset="50%" stop-color="#e5e7eb" stop-opacity="0.58"/>
-                                            <stop id="dantianGlowOuter" offset="100%" stop-color="#e5e7eb" stop-opacity="0"/>
-                                        </radialGradient>
-                                    </defs>
-                                    <!-- Subtle cultivation array rings (strengthen with Rarity) -->
-                                    <circle cx="320" cy="184" r="158" fill="url(#foundationAura)"/>
-                                    <circle class="foundation-array-outer" cx="320" cy="184" r="142" fill="none" stroke="rgb(215 183 106 / 18%)" stroke-width="1" stroke-dasharray="6 8"/>
-                                    <circle class="foundation-array-inner" cx="320" cy="184" r="112" fill="none" stroke="rgb(143 200 154 / 20%)" stroke-width="1"/>
-                                    <ellipse class="foundation-array-base" cx="320" cy="306" rx="118" ry="18" fill="none" stroke="rgb(215 183 106 / 24%)" stroke-width="1.2"/>
-
-                                    <!-- Rarity-driven crown halo & lotus seat markings -->
-                                    <g id="foundationHaloLayer" class="foundation-halo-layer" aria-hidden="true" fill="none" stroke="#efe2b6">
-                                        <circle class="meridian-stage meridian-tier-3" cx="320" cy="88" r="44" stroke-width="1.1" stroke-dasharray="3 5" stroke-opacity="0.45"/>
-                                        <circle class="meridian-stage meridian-tier-5" cx="320" cy="88" r="56" stroke-width="1.6" stroke-opacity="0.52"/>
-                                        <path class="meridian-stage meridian-tier-5" d="M266 306 Q293 292 320 306 Q347 292 374 306 M236 308 Q278 290 320 308 Q362 290 404 308" stroke-width="1.3" stroke-opacity="0.44"/>
-                                        <circle class="meridian-stage meridian-tier-6" cx="320" cy="184" r="152" stroke-width="1.8" stroke-dasharray="14 6 2 6" stroke-opacity="0.52"/>
-                                        <path class="meridian-stage meridian-tier-6" d="M276 88 A44 44 0 0 1 364 88 M320 26 L320 38 M268 48 L276 56 M372 48 L364 56" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.62"/>
-                                    </g>
-
-                                    <!-- Transparent meditating silhouette (SKIN layer - colored ONLY by Skin tier) -->
-                                    <g id="foundationLayerSkin" class="foundation-part-layer foundation-layer-skin" data-part="skin">
-                                        <!-- Head & hair topknot -->
-                                        <ellipse class="f-stroke-thin" cx="320" cy="54" rx="11" ry="8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.4"/>
-                                        <ellipse class="f-stroke-main" cx="320" cy="88" rx="26" ry="31" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2"/>
-                                        <!-- Neck & Torso & Shoulders -->
-                                        <path class="f-stroke-main" d="M306 116 L306 130 Q272 135 256 154 L232 222 Q226 238 238 242 L264 238 L272 192 L274 252 L212 280 Q196 289 208 304 Q256 320 320 318 Q384 320 432 304 Q444 289 428 280 L366 252 L368 192 L376 238 L402 242 Q414 238 408 222 L384 154 Q368 135 334 130 L334 116 Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                                        <!-- Left & right open meditating hands -->
-                                        <ellipse class="f-stroke-thin" cx="226" cy="242" rx="13" ry="7" transform="rotate(-10 226 242)" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
-                                        <ellipse class="f-stroke-thin" cx="414" cy="242" rx="13" ry="7" transform="rotate(10 414 242)" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
-                                    </g>
-
-                                    <!-- Internal BONE layer (colored ONLY by Bone tier) -->
-                                    <g id="foundationLayerBone" class="foundation-part-layer foundation-layer-bone" data-part="bone">
-                                        <!-- Spine -->
-                                        <line class="f-bone-spine" x1="320" y1="118" x2="320" y2="254" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.88"/>
-                                        <circle cx="320" cy="134" r="3" fill="currentColor" fill-opacity="0.86"/>
-                                        <circle cx="320" cy="152" r="3" fill="currentColor" fill-opacity="0.86"/>
-                                        <circle cx="320" cy="170" r="3" fill="currentColor" fill-opacity="0.86"/>
-                                        <circle cx="320" cy="188" r="3" fill="currentColor" fill-opacity="0.86"/>
-                                        <circle cx="320" cy="206" r="2.8" fill="currentColor" fill-opacity="0.78"/>
-                                        <!-- Collarbones -->
-                                        <path class="f-bone-main" d="M276 144 Q298 136 320 142 Q342 136 364 144" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.9"/>
-                                        <!-- Ribcage -->
-                                        <path class="f-bone-rib" d="M286 156 Q320 148 354 156 M282 169 Q320 160 358 169 M286 182 Q320 174 354 182 M292 195 Q320 188 348 195" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.84"/>
-                                        <!-- Arm bones -->
-                                        <path class="f-bone-main" d="M274 146 L256 186 L234 236 M366 146 L384 186 L406 236" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.86"/>
-                                        <!-- Pelvis & crossed leg bones -->
-                                        <path class="f-bone-main" d="M288 250 Q320 264 352 250 M290 256 L222 290 L308 304 M350 256 L418 290 L332 304" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8"/>
-                                    </g>
-
-                                    <!-- Internal ORGANS layer (colored ONLY by Organs tier) -->
-                                    <g id="foundationLayerOrgans" class="foundation-part-layer foundation-layer-organs" data-part="organs">
-                                        <!-- Lungs -->
-                                        <path class="f-stroke-thin" d="M316 154 C296 150 288 168 291 186 C294 198 308 196 316 190 Z" fill="currentColor" fill-opacity="0.38" stroke="currentColor" stroke-width="1.5"/>
-                                        <path class="f-stroke-thin" d="M324 154 C344 150 352 168 349 186 C346 198 332 196 324 190 Z" fill="currentColor" fill-opacity="0.38" stroke="currentColor" stroke-width="1.5"/>
-                                        <!-- Heart -->
-                                        <path class="f-stroke-thin" d="M326 168 C323 162 314 164 316 173 C318 180 326 184 326 184 C326 184 334 179 336 172 C338 164 329 162 326 168 Z" fill="currentColor" fill-opacity="0.68" stroke="currentColor" stroke-width="1.2"/>
-                                        <!-- Lower viscera -->
-                                        <ellipse class="f-stroke-thin" cx="308" cy="204" rx="14" ry="8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.2"/>
-                                        <ellipse class="f-stroke-thin" cx="332" cy="206" rx="12" ry="7" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.2"/>
-                                    </g>
-
-                                    <!-- Center DANTIAN core layer (follows Dantian tier color completely) -->
-                                    <g id="foundationLayerDantian" class="foundation-part-layer foundation-layer-dantian" data-part="dantian">
-                                        <circle cx="320" cy="232" r="28" fill="url(#dantianGlow)"/>
-                                        <circle class="dantian-orbit-ring" cx="320" cy="232" r="19" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 5" stroke-opacity="0.78"/>
-                                        <circle class="f-stroke-main" cx="320" cy="232" r="13.5" fill="currentColor" fill-opacity="0.46" stroke="currentColor" stroke-width="2"/>
-                                        <circle id="dantianCoreOrb" cx="320" cy="232" r="7.5" fill="currentColor" fill-opacity="0.96"/>
-                                        <circle cx="317.5" cy="229.5" r="2.2" fill="#ffffff" fill-opacity="0.36"/>
-                                    </g>
-
-                                    <!-- Whole-body RARITY chakra points & meridian nerve network (neutral pearl-gold; thickens & spreads with Rarity without overriding part tier colors) -->
-                                    <g id="foundationMeridianNetwork" class="foundation-meridian-network" aria-hidden="true">
-                                        <!-- Rarity 1 (Uncommon): central spinal meridian + 3 primary chakra points -->
-                                        <g class="meridian-stage meridian-tier-1">
-                                            <path class="meridian-nerve" d="M320 56 L320 264"/>
-                                            <circle class="chakra-node chakra-core" cx="320" cy="56" r="3.4"/>
-                                            <circle class="chakra-node chakra-core" cx="320" cy="172" r="4"/>
-                                            <circle class="chakra-node chakra-core" cx="320" cy="232" r="3.8"/>
-                                        </g>
-                                        <!-- Rarity 2 (Rare): 7 full central chakra points + intertwined Ida/Pingala side channels -->
-                                        <g class="meridian-stage meridian-tier-2">
-                                            <path class="meridian-nerve meridian-thin" d="M320 82 Q302 108 320 130 Q338 152 320 172 Q302 194 320 210 Q338 228 320 264"/>
-                                            <path class="meridian-nerve meridian-thin" d="M320 82 Q338 108 320 130 Q302 152 320 172 Q338 194 320 210 Q302 228 320 264"/>
-                                            <circle class="chakra-node" cx="320" cy="84" r="3.2"/>
-                                            <circle class="chakra-node" cx="320" cy="128" r="3.2"/>
-                                            <circle class="chakra-node" cx="320" cy="202" r="3.2"/>
-                                            <circle class="chakra-node" cx="320" cy="264" r="3.4"/>
-                                        </g>
-                                        <!-- Rarity 3 (Epic): arm meridian nerves spreading to shoulders, elbows & palms -->
-                                        <g class="meridian-stage meridian-tier-3">
-                                            <path class="meridian-nerve" d="M320 132 Q284 136 264 156 L246 196 L226 242"/>
-                                            <path class="meridian-nerve" d="M320 132 Q356 136 376 156 L394 196 L414 242"/>
-                                            <circle class="chakra-node" cx="264" cy="156" r="3"/>
-                                            <circle class="chakra-node" cx="246" cy="196" r="2.6"/>
-                                            <circle class="chakra-node chakra-core" cx="226" cy="242" r="3.4"/>
-                                            <circle class="chakra-node" cx="376" cy="156" r="3"/>
-                                            <circle class="chakra-node" cx="394" cy="196" r="2.6"/>
-                                            <circle class="chakra-node chakra-core" cx="414" cy="242" r="3.4"/>
-                                        </g>
-                                        <!-- Rarity 4 (Legendary): leg meridian nerves spreading across hips, knees & lotus ankles -->
-                                        <g class="meridian-stage meridian-tier-4">
-                                            <path class="meridian-nerve" d="M320 250 Q288 258 262 274 L218 292 Q264 308 308 306"/>
-                                            <path class="meridian-nerve" d="M320 250 Q352 258 378 274 L422 292 Q376 308 332 306"/>
-                                            <path class="meridian-nerve meridian-thin" d="M320 162 Q294 166 284 186 M320 162 Q346 166 356 186 M320 190 Q296 198 286 218 M320 190 Q344 198 354 218"/>
-                                            <circle class="chakra-node" cx="286" cy="260" r="2.8"/>
-                                            <circle class="chakra-node" cx="218" cy="292" r="3.2"/>
-                                            <circle class="chakra-node" cx="308" cy="306" r="2.6"/>
-                                            <circle class="chakra-node" cx="354" cy="260" r="2.8"/>
-                                            <circle class="chakra-node" cx="422" cy="292" r="3.2"/>
-                                            <circle class="chakra-node" cx="332" cy="306" r="2.6"/>
-                                        </g>
-                                        <!-- Rarity 5 (Immortal): fine branching spirit nerves reaching across head, chest & limbs -->
-                                        <g class="meridian-stage meridian-tier-5">
-                                            <path class="meridian-nerve meridian-thin" d="M320 84 Q298 76 294 94 M320 84 Q342 76 346 94 M264 156 L278 186 L252 212 M376 156 L362 186 L388 212 M262 274 L288 296 M378 274 L352 296 M246 196 L232 218 M394 196 L408 218"/>
-                                            <circle class="chakra-node" cx="296" cy="86" r="2.1"/>
-                                            <circle class="chakra-node" cx="344" cy="86" r="2.1"/>
-                                            <circle class="chakra-node" cx="284" cy="186" r="2.1"/>
-                                            <circle class="chakra-node" cx="356" cy="186" r="2.1"/>
-                                            <circle class="chakra-node" cx="288" cy="296" r="2.2"/>
-                                            <circle class="chakra-node" cx="352" cy="296" r="2.2"/>
-                                        </g>
-                                        <!-- Rarity 6 (Mythic): radiating chakra pulse rings across crown, heart & palms -->
-                                        <g class="meridian-stage meridian-tier-6">
-                                            <circle class="chakra-pulse-ring" cx="320" cy="56" r="9"/>
-                                            <circle class="chakra-pulse-ring" cx="320" cy="172" r="10"/>
-                                            <circle class="chakra-pulse-ring" cx="226" cy="242" r="8.5"/>
-                                            <circle class="chakra-pulse-ring" cx="414" cy="242" r="8.5"/>
-                                            <circle class="chakra-pulse-ring" cx="218" cy="292" r="7.5"/>
-                                            <circle class="chakra-pulse-ring" cx="422" cy="292" r="7.5"/>
-                                        </g>
-                                    </g>
-
-                                    <!-- Leader lines matching reference layout (colored by each part's own Tier) -->
-                                    <g class="foundation-leader-lines" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                                        <!-- Bone (left) -->
-                                        <path id="foundationLineBone" class="foundation-leader-item" data-part="bone" d="M256 174 L172 152 L74 152" stroke="#e5e7eb" stroke-width="2"/>
-                                        <circle id="foundationDotBone" class="foundation-leader-item" data-part="bone" cx="256" cy="174" r="3.5" fill="#e5e7eb"/>
-                                        <!-- Dantian (left lower) -->
-                                        <path id="foundationLineDantian" class="foundation-leader-item" data-part="dantian" d="M312 232 L182 264 L74 264" stroke="#e5e7eb" stroke-width="2"/>
-                                        <circle id="foundationDotDantian" class="foundation-leader-item" data-part="dantian" cx="312" cy="232" r="3.5" fill="#e5e7eb"/>
-                                        <!-- Skin (right upper) -->
-                                        <path id="foundationLineSkin" class="foundation-leader-item" data-part="skin" d="M378 148 L468 118 L566 118" stroke="#e5e7eb" stroke-width="2"/>
-                                        <circle id="foundationDotSkin" class="foundation-leader-item" data-part="skin" cx="378" cy="148" r="3.5" fill="#e5e7eb"/>
-                                        <!-- Organs (right lower) -->
-                                        <path id="foundationLineOrgans" class="foundation-leader-item" data-part="organs" d="M338 182 L468 232 L566 232" stroke="#e5e7eb" stroke-width="2"/>
-                                        <circle id="foundationDotOrgans" class="foundation-leader-item" data-part="organs" cx="338" cy="182" r="3.5" fill="#e5e7eb"/>
-                                    </g>
-                                </svg>
-
-                                <!-- Clickable underlined labels aligned to leader lines -->
-                                <button id="foundationLabelBone" class="foundation-label foundation-label-bone" data-part="bone" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('bone', this)" ondblclick="openFoundationPart('bone', this, true)">
-                                    <span class="foundation-label-name">Bone</span>
-                                    <span class="foundation-label-tier">0/15</span>
-                                </button>
-                                <button id="foundationLabelDantian" class="foundation-label foundation-label-dantian" data-part="dantian" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('dantian', this)" ondblclick="openFoundationPart('dantian', this, true)">
-                                    <span class="foundation-label-name">Dantian</span>
-                                    <span class="foundation-label-tier">0/15</span>
-                                </button>
-                                <button id="foundationLabelSkin" class="foundation-label foundation-label-skin" data-part="skin" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('skin', this)" ondblclick="openFoundationPart('skin', this, true)">
-                                    <span class="foundation-label-name">Skin</span>
-                                    <span class="foundation-label-tier">0/15</span>
-                                </button>
-                                <button id="foundationLabelOrgans" class="foundation-label foundation-label-organs" data-part="organs" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openFoundationPart('organs', this)" ondblclick="openFoundationPart('organs', this, true)">
-                                    <span class="foundation-label-name">Organs</span>
-                                    <span class="foundation-label-tier">0/15</span>
-                                </button>
-                                </div>
+                                <aside id="foundationInspectSidebar" class="foundation-inspect-sidebar" aria-live="polite" aria-label="Selected foundation part inspector">
+                                    <div class="foundation-path-switch" role="tablist" aria-label="Foundation paths">
+                                        <button id="foundationPathTamperingBtn" class="foundation-path-btn is-active" type="button" role="tab" aria-selected="true" onclick="setFoundationPath('tampering', this)">Body Tampering</button>
+                                        <button id="foundationPathRefinementBtn" class="foundation-path-btn" type="button" role="tab" aria-selected="false" onclick="setFoundationPath('refinement', this)">Body Refinement</button>
+                                    </div>
+                                    <div id="foundationPartChips" class="foundation-part-chips" role="tablist" aria-label="Active path parts"></div>
+                                    <div id="foundationScrollCard" class="foundation-scroll-card">
+                                        <div class="foundation-scroll-head">
+                                            <div>
+                                                <p id="foundationInspectPathTag" class="foundation-inspect-path-tag">Body Tampering</p>
+                                                <h3 id="foundationInspectTitle">All Vessel Parts</h3>
+                                                <p id="foundationInspectSubtitle" class="foundation-inspect-subtitle">Select a part to inspect</p>
+                                            </div>
+                                            <span id="foundationInspectTierBadge" class="foundation-inspect-tier-badge">0/75</span>
+                                        </div>
+                                        <p id="foundationInspectDesc" class="foundation-inspect-desc"></p>
+                                        <div id="foundationMasteryWrap" class="foundation-mastery-wrap hidden">
+                                            <div class="foundation-mastery-meta">
+                                                <span>Part Mastery</span>
+                                                <strong id="foundationInspectMasteryPct">0%</strong>
+                                            </div>
+                                            <div class="foundation-mastery-track"><span id="foundationInspectMasteryFill"></span></div>
+                                        </div>
+                                        <div id="foundationCompareBox" class="foundation-compare-box hidden">
+                                            <div class="foundation-compare-head"><span>Effect</span><span>Current</span><span>Next Tier</span></div>
+                                            <div id="foundationInspectCompareRows" class="foundation-compare-rows"></div>
+                                        </div>
+                                        <div id="foundationResonanceBox" class="foundation-resonance-box"></div>
+                                        <p id="foundationInspectWarning" class="foundation-warning-line hidden"></p>
+                                        <button id="foundationInspectUpgradeBtn" class="w3-button button foundation-upgrade-btn hidden" type="button">Temper Vessel</button>
+                                    </div>
+                                </aside>
                             </div>
                         </div>
                     </section>
@@ -706,14 +771,15 @@
                                 <button type="button" class="map-zoom-btn" onclick="zoomMapOut()" aria-label="Zoom Out">-</button>
                                 <button type="button" class="map-zoom-btn" onclick="resetMapZoom()" aria-label="Reset Zoom">⊙</button>
                             </div>
-                            <details id="sectDropdownDetails" class="map-actions sect-dropdown hidden">
+                            <div id="atlasChallengeTimerBadge" class="atlas-challenge-timer-badge hidden" aria-live="polite"></div>
+                            <details id="sectDropdownDetails" class="map-actions sect-dropdown hidden" style="display:none !important;" aria-hidden="true">
                                 <summary aria-label="Select a Sect">
                                     <span>Sects</span>
                                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                                 </summary>
                                 <div id="sectDropdownMenu" class="map-action-menu sect-dropdown-menu"></div>
                             </details>
-                            <details id="cityActions" class="map-actions">
+                            <details id="cityActions" class="map-actions hidden" style="display:none !important;" aria-hidden="true">
                                 <summary aria-label="Actions">
                                     <span>Action</span>
                                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -875,6 +941,7 @@
                                     <button type="button" class="w3-button mat-filter-tab" data-mat-filter="beast" onclick="setMaterialsCategoryFilter('beast')">Beast Drops</button>
                                     <button type="button" class="w3-button mat-filter-tab" data-mat-filter="herbs" onclick="setMaterialsCategoryFilter('herbs')">Herbs</button>
                                     <button type="button" class="w3-button mat-filter-tab" data-mat-filter="dust" onclick="setMaterialsCategoryFilter('dust')">Dust</button>
+                                    <button type="button" class="w3-button mat-filter-tab" data-mat-filter="quest" onclick="setMaterialsCategoryFilter('quest')">Quest Items</button>
                                 </div>
                                 <div class="apo-search-group mat-search-group">
                                     <input id="materialsSearchInput" type="search" class="apo-search-input" placeholder="Search..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchMaterials(this.value);}">
@@ -1209,11 +1276,11 @@
                         <span class="sort-option-name">Most Owned / Copies</span>
                     </button>
                     <button type="button" class="sort-option-btn" data-sort="name_asc" onclick="selectInventorySort('name_asc')">
-                        <span class="sort-icon-box">A→Z</span>
+                        <span class="sort-icon-box">A:Z</span>
                         <span class="sort-option-name">Name (A to Z)</span>
                     </button>
                     <button type="button" class="sort-option-btn" data-sort="name_desc" onclick="selectInventorySort('name_desc')">
-                        <span class="sort-icon-box">Z→A</span>
+                        <span class="sort-icon-box">Z:A</span>
                         <span class="sort-option-name">Name (Z to A)</span>
                     </button>
                     <button type="button" class="sort-option-btn" data-sort="sellPrice" onclick="selectInventorySort('sellPrice')">
@@ -1448,6 +1515,156 @@
             </div>
         </div>
     </dialog>
+    <dialog id="breakthroughChamberDialog" class="ascension-dialog bt-chamber-dialog" aria-labelledby="btChamberTitle">
+        <div class="bt-chamber-grid">
+            <div class="bt-chamber-left">
+                <div class="bt-chamber-head">
+                    <p class="eyebrow">HEAVENLY TRIBULATION RITUAL</p>
+                    <h2 id="btChamberTitle">Breakthrough Chamber</h2>
+                    <p id="btChamberSubtitle" class="bt-chamber-subtitle">Qi Gathering Stage 12 to Foundation Establishment</p>
+                </div>
+                <section class="bt-chamber-odds-card" aria-label="Success rate calculation">
+                    <div class="bt-odds-meter-wrap">
+                        <div class="bt-odds-ring">
+                            <strong id="btChamberTotalChance">70%</strong>
+                            <span>SUCCESS</span>
+                        </div>
+                        <div class="bt-odds-breakdown" id="btChamberBreakdown"></div>
+                    </div>
+                    <div class="bt-risk-notice">
+                        <strong>Tribulation Risk:</strong> Failure triggers heavenly lightning, causing a <b>2–5 stage setback</b> and shortening mortal lifespan.
+                    </div>
+                </section>
+                <div class="bt-chamber-actions">
+                    <button class="w3-button button bt-prepare-btn" type="button" onclick="closeBreakthroughChamber()">Prepare More</button>
+                    <button id="btAttemptBtn" class="w3-button bt-attempt-btn" type="button" onclick="executeManualBreakthrough()">Breakthrough</button>
+                </div>
+            </div>
+            <section class="bt-chamber-pills-card" aria-label="Pill and Elixir sacrifice">
+                <div class="bt-pills-head">
+                    <h3>Sacrifice Pills &amp; Elixirs</h3>
+                    <div class="bt-pills-head-actions">
+                        <button id="btPillRatesInfoBtn" class="qi-richness-info-button" type="button" aria-label="Breakthrough pill bonus rates" aria-haspopup="dialog" aria-expanded="false" onclick="toggleBreakthroughPillRatesPopover(this)">!</button>
+                        <button id="btClearPillsBtn" class="w3-button button bt-clear-pills-btn" type="button" onclick="clearBreakthroughPills()">Clear</button>
+                    </div>
+                </div>
+                <div id="btPillRatesPopover" class="bt-pill-rates-popover hidden" role="dialog" aria-label="Breakthrough pill bonus rates">
+                    <div class="bt-rates-popover-title">Breakthrough Pill Bonuses</div>
+                    <ul class="bt-rates-popover-list">
+                        <li><span>Common</span><strong>+5%</strong></li>
+                        <li><span>Uncommon</span><strong>+7%</strong></li>
+                        <li><span>Rare</span><strong>+9%</strong></li>
+                        <li><span>Epic</span><strong>+11%</strong></li>
+                        <li><span>Legendary</span><strong>+13%</strong></li>
+                        <li><span>Mythic</span><strong>+15%</strong></li>
+                    </ul>
+                    <p class="bt-rates-popover-note">Only breakthrough-attuned pills &amp; elixirs can be offered here.</p>
+                </div>
+                <div id="btChamberPillList" class="bt-chamber-pill-list"></div>
+            </section>
+        </div>
+    </dialog>
+    <dialog id="tribulationFailureDialog" class="trib-fail-dialog" aria-labelledby="tribFailTitle">
+        <div class="trib-fail-shell">
+            <div class="trib-fail-stage" aria-label="Foundation vessel struck by heavenly lightning">
+                <div class="trib-flash-layer" aria-hidden="true"></div>
+                <div class="trib-fail-stage-head">
+                    <span class="trib-stage-tag">FOUNDATION VESSEL</span>
+                    <span id="tribFailVesselStatus" class="trib-vessel-status">STRUCK BY TRIBULATION</span>
+                </div>
+                <div id="tribFailDiagramHost" class="trib-fail-diagram-host"></div>
+                <svg class="trib-lightning-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <g class="trib-bolt trib-bolt-1">
+                        <polyline points="220,0 248,62 212,102 276,166 244,210 318,242" fill="none" stroke="#fff2f2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+                        <polyline points="220,0 248,62 212,102 276,166 244,210 318,242" fill="none" stroke="#ff5c5c" stroke-width="11" stroke-opacity="0.45" stroke-linejoin="round" stroke-linecap="round"/>
+                    </g>
+                    <g class="trib-bolt trib-bolt-2">
+                        <polyline points="430,0 398,74 426,112 362,168 386,204 328,184" fill="none" stroke="#fff0f0" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+                        <polyline points="430,0 398,74 426,112 362,168 386,204 328,184" fill="none" stroke="#ef4444" stroke-width="10" stroke-opacity="0.42" stroke-linejoin="round" stroke-linecap="round"/>
+                    </g>
+                    <g class="trib-bolt trib-bolt-3">
+                        <polyline points="322,0 304,48 334,76 318,128" fill="none" stroke="#ffeaea" stroke-width="3.4" stroke-linejoin="round"/>
+                        <polyline points="322,0 304,48 334,76 318,128" fill="none" stroke="#dc2626" stroke-width="8" stroke-opacity="0.42" stroke-linejoin="round"/>
+                    </g>
+                    <g class="trib-impact-rings">
+                        <circle class="trib-impact-ring" cx="320" cy="232" r="22" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
+                        <circle class="trib-impact-ring trib-ring-d2" cx="326" cy="176" r="18" fill="none" stroke="#f87171" stroke-width="2"/>
+                        <circle class="trib-impact-ring trib-ring-d3" cx="320" cy="86" r="16" fill="none" stroke="#ef4444" stroke-width="2"/>
+                    </g>
+                </svg>
+                <div class="trib-crack-overlay" aria-hidden="true"></div>
+            </div>
+            <div class="trib-fail-report">
+                <div class="trib-report-head">
+                    <span id="tribFailSeverityBadge" class="trib-severity-badge">Severe Backlash</span>
+                    <h2 id="tribFailTitle">Tribulation Failed</h2>
+                    <p id="tribFailSubtitle" class="trib-fail-subtitle"></p>
+                </div>
+                <div id="tribFailSummaryGrid" class="trib-summary-grid"></div>
+                <div class="trib-section">
+                    <h3>Sacrificed Pills &amp; Boosts</h3>
+                    <div id="tribFailPillsUsed" class="trib-pills-used"></div>
+                </div>
+                <div class="trib-section">
+                    <h3>Tribulation Deductions</h3>
+                    <ul id="tribFailDeductions" class="trib-deductions-list"></ul>
+                </div>
+                <div class="trib-fail-actions">
+                    <button class="w3-button trib-recover-btn" type="button" onclick="closeTribulationFailureDialog()">Stabilize Foundation</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="tribulationSuccessDialog" class="trib-success-dialog" aria-labelledby="tribSuccessTitle">
+        <div class="trib-fail-shell">
+            <div class="trib-success-stage" aria-label="Foundation vessel ascending in emerald light">
+                <div class="trib-success-flash" aria-hidden="true"></div>
+                <div class="trib-fail-stage-head">
+                    <span class="trib-stage-tag trib-stage-tag-ok">FOUNDATION VESSEL</span>
+                    <span id="tribSuccessVesselStatus" class="trib-vessel-status trib-vessel-status-ok">ASCENSION COMPLETE</span>
+                </div>
+                <div id="tribSuccessDiagramHost" class="trib-fail-diagram-host"></div>
+                <svg class="trib-lightning-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <g class="trib-impact-rings">
+                        <circle class="trib-impact-ring trib-success-ring" cx="320" cy="232" r="26" fill="none" stroke="#6ee7b7" stroke-width="2.5"/>
+                        <circle class="trib-impact-ring trib-success-ring trib-ring-d2" cx="320" cy="176" r="22" fill="none" stroke="#86efac" stroke-width="2"/>
+                        <circle class="trib-impact-ring trib-success-ring trib-ring-d3" cx="320" cy="92" r="18" fill="none" stroke="#f6d97e" stroke-width="2"/>
+                    </g>
+                </svg>
+                <div class="trib-success-rays" aria-hidden="true"></div>
+            </div>
+            <div class="trib-success-report">
+                <div class="trib-report-head">
+                    <span id="tribSuccessBadge" class="trib-severity-badge is-success">Realm Ascended</span>
+                    <h2 id="tribSuccessTitle">Realm Breakthrough Succeeded</h2>
+                    <p id="tribSuccessSubtitle" class="trib-success-subtitle"></p>
+                </div>
+                <div id="tribSuccessSummaryGrid" class="trib-summary-grid"></div>
+                <div class="trib-section">
+                    <h3>Sacrificed Pills &amp; Boosts</h3>
+                    <div id="tribSuccessPillsUsed" class="trib-pills-used"></div>
+                </div>
+                <div class="trib-section">
+                    <h3>Ascension Gains</h3>
+                    <ul id="tribSuccessGains" class="trib-deductions-list trib-gains-list"></ul>
+                </div>
+                <div class="trib-fail-actions">
+                    <button class="w3-button trib-success-btn" type="button" onclick="closeTribulationSuccessDialog()">Continue Cultivating</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="realmCodexDialog" class="qi-richness-dialog realm-codex-dialog" aria-labelledby="realmCodexTitle">
+        <div class="realm-codex-head">
+            <div>
+                <p class="eyebrow">FORBIDDEN ASCENSION PATH</p>
+                <h2 id="realmCodexTitle">Realm Hierarchy</h2>
+            </div>
+            <button type="button" class="dialog-close" aria-label="Close Realm Hierarchy" onclick="closeRealmCodex()">×</button>
+        </div>
+        <div id="realmCodexStats" class="realm-codex-stats"></div>
+        <div id="realmCodexList" class="realm-codex-list"></div>
+    </dialog>
     <div id="breakthroughFxOverlay" class="breakthrough-fx hidden" aria-hidden="true">
         <div class="bt-mist bt-mist-left"></div>
         <div class="bt-mist bt-mist-right"></div>
@@ -1505,7 +1722,7 @@
         <div class="bt-card">
             <div class="bt-title-row">
                 <span id="breakthroughFxTitle" class="bt-title">Golden Core</span>
-                <span class="bt-seal">印</span>
+                <span id="breakthroughFxSeal" class="bt-seal">印</span>
             </div>
             <div class="bt-rule"></div>
             <div id="breakthroughFxSubtitle" class="bt-subtitle">Realm Breakthrough</div>
@@ -2150,29 +2367,31 @@
     <script type="text/javascript" src="js/items.js?v=14"></script>
     <script type="text/javascript" src="js/procedural_items.js?v=3"></script>
     <script type="text/javascript" src="js/item_icons.js?v=9"></script>
-    <script type="text/javascript" src="js/custom_icons.js?v=4"></script>
-    <script type="text/javascript" src="js/audio.js?v=16"></script>
+    <script type="text/javascript" src="js/custom_icons.js?v=5"></script>
+    <script type="text/javascript" src="js/audio.js?v=17"></script>
     <script type="text/javascript" src="js/encounters.js?v=28"></script>
     <script type="text/javascript" src="js/herbs.js?v=3"></script>
     <script type="text/javascript" src="js/materials.js?v=13"></script>
     <script type="text/javascript" src="js/sects.js?v=26"></script>
     <script type="text/javascript" src="js/blacksmith.js?v=14"></script>
     <script type="text/javascript" src="js/activities.js?v=4"></script>
-    <script type="text/javascript" src="js/apothecary.js?v=9"></script>
+    <script type="text/javascript" src="js/apothecary.js?v=10"></script>
     <script type="text/javascript" src="js/broker.js?v=8"></script>
     <script type="text/javascript" src="js/lineage_data.js?v=1"></script>
     <script type="text/javascript" src="js/shrine.js?v=3"></script>
-    <script type="text/javascript" src="js/consumables.js?v=5"></script>
+    <script type="text/javascript" src="js/consumables.js?v=6"></script>
     <script type="text/javascript" src="js/popularity.js?v=6"></script>
     <script type="text/javascript" src="js/southern_expansion.js?v=9"></script>
     <script type="text/javascript" src="js/world_bosses.js?v=6"></script>
-    <script type="text/javascript" src="js/provinces.js?v=31"></script>
-    <script type="text/javascript" src="js/world_map.js?v=14"></script>
+    <script type="text/javascript" src="js/provinces.js?v=38"></script>
+    <script type="text/javascript" src="js/world_map.js?v=25"></script>
+    <script type="text/javascript" src="js/mq_act1_missions.js?v=15"></script>
+    <script type="text/javascript" src="js/main_quest.js?v=11"></script>
     <script type="text/javascript" src="js/settings.js?v=4"></script>
-    <script type="text/javascript" src="js/save_system.js?v=14"></script>
+    <script type="text/javascript" src="js/save_system.js?v=21"></script>
     <script type="text/javascript" src="js/tutorial.js?v=7"></script>
     <script type="text/javascript" src="js/boss_defeat_modal.js?v=1"></script>
-    <script type="text/javascript" src="js/main.js?v=127"></script>
+    <script type="text/javascript" src="js/main.js?v=140"></script>
 </body>
 
 </html>

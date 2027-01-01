@@ -407,6 +407,26 @@
         return { conflict: false, incomplete: false, reason: "" };
     }
 
+    const BREAKTHROUGH_PILL_BONUS_BY_TIER = {
+        Common: 0.05,
+        Uncommon: 0.07,
+        Rare: 0.09,
+        Epic: 0.11,
+        Legendary: 0.13,
+        Mythic: 0.15,
+    };
+
+    function isBreakthroughEligibleRecipeId(recipeId) {
+        const safeId = Math.max(0, Math.floor(Number(recipeId) || 0));
+        const h = Math.imul((safeId + 1) ^ ((safeId + 1) >>> 16), 0x45d9f3b) >>> 0;
+        return (h % 100) < 40;
+    }
+
+    function getBreakthroughBonusForElixir(elixirOrTier) {
+        const tier = typeof elixirOrTier === "string" ? elixirOrTier : (elixirOrTier?.tier || "Common");
+        return BREAKTHROUGH_PILL_BONUS_BY_TIER[tier] || 0.05;
+    }
+
     function decodeRecipeFromId(recipeId, provId = null, avgTierRank = null, herbCount = 2, isHybrid = false) {
         const safeId = Math.max(0, Math.min(26999999999, Math.floor(Number(recipeId) || 0)));
         const mixed = bijectivePermute(BigInt(safeId), MAX_ELIXIRS, 472882, 791903);
@@ -463,9 +483,15 @@
         const hue2 = (hue1 + 38 + ((idHash >>> 12) % 90)) % 360;
         const vesselShape = fIdx % 10; // 0..9
 
+        const breakthroughEligible = isBreakthroughEligibleRecipeId(safeId);
+        const breakthroughBonus = breakthroughEligible ? getBreakthroughBonusForElixir(tier) : 0;
+        const btNote = breakthroughEligible
+            ? ` Breakthrough: +${Math.round(breakthroughBonus * 100)}% odds in Breakthrough Chamber.`
+            : "";
+
         const hybridNote = isHybrid ? " (North-South Hybrid +25%)" : "";
         const sealPhrase = String(seal || "").startsWith("of ") ? seal : `under ${seal}`;
-        const description = `Compounded ${sealPhrase}${hybridNote}. Grants permanent ${statDef.format(value)} on first sip (+${statDef.format(repeatValue).replace(/^\+/, "")} per repeat with gentle diminishing returns).`;
+        const description = `Compounded ${sealPhrase}${hybridNote}. Grants permanent ${statDef.format(value)} on first sip (+${statDef.format(repeatValue).replace(/^\+/, "")} per repeat with gentle diminishing returns).${btNote}`;
 
         return {
             recipeId: safeId,
@@ -482,6 +508,8 @@
             hue1,
             hue2,
             hash: idHash,
+            breakthroughEligible,
+            breakthroughBonus,
             description,
         };
     }
@@ -922,17 +950,25 @@
         }
 
         const rep = val * 0.15;
+        const resolvedTier = TIER_NAMES[safeTierIdx];
+        const breakthroughEligible = isBreakthroughEligibleRecipeId(rec.recipeId);
+        const breakthroughBonus = breakthroughEligible ? getBreakthroughBonusForElixir(resolvedTier) : 0;
+        const btNote = breakthroughEligible
+            ? ` Breakthrough: +${Math.round(breakthroughBonus * 100)}% odds in Breakthrough Chamber.`
+            : "";
         const sealPhrase = String(base.seal || "").startsWith("of ") ? base.seal : `under ${base.seal}`;
         return {
             ...base,
             tierIdx: safeTierIdx,
-            tier: TIER_NAMES[safeTierIdx],
+            tier: resolvedTier,
             statType: resolvedStatType,
             statLabel: statDef.label,
             value: val,
             formattedFirst: statDef.format(val),
             formattedRepeat: statDef.format(rep),
-            description: `Compounded ${sealPhrase}. Grants permanent ${statDef.format(val)} on first sip (+${statDef.format(rep).replace(/^\+/, "")} per repeat with gentle diminishing returns).`,
+            breakthroughEligible,
+            breakthroughBonus,
+            description: `Compounded ${sealPhrase}. Grants permanent ${statDef.format(val)} on first sip (+${statDef.format(rep).replace(/^\+/, "")} per repeat with gentle diminishing returns).${btNote}`,
         };
     }
 
@@ -1839,4 +1875,6 @@
     window.rebuildApothecaryHistoryIndex = rebuildApothecaryHistoryIndex;
     window.packApothecaryHistory = packApothecaryHistory;
     window.unpackApothecaryHistory = unpackApothecaryHistory;
+    window.isBreakthroughEligibleRecipeId = isBreakthroughEligibleRecipeId;
+    window.getBreakthroughBonusForElixir = getBreakthroughBonusForElixir;
 })();

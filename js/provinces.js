@@ -70,6 +70,8 @@
             leader: "Prior Kang",
             climate: "Glacial Ridge",
             travelDays: 6,
+            prevProvinceId: "jadewood-forest",
+            requiredMissionNum: 120,
             unlockRealm: 1,
             unlockStage: 1,
             enemies: ["Glacier Wolf", "Rimewing Owl", "Icicle Golem", "Permafrost Stag", "Frostveil Spider", "Snowcrest Yeti"],
@@ -98,6 +100,8 @@
             leader: "Smith Huan",
             climate: "Volcanic Desert",
             travelDays: 5,
+            prevProvinceId: "mortal-village",
+            requiredMissionNum: 18,
             unlockRealm: 0,
             unlockStage: 5,
             enemies: ["Cinderstep Fox", "Ashdune Scorpion", "Molten Hound", "Emberfeather Hawk", "Obsidian Golem", "Crimson Cliff Drake"],
@@ -486,6 +490,34 @@
             }
             return reqs;
         }
+        if (prov.prevProvinceId) {
+            const prevProv = PROVINCE_META.find(p => p.id === prov.prevProvinceId);
+            const prevName = prevProv ? prevProv.name : prov.prevProvinceId;
+            let prevMet = false;
+            if (prov.prevProvinceId === "mortal-village") {
+                prevMet = typeof window.MAIN_QUEST?.isMortalVillageRevealed === "function"
+                    ? window.MAIN_QUEST.isMortalVillageRevealed()
+                    : true;
+            } else {
+                prevMet = prevProv ? isProvinceUnlocked(prevProv) : true;
+            }
+            reqs.push({
+                label: `Unlock ${prevName} first`,
+                met: Boolean(prevMet),
+            });
+        }
+        if (Number.isFinite(prov.requiredMissionNum)) {
+            const mTitle = typeof window.MAIN_QUEST?.getMissionTitle === "function"
+                ? window.MAIN_QUEST.getMissionTitle(prov.requiredMissionNum)
+                : `Quest ${prov.requiredMissionNum}`;
+            const mMet = typeof window.MAIN_QUEST?.isMissionCompleted === "function"
+                ? window.MAIN_QUEST.isMissionCompleted(prov.requiredMissionNum)
+                : false;
+            reqs.push({
+                label: `Main Quest: Complete "${mTitle}"`,
+                met: Boolean(mMet),
+            });
+        }
         if (Number.isFinite(prov.unlockRealm)) {
             const reqRealm = prov.unlockRealm;
             const reqStage = prov.unlockStage || 1;
@@ -524,6 +556,9 @@
 
     function isCurrentProvince(prov) {
         if (!prov || gameData.travelDestination) return false;
+        if (typeof window.MAIN_QUEST?.isPlayerAtProvince === "function") {
+            return window.MAIN_QUEST.isPlayerAtProvince(prov.id);
+        }
         return (gameData.currentProvinceId || gameData.currentCity || "mortal-village") === prov.id;
     }
 
@@ -543,8 +578,8 @@
         if (gameData.travelDestination && (gameData.travelDaysTotal || 0) > 0) {
             const destLoc = window.UnifiedWorldMap?.getLocationById?.(gameData.travelDestination);
             const originLoc = window.UnifiedWorldMap?.getLocationById?.(originId);
-            const fx = originLoc?.x ?? origin.x;
-            const fy = originLoc?.y ?? origin.y;
+            const fx = Number.isFinite(gameData.travelOriginX) ? gameData.travelOriginX : (originLoc?.x ?? origin.x);
+            const fy = Number.isFinite(gameData.travelOriginY) ? gameData.travelOriginY : (originLoc?.y ?? origin.y);
             const dest = destLoc || getProvinceMeta(gameData.travelDestination);
             const total = Math.max(0.01, gameData.travelDaysTotal || 1);
             const rem = Math.max(0, Math.min(total, gameData.travelDaysRemaining || 0));
@@ -797,8 +832,17 @@
 
     function getProvinceTravelDays(prov) {
         if (!prov) return 75;
+        if (isCurrentProvince(prov)) return 0;
+        const mqPos = typeof window.MAIN_QUEST?.getPlayerCoordsOverride === "function"
+            ? window.MAIN_QUEST.getPlayerCoordsOverride()
+            : null;
+        if (mqPos && Number.isFinite(mqPos.x) && Number.isFinite(mqPos.y)) {
+            const dx = (((prov.x || 50) - mqPos.x) / 100) * 2200;
+            const dy = (((prov.y || 50) - mqPos.y) / 100) * 2641;
+            const pxDist = Math.hypot(dx, dy);
+            return Math.max(30, Math.min(120, Math.round(30 + pxDist / 20)));
+        }
         const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
-        if (originId === prov.id) return 0;
         if (typeof window.getDynamicTravelDays === "function") {
             return window.getDynamicTravelDays(originId, prov.id);
         }
@@ -836,25 +880,36 @@
             if (typeof showToast === "function") showToast("Recover your HP before traveling.", true);
             return;
         }
-        const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
-        if (originId === prov.id) {
+        if (isCurrentProvince(prov)) {
             if (typeof showToast === "function") showToast(`Already at ${prov.name}.`);
             return;
         }
+        const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
+        const mqPos = typeof window.MAIN_QUEST?.getPlayerCoordsOverride === "function"
+            ? window.MAIN_QUEST.getPlayerCoordsOverride()
+            : null;
         const travelDays = getProvinceTravelDays(prov);
         const fromLoc = window.UnifiedWorldMap?.getLocationById?.(originId) || getCurrentLocationProvince();
         gameData.selectedEnemy = null;
         gameData.travelOriginId = originId;
+        gameData.travelOriginX = (mqPos && Number.isFinite(mqPos.x)) ? mqPos.x : fromLoc.x;
+        gameData.travelOriginY = (mqPos && Number.isFinite(mqPos.y)) ? mqPos.y : fromLoc.y;
         gameData.travelDestination = prov.id;
         gameData.travelDaysTotal = travelDays;
         gameData.travelDaysRemaining = travelDays;
+        if (typeof window.MAIN_QUEST?.ensureState === "function") {
+            const mq = window.MAIN_QUEST.ensureState();
+            mq.travel = null;
+            mq.atQuestPin = false;
+            mq.playerProvinceId = null;
+        }
         provincePanelOpen = false;
         const ov = document.getElementById("provinceDetailOverlay");
         if (ov) ov.classList.add("hidden");
         syncWorldMapOverlayFlag();
         if (typeof window.playUiSfx === "function") window.playUiSfx("travel");
         if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true);
-        if (typeof addStoryEntry === "function") addStoryEntry(`Set out from ${fromLoc.name || "your camp"} for ${prov.name} (${travelDays} days journey).`);
+        if (typeof addStoryEntry === "function") addStoryEntry(`Set out for ${prov.name} (${travelDays} days journey).`);
         if (typeof showToast === "function") showToast(`Traveling to ${prov.name} (${travelDays}d).`);
         if (typeof renderHunting === "function") renderHunting();
         if (typeof updateTravelReadout === "function") updateTravelReadout();
@@ -1131,6 +1186,10 @@
 
         if (activeProvinceTab === "villagers") {
             const villagers = prov.villagers || [];
+            const mqTarget = (typeof window.MAIN_QUEST?.getVillageQuestTarget === "function")
+                ? window.MAIN_QUEST.getVillageQuestTarget(prov.id)
+                : null;
+            const mqVillagerIdx = mqTarget ? findQuestVillagerIdx(prov, mqTarget) : -1;
             // Vertical messenger contact list view
             if (activeVillagerIdx < 0 || !villagers[activeVillagerIdx]) {
                 const list = document.createElement("div");
@@ -1138,11 +1197,12 @@
                 villagers.forEach((p, idx) => {
                     const row = document.createElement("button");
                     row.type = "button";
-                    row.className = "messenger-contact-row";
+                    const isMqTarget = mqTarget && idx === mqVillagerIdx;
+                    row.className = isMqTarget ? "messenger-contact-row is-mq-target" : "messenger-contact-row";
                     const avatar = document.createElement("span");
                     avatar.className = "messenger-contact-avatar";
                     avatar.innerHTML = typeof window.getSectMemberIconSvg === "function"
-                        ? window.getSectMemberIconSvg("emerald-bamboo", p.name, idx % 6)
+                        ? window.getSectMemberIconSvg(prov.id, p.name, idx % 6)
                         : "";
                     const pendingDeliveries = typeof window.getPendingDeliveriesForNpc === "function"
                         ? window.getPendingDeliveriesForNpc("village", prov.id, p.name)
@@ -1169,6 +1229,9 @@
                         ? window.get100GiftStatus(prov.id, p.name)
                         : { ready: false };
                     const badgeParts = [];
+                    if (isMqTarget) {
+                        badgeParts.push(`<span class="messenger-mq-badge">Main Quest</span>`);
+                    }
                     if (pendingDeliveries.length > 0) {
                         badgeParts.push(`<span class="messenger-quest-badge">! Delivery (${pendingDeliveries.length})</span>`);
                     }
@@ -1251,7 +1314,7 @@
             const portrait = document.createElement("div");
             portrait.className = "dlg-portrait";
             portrait.innerHTML = typeof window.getSectMemberIconSvg === "function"
-                ? window.getSectMemberIconSvg("emerald-bamboo", v.name, activeVillagerIdx % 6)
+                ? window.getSectMemberIconSvg(prov.id, v.name, activeVillagerIdx % 6)
                 : "";
             const speech = document.createElement("div");
             speech.className = "dlg-speech-box";
@@ -1276,6 +1339,20 @@
                 ? window.getPendingPickupsForNpc("village", prov.id, v.name)
                 : [];
             const topicList = [];
+            if (mqTarget && activeVillagerIdx === mqVillagerIdx) {
+                const atHere = isCurrentProvince(prov) && mqTarget.atTarget;
+                const mqSub = mqTarget.isTravelingQuest
+                    ? "Walking"
+                    : (atHere ? "Main Quest" : "Travel First");
+                topicList.push({
+                    label: mqTarget.mission.title,
+                    sub: mqSub,
+                    isMainQuest: true,
+                    mqReady: atHere,
+                    mqVillageId: prov.id,
+                    mqNpc: v.name
+                });
+            }
             pendingDeliveries.forEach(dq => {
                 const label = typeof window.getDeliveryActionLabel === "function"
                     ? window.getDeliveryActionLabel(dq)
@@ -1348,6 +1425,7 @@
                 const cls = [
                     "w3-button",
                     "dlg-topic-btn",
+                    t.isMainQuest ? "is-main-quest" : "",
                     t.isDelivery ? "is-delivery" : "",
                     t.isPickup ? "is-pickup" : "",
                     t.isQuest ? "is-quest" : "",
@@ -1365,6 +1443,30 @@
                     btn.textContent = t.label;
                 }
                 btn.onclick = () => {
+                    const hereNow = isCurrentProvince(prov);
+                    if (t.isMainQuest) {
+                        if (!t.mqReady || !hereNow) {
+                            activeVillagerReply = `Travel to ${prov.name} first before speaking with me about this.`;
+                            if (typeof window.showToast === "function") {
+                                window.showToast(`Travel to ${prov.name} first to continue this quest.`, true);
+                            }
+                            renderProvinceRightBody(prov);
+                            return;
+                        }
+                        if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                        if (typeof window.MAIN_QUEST?.openDialogueForVillage === "function") {
+                            window.MAIN_QUEST.openDialogueForVillage(t.mqVillageId);
+                        }
+                        return;
+                    }
+                    if (!hereNow && (t.deliverQuestId || t.pickupQuestId || t.claimMilestone || t.openNpcQuests || t.claimGift75 || t.claimGift100)) {
+                        activeVillagerReply = `Travel to ${prov.name} first before taking quests or claiming items from me.`;
+                        if (typeof window.showToast === "function") {
+                            window.showToast(`Travel to ${prov.name} first to interact with villagers.`, true);
+                        }
+                        renderProvinceRightBody(prov);
+                        return;
+                    }
                     if (t.deliverQuestId) {
                         if (typeof window.deliverQuestToNpc === "function") {
                             const res = window.deliverQuestToNpc(t.deliverQuestId);
@@ -1557,6 +1659,10 @@
         if (activeProvinceTab === "broker" && !hasBroker) activeProvinceTab = "history";
         if (activeProvinceTab === "shrine" && !hasShrine) activeProvinceTab = "history";
 
+        const hasMqVillagerQuest = Boolean(
+            prov && typeof window.MAIN_QUEST?.getVillageQuestTarget === "function"
+            && window.MAIN_QUEST.getVillageQuestTarget(prov.id)
+        );
         ov.querySelectorAll(".prov-tab-btn").forEach(b => {
             if (b.dataset.provTab === "blacksmith") {
                 b.classList.toggle("hidden", !hasSmith);
@@ -1570,11 +1676,44 @@
             if (b.dataset.provTab === "shrine") {
                 b.classList.toggle("hidden", !hasShrine);
             }
+            if (b.dataset.provTab === "villagers") {
+                b.classList.toggle("has-mq-quest", hasMqVillagerQuest);
+            }
             b.classList.toggle("is-active", b.dataset.provTab === activeProvinceTab);
         });
+        const oldBanner = document.getElementById("provinceQuestBanner");
+        if (oldBanner) oldBanner.remove();
         renderProvinceRightBody(prov);
         if (typeof window.invalidateHuntProgressCache === "function") {
             window.invalidateHuntProgressCache();
+        }
+    }
+
+    function findQuestVillagerIdx(prov, questInfo) {
+        const villagers = prov && Array.isArray(prov.villagers) ? prov.villagers : [];
+        if (!villagers.length || !questInfo) return -1;
+        const targetName = String(questInfo.npc || "").trim().toLowerCase();
+        if (targetName) {
+            const exact = villagers.findIndex(v => String(v.name || "").trim().toLowerCase() === targetName);
+            if (exact >= 0) return exact;
+        }
+        return 0;
+    }
+
+    function refreshProvinceQuestBanner() {
+        const oldBanner = document.getElementById("provinceQuestBanner");
+        if (oldBanner) oldBanner.remove();
+        if (!provincePanelOpen || !selectedProvinceId) return;
+        const prov = getProvinceMeta(selectedProvinceId);
+        const ov = document.getElementById("provinceDetailOverlay");
+        if (ov && prov) {
+            const hasMqVillagerQuest = Boolean(
+                typeof window.MAIN_QUEST?.getVillageQuestTarget === "function"
+                && window.MAIN_QUEST.getVillageQuestTarget(prov.id)
+            );
+            const vBtn = ov.querySelector('.prov-tab-btn[data-prov-tab="villagers"]');
+            if (vBtn) vBtn.classList.toggle("has-mq-quest", hasMqVillagerQuest);
+            if (activeProvinceTab === "villagers") renderProvinceRightBody(prov);
         }
     }
 
@@ -1594,6 +1733,7 @@
     window.closeProvincePanel = closeProvincePanel;
     window.switchProvinceTab = switchProvinceTab;
     window.renderProvincePanel = renderProvincePanel;
+    window.refreshProvinceQuestBanner = refreshProvinceQuestBanner;
     window.getSelectedProvinceName = getSelectedProvinceName;
     window.getSelectedProvinceMeta = getSelectedProvinceMeta;
     window.isProvinceUnlocked = isProvinceUnlocked;

@@ -2617,6 +2617,58 @@
                     sfxTone(t + 0.02 + idx * 0.055, f, f, 0.44, 0.14, idx === 4 ? "triangle" : "sine", -0.18 + idx * 0.09, 0.62)
                 })
                 break
+            case "arc-start":
+                // Serene Genshin Archon-Quest style guzheng & celesta entrance (~3.2s)
+                sfxNoiseBurst(t, "bandpass", 420, 1650, 0.85, 1.4, 0.095, 0, 0.48, true)
+                sfxTone(t + 0.02, NOTE.D3, NOTE.D3, 2.2, 0.16, "sine", 0, 0.45)
+                sfxTone(t + 0.04, NOTE.A3, NOTE.A3, 2.0, 0.11, "triangle", -0.08, 0.42)
+                ;[
+                    [0.08, NOTE.A4, 0.95, 0.11, "triangle", -0.12],
+                    [0.34, NOTE.D5, 1.05, 0.12, "sine", -0.05],
+                    [0.62, NOTE.E5, 1.05, 0.12, "sine", 0.04],
+                    [0.92, NOTE.Fs5, 1.35, 0.13, "sine", 0.10],
+                    [1.26, NOTE.A5, 1.45, 0.13, "sine", 0.15],
+                    [1.64, NOTE.D6, 1.55, 0.11, "triangle", 0.08],
+                    [1.66, NOTE.Fs5, 1.50, 0.08, "sine", -0.10]
+                ].forEach(([off, f, dur, gain, wave, pan]) => {
+                    sfxTone(t + off, f, f, dur, gain, wave, pan, 0.72)
+                })
+                break
+            case "arc-complete":
+                // Peaceful luminous Act Completed chime resolution (~3.6s)
+                sfxNoiseBurst(t, "bandpass", 700, 2400, 0.9, 1.5, 0.11, 0, 0.52, true)
+                sfxTone(t + 0.02, NOTE.D3, NOTE.D3, 2.6, 0.18, "sine", 0, 0.48)
+                sfxTone(t + 0.04, NOTE.A3, NOTE.A3, 2.4, 0.12, "triangle", -0.08, 0.45)
+                sfxTone(t + 0.06, NOTE.D4, NOTE.D4, 2.2, 0.10, "sine", 0.08, 0.45)
+                ;[
+                    [0.12, NOTE.Fs5, 1.1, 0.12, "sine", -0.14],
+                    [0.38, NOTE.A5, 1.1, 0.13, "sine", 0.06],
+                    [0.66, NOTE.D6, 1.35, 0.13, "triangle", 0.16],
+                    [1.04, NOTE.A5, 1.15, 0.11, "sine", -0.06],
+                    [1.36, NOTE.Fs5, 1.45, 0.12, "sine", 0.08],
+                    [1.72, NOTE.D5, 1.80, 0.13, "sine", 0],
+                    [1.74, NOTE.A4, 1.75, 0.09, "triangle", -0.1],
+                    [1.76, NOTE.Fs5, 1.75, 0.08, "sine", 0.12]
+                ].forEach(([off, f, dur, gain, wave, pan]) => {
+                    sfxTone(t + off, f, f, dur, gain, wave, pan, 0.76)
+                })
+                break
+            case "act2-start":
+                // Brooding Dorian ember prelude for Act II (~3.5s)
+                sfxNoiseBurst(t, "bandpass", 340, 1280, 0.8, 1.6, 0.11, 0, 0.5, true)
+                sfxTone(t + 0.02, NOTE.E3, NOTE.E3, 2.5, 0.17, "sine", 0, 0.44)
+                sfxTone(t + 0.05, NOTE.B3, NOTE.B3, 2.3, 0.11, "triangle", -0.1, 0.4)
+                ;[
+                    [0.14, NOTE.E4, 1.1, 0.11, "triangle", -0.1],
+                    [0.46, NOTE.G4, 1.1, 0.12, "sine", -0.04],
+                    [0.78, NOTE.B4, 1.2, 0.12, "sine", 0.06],
+                    [1.12, NOTE.D5, 1.35, 0.12, "sine", 0.12],
+                    [1.48, NOTE.Fs5, 1.55, 0.12, "triangle", 0.14],
+                    [1.86, NOTE.E5, 1.65, 0.12, "sine", 0]
+                ].forEach(([off, f, dur, gain, wave, pan]) => {
+                    sfxTone(t + off, f, f, dur, gain, wave, pan, 0.74)
+                })
+                break
             case "button":
             default:
                 // Refined micro wooden/jade tap

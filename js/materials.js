@@ -352,6 +352,16 @@
         { id: "coralarmor-plate", name: "Coral-Armor Plate", enemy: "Coral-Armor Turtle", tier: "Mythic", sellPrice: 58000, dropChance: 0.48, color: "#e87872", rim: "#ffebe8", bg: "#291414", shape: "scale", isSouthernMaterial: true, provinceId: "sea-rings", history: "Living crimson-and-jade reef plate hardened beneath relentless ocean currents." },
         { id: "sapphire-wyrm-core", name: "Sapphire Trench Core", enemy: "Sapphire Trench Wyrm", tier: "Mythic", sellPrice: 76000, dropChance: 0.42, color: "#3e7be0", rim: "#e0ecff", bg: "#0e192e", shape: "crystal", isSouthernMaterial: true, provinceId: "sea-rings", history: "Deep-sea azure prism radiating calm crushing pressure from beneath the outer lagoon trenches." },
         { id: "horizon-sovereign-pearl", name: "Horizon Sovereign Pearl", enemy: "Horizon Reef Sovereign", tier: "Mythic", sellPrice: 98000, dropChance: 0.36, color: "#68f0e2", rim: "#fff8c4", bg: "#0d2626", shape: "orb", isSouthernMaterial: true, provinceId: "sea-rings", history: "Mythic glowing pearl uniting sea mist and celestial starlight over the furthest southern horizon." },
+
+        // Quest Items & Seals
+        { id: "quest-seal-bronze", name: "Bronze Splinter Seal", tier: "Uncommon", isQuestItem: true, sellPrice: 0, color: "#c29b38", rim: "#ffe79e", bg: "#261d0f", shape: "horn", history: "A jagged bronze token dropped by bandit scouts near Mortal Village. Etched with archaic furnace marks." },
+        { id: "quest-seal-furnace", name: "Emberlands Furnace Seal", tier: "Rare", isQuestItem: true, sellPrice: 0, color: "#d96b38", rim: "#ffd29d", bg: "#2b1910", shape: "scale", history: "A heat-tempered stone stamp used by Ashen operatives to seal volcanic supply caches in Emberlands." },
+        { id: "quest-seal-censer", name: "Northern Censer Seal", tier: "Rare", isQuestItem: true, sellPrice: 0, color: "#685c94", rim: "#96f2de", bg: "#181526", shape: "orb", history: "An obsidian censer lid bearing the seal-siphon array of the northern vanguard." },
+        { id: "quest-seal-frostpeak", name: "Glacial Frostpeak Seal", tier: "Epic", isQuestItem: true, sellPrice: 0, color: "#6ad1ed", rim: "#ffffff", bg: "#102533", shape: "crystal", history: "An ice-encrusted jade amulet recovered from the freezing vaults beneath Frostpeak Monastery." },
+        { id: "quest-seal-azure", name: "Azure River Seal", tier: "Epic", isQuestItem: true, sellPrice: 0, color: "#389e9c", rim: "#c7fffa", bg: "#102424", shape: "feather", history: "A heavy bronze-and-coral stamp recovered from the flagship of the blocked river armada." },
+        { id: "quest-seal-cloudveil", name: "Cloudveil Summit Seal", tier: "Legendary", isQuestItem: true, sellPrice: 0, color: "#7b89e0", rim: "#ffe66b", bg: "#171b36", shape: "crystal", history: "A lightning-scarred talisman carried by high commanders guarding the Cloudveil staircase." },
+        { id: "quest-seal-causeway", name: "Ashen Causeway Seal", tier: "Legendary", isQuestItem: true, sellPrice: 0, color: "#cf4638", rim: "#ffbe80", bg: "#291312", shape: "scale", history: "The unyielding threshold key recovered when opening the stone gates to Ashen Dao Sanctum." },
+        { id: "quest-seal-patriarch", name: "Ashen Dao Patriarch Relic", tier: "Mythic", isQuestItem: true, sellPrice: 0, color: "#a45be0", rim: "#ff9ce0", bg: "#1d122e", shape: "orb", history: "The supreme token dropped by the Ashen Patriarch after his final defeat, marking the restoration of world harmony." },
     ];
 
     const BY_ENEMY = new Map(MATERIAL_DATA.map(m => [m.enemy, m]));
@@ -453,6 +463,12 @@
                 }
             }
         }
+        for (let i = 0; i < MATERIAL_DATA.length; i++) {
+            const m = MATERIAL_DATA[i];
+            if (m.isQuestItem && (gameData.materials[m.id] === undefined || gameData.materials[m.id] < 1)) {
+                gameData.materials[m.id] = 1;
+            }
+        }
         return gameData.materials;
     }
 
@@ -528,6 +544,8 @@
             if (mat.isHerb) {
                 const act = mat.activityName || mat.siteName ? ` · Activity: ${mat.activityName || mat.siteName}` : "";
                 metaEl.textContent = `${mat.tier} · Element: ${mat.element} · Found in: ${mat.biomeName || "Mortal Realm"}${act} · Owned: x${fmt(owned)} · Value: ${fmt(unitPrice)} SS each`;
+            } else if (mat.isQuestItem) {
+                metaEl.textContent = `${mat.tier} · Main Quest Relic · Owned: x${fmt(owned)} · Bound Quest Item (Non-Sellable)`;
             } else {
                 metaEl.textContent = `${mat.tier}${extraTag} · From ${mat.enemy} · Owned: x${fmt(owned)} · Value: ${fmt(unitPrice)} SS each`;
             }
@@ -536,7 +554,7 @@
         if (loreEl) loreEl.textContent = mat.history;
         const sellAllBtn = document.getElementById("materialInfoSellAllBtn");
         if (sellAllBtn) {
-            if (owned > 0) {
+            if (owned > 0 && !mat.isQuestItem) {
                 sellAllBtn.classList.remove("hidden");
                 sellAllBtn.textContent = `Sell All (x${fmt(owned)} · ${fmt(unitPrice * owned)} SS)`;
                 sellAllBtn.onclick = () => {
@@ -594,6 +612,8 @@
             desc.textContent = `Found in: ${mat.biomeName || "Mortal Realm"}${act} · ${mat.element} herb.`;
         } else if (mat.isDust) {
             desc.textContent = "Residue from failed alchemy brews. Sell to peddlers for modest Spirit Stones.";
+        } else if (mat.isQuestItem) {
+            desc.textContent = "Quest item / seal collected during Main Quest progression. Non-sellable, non-equippable artifact.";
         } else {
             desc.textContent = `Dropped by ${mat.enemy}. Used for forging, sect commissions, and trading.`;
         }
@@ -620,13 +640,15 @@
         infoBtn.textContent = "Info";
         infoBtn.onclick = () => openMaterialInfoDialog(mat.id, infoBtn);
 
-        const sellBtn = document.createElement("button");
-        sellBtn.type = "button";
-        sellBtn.className = "w3-button sell-button";
-        sellBtn.textContent = `Sell: ${fmt(unitPrice)}`;
-        sellBtn.onclick = () => sellMaterial(mat.id, 1);
-
-        actions.append(infoBtn, sellBtn);
+        actions.append(infoBtn);
+        if (!mat.isQuestItem) {
+            const sellBtn = document.createElement("button");
+            sellBtn.type = "button";
+            sellBtn.className = "w3-button sell-button";
+            sellBtn.textContent = `Sell: ${fmt(unitPrice)}`;
+            sellBtn.onclick = () => sellMaterial(mat.id, 1);
+            actions.append(sellBtn);
+        }
         card.append(header, body, actions);
         return card;
     }
@@ -647,9 +669,10 @@
         }
 
         let filtered = ownedAll;
-        if (matCategoryFilter === "beast") filtered = filtered.filter(m => !m.isHerb && !m.isDust);
+        if (matCategoryFilter === "beast") filtered = filtered.filter(m => !m.isHerb && !m.isDust && !m.isQuestItem);
         else if (matCategoryFilter === "herbs") filtered = filtered.filter(m => m.isHerb);
         else if (matCategoryFilter === "dust") filtered = filtered.filter(m => m.isDust);
+        else if (matCategoryFilter === "quest") filtered = filtered.filter(m => m.isQuestItem);
 
         const q = matSearchText.trim().toLowerCase();
         if (q) {

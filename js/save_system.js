@@ -234,9 +234,10 @@ function validateGameSave(data) {
         throw new Error("The save has invalid major rebirth records.")
     }
     if ("foundation" in data && (!isRecord(data.foundation)
-        || foundationPartData.some(part => !Number.isInteger(data.foundation[part.id])
-            || data.foundation[part.id] < 0
-            || data.foundation[part.id] > maxFoundationTier))) {
+        || foundationPartData.some(part => {
+            const val = data.foundation[part.id]
+            return val !== undefined && (!Number.isInteger(val) || val < 0 || val > maxFoundationTier)
+        }))) {
         throw new Error("The save has invalid Foundation records.")
     }
     if ("activeWorldMap" in data && !["mortal", "sects", "sanctum"].includes(data.activeWorldMap)) {
@@ -271,6 +272,9 @@ function validateGameSave(data) {
     }
     if ("dialogueTipsClaimed" in data && !isRecord(data.dialogueTipsClaimed)) {
         throw new Error("The save has invalid dialogue tip records.")
+    }
+    if ("mainQuest" in data && !isRecord(data.mainQuest)) {
+        throw new Error("The save has invalid main quest progress.")
     }
     if ("currentProvinceId" in data && typeof data.currentProvinceId !== "string") {
         throw new Error("The save has an invalid current province.")
@@ -672,8 +676,15 @@ function normalizeGameSave(data) {
         normalized.majorRebirthsCompleted = [...new Set(data.majorRebirthsCompleted.filter(id => validIds.has(id)))]
         if (normalized.majorRebirthsCompleted.length !== data.majorRebirthsCompleted.length) markRepaired()
     }
+    const forbiddenDone = normalized.majorRebirthsCompleted.includes("forbidden")
+    const maxAllowedRealm = forbiddenDone ? cultivationRealms.length - 1 : 7
+    if (normalized.realmIndex > maxAllowedRealm) {
+        normalized.realmIndex = maxAllowedRealm
+        markRepaired()
+    }
     if (!isRecord(data.foundation)) {
-        normalized.foundation = {skin: 0, bone: 0, organs: 0, dantian: 0}
+        normalized.foundation = {}
+        foundationPartData.forEach(part => { normalized.foundation[part.id] = 0 })
         if ("foundation" in data) markRepaired()
     } else {
         normalized.foundation = {}
@@ -731,6 +742,94 @@ function normalizeGameSave(data) {
     if (!isRecord(normalized.dialogueTipsClaimed)) {
         normalized.dialogueTipsClaimed = {}
         if ("dialogueTipsClaimed" in data) markRepaired()
+    }
+    if (!isRecord(normalized.mainQuest)) {
+        const isFresh = (normalized.realmIndex || 0) === 0 && (normalized.stage || 1) <= 1 && (normalized.currentCity || "mortal-village") === "mortal-village"
+        normalized.mainQuest = {
+            missionIndex: 0,
+            missionId: "t1-q1",
+            stepIndex: 0,
+            chainIndex: 0,
+            clearedNodeIds: [],
+            activeNodeId: null,
+            actOneComplete: false,
+            actFiveComplete: false,
+            mortalVillageRevealed: !isFresh,
+            ashenDaoLearned: false,
+            playerX: isFresh ? 12.6 : 16.5,
+            playerY: isFresh ? 25.0 : 22.0,
+            playerProvinceId: "mortal-village",
+            atQuestPin: false,
+            travel: null
+        }
+    } else {
+        const mq = normalized.mainQuest
+        const maxMission = (typeof window !== "undefined" && Array.isArray(window.MQ_ACT1_MISSIONS) && window.MQ_ACT1_MISSIONS.length)
+            ? window.MQ_ACT1_MISSIONS.length
+            : 375
+        let rawIdx = Number.isInteger(mq.missionIndex) && mq.missionIndex >= 0
+            ? mq.missionIndex
+            : (Number.isInteger(mq.chapterIndex) && mq.chapterIndex > 0 ? Math.min(maxMission - 1, mq.chapterIndex) : 0)
+        if (typeof mq.missionId === "string" && typeof window !== "undefined" && Array.isArray(window.MQ_ACT1_MISSIONS)) {
+            const foundIdx = window.MQ_ACT1_MISSIONS.findIndex(m => m.id === mq.missionId)
+            if (foundIdx >= 0) rawIdx = foundIdx
+        }
+        if (mq.actOneComplete && !mq.actFiveComplete && rawIdx <= 70 && maxMission >= 360) {
+            rawIdx = 360
+        }
+        if (rawIdx > maxMission && !mq.actFiveComplete) {
+            rawIdx = Math.min(maxMission - 1, rawIdx)
+        }
+        const mIdx = Math.min(maxMission, rawIdx)
+        const stIdx = Number.isInteger(mq.stepIndex) && mq.stepIndex >= 0 && mq.stepIndex <= 4 ? mq.stepIndex : 0
+        const chIdx = Number.isInteger(mq.chainIndex) && mq.chainIndex >= -2 ? mq.chainIndex : 0
+        const clearedNodes = Array.isArray(mq.clearedNodeIds) ? mq.clearedNodeIds.filter(x => typeof x === "string") : []
+        const actFiveDone = Boolean(mq.actFiveComplete || mIdx >= maxMission)
+        const actDone = Boolean(actFiveDone || mq.actOneComplete || mIdx >= 70)
+        const isFresh = mIdx === 0 && !actFiveDone && (normalized.realmIndex || 0) === 0 && (normalized.stage || 1) <= 1 && (normalized.currentCity || "mortal-village") === "mortal-village"
+        const mvRevealed = Boolean(
+            mq.mortalVillageRevealed
+            || mIdx >= 1
+            || actFiveDone
+            || (normalized.realmIndex || 0) > 0
+            || (normalized.currentCity && normalized.currentCity !== "mortal-village")
+            || (typeof mq.mortalVillageRevealed !== "boolean" && !isFresh)
+        )
+        const ashenLearned = Boolean(mq.ashenDaoLearned || mIdx >= 58 || actFiveDone)
+        const pX = Number.isFinite(mq.playerX) ? mq.playerX : (mvRevealed ? 16.5 : 12.6)
+        const pY = Number.isFinite(mq.playerY) ? mq.playerY : (mvRevealed ? 22.0 : 25.0)
+        const pProv = typeof mq.playerProvinceId === "string" ? mq.playerProvinceId : (normalized.currentProvinceId || "mortal-village")
+        let trav = null
+        if (isRecord(mq.travel) && Number.isFinite(mq.travel.fromX) && Number.isFinite(mq.travel.fromY) && Number.isFinite(mq.travel.toX) && Number.isFinite(mq.travel.toY) && Number.isFinite(mq.travel.daysRemaining) && mq.travel.daysRemaining > 0) {
+            trav = {
+                fromX: mq.travel.fromX,
+                fromY: mq.travel.fromY,
+                toX: mq.travel.toX,
+                toY: mq.travel.toY,
+                locId: typeof mq.travel.locId === "string" ? mq.travel.locId : "mortal-village",
+                pinName: typeof mq.travel.pinName === "string" ? mq.travel.pinName : "Quest Pin",
+                daysTotal: Number.isFinite(mq.travel.daysTotal) && mq.travel.daysTotal > 0 ? mq.travel.daysTotal : mq.travel.daysRemaining,
+                daysRemaining: mq.travel.daysRemaining,
+                missionNum: Number.isInteger(mq.travel.missionNum) ? mq.travel.missionNum : (mIdx + 1)
+            }
+        }
+        normalized.mainQuest = {
+            missionIndex: mIdx,
+            missionId: typeof mq.missionId === "string" ? mq.missionId : null,
+            stepIndex: stIdx,
+            chainIndex: chIdx,
+            clearedNodeIds: clearedNodes,
+            activeNodeId: typeof mq.activeNodeId === "string" ? mq.activeNodeId : null,
+            actOneComplete: actDone,
+            actFiveComplete: actFiveDone,
+            mortalVillageRevealed: mvRevealed,
+            ashenDaoLearned: ashenLearned,
+            playerX: pX,
+            playerY: pY,
+            playerProvinceId: pProv,
+            atQuestPin: Boolean(mq.atQuestPin && !trav),
+            travel: trav
+        }
     }
     if (typeof normalized.currentProvinceId !== "string") {
         normalized.currentProvinceId = normalized.currentCity || "mortal-village"
