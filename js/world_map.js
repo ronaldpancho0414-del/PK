@@ -564,7 +564,7 @@
         const playerPos = getPlayerCoordsPct();
         const wx = (playerPos.x / 100) * mapData.width * camZoom;
         const wy = (playerPos.y / 100) * mapData.height * camZoom;
-        const yOffset = isMobileMap ? 26 : 38;
+        const yOffset = playerPos.traveling ? 0 : (isMobileMap ? 26 : 34);
         const pt = `translate3d(${wx.toFixed(1)}px, ${(wy - yOffset).toFixed(1)}px, 0) scale(${pinScaleStr})`;
         if (lastPlayerTransform !== pt) {
             playerMarkerEl.style.transform = pt;
@@ -647,7 +647,7 @@
 
         // During panning and inertia glide, camZoom does not change: #atlasScreenWorld translation alone
         // moves all pins, labels, and fog cards in a single GPU transform with zero per-child DOM work!
-        const zoomChanged = Math.abs(camZoom - lastProjectedZoom) > 0.006;
+        const zoomChanged = Math.abs(camZoom - lastProjectedZoom) > 0.0005;
         if (!zoomChanged && !markersDirty) {
             return;
         }
@@ -1876,6 +1876,9 @@
 
             if (pinchState && activePointers.size >= 2) {
                 dragMoved = true;
+                targetCam = null;
+                velX = 0;
+                velY = 0;
                 const pts = Array.from(activePointers.values());
                 const mid = clientToViewport((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
                 const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
@@ -2139,12 +2142,16 @@
 
     function syncPlayer() {
         if (!initialized) return;
-        const { w } = getViewportSize();
-        const isMobileMap = w <= 720 || window.innerWidth <= 820;
-        const pinScale = isMobileMap
-            ? (camZoom <= 0.65 ? 1 : Math.min(1.88, 1.12 + (camZoom - 0.65) * 0.44))
-            : (camZoom <= 0.72 ? 1 : Math.min(1.48, 1 + (camZoom - 0.72) * 0.28));
-        projectPlayerMarkerOnly(pinScale.toFixed(3), isMobileMap);
+        if (lastProjectedZoom < 0 || Math.abs(camZoom - lastProjectedZoom) > 0.0005) {
+            applyTransformAndProject();
+        } else {
+            const { w } = getViewportSize();
+            const isMobileMap = w <= 720 || window.innerWidth <= 820;
+            const pinScale = isMobileMap
+                ? (camZoom <= 0.65 ? 1 : Math.min(1.88, 1.12 + (camZoom - 0.65) * 0.44))
+                : (camZoom <= 0.72 ? 1 : Math.min(1.48, 1 + (camZoom - 0.72) * 0.28));
+            projectPlayerMarkerOnly(pinScale.toFixed(3), isMobileMap);
+        }
         if (barSubEl && selectedLocId) {
             const tpState = typeof window.getTeleportState === "function" ? window.getTeleportState() : null;
             if (selectedLocId === "__quest_pin__") {

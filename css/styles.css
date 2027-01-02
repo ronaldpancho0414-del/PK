@@ -4133,7 +4133,7 @@ body.foundation-dragging .chakra-pulse-ring {
     font: 700 10.5px/1.2 var(--ui-font, system-ui, sans-serif);
     border: 1px solid rgba(143, 200, 154, 0.34);
     background: rgba(18, 30, 25, 0.9);
-    color: #cde3d4;
+    color: #ffffff;
 }
 
 .inventory-card-actions .inventory-info-btn:hover {
@@ -10406,7 +10406,7 @@ dialog.boss-battle-dialog::backdrop {
     font: 700 10.5px/1.15 "Cinzel", Georgia, serif;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(236, 226, 200, 0.86);
+    color: #ffffff;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98);
 }
 
@@ -11197,7 +11197,7 @@ dialog.boss-battle-dialog::backdrop {
     text-align: center;
     font: 600 11px/1.15 var(--ui-font, system-ui, sans-serif);
     letter-spacing: 0.06em;
-    color: rgba(186, 236, 214, 0.85);
+    color: #ffffff;
     text-transform: uppercase;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
     font-variant-numeric: tabular-nums;
@@ -12255,7 +12255,7 @@ dialog.boss-battle-dialog::backdrop {
     font: 500 12px/1.3 var(--ui-font, system-ui, sans-serif);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.92);
+    color: #ffffff;
     text-align: center;
 }
 
@@ -19684,7 +19684,7 @@ body.is-mobile-layout .brk-stage.is-panel-open .brk-dialogue {
 .npc-quest-desc {
     margin: 0;
     font: 400 11.5px/1.38 var(--ui-font, system-ui, sans-serif);
-    color: #d6e4da;
+    color: #ffffff;
 }
 
 .npc-quest-rewards {
@@ -20063,7 +20063,7 @@ body.is-mobile-layout .misc-quest-filter-select {
 .tutorial-body {
     margin: 0;
     font: 400 12.8px/1.48 var(--ui-font, system-ui, sans-serif);
-    color: #d6e2d8;
+    color: #ffffff;
 }
 
 .tutorial-hint {
@@ -20113,7 +20113,7 @@ body.is-mobile-layout .misc-quest-filter-select {
 .tutorial-btn-skip {
     border-color: rgba(160, 178, 168, 0.32);
     background: rgba(22, 32, 28, 0.78);
-    color: #b4c4b9;
+    color: #ffffff;
 }
 
 .tutorial-btn-next {
@@ -21253,7 +21253,7 @@ img.is-cropped-city {
 
 .south-exp-card p {
     margin: 0;
-    color: #bdd0c8;
+    color: #ffffff;
     font-size: 11px;
     line-height: 1.38;
 }
@@ -21360,7 +21360,7 @@ img.is-cropped-city {
     border: 1.5px dashed rgba(190, 165, 110, 0.4);
     border-radius: 7px;
     background: rgba(15, 24, 21, 0.85);
-    color: #9db0a7;
+    color: #ffffff;
     font-size: 10.5px;
     text-align: center;
     cursor: pointer;
@@ -23341,7 +23341,7 @@ body:not(.is-mobile-layout) .foundation-hud.foundation-hud-v2 {
     border: 1px solid transparent;
     border-radius: 4px;
     background: transparent;
-    color: rgba(226, 232, 224, 0.78);
+    color: #ffffff;
     font: 700 11px/1.2 var(--ui-font, system-ui, sans-serif);
     letter-spacing: 0.02em;
     text-align: center;
@@ -23519,7 +23519,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     border-radius: 5px;
     border: 1px solid rgba(114, 138, 120, 0.34);
     background: rgba(17, 25, 22, 0.9);
-    color: rgba(232, 236, 230, 0.8);
+    color: #ffffff;
     font: 600 9.5px/1.15 var(--ui-font, system-ui, sans-serif);
     cursor: pointer;
     transition: background 0.14s ease, border-color 0.14s ease;
@@ -23609,7 +23609,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 
 .foundation-inspect-desc {
     margin: 0;
-    color: rgba(232, 236, 228, 0.86);
+    color: #ffffff;
     font: 400 11.2px/1.34 var(--body-font, system-ui, sans-serif);
 }
 
@@ -23623,7 +23623,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     align-items: center;
     justify-content: space-between;
     font: 600 10.5px/1.15 var(--ui-font, system-ui, sans-serif);
-    color: rgba(226, 232, 224, 0.75);
+    color: #ffffff;
 }
 
 .foundation-mastery-meta strong {
@@ -23685,7 +23685,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 
 .foundation-compare-row {
     font: 500 11px/1.28 var(--ui-font, system-ui, sans-serif);
-    color: rgba(232, 238, 232, 0.84);
+    color: #ffffff;
     border-top: 1px solid rgba(112, 138, 120, 0.14);
 }
 
@@ -23694,12 +23694,12 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .foundation-compare-row b {
-    color: #dfe6df;
+    color: #ffffff;
     font-weight: 600;
 }
 
 .foundation-compare-row strong {
-    color: rgba(226, 232, 224, 0.68);
+    color: #ffffff;
     font-weight: 700;
 }
 
@@ -23723,7 +23723,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .foundation-res-desc {
-    color: rgba(238, 232, 214, 0.82);
+    color: #ffffff;
     font: 400 10px/1.3 var(--ui-font, system-ui, sans-serif);
 }
 
@@ -23913,7 +23913,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     justify-content: space-between;
     gap: 8px;
     font: 500 11.5px/1.25 var(--ui-font, system-ui, sans-serif);
-    color: rgba(226, 232, 224, 0.82);
+    color: #ffffff;
 }
 
 .bt-odds-row strong {
@@ -24001,7 +24001,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     align-items: center;
     justify-content: space-between;
     font: 600 11px/1.25 var(--ui-font, system-ui, sans-serif);
-    color: rgba(232, 238, 232, 0.88);
+    color: #ffffff;
 }
 
 .bt-rates-popover-list li strong {
@@ -24011,7 +24011,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 
 .bt-rates-popover-note {
     margin: 0;
-    color: rgba(210, 222, 214, 0.72);
+    color: #ffffff;
     font: 500 9.5px/1.3 var(--ui-font, system-ui, sans-serif);
 }
 
@@ -24034,7 +24034,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 
 .bt-pills-hint {
     margin: -4px 0 0;
-    color: rgba(210, 218, 210, 0.68);
+    color: #ffffff;
     font: 500 10px/1.3 var(--ui-font, system-ui, sans-serif);
 }
 
@@ -24052,7 +24052,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 .bt-pills-empty {
     padding: 18px 12px;
     text-align: center;
-    color: rgba(210, 218, 210, 0.68);
+    color: #ffffff;
     border: 1px dashed rgba(114, 140, 122, 0.3);
     border-radius: 5px;
     font: 500 11.5px/1.4 var(--ui-font, system-ui, sans-serif);
@@ -24096,7 +24096,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .bt-pill-meta {
-    color: rgba(210, 218, 210, 0.72);
+    color: #ffffff;
     font: 500 10.5px/1.2 var(--ui-font, system-ui, sans-serif);
 }
 
@@ -24345,7 +24345,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .trib-stage-tag {
-    color: rgba(255, 212, 206, 0.78);
+    color: #ffffff;
     font: 700 10px/1.1 var(--ui-font, system-ui, sans-serif);
     letter-spacing: 0.12em;
 }
@@ -24392,7 +24392,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .trib-stage-tag-ok {
-    color: rgba(196, 248, 224, 0.85);
+    color: #ffffff;
 }
 
 .trib-vessel-status-ok {
@@ -24615,7 +24615,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 
 .trib-fail-subtitle {
     margin: 2px 0 0;
-    color: rgba(240, 194, 186, 0.82);
+    color: #ffffff;
     font: 500 11px/1.2 var(--ui-font, system-ui, sans-serif);
 }
 
@@ -24642,7 +24642,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .trib-stat-card span {
-    color: rgba(230, 204, 200, 0.72);
+    color: #ffffff;
     font: 600 9px/1.1 var(--ui-font, system-ui, sans-serif);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -24698,7 +24698,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .trib-empty-note {
-    color: rgba(226, 200, 196, 0.68);
+    color: #ffffff;
     font: 400 10.5px/1.25 var(--ui-font, system-ui, sans-serif);
     padding: 4px 7px;
     border-radius: 4px;
@@ -24723,7 +24723,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     background: rgba(20, 11, 13, 0.76);
     border: 1px solid rgba(188, 92, 86, 0.2);
     font: 500 10.5px/1.2 var(--ui-font, system-ui, sans-serif);
-    color: rgba(236, 222, 218, 0.85);
+    color: #ffffff;
 }
 
 .trib-deductions-list strong {
@@ -24754,14 +24754,14 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 }
 
 .trib-success-report .trib-empty-note {
-    color: rgba(188, 228, 208, 0.72);
+    color: #ffffff;
     border-color: rgba(110, 210, 160, 0.28);
 }
 
 .trib-gains-list li {
     background: rgba(10, 24, 19, 0.78);
     border-color: rgba(110, 210, 160, 0.24);
-    color: rgba(226, 245, 236, 0.88);
+    color: #ffffff;
 }
 
 .trib-gains-list strong.is-ok {
@@ -24953,7 +24953,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     border: 1px solid rgba(215, 183, 106, 0.28);
     background: rgba(11, 20, 16, 0.82);
     font: 500 12px/1.3 var(--ui-font, system-ui, sans-serif);
-    color: rgba(232, 238, 230, 0.88);
+    color: #ffffff;
 }
 
 .realm-codex-stats strong {
@@ -24999,7 +24999,7 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
 
 .realm-codex-item.is-passed {
     border-color: rgba(110, 210, 160, 0.32);
-    color: rgba(212, 238, 224, 0.9);
+    color: #ffffff;
 }
 
 .realm-codex-item.is-current {
@@ -25635,7 +25635,7 @@ dialog.mq-overview-dialog {
 .mq-sub {
     margin: 0;
     font: 500 12.5px/1.35 var(--ui-font, system-ui, sans-serif);
-    color: rgba(220, 232, 224, 0.8);
+    color: #ffffff;
 }
 
 .mq-briefing-meta {
@@ -25655,7 +25655,7 @@ dialog.mq-overview-dialog {
 
 .mq-briefing-meta span {
     font-size: 11px;
-    color: rgba(205, 222, 212, 0.7);
+    color: #ffffff;
 }
 
 .mq-briefing-meta strong {
@@ -25666,7 +25666,7 @@ dialog.mq-overview-dialog {
 .mq-briefing-note {
     margin: 0;
     font-size: 13px;
-    color: rgba(228, 240, 232, 0.9);
+    color: #ffffff;
 }
 
 .mq-briefing-actions {
@@ -25733,7 +25733,7 @@ dialog.mq-overview-dialog {
 
 .mq-ch-info span {
     font-size: 11.5px;
-    color: rgba(212, 228, 220, 0.76);
+    color: #ffffff;
 }
 
 .mq-ch-status {
@@ -25746,7 +25746,7 @@ dialog.mq-overview-dialog {
 }
 
 .mq-chapter-row.is-locked .mq-ch-status {
-    color: rgba(200, 212, 205, 0.65);
+    color: #ffffff;
 }
 
 .atlas-quest-trail-svg {
@@ -25829,7 +25829,7 @@ button.mq-act-pill:hover {
 .mq-act-pill span {
     font-size: 11px;
     line-height: 1.3;
-    color: rgba(215, 232, 222, 0.82);
+    color: #ffffff;
 }
 
 .mq-arc-divider {
@@ -26470,3 +26470,335 @@ button.mq-act-pill:hover {
     }
 }
 
+/* ============================================================================
+   Desktop Modal Readability: Breakthrough Chamber, Success/Fail & Boss Panels
+   ============================================================================ */
+@media (min-width: 761px) and (min-height: 501px) {
+    /* Breakthrough Chamber (Confirmation & Pill Sacrifice) */
+    body:not(.is-mobile-layout) .bt-chamber-dialog {
+        width: min(1080px, calc(100vw - 48px));
+        height: min(86dvh, 700px);
+        max-height: min(88dvh, 760px);
+        padding: 24px 26px;
+        border-radius: 12px;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-grid {
+        gap: 20px;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-left {
+        gap: 16px;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-head h2 {
+        margin: 4px 0 6px;
+        font-size: 30px;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-subtitle {
+        font-size: 14.5px;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-odds-card {
+        padding: 18px 20px;
+        gap: 16px;
+        border-radius: 8px;
+    }
+
+    body:not(.is-mobile-layout) .bt-odds-meter-wrap {
+        gap: 20px;
+    }
+
+    body:not(.is-mobile-layout) .bt-odds-ring {
+        width: 118px;
+        height: 118px;
+        border-width: 4px;
+    }
+
+    body:not(.is-mobile-layout) .bt-odds-ring strong {
+        font-size: 30px;
+    }
+
+    body:not(.is-mobile-layout) .bt-odds-ring span {
+        font-size: 11px;
+    }
+
+    body:not(.is-mobile-layout) .bt-odds-breakdown {
+        gap: 8px;
+    }
+
+    body:not(.is-mobile-layout) .bt-odds-row {
+        font-size: 14.5px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .bt-risk-notice {
+        padding: 12px 14px;
+        font-size: 13.5px;
+        line-height: 1.48;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-pills-card {
+        padding: 18px 20px;
+        gap: 12px;
+        border-radius: 8px;
+    }
+
+    body:not(.is-mobile-layout) .bt-pills-head h3 {
+        font-size: 17.5px;
+    }
+
+    body:not(.is-mobile-layout) .bt-clear-pills-btn {
+        padding: 5px 12px;
+        font-size: 13px;
+    }
+
+    body:not(.is-mobile-layout) .bt-pills-hint,
+    body:not(.is-mobile-layout) .bt-pills-empty {
+        font-size: 13.5px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .bt-pills-empty {
+        padding: 28px 18px;
+    }
+
+    body:not(.is-mobile-layout) .bt-pill-row {
+        padding: 10px 14px;
+        gap: 12px;
+    }
+
+    body:not(.is-mobile-layout) .bt-pill-name {
+        font-size: 14.5px;
+    }
+
+    body:not(.is-mobile-layout) .bt-pill-meta {
+        font-size: 12.5px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .bt-qty-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 15px;
+    }
+
+    body:not(.is-mobile-layout) .bt-pill-qty {
+        min-width: 24px;
+        font-size: 14.5px;
+    }
+
+    body:not(.is-mobile-layout) .bt-chamber-actions {
+        gap: 12px;
+        padding-top: 8px;
+    }
+
+    body:not(.is-mobile-layout) .bt-prepare-btn,
+    body:not(.is-mobile-layout) .bt-attempt-btn {
+        min-height: 48px;
+        padding: 12px 18px;
+        font-size: 15px;
+    }
+
+    /* Tribulation Success & Failure Modals */
+    body:not(.is-mobile-layout) .trib-fail-dialog,
+    body:not(.is-mobile-layout) .trib-success-dialog {
+        width: min(1140px, calc(100vw - 48px));
+        height: min(88dvh, 700px);
+        max-height: min(90dvh, 760px);
+        border-radius: 12px;
+    }
+
+    body:not(.is-mobile-layout) .trib-fail-stage,
+    body:not(.is-mobile-layout) .trib-success-stage {
+        padding: 22px;
+    }
+
+    body:not(.is-mobile-layout) .trib-stage-tag {
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .trib-vessel-status {
+        padding: 4px 10px;
+        font-size: 11.5px;
+    }
+
+    body:not(.is-mobile-layout) .trib-fail-svg,
+    body:not(.is-mobile-layout) .trib-success-svg {
+        max-width: 560px;
+    }
+
+    body:not(.is-mobile-layout) .trib-fail-report,
+    body:not(.is-mobile-layout) .trib-success-report {
+        gap: 12px;
+        padding: 22px 26px;
+    }
+
+    body:not(.is-mobile-layout) .trib-severity-badge {
+        padding: 3px 10px;
+        font-size: 11.5px;
+        margin-bottom: 6px;
+    }
+
+    body:not(.is-mobile-layout) .trib-report-head h2 {
+        font-size: 26px;
+    }
+
+    body:not(.is-mobile-layout) .trib-fail-subtitle,
+    body:not(.is-mobile-layout) .trib-success-subtitle {
+        margin-top: 4px;
+        font-size: 14px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .trib-summary-grid {
+        gap: 10px;
+    }
+
+    body:not(.is-mobile-layout) .trib-stat-card {
+        padding: 10px 14px;
+        gap: 3px;
+    }
+
+    body:not(.is-mobile-layout) .trib-stat-card span {
+        font-size: 11px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .trib-stat-card strong {
+        font-size: 16.5px;
+    }
+
+    body:not(.is-mobile-layout) .trib-section {
+        gap: 6px;
+    }
+
+    body:not(.is-mobile-layout) .trib-section h3 {
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .trib-pill-chip {
+        padding: 4px 10px;
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .trib-empty-note {
+        padding: 8px 12px;
+        font-size: 13px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .trib-deductions-list {
+        gap: 6px;
+    }
+
+    body:not(.is-mobile-layout) .trib-deductions-list li,
+    body:not(.is-mobile-layout) .trib-gains-list li {
+        padding: 8px 12px;
+        font-size: 13.5px;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .trib-recover-btn,
+    body:not(.is-mobile-layout) .trib-success-btn {
+        min-height: 48px;
+        padding: 12px 20px;
+        font-size: 15px;
+    }
+
+    /* Boss Dossier Panels (World Bosses, Patriarch, Southern Bosses) */
+    body:not(.is-mobile-layout) .boss-dossier-panel {
+        top: 56px;
+        right: 14px;
+        bottom: 14px;
+        width: min(680px, 64%);
+        padding: 20px 24px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-dialog {
+        width: min(760px, calc(100vw - 32px));
+        padding: 20px 24px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-content {
+        gap: 12px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-header {
+        gap: 14px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-portrait {
+        width: 76px;
+        height: 76px;
+        flex: 0 0 76px;
+        border-width: 1.5px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-kicker {
+        font-size: 11.5px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-title-group h3 {
+        margin: 2px 0 4px;
+        font-size: 22px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-lore {
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: #ffffff;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-close {
+        min-width: 36px;
+        min-height: 36px;
+        font-size: 20px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-stats {
+        gap: 8px 14px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-section h4 {
+        margin: 0 0 6px;
+        font-size: 14.5px;
+    }
+
+    body:not(.is-mobile-layout) #bossReqList.city-req-list,
+    body:not(.is-mobile-layout) .sw-req-list.city-req-list {
+        gap: 6px 18px;
+        font-size: 13.5px;
+        line-height: 1.35;
+    }
+
+    body:not(.is-mobile-layout) .boss-moves-preview-list {
+        gap: 6px 18px;
+        max-height: 132px;
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-loot-list {
+        gap: 7px;
+    }
+
+    body:not(.is-mobile-layout) .boss-dossier-loot-pill {
+        padding: 5px 10px;
+        font-size: 12.5px;
+    }
+
+    body:not(.is-mobile-layout) .boss-cooldown-banner {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    body:not(.is-mobile-layout) .boss-challenge-btn,
+    body:not(.is-mobile-layout) .boss-victory-review-btn {
+        min-height: 46px;
+        font-size: 14.5px;
+    }
+}
