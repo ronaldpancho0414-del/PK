@@ -623,6 +623,8 @@ function normalizeGameSave(data) {
         if (normalized.travelDaysTotal !== 0) markRepaired()
         normalized.travelDaysTotal = 0
         normalized.travelOriginId = null
+        normalized.travelOriginX = null
+        normalized.travelOriginY = null
     } else {
         if (!Number.isFinite(normalized.travelDaysTotal) || normalized.travelDaysTotal < 1 || normalized.travelDaysTotal > 2000) {
             const originId = normalized.travelOriginId || normalized.currentProvinceId || normalized.currentCity || "mortal-village"

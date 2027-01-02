@@ -343,10 +343,11 @@
         if (provId === "mortal-village" && !mq.mortalVillageRevealed) return false;
         const loc = window.UnifiedWorldMap?.getLocationById?.(provId)
             || (Array.isArray(window.PROVINCE_META) ? window.PROVINCE_META.find(p => p.id === provId) : null);
-        if (loc && Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)) {
+        if (loc && Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)
+            && (mq.playerProvinceId === provId || mq.atQuestPin)) {
             return Math.hypot(mq.playerX - loc.x, mq.playerY - loc.y) < 1.25;
         }
-        return mq.playerProvinceId === provId;
+        return curProv === provId;
     }
 
     function isStandingAtPin(mq, pinInfo) {
@@ -780,12 +781,16 @@
     function onArriveAtLocation(destId) {
         const mq = ensureState();
         const loc = window.UnifiedWorldMap?.getLocationById?.(destId);
-        if (loc && !mq.travel) {
+        mq.travel = null;
+        if (loc) {
             mq.playerX = loc.x;
             mq.playerY = loc.y;
             mq.playerProvinceId = destId;
             const cur = getActivePinTarget();
             mq.atQuestPin = Boolean(cur && Math.hypot(cur.pinX - loc.x, cur.pinY - loc.y) < 0.35);
+        } else {
+            mq.playerProvinceId = destId || null;
+            mq.atQuestPin = false;
         }
         updateTracker();
     }
@@ -802,6 +807,24 @@
             };
         }
         if (Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)) {
+            const curId = (typeof gameData !== "undefined" && gameData)
+                ? (gameData.currentProvinceId || gameData.currentCity || "mortal-village")
+                : null;
+            // Do not let stale quest coordinates snap the avatar back to an old village/province
+            // after normal travel moved gameData.currentProvinceId elsewhere.
+            if (curId && mq.playerProvinceId && mq.playerProvinceId !== curId) {
+                return null;
+            }
+            if (curId && !mq.playerProvinceId && !mq.atQuestPin) {
+                return null;
+            }
+            if (curId && mq.playerProvinceId === curId && (curId !== "mortal-village" || mq.mortalVillageRevealed)) {
+                const loc = window.UnifiedWorldMap?.getLocationById?.(curId);
+                if (loc && Math.hypot(mq.playerX - loc.x, mq.playerY - loc.y) > 1.5 && !mq.atQuestPin) {
+                    mq.playerX = loc.x;
+                    mq.playerY = loc.y;
+                }
+            }
             return {
                 x: mq.playerX,
                 y: mq.playerY,

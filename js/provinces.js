@@ -578,9 +578,13 @@
         if (gameData.travelDestination && (gameData.travelDaysTotal || 0) > 0) {
             const destLoc = window.UnifiedWorldMap?.getLocationById?.(gameData.travelDestination);
             const originLoc = window.UnifiedWorldMap?.getLocationById?.(originId);
-            const fx = Number.isFinite(gameData.travelOriginX) ? gameData.travelOriginX : (originLoc?.x ?? origin.x);
-            const fy = Number.isFinite(gameData.travelOriginY) ? gameData.travelOriginY : (originLoc?.y ?? origin.y);
+            let fx = Number.isFinite(gameData.travelOriginX) ? gameData.travelOriginX : (originLoc?.x ?? origin.x);
+            let fy = Number.isFinite(gameData.travelOriginY) ? gameData.travelOriginY : (originLoc?.y ?? origin.y);
             const dest = destLoc || getProvinceMeta(gameData.travelDestination);
+            if (originId !== gameData.travelDestination && dest && Math.hypot(fx - dest.x, fy - dest.y) < 0.05) {
+                fx = originLoc?.x ?? origin.x;
+                fy = originLoc?.y ?? origin.y;
+            }
             const total = Math.max(0.01, gameData.travelDaysTotal || 1);
             const rem = Math.max(0, Math.min(total, gameData.travelDaysRemaining || 0));
             const t = Math.max(0, Math.min(1, 1 - rem / total));

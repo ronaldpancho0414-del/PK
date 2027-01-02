@@ -387,8 +387,12 @@
                 const fromId = window.gameData.travelOriginId || window.gameData.currentProvinceId || window.gameData.currentCity || "mortal-village";
                 const fromLoc = getLocationById(fromId) || getLocationById("mortal-village");
                 if (toLoc && fromLoc) {
-                    const fx = Number.isFinite(window.gameData.travelOriginX) ? window.gameData.travelOriginX : fromLoc.x;
-                    const fy = Number.isFinite(window.gameData.travelOriginY) ? window.gameData.travelOriginY : fromLoc.y;
+                    let fx = Number.isFinite(window.gameData.travelOriginX) ? window.gameData.travelOriginX : fromLoc.x;
+                    let fy = Number.isFinite(window.gameData.travelOriginY) ? window.gameData.travelOriginY : fromLoc.y;
+                    if (fromLoc.id !== toLoc.id && Math.hypot(fx - toLoc.x, fy - toLoc.y) < 0.05) {
+                        fx = fromLoc.x;
+                        fy = fromLoc.y;
+                    }
                     const total = Math.max(0.01, window.gameData.travelDaysTotal || 1);
                     const rem = Math.max(0, Math.min(total, window.gameData.travelDaysRemaining || 0));
                     const p = Math.max(0, Math.min(1, 1 - rem / total));

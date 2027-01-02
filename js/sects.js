@@ -2130,11 +2130,22 @@
             ? window.getDynamicTravelDays(originId, sect.id)
             : Math.max(75, Math.min(300, sect.travelDays || 75));
         const fromLoc = window.UnifiedWorldMap?.getLocationById?.(originId);
+        const mqPos = typeof window.MAIN_QUEST?.getPlayerCoordsOverride === "function"
+            ? window.MAIN_QUEST.getPlayerCoordsOverride()
+            : null;
         gameData.selectedEnemy = null;
         gameData.travelOriginId = originId;
+        gameData.travelOriginX = (mqPos && Number.isFinite(mqPos.x)) ? mqPos.x : null;
+        gameData.travelOriginY = (mqPos && Number.isFinite(mqPos.y)) ? mqPos.y : null;
         gameData.travelDestination = sect.id;
         gameData.travelDaysTotal = travelDays;
         gameData.travelDaysRemaining = travelDays;
+        if (typeof window.MAIN_QUEST?.ensureState === "function") {
+            const mq = window.MAIN_QUEST.ensureState();
+            mq.travel = null;
+            mq.atQuestPin = false;
+            mq.playerProvinceId = null;
+        }
         sectPanelOpen = false;
         const overlay = document.getElementById("sectDetailOverlay");
         if (overlay) overlay.classList.add("hidden");

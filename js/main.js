@@ -3870,6 +3870,12 @@ function startImmortalTeleport(destId, destName) {
     gameData.travelDestination = null
     gameData.travelDaysTotal = 0
     gameData.travelDaysRemaining = 0
+    if (typeof window.MAIN_QUEST?.ensureState === "function") {
+        const mq = window.MAIN_QUEST.ensureState()
+        mq.travel = null
+        mq.atQuestPin = false
+        mq.playerProvinceId = null
+    }
 
     const cityActionsEl = document.getElementById("cityActions")
     if (cityActionsEl) cityActionsEl.open = false
@@ -4231,6 +4237,7 @@ function finalizeArrival(destId, totalDays = 0, viaTeleport = false, fallbackNam
         if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive")
         addStoryEntry(`You ${viaTeleport ? "teleported to" : "arrived at"} Sun Wisp Hollow. The golden gale awaits your challenge.`)
         showToast(`${verb} Sun Wisp Hollow!`)
+        if (typeof window.MAIN_QUEST?.onArriveAtLocation === "function") window.MAIN_QUEST.onArriveAtLocation(destId)
         if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
         if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
         if (typeof window.SOUTHERN_EXPANSION?.openSunWispDossier === "function") {
@@ -4249,6 +4256,7 @@ function finalizeArrival(destId, totalDays = 0, viaTeleport = false, fallbackNam
         if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive")
         addStoryEntry(`You ${viaTeleport ? "teleported" : "arrived"} before ${arrivedWorldBoss.name}. Prepare your guard and challenge when ready.`)
         showToast(`${verb} ${arrivedWorldBoss.name}!`)
+        if (typeof window.MAIN_QUEST?.onArriveAtLocation === "function") window.MAIN_QUEST.onArriveAtLocation(destId)
         if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
         if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
         window.WORLD_BOSSES.openBossDossier(arrivedWorldBoss.id)
@@ -4266,6 +4274,7 @@ function finalizeArrival(destId, totalDays = 0, viaTeleport = false, fallbackNam
         addStoryEntry(`You ${viaTeleport ? "teleported to" : "arrived at"} the Ashen Sovereign Sanctum (+50% Qi Richness, +50% Demonic Qi/day).`)
         showToast(`${verb} Ashen Dao Sanctum!`)
         renderHunting()
+        if (typeof window.MAIN_QUEST?.onArriveAtLocation === "function") window.MAIN_QUEST.onArriveAtLocation(destId)
         if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
         if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
         openBossDossier()
@@ -4309,9 +4318,9 @@ function finalizeArrival(destId, totalDays = 0, viaTeleport = false, fallbackNam
     if (typeof window.renderSectMapPins === "function") window.renderSectMapPins()
     if (typeof window.populateSectDropdown === "function") window.populateSectDropdown()
     if (typeof window.renderSectPanel === "function") window.renderSectPanel()
+    if (typeof window.MAIN_QUEST?.onArriveAtLocation === "function") window.MAIN_QUEST.onArriveAtLocation(destId)
     if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
     if (viaTeleport && typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
-    if (typeof window.MAIN_QUEST?.onArriveAtLocation === "function") window.MAIN_QUEST.onArriveAtLocation(destId)
     updateUI()
     saveGameData()
 }

@@ -500,17 +500,29 @@
         const travelDays = typeof window.getDynamicTravelDays === "function"
             ? window.getDynamicTravelDays(originId, boss.locId)
             : boss.localTravelDays;
+        const mqPos = typeof window.MAIN_QUEST?.getPlayerCoordsOverride === "function"
+            ? window.MAIN_QUEST.getPlayerCoordsOverride()
+            : null;
         gameData.selectedEnemy = null;
         gameData.travelOriginId = originId;
+        gameData.travelOriginX = (mqPos && Number.isFinite(mqPos.x)) ? mqPos.x : null;
+        gameData.travelOriginY = (mqPos && Number.isFinite(mqPos.y)) ? mqPos.y : null;
         gameData.travelDestination = boss.locId;
         gameData.travelDaysTotal = travelDays;
         gameData.travelDaysRemaining = travelDays;
+        if (typeof window.MAIN_QUEST?.ensureState === "function") {
+            const mq = window.MAIN_QUEST.ensureState();
+            mq.travel = null;
+            mq.atQuestPin = false;
+            mq.playerProvinceId = null;
+        }
         if (typeof window.playUiSfx === "function") window.playUiSfx("travel");
         if (typeof window.syncTravelSfx === "function") window.syncTravelSfx(true);
         if (typeof showToast === "function") showToast(`Traveling to ${boss.name} (${travelDays}d)...`);
         closeBossDossier();
         if (typeof saveGameData === "function") saveGameData();
         if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync();
+        if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true);
     }
 
     function populateDossier() {
