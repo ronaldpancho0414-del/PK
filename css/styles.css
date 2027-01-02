@@ -14,8 +14,8 @@
     --scroll-cap: #b08a51;
     --scroll-edge: rgb(215 183 106 / 36%);
     --shadow: none;
-    --ui-font: system-ui, sans-serif;
-    --body-font: "Palatino Linotype", Palatino, Georgia, serif;
+    --ui-font: "Cinzel", Georgia, serif;
+    --body-font: "Cinzel", Georgia, serif;
 }
 
 * {
@@ -6728,17 +6728,24 @@ body.foundation-dragging .chakra-pulse-ring {
     font: 700 11px/1.2 var(--ui-font, system-ui, sans-serif);
 }
 
-/* Pokemon-style Idle Monk Duel Arena */
+/* Pokemon-style Idle Monk Duel Arena with Emerald Dragon-Scale Scroll Frame */
 .boss-battle-dialog {
-    width: min(860px, calc(100% - 24px));
-    max-width: calc(100% - 24px);
-    max-height: calc(100% - 24px);
-    overflow-y: auto;
-    padding: 12px;
-    border: 2px solid var(--gold);
-    border-radius: 10px;
-    background: #141c19;
+    width: min(840px, calc(100% - 56px));
+    max-width: calc(100% - 56px);
+    max-height: calc(100% - 36px);
+    overflow: visible;
+    padding: 12px 10px;
+    border: 2px solid #2dd4a0;
+    border-radius: 6px;
+    background:
+        linear-gradient(180deg, rgba(4, 24, 18, 0.72), rgba(4, 20, 15, 0.82)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Crect width='32' height='28' fill='%2305291e'/%3E%3Cpath d='M0 0 Q16 18 32 0 Z' fill='%23084834' stroke='%235eead4' stroke-opacity='0.48' stroke-width='1.1'/%3E%3Cpath d='M-16 14 Q0 32 16 14 Z' fill='%230b5c42' stroke='%236ee7b7' stroke-opacity='0.55' stroke-width='1.15'/%3E%3Cpath d='M16 14 Q32 32 48 14 Z' fill='%230b5c42' stroke='%236ee7b7' stroke-opacity='0.55' stroke-width='1.15'/%3E%3Cpath d='M0 14 Q16 32 32 14 Z' fill='%23063d2c' stroke='%2334d399' stroke-opacity='0.4' stroke-width='1'/%3E%3C/svg%3E") repeat;
     color: var(--ink);
+    box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.84),
+        0 0 0 2px #b68d40,
+        0 0 28px rgba(16, 185, 129, 0.24),
+        inset 0 0 0 1px rgba(110, 231, 183, 0.42);
 }
 
 dialog.boss-battle-dialog {
@@ -6749,14 +6756,22 @@ dialog.boss-battle-dialog {
 }
 
 dialog.boss-battle-dialog::backdrop {
-    background: rgba(4, 9, 7, 0.62);
+    background: rgba(2, 10, 8, 0.68);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
 
 .boss-battle-shell {
+    position: relative;
     display: grid;
     gap: 10px;
+    padding: 12px 14px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    border-radius: 5px;
+    border: 1.5px solid rgba(226, 189, 102, 0.62);
+    background: linear-gradient(180deg, rgba(8, 28, 22, 0.96), rgba(5, 17, 13, 0.98));
+    box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.14);
 }
 
 .boss-battle-topbar {
@@ -6836,6 +6851,54 @@ dialog.boss-battle-dialog::backdrop {
     background:
         linear-gradient(180deg, rgb(12 18 16 / 20%) 0%, rgb(10 14 14 / 44%) 100%),
         url("../assets/images/jiuwei_fox_arena_bg.webp") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-quarry-arena {
+    background:
+        linear-gradient(180deg, rgb(10 14 13 / 18%) 0%, rgb(10 14 13 / 38%) 100%),
+        url("../assets/images/Main-Quest/sabotage_quarry_arena_bg.webp?v=2") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-emberlands-arena {
+    background:
+        linear-gradient(180deg, rgb(14 12 12 / 20%) 0%, rgb(10 9 9 / 40%) 100%),
+        url("../assets/images/Main-Quest/sabotage_emberlands_arena_bg.webp?v=1") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-jadewood-arena {
+    background:
+        linear-gradient(180deg, rgb(10 14 12 / 20%) 0%, rgb(8 11 9 / 40%) 100%),
+        url("../assets/images/Main-Quest/sabotage_jadewood_arena_bg.webp?v=1") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-frostpeak-arena {
+    background:
+        linear-gradient(180deg, rgb(10 14 18 / 18%) 0%, rgb(8 11 14 / 40%) 100%),
+        url("../assets/images/Main-Quest/sabotage_frostpeak_arena_bg.webp?v=1") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-azure-river-arena {
+    background:
+        linear-gradient(180deg, rgb(10 16 18 / 18%) 0%, rgb(8 12 14 / 40%) 100%),
+        url("../assets/images/Main-Quest/sabotage_azure_river_arena_bg.webp?v=1") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-cloudveil-arena {
+    background:
+        linear-gradient(180deg, rgb(12 15 18 / 18%) 0%, rgb(8 10 12 / 40%) 100%),
+        url("../assets/images/Main-Quest/sabotage_cloudveil_arena_bg.webp?v=1") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-heavenly-arena {
+    background:
+        linear-gradient(180deg, rgb(12 14 18 / 18%) 0%, rgb(8 10 14 / 40%) 100%),
+        url("../assets/images/Main-Quest/sabotage_heavenly_arena_bg.webp?v=1") center / cover no-repeat;
+}
+
+.boss-battle-arena.is-sabotage-sanctum-arena {
+    background:
+        linear-gradient(180deg, rgb(18 10 10 / 20%) 0%, rgb(10 6 6 / 44%) 100%),
+        url("../assets/images/Main-Quest/sabotage_sanctum_arena_bg.webp?v=1") center / cover no-repeat;
 }
 
 /* World boss multi-phase sprite animations */
@@ -6969,9 +7032,12 @@ dialog.boss-battle-dialog::backdrop {
 
 .battle-hud-phase {
     color: var(--gold);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
+    max-width: 155px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .battle-hp-track {
@@ -8283,10 +8349,16 @@ dialog.boss-battle-dialog::backdrop {
     }
 
     .boss-battle-dialog {
-        width: calc(100% - 12px);
-        max-width: calc(100% - 12px);
-        max-height: calc(100% - 12px);
-        padding: 8px;
+        width: calc(100% - 34px);
+        max-width: calc(100% - 34px);
+        max-height: calc(100dvh - 30px);
+        padding: 8px 6px;
+        overflow: visible !important;
+    }
+
+    .boss-battle-shell {
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
     }
 
     .battle-hud-plate {
@@ -8360,19 +8432,60 @@ dialog.boss-battle-dialog::backdrop {
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
     .boss-battle-dialog {
-        width: min(820px, calc(100% - 14px));
-        max-width: calc(100% - 14px);
-        max-height: calc(100% - 14px);
-        padding: 5px 8px;
-        overflow-y: auto;
+        width: min(820px, calc(100% - 34px));
+        max-width: calc(100% - 34px);
+        max-height: calc(100dvh - 28px);
+        padding: 8px 6px;
+        overflow: visible !important;
     }
 
     .boss-battle-shell {
         gap: 4px;
+        padding: 8px 10px;
+        max-height: calc(100dvh - 46px);
+        overflow-y: auto;
     }
 
     .boss-battle-topbar {
         padding-bottom: 3px;
+    }
+
+    .mq-battle-dialog .boss-battle-topbar {
+        margin: -8px -10px 2px;
+        padding: 7px 12px;
+    }
+
+    .mq-scroll-roller {
+        width: 14px;
+        top: -9px;
+        bottom: -9px;
+        border-radius: 7px;
+    }
+    .mq-scroll-roller.is-left { left: -11px; }
+    .mq-scroll-roller.is-right { right: -11px; }
+    .mq-scroll-roller::before,
+    .mq-scroll-roller::after {
+        height: 12px;
+        left: -2px;
+        right: -2px;
+    }
+    .mq-scroll-roller::before { top: -8px; }
+    .mq-scroll-roller::after { bottom: -8px; }
+    .mq-scroll-clasp {
+        height: 16px;
+        left: -1.5px;
+        right: -1.5px;
+    }
+
+    .boss-battle-dialog.dm-battle-wrap {
+        width: min(820px, calc(100% - 34px));
+        max-width: calc(100% - 34px);
+        padding: 8px 6px;
+        overflow: visible !important;
+    }
+    .boss-battle-dialog.dm-battle-wrap .boss-battle-topbar {
+        margin: -8px -10px 2px;
+        padding: 7px 12px;
     }
 
     .boss-battle-arena {
@@ -12286,18 +12399,80 @@ dialog.boss-battle-dialog::backdrop {
 }
 
 /* ============================================================
-   Dark Merchant 7-Decline Duel Arena & Outcome Panel
+   Dark Merchant 7-Decline Duel Arena & Outcome Panel (Dark Gray Scroll)
    ============================================================ */
 .boss-battle-dialog.dm-battle-wrap {
     position: relative;
     inset: auto;
     margin: auto;
     zoom: 1;
+    overflow: visible;
     max-height: calc(100% - 20px);
-    width: min(860px, calc(100% - 24px));
-    max-width: calc(100% - 24px);
-    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.94);
+    width: min(840px, calc(100% - 56px));
+    max-width: calc(100% - 56px);
+    padding: 12px 10px;
+    border: 2px solid #9ca3af;
+    border-radius: 6px;
+    background:
+        linear-gradient(180deg, rgba(16, 18, 22, 0.8), rgba(10, 11, 14, 0.88)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Crect width='32' height='28' fill='%23121418'/%3E%3Cpath d='M0 0 Q16 18 32 0 Z' fill='%231c2026' stroke='%239ca3af' stroke-opacity='0.44' stroke-width='1.1'/%3E%3Cpath d='M-16 14 Q0 32 16 14 Z' fill='%23252a33' stroke='%23d1d5db' stroke-opacity='0.48' stroke-width='1.15'/%3E%3Cpath d='M16 14 Q32 32 48 14 Z' fill='%23252a33' stroke='%23d1d5db' stroke-opacity='0.48' stroke-width='1.15'/%3E%3Cpath d='M0 14 Q16 32 32 14 Z' fill='%23171a20' stroke='%236b7280' stroke-opacity='0.42' stroke-width='1'/%3E%3C/svg%3E") repeat;
+    box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.94),
+        0 0 0 2px #4b5563,
+        0 0 28px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(209, 213, 219, 0.32);
     z-index: 40;
+}
+.boss-battle-dialog.dm-battle-wrap .boss-battle-shell {
+    border-radius: 5px;
+    border: 1.5px solid rgba(156, 163, 175, 0.48);
+    background:
+        radial-gradient(ellipse at top right, rgba(148, 163, 184, 0.08), transparent 55%),
+        linear-gradient(180deg, rgba(18, 20, 25, 0.97), rgba(10, 11, 14, 0.99));
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.48);
+}
+.boss-battle-dialog.dm-battle-wrap .boss-battle-topbar {
+    margin: -12px -14px 2px;
+    padding: 11px 16px;
+    border-bottom: 1.5px solid rgba(156, 163, 175, 0.32);
+    background:
+        linear-gradient(90deg, rgba(26, 29, 36, 0.84), rgba(17, 19, 24, 0.92) 55%, rgba(26, 29, 36, 0.84)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' viewBox='0 0 24 20'%3E%3Cpath d='M0 0 Q12 12 24 0' fill='none' stroke='%239ca3af' stroke-opacity='0.24' stroke-width='1'/%3E%3Cpath d='M-12 10 Q0 22 12 10' fill='none' stroke='%239ca3af' stroke-opacity='0.24' stroke-width='1'/%3E%3Cpath d='M12 10 Q24 22 36 10' fill='none' stroke='%239ca3af' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E") repeat;
+}
+.boss-battle-dialog.dm-battle-wrap .boss-battle-stage-title {
+    color: #f3f4f6;
+    font: 700 14px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.boss-battle-dialog.dm-battle-wrap .boss-battle-turn-badge {
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(156, 163, 175, 0.55);
+    background: rgba(31, 35, 43, 0.85);
+    color: #e5e7eb;
+    font-size: 11px;
+}
+.mq-scroll-roller.is-dark-gray {
+    border-color: #9ca3af;
+    background:
+        repeating-linear-gradient(180deg,
+            transparent 0px, transparent 15px,
+            rgba(209, 213, 219, 0.22) 15.5px, rgba(209, 213, 219, 0.22) 17px,
+            transparent 17.5px, transparent 32px),
+        linear-gradient(90deg,
+            #0f1115 0%, #232730 24%, #4b5563 44%, #9ca3af 54%, #374151 72%, #111317 100%);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.86),
+        inset 0 0 5px rgba(0, 0, 0, 0.55),
+        0 0 12px rgba(156, 163, 175, 0.22);
+}
+.mq-scroll-roller.is-dark-gray::before,
+.mq-scroll-roller.is-dark-gray::after {
+    border-color: #d1d5db;
+    background: linear-gradient(90deg, #1b1f26 0%, #525b68 28%, #d1d5db 52%, #525b68 76%, #181b21 100%);
+}
+.mq-scroll-roller.is-dark-gray .mq-scroll-clasp {
+    background: linear-gradient(180deg, #9ca3af 0%, #4b5563 55%, #1f242c 100%);
+    border-color: rgba(229, 231, 235, 0.6);
 }
 .dm-duel-sprite {
     width: 96%;
@@ -12822,9 +12997,11 @@ dialog.boss-battle-dialog::backdrop {
     .dm-eye-svg { width: min(170px, 40vw); }
     .dm-loot-grid { grid-template-columns: 1fr; }
     .boss-battle-dialog.dm-battle-wrap {
-        width: calc(100% - 12px);
-        max-width: calc(100% - 12px);
+        width: calc(100% - 34px);
+        max-width: calc(100% - 34px);
         max-height: calc(100dvh - 14px);
+        padding: 8px 6px;
+        overflow: visible !important;
     }
     .dm-duel-sprite {
         width: 96%;
@@ -12848,8 +13025,9 @@ dialog.boss-battle-dialog::backdrop {
 
 @media (min-width: 768px) and (min-height: 500px) {
     body:not(.is-mobile-layout) .boss-battle-dialog.dm-battle-wrap {
-        width: min(980px, calc(100% - 32px));
-        padding: 18px;
+        width: min(940px, calc(100% - 56px));
+        max-width: calc(100% - 56px);
+        padding: 12px 10px;
     }
     body:not(.is-mobile-layout) .boss-battle-dialog.dm-battle-wrap .boss-battle-arena {
         min-height: clamp(360px, 50vh, 460px);
@@ -20471,7 +20649,7 @@ dialog:not([open]) * {
 
 .atlas-fog-hint {
     color: #796f5d;
-    font: 600 9.5px/1.15 system-ui, sans-serif;
+    font: 600 9.5px/1.15 var(--ui-font);
     letter-spacing: 0.01em;
     max-width: 140px;
     overflow: hidden;
@@ -20634,6 +20812,8 @@ dialog:not([open]) * {
     z-index: 12;
     translate: -50% -100%;
     transform-origin: 50% 100%;
+    will-change: transform;
+    contain: layout style;
 }
 
 .atlas-player-name {
@@ -20659,6 +20839,8 @@ dialog:not([open]) * {
     display: block;
     box-sizing: border-box;
     padding: 0;
+    transform: translateZ(0);
+    backface-visibility: hidden;
 }
 
 .atlas-player-seal img {
@@ -21019,7 +21201,7 @@ dialog:not([open]) * {
     border-radius: 5px;
     background: #fbf7ed;
     color: #2b2218;
-    font: 700 15px/1 system-ui, sans-serif;
+    font: 700 15px/1 var(--ui-font);
 }
 
 .atlas-zoom-btn:hover {
@@ -21030,7 +21212,7 @@ dialog:not([open]) * {
 
 .atlas-zoom-badge {
     color: #655947;
-    font: 700 9.5px/1 system-ui, sans-serif;
+    font: 700 9.5px/1 var(--ui-font);
     padding: 1px 0;
 }
 
@@ -21050,17 +21232,19 @@ dialog:not([open]) * {
     border-radius: 6px;
     background: rgba(246, 240, 226, 0.96);
     box-shadow: 0 6px 18px rgba(20, 14, 8, 0.32);
+    font-family: var(--ui-font);
 }
 
 .atlas-bottom-meta {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    font-family: var(--ui-font);
 }
 
 .atlas-bottom-meta strong {
     color: #2b2218;
-    font: 700 14px/1.15 "Cormorant Garamond", Georgia, serif;
+    font: 700 14px/1.15 var(--ui-font);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -21068,7 +21252,7 @@ dialog:not([open]) * {
 
 .atlas-bottom-meta span {
     color: #6d614e;
-    font: 600 10px/1.2 system-ui, sans-serif;
+    font: 600 10px/1.2 var(--ui-font);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -23204,7 +23388,38 @@ html[data-theme="fancy"] :is(
     .cs-stat-note,
     .cs-stat-sub,
     .cs-close-hint,
-    .cs-action-btn
+    .cs-action-btn,
+    .mq-dialogue-dialog,
+    .mq-battle-dialog,
+    .mq-overview-dialog,
+    .mq-sabotage-dialog,
+    .mq-vn-shell,
+    .mq-vn-topbar,
+    .mq-vn-topbar-title,
+    .mq-vn-type-tag,
+    .mq-vn-stage,
+    .mq-vn-textbox,
+    .mq-vn-scroll-list,
+    .mq-vn-entry,
+    .mq-vn-speaker-row,
+    .mq-vn-speaker,
+    .mq-vn-role,
+    .mq-vn-line,
+    .mq-dialogue-rec,
+    .mq-dialogue-rewards,
+    .mq-vn-actions,
+    .mq-vn-btn-group,
+    .mq-btn-primary,
+    .mq-btn-secondary,
+    .mq-vn-npc-caption,
+    .mq-vn-ambush-alert,
+    .messenger-new-face-badge,
+    .messenger-missing-badge,
+    .atlas-wanderer-bubble,
+    .atlas-wanderer-name,
+    .wc-sub-note,
+    .wc-loot-chip,
+    .wc-loot-row
 ) {
     font-family: var(--ui-font);
 }
@@ -25136,44 +25351,233 @@ body:not(.is-mobile-layout) .foundation-diagram-wrap.foundation-diagram-v2 {
     filter: none;
 }
 
-.mq-dialogue-dialog {
-    width: min(680px, 94vw);
-    max-width: 94vw;
-    padding: 0;
-    border: 1px solid rgba(226, 189, 102, 0.55);
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(14, 25, 20, 0.98), rgba(9, 16, 13, 0.99));
-    color: #ecf3ee;
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+.mq-dialogue-dialog,
+#wandererEncounterDialog {
+    width: min(700px, calc(100vw - 64px));
+    max-width: calc(100vw - 64px);
+    padding: 12px 10px;
+    overflow: visible;
+    border: 2px solid #2dd4a0;
+    border-radius: 6px;
+    background:
+        linear-gradient(180deg, rgba(4, 26, 19, 0.72), rgba(4, 18, 14, 0.8)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Crect width='32' height='28' fill='%2305291e'/%3E%3Cpath d='M0 0 Q16 18 32 0 Z' fill='%23084834' stroke='%235eead4' stroke-opacity='0.52' stroke-width='1.15'/%3E%3Cpath d='M-16 14 Q0 32 16 14 Z' fill='%230b5c42' stroke='%236ee7b7' stroke-opacity='0.58' stroke-width='1.2'/%3E%3Cpath d='M16 14 Q32 32 48 14 Z' fill='%230b5c42' stroke='%236ee7b7' stroke-opacity='0.58' stroke-width='1.2'/%3E%3Cpath d='M0 14 Q16 32 32 14 Z' fill='%23063d2c' stroke='%2334d399' stroke-opacity='0.44' stroke-width='1'/%3E%3C/svg%3E") repeat;
+    color: #ffffff;
+    box-shadow:
+        0 24px 58px rgba(0, 0, 0, 0.82),
+        0 0 0 2px #b68d40,
+        0 0 28px rgba(16, 185, 129, 0.25),
+        inset 0 0 0 1px rgba(110, 231, 183, 0.45);
+    font-family: var(--ui-font);
 }
 
 dialog.mq-dialogue-dialog,
+dialog#wandererEncounterDialog,
 dialog.mq-overview-dialog {
     position: fixed;
     inset: 0;
     margin: auto;
     zoom: var(--ui-inv-zoom, 1);
+    font-family: var(--ui-font);
 }
 
-.mq-dialogue-dialog::backdrop,
+.mq-dialogue-dialog::backdrop {
+    background: rgba(2, 10, 8, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
 .mq-overview-dialog::backdrop {
     background: rgba(4, 9, 7, 0.72);
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(6px);
+}
+
+/* Emerald Jade Scroll Rollers flanking far left and far right */
+.mq-scroll-roller {
+    position: absolute;
+    top: -14px;
+    bottom: -14px;
+    width: 24px;
+    border-radius: 12px;
+    border: 1.5px solid #d9b85f;
+    background:
+        repeating-linear-gradient(180deg,
+            transparent 0px, transparent 15px,
+            rgba(226, 189, 102, 0.26) 15.5px, rgba(226, 189, 102, 0.26) 17px,
+            transparent 17.5px, transparent 32px),
+        linear-gradient(90deg,
+            #04241a 0%, #09523b 24%, #10b981 44%, #86efac 54%, #0f966a 72%, #05261b 100%);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.8),
+        inset 0 0 5px rgba(0, 0, 0, 0.48),
+        0 0 14px rgba(16, 185, 129, 0.28);
+    pointer-events: none;
+    z-index: 6;
+}
+
+.mq-scroll-roller.is-left { left: -20px; }
+.mq-scroll-roller.is-right { right: -20px; }
+
+.mq-scroll-roller::before,
+.mq-scroll-roller::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    height: 18px;
+    border-radius: 6px;
+    border: 1.5px solid #f5df97;
+    background: linear-gradient(90deg, #5e4116 0%, #b58932 28%, #f8e5a6 52%, #b58932 76%, #4e3510 100%);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 250, 224, 0.6);
+}
+
+.mq-scroll-roller::before { top: -11px; }
+.mq-scroll-roller::after { bottom: -11px; }
+
+.mq-scroll-clasp {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 50%;
+    height: 24px;
+    transform: translateY(-50%);
+    border-radius: 3px;
+    background: linear-gradient(180deg, #e5c676 0%, #a88035 55%, #75561d 100%);
+    border: 1px solid rgba(255, 240, 194, 0.72);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 250, 224, 0.62);
+}
+
+.mq-battle-dialog {
+    overflow: visible;
+    max-width: min(780px, calc(100vw - 24px));
+    max-height: calc(100dvh - 20px);
+    padding: 10px 12px;
+}
+
+.mq-battle-dialog .boss-battle-shell {
+    border-radius: 5px;
+    border: 1.5px solid rgba(226, 189, 102, 0.62);
+    background:
+        radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(8, 28, 22, 0.96), rgba(5, 17, 13, 0.98));
+    box-shadow: inset 0 0 26px rgba(16, 185, 129, 0.14);
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+    padding: 8px 10px;
+    gap: 6px;
+}
+
+.mq-battle-dialog .boss-battle-arena {
+    min-height: clamp(210px, 42dvh, 290px);
+    padding: 8px 12px;
+    gap: 6px 12px;
+}
+
+.mq-battle-dialog .boss-battle-topbar {
+    margin: -12px -14px 2px;
+    padding: 11px 16px;
+    border-bottom: 1.5px solid rgba(52, 211, 153, 0.34);
+    background:
+        linear-gradient(90deg, rgba(6, 56, 40, 0.72), rgba(8, 34, 26, 0.85) 55%, rgba(6, 56, 40, 0.72)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' viewBox='0 0 24 20'%3E%3Cpath d='M0 0 Q12 12 24 0' fill='none' stroke='%236ee7b7' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M-12 10 Q0 22 12 10' fill='none' stroke='%236ee7b7' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M12 10 Q24 22 36 10' fill='none' stroke='%236ee7b7' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E") repeat;
+}
+
+.mq-battle-dialog .boss-battle-stage-title {
+    color: #fff3c8;
+    font: 700 14px/1.25 var(--ui-font);
+}
+
+.mq-battle-dialog .boss-battle-turn-badge {
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    background: rgba(6, 78, 59, 0.75);
+    color: #d1fae5;
+    font-size: 11px;
 }
 
 .mq-vn-shell {
+    position: relative;
     display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(226, 189, 102, 0.62);
+    background:
+        radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(8, 28, 22, 0.96), rgba(5, 17, 13, 0.98));
+    box-shadow: inset 0 0 26px rgba(16, 185, 129, 0.14);
+    text-align: left;
+    font-family: var(--ui-font);
 }
 
 .mq-vn-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(226, 189, 102, 0.24);
-    font: 700 14.5px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    border-bottom: 1.5px solid rgba(52, 211, 153, 0.34);
+    background:
+        linear-gradient(90deg, rgba(6, 56, 40, 0.72), rgba(8, 34, 26, 0.85) 55%, rgba(6, 56, 40, 0.72)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' viewBox='0 0 24 20'%3E%3Cpath d='M0 0 Q12 12 24 0' fill='none' stroke='%236ee7b7' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M-12 10 Q0 22 12 10' fill='none' stroke='%236ee7b7' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M12 10 Q24 22 36 10' fill='none' stroke='%236ee7b7' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E") repeat;
+    font: 700 14.5px/1.25 var(--ui-font);
     text-transform: none;
-    color: #f3d47c;
+    color: #fff3c8;
+}
+
+.mq-vn-topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.mq-vn-type-tag {
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    background: rgba(6, 78, 59, 0.75);
+    color: #d1fae5;
+    font: 700 10.5px/1.3 var(--ui-font);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.mq-vn-type-tag.is-infiltration {
+    border-color: rgba(251, 113, 133, 0.78);
+    background: rgba(127, 29, 29, 0.78);
+    color: #ffe4e6;
+}
+
+.mq-vn-type-tag.is-delivery,
+.mq-vn-type-tag.is-diplomacy {
+    border-color: rgba(250, 204, 21, 0.65);
+    background: rgba(113, 63, 18, 0.75);
+    color: #fef3c7;
+}
+
+.mq-vn-type-tag.is-investigation,
+.mq-vn-type-tag.is-sabotage {
+    border-color: rgba(96, 165, 250, 0.68);
+    background: rgba(30, 58, 138, 0.74);
+    color: #dbeafe;
+}
+
+.mq-vn-type-tag.is-rescue,
+.mq-vn-type-tag.is-escort {
+    border-color: rgba(52, 211, 153, 0.72);
+    background: rgba(6, 95, 70, 0.78);
+    color: #d1fae5;
+}
+
+.mq-vn-type-tag.is-conquest,
+.mq-vn-type-tag.is-hunt {
+    border-color: rgba(251, 146, 60, 0.72);
+    background: rgba(124, 45, 18, 0.76);
+    color: #ffedd5;
 }
 
 .mq-vn-stage {
@@ -25181,7 +25585,8 @@ dialog.mq-overview-dialog {
     grid-template-columns: 170px minmax(0, 1fr);
     gap: 18px;
     padding: 18px;
-    align-items: start;
+    align-items: stretch;
+    min-height: 214px;
 }
 
 .mq-vn-portrait-wrap {
@@ -25198,21 +25603,23 @@ dialog.mq-overview-dialog {
 }
 
 .mq-vn-npc-caption strong {
-    font: 700 15px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 700 15px/1.2 var(--ui-font);
     color: #ffe9ad;
     text-transform: none;
 }
 
 .mq-vn-npc-caption span {
-    font: 600 11.5px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 600 11.5px/1.25 var(--ui-font);
     color: #8ee6ba;
     text-transform: none;
 }
 
 .mq-vn-textbox {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
     min-width: 0;
+    min-height: 178px;
 }
 
 .mq-vn-scroll-list {
@@ -25261,7 +25668,7 @@ dialog.mq-overview-dialog {
 }
 
 .mq-vn-speaker {
-    font: 700 14.5px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 700 14.5px/1.25 var(--ui-font);
     color: #ffe9ad;
     text-transform: none;
 }
@@ -25271,14 +25678,14 @@ dialog.mq-overview-dialog {
 }
 
 .mq-vn-role {
-    font: 600 11.5px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 600 11.5px/1.2 var(--ui-font);
     color: rgba(164, 224, 194, 0.84);
     text-transform: none;
 }
 
 .mq-vn-line {
     margin: 4px 0 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--ui-font);
     font-weight: 700;
     font-size: 14.8px;
     line-height: 1.52;
@@ -25296,6 +25703,7 @@ dialog.mq-overview-dialog {
     color: #fff2c6;
     font-size: 13.8px;
     line-height: 1.55;
+    font-family: var(--ui-font);
     box-shadow: 0 0 18px rgba(242, 198, 92, 0.16);
 }
 
@@ -25303,7 +25711,7 @@ dialog.mq-overview-dialog {
 .mq-dialogue-rewards {
     padding: 7px 10px;
     border-radius: 5px;
-    font: 700 12.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 700 12.5px/1.35 var(--ui-font);
     text-transform: none;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(226, 189, 102, 0.28);
@@ -25320,7 +25728,8 @@ dialog.mq-overview-dialog {
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
-    margin-top: 2px;
+    margin-top: auto;
+    padding-top: 6px;
     flex-wrap: wrap;
 }
 
@@ -25335,7 +25744,7 @@ dialog.mq-overview-dialog {
     border: 1px solid rgba(132, 232, 182, 0.55);
     border-radius: 5px;
     padding: 8px 18px;
-    font: 700 13.5px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 700 13.5px/1.2 var(--ui-font);
     text-transform: none;
     cursor: pointer;
 }
@@ -25346,20 +25755,181 @@ dialog.mq-overview-dialog {
     border: 1px solid rgba(200, 218, 208, 0.32);
     border-radius: 5px;
     padding: 7px 12px;
-    font: 700 12.5px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 700 12.5px/1.2 var(--ui-font);
     text-transform: none;
     cursor: pointer;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 680px) {
+    .mq-dialogue-dialog {
+        width: calc(100vw - 34px);
+        max-width: calc(100vw - 34px);
+        padding: 8px 6px;
+    }
+    .boss-battle-dialog {
+        width: calc(100% - 34px);
+        max-width: calc(100% - 34px);
+        padding: 8px 6px;
+        overflow: visible !important;
+    }
+    .mq-scroll-roller {
+        width: 14px;
+        top: -9px;
+        bottom: -9px;
+        border-radius: 7px;
+    }
+    .mq-scroll-roller.is-left { left: -11px; }
+    .mq-scroll-roller.is-right { right: -11px; }
+    .mq-scroll-roller::before,
+    .mq-scroll-roller::after {
+        height: 12px;
+        left: -2px;
+        right: -2px;
+    }
+    .mq-scroll-roller::before { top: -8px; }
+    .mq-scroll-roller::after { bottom: -8px; }
+    .mq-scroll-clasp {
+        height: 16px;
+        left: -1.5px;
+        right: -1.5px;
+    }
     .mq-vn-stage {
         grid-template-columns: 1fr;
         padding: 14px;
         gap: 12px;
+        min-height: 0;
+    }
+    .mq-vn-textbox {
+        min-height: 168px;
     }
     .mq-vn-scroll-list {
         max-height: min(46vh, 300px);
     }
+}
+
+/* Infiltration Suspect in Province Villagers Tab */
+.messenger-contact-row.is-infiltrator-suspect {
+    border-color: rgba(251, 113, 133, 0.56);
+    background: linear-gradient(90deg, rgba(64, 18, 26, 0.44), rgba(14, 24, 20, 0.72));
+}
+
+.messenger-new-face-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid rgba(251, 113, 133, 0.75);
+    background: rgba(127, 29, 29, 0.85);
+    color: #ffe4e6;
+    font: 700 10px/1.35 var(--ui-font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+.messenger-contact-avatar.is-infiltrator-avatar {
+    overflow: hidden;
+    border: 1.5px solid rgba(251, 113, 133, 0.65);
+    background: #1a0d11;
+}
+
+.messenger-contact-avatar.is-infiltrator-avatar img,
+.messenger-contact-avatar.is-infiltrator-avatar svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dlg-portrait.is-infiltrator-portrait {
+    overflow: hidden;
+    border: 2px solid rgba(251, 113, 133, 0.72);
+    background: radial-gradient(circle, rgba(64, 18, 26, 0.88), rgba(10, 14, 13, 0.96));
+    box-shadow: 0 0 18px rgba(225, 29, 72, 0.28);
+}
+
+.dlg-portrait.is-infiltrator-portrait img,
+.dlg-portrait.is-infiltrator-portrait svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dlg-topic-btn.is-infiltrator-expose {
+    border-color: rgba(251, 113, 133, 0.82);
+    background: linear-gradient(135deg, rgba(136, 19, 55, 0.85), rgba(76, 12, 26, 0.92));
+    color: #fff1f2;
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.24);
+}
+
+/* Kidnapped / Missing Villager Row in Province Villagers Tab */
+.messenger-contact-row.is-kidnapped-missing,
+.messenger-contact-row.is-kidnapped-missing:hover,
+.messenger-contact-row.is-kidnapped-missing:disabled {
+    opacity: 0.56;
+    filter: grayscale(0.88);
+    cursor: not-allowed;
+    pointer-events: none;
+    border-color: rgba(148, 163, 184, 0.34);
+    background: linear-gradient(90deg, rgba(28, 32, 36, 0.65), rgba(14, 18, 20, 0.8));
+    transform: none;
+}
+
+.messenger-contact-avatar.is-kidnapped-avatar {
+    filter: grayscale(1) brightness(0.76);
+    border: 1.5px dashed rgba(148, 163, 184, 0.62);
+}
+
+.messenger-missing-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-left: 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(245, 158, 11, 0.72);
+    background: rgba(120, 53, 15, 0.82);
+    color: #fef3c7;
+    font: 700 10px/1.35 var(--ui-font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+/* Mid-Dialogue Ambush Cut-In Styling */
+.mq-vn-shell.is-ambush-cutin {
+    border-color: rgba(239, 68, 68, 0.72);
+    box-shadow: inset 0 0 28px rgba(185, 28, 28, 0.24), 0 0 24px rgba(220, 38, 38, 0.24);
+    animation: mqAmbushShake 360ms ease;
+}
+
+.mq-vn-topbar.is-ambush-cutin {
+    background: linear-gradient(90deg, rgba(127, 29, 29, 0.86), rgba(34, 12, 16, 0.92));
+    border-bottom-color: rgba(248, 113, 113, 0.56);
+}
+
+.mq-vn-ambush-alert {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid rgba(252, 165, 165, 0.85);
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: #fff1f2;
+    font: 800 10.5px/1.2 var(--ui-font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.mq-btn-primary.is-ambush-btn {
+    background: linear-gradient(135deg, #dc2626, #881337);
+    border-color: rgba(254, 202, 202, 0.78);
+    color: #fff1f2;
+    box-shadow: 0 0 16px rgba(220, 38, 38, 0.38);
+}
+
+@keyframes mqAmbushShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
 }
 
 .mq-battle-medallion {
@@ -25575,6 +26145,952 @@ dialog.mq-overview-dialog {
     45% { transform: translate(-34px, 10px) scale(1.12); }
 }
 
+/* ============================================================================
+   Sabotage & Destruction Siege Panel (Base 1 + Extensible Scenery)
+   ============================================================================ */
+.mq-dialogue-dialog.mq-sabotage-dialog {
+    width: min(860px, calc(100vw - 56px));
+    max-width: calc(100vw - 56px);
+    max-height: calc(100dvh - 24px);
+    padding: 12px 10px;
+    overflow: visible !important;
+}
+
+.mq-sabotage-shell {
+    position: relative;
+    display: grid;
+    max-height: calc(100dvh - 46px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-radius: 5px;
+    border: 1.5px solid rgba(226, 189, 102, 0.68);
+    background:
+        radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(8, 28, 22, 0.98), rgba(5, 17, 13, 0.99));
+    box-shadow: inset 0 0 26px rgba(16, 185, 129, 0.14);
+}
+
+.mq-sabotage-phase-chip {
+    padding: 2px 9px;
+    border-radius: 3px;
+    font: 700 11px/1.3 var(--ui-font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    background: rgba(6, 78, 59, 0.8);
+    color: #ffffff;
+}
+
+.mq-sabotage-phase-chip.is-burning {
+    border-color: rgba(251, 146, 60, 0.85);
+    background: rgba(154, 52, 18, 0.88);
+    color: #ffedd5;
+}
+
+.mq-sabotage-phase-chip.is-critical {
+    border-color: rgba(248, 113, 113, 0.95);
+    background: rgba(153, 27, 27, 0.92);
+    color: #fee2e2;
+    animation: mqSabotagePulse 1.1s ease-in-out infinite;
+}
+
+.mq-sabotage-phase-chip.is-ruined {
+    border-color: rgba(250, 204, 21, 0.8);
+    background: rgba(6, 95, 70, 0.88);
+    color: #fef3c7;
+}
+
+.mq-sabotage-arena {
+    position: relative;
+    padding: 14px 16px;
+    min-height: 330px;
+    display: grid;
+    grid-template-columns: minmax(154px, 196px) minmax(0, 1fr) minmax(154px, 196px);
+    align-items: center;
+    gap: 12px;
+    background-color: #0b1612;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-bottom: 1.5px solid rgba(52, 211, 153, 0.28);
+    overflow: hidden;
+}
+
+.mq-sabotage-arena::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 44%, rgba(6, 14, 11, 0.14) 0%, rgba(5, 13, 10, 0.56) 72%, rgba(4, 10, 8, 0.84) 100%),
+        linear-gradient(180deg, rgba(4, 12, 9, 0.42) 0%, rgba(4, 12, 9, 0.14) 42%, rgba(4, 12, 9, 0.68) 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mq-sabotage-arena.is-arena-hit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.34), transparent 65%);
+    pointer-events: none;
+    z-index: 1;
+    animation: mqSabotageFlashFade 320ms ease-out forwards;
+}
+
+.mq-sabotage-flank,
+.mq-sabotage-center {
+    position: relative;
+    z-index: 2;
+}
+
+.mq-sabotage-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.mq-sabotage-base-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 14px;
+    border-radius: 5px;
+    background: rgba(5, 18, 14, 0.84);
+    border: 1px solid rgba(226, 189, 102, 0.45);
+    backdrop-filter: blur(4px);
+    text-align: center;
+}
+
+.mq-sabotage-base-name {
+    font: 700 15.5px/1.2 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0.02em;
+    color: #fff3c8;
+}
+
+.mq-sabotage-base-sub {
+    font: 600 11px/1.25 var(--ui-font);
+    color: #d1fae5;
+}
+
+.mq-sabotage-base-stage {
+    position: relative;
+    width: min(240px, 100%);
+    height: 190px;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+}
+
+.mq-sabotage-base-glow {
+    position: absolute;
+    inset: 14% 18% 8%;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 280ms ease, background 280ms ease;
+}
+
+.mq-sabotage-base-glow.is-intact {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.14), transparent 72%);
+}
+
+.mq-sabotage-base-glow.is-burning {
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.34), rgba(220, 38, 38, 0.16) 58%, transparent 76%);
+}
+
+.mq-sabotage-base-glow.is-critical {
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.48), rgba(249, 115, 22, 0.24) 60%, transparent 78%);
+    animation: mqSabotageEmberPulse 1.1s ease-in-out infinite;
+}
+
+.mq-sabotage-base-glow.is-ruined {
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.18), transparent 70%);
+}
+
+.mq-sabotage-base-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72));
+    transition: filter 220ms ease, transform 180ms ease;
+}
+
+.mq-sabotage-base-img.is-phase-burning {
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 18px rgba(249, 115, 22, 0.46));
+}
+
+.mq-sabotage-base-img.is-phase-critical {
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 24px rgba(239, 68, 68, 0.65)) saturate(1.16);
+}
+
+.mq-sabotage-base-img.is-phase-ruined {
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.76)) brightness(0.95);
+}
+
+.mq-sabotage-base-img.is-base-hit {
+    animation: mqSabotageBaseHit 320ms cubic-bezier(0.22, 0.88, 0.3, 1);
+}
+
+.mq-sabotage-dmg-popup {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translate(-50%, 6px);
+    z-index: 4;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font: 800 18px/1.15 var(--ui-font);
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92), 0 0 12px rgba(239, 68, 68, 0.7);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mq-sabotage-dmg-popup.is-crit {
+    font-size: 21px;
+    color: #fef08a;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(245, 158, 11, 0.85);
+}
+
+.mq-sabotage-dmg-popup.show-dmg {
+    animation: mqSabotageDmgFloat 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mq-sabotage-hp-box {
+    width: min(350px, 100%);
+    padding: 8px 11px;
+    border-radius: 6px;
+    background: rgba(5, 17, 13, 0.88);
+    border: 1.5px solid rgba(226, 189, 102, 0.45);
+    backdrop-filter: blur(5px);
+    display: grid;
+    gap: 5px;
+}
+
+.mq-sabotage-hp-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font: 700 12px/1.2 var(--ui-font);
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+}
+
+.mq-sabotage-hp-track {
+    position: relative;
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(15, 23, 20, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.mq-sabotage-hp-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #dc2626 0%, #ef4444 55%, #f97316 100%);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    transition: width 220ms ease-out;
+}
+
+.mq-sabotage-hp-fill.is-ruined {
+    width: 0;
+}
+
+.mq-sabotage-actions-wrap {
+    width: min(350px, 100%);
+    display: grid;
+    gap: 6px;
+    text-align: center;
+}
+
+.mq-sabotage-attack-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(252, 165, 165, 0.85);
+    background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+    color: #ffffff;
+    font: 800 14.5px/1.2 var(--ui-font);
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(185, 28, 28, 0.45), inset 0 1px 0 rgba(255, 220, 220, 0.28);
+    transition: transform 110ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+.mq-sabotage-attack-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.62), inset 0 1px 0 rgba(255, 230, 230, 0.36);
+}
+
+.mq-sabotage-attack-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
+}
+
+.mq-sabotage-attack-btn:disabled,
+.mq-sabotage-attack-btn.is-locked {
+    background: linear-gradient(135deg, rgba(55, 65, 81, 0.78), rgba(31, 41, 55, 0.88));
+    border-color: rgba(148, 163, 184, 0.45);
+    color: #cbd5e1;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: grayscale(0.55);
+    opacity: 0.82;
+}
+
+.mq-sabotage-attack-btn.is-victory {
+    background: linear-gradient(135deg, #059669 0%, #065f46 100%);
+    border-color: rgba(250, 204, 21, 0.85);
+    color: #ffffff;
+    box-shadow: 0 6px 22px rgba(16, 185, 129, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.mq-sabotage-lock-note {
+    margin: 0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(127, 29, 29, 0.78);
+    border: 1px solid rgba(252, 165, 165, 0.45);
+    font: 600 11.5px/1.3 var(--ui-font);
+    color: #ffffff;
+}
+
+.mq-sabotage-flank {
+    min-height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mq-sabotage-flank-empty {
+    width: 100%;
+    padding: 14px 10px;
+    border-radius: 6px;
+    border: 1px dashed rgba(148, 163, 184, 0.24);
+    background: rgba(6, 16, 13, 0.45);
+    text-align: center;
+    font: 600 11px/1.35 var(--ui-font);
+    color: rgba(226, 232, 240, 0.72);
+}
+
+.mq-sabotage-encounter-btn {
+    width: 100%;
+    padding: 10px 10px 11px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(248, 113, 113, 0.9);
+    background: linear-gradient(180deg, rgba(64, 16, 22, 0.94), rgba(28, 10, 14, 0.96));
+    color: #ffffff;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), 0 0 18px rgba(239, 68, 68, 0.36);
+    animation: mqSabotageEncounterPop 280ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    transition: transform 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.mq-sabotage-encounter-btn:hover {
+    transform: translateY(-2px);
+    border-color: #fde047;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8), 0 0 22px rgba(250, 204, 21, 0.4);
+}
+
+.mq-sabotage-encounter-kicker {
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: #dc2626;
+    color: #ffffff;
+    font: 800 9.5px/1.25 var(--ui-font);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.mq-sabotage-encounter-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    padding: 3px;
+    border: 2px solid rgba(251, 146, 60, 0.88);
+    background: radial-gradient(circle, rgba(44, 20, 22, 0.96), rgba(10, 8, 10, 0.98));
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+}
+
+.mq-sabotage-encounter-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.mq-sabotage-encounter-name {
+    font: 700 13px/1.2 var(--ui-font);
+    color: #fef08a;
+}
+
+.mq-sabotage-encounter-meta {
+    font: 600 11px/1.2 var(--ui-font);
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+}
+
+.mq-sabotage-encounter-cta {
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #ea580c, #b91c1c);
+    border: 1px solid rgba(254, 215, 170, 0.65);
+    color: #ffffff;
+    font: 800 11.5px/1.2 var(--ui-font);
+}
+
+.mq-sabotage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(4, 15, 11, 0.94);
+    font: 600 12.5px/1.35 var(--ui-font);
+    color: #ffffff;
+    flex-wrap: wrap;
+}
+
+.mq-sabotage-footer-stats {
+    font-variant-numeric: tabular-nums;
+    color: #a7f3d0;
+    font-weight: 700;
+}
+
+.mq-sabotage-player-hp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 3px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    font: 600 11px/1.2 var(--ui-font);
+    font-variant-numeric: tabular-nums;
+    color: #a7f3d0;
+}
+
+.mq-sabotage-player-hp-row.is-wounded {
+    color: #fde047;
+}
+
+.mq-sabotage-player-hp-row.is-critical {
+    color: #fca5a5;
+}
+
+/* Supply Caravan Escort World Map Markers & HUD */
+.atlas-caravan-dest {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
+    pointer-events: none;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+    contain: layout style;
+}
+
+.atlas-caravan-dest-ring {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px dashed rgba(246, 209, 112, 0.9);
+    background: rgba(16, 40, 28, 0.35);
+    will-change: transform, opacity;
+    animation: atlasCaravanDestPulse 2.2s ease-in-out infinite;
+}
+
+.atlas-caravan-dest-label {
+    margin-top: 3px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(13, 30, 24, 0.92);
+    border: 1px solid rgba(246, 209, 112, 0.65);
+    color: #fde68a;
+    font: 700 9.5px/1.15 var(--ui-font);
+    white-space: nowrap;
+}
+
+.atlas-caravan-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    z-index: 11;
+    translate: -50% -100%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    contain: layout style;
+}
+
+.atlas-caravan-name {
+    margin-bottom: 2px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(25, 20, 14, 0.94);
+    border: 1px solid rgba(217, 155, 67, 0.8);
+    color: #fde68a;
+    font: 700 10px/1.15 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.atlas-caravan-hp-wrap {
+    width: 44px;
+    height: 5px;
+    margin-bottom: 3px;
+    border-radius: 999px;
+    background: rgba(15, 23, 20, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+    contain: layout style;
+}
+
+.atlas-caravan-hp-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 140ms linear;
+}
+
+.atlas-caravan-hp-fill.is-mid {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.atlas-caravan-hp-fill.is-low {
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+}
+
+.atlas-caravan-seal {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #b47b32;
+    outline: 1.5px solid #fef3c7;
+    background: #1b140d;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+.atlas-caravan-marker.is-damaged .atlas-caravan-seal {
+    border-color: #ef4444;
+    outline-color: #fecaca;
+    animation: atlasCaravanHitShake 280ms ease;
+}
+
+.atlas-caravan-stem {
+    width: 2px;
+    height: 9px;
+    background: #b47b32;
+}
+
+.atlas-caravan-enemy {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 12;
+    translate: -50% -100%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    contain: layout style;
+}
+
+.atlas-caravan-enemy:hover .atlas-caravan-enemy-seal {
+    border-color: #fca5a5;
+}
+
+.atlas-caravan-enemy.is-spawning {
+    animation: atlasRaiderFadeIn 420ms ease-out;
+}
+
+.atlas-caravan-enemy.is-fading-out {
+    pointer-events: none;
+    animation: atlasRaiderFadeOut 380ms ease-in forwards;
+}
+
+.atlas-caravan-enemy-name {
+    margin-bottom: 2px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(34, 11, 13, 0.94);
+    border: 1px solid rgba(248, 113, 113, 0.72);
+    color: #fecaca;
+    font: 700 9.5px/1.15 var(--ui-font);
+    white-space: nowrap;
+}
+
+.atlas-caravan-enemy-seal {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #dc2626;
+    outline: 1.5px solid #fee2e2;
+    background: #1b0c0e;
+    overflow: hidden;
+    display: block;
+    box-sizing: border-box;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+.atlas-caravan-enemy.is-aggressive .atlas-caravan-enemy-name {
+    background: rgba(88, 12, 16, 0.96);
+    border-color: #f87171;
+    color: #fff1f2;
+}
+
+.atlas-caravan-enemy.is-aggressive:not(.is-targeted) .atlas-caravan-enemy-seal {
+    border-color: #ef4444;
+    outline: 2px solid #fca5a5;
+}
+
+.atlas-caravan-enemy.is-sprinter .atlas-caravan-enemy-name {
+    background: rgba(102, 8, 38, 0.98);
+    border-color: #fb7185;
+    color: #ffe4e6;
+}
+
+.atlas-caravan-enemy.is-sprinter:not(.is-targeted) .atlas-caravan-enemy-seal {
+    border-color: #fb7185;
+    outline: 2.5px solid #f43f5e;
+}
+
+.atlas-caravan-enemy.is-ambush-waiting:not(.is-targeted) .atlas-caravan-enemy-seal {
+    border-color: #f59e0b;
+    outline-color: #fef3c7;
+}
+
+.atlas-caravan-enemy.is-targeted .atlas-caravan-enemy-seal {
+    border-color: #fde047;
+    outline: 2.5px solid #facc15;
+}
+
+.atlas-caravan-enemy-seal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 12%;
+    display: block;
+}
+
+.atlas-caravan-enemy-stem {
+    width: 2px;
+    height: 8px;
+    background: #dc2626;
+}
+
+.atlas-caravan-hud {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 28;
+    width: min(440px, calc(100% - 108px));
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(9, 22, 17, 0.97);
+    border: 1.5px solid rgba(228, 194, 111, 0.72);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.58);
+    contain: layout style;
+    display: grid;
+    gap: 5px;
+    pointer-events: auto;
+}
+
+.atlas-caravan-hud.hidden {
+    display: none !important;
+}
+
+.atlas-caravan-hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font: 700 12px/1.2 var(--ui-font);
+    color: #fde68a;
+}
+
+.atlas-caravan-hud-counts {
+    font-variant-numeric: tabular-nums;
+    color: #a7f3d0;
+    font-size: 11.5px;
+}
+
+.atlas-caravan-hud-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+}
+
+.atlas-caravan-hud-metric {
+    display: grid;
+    gap: 2px;
+    font: 600 10.5px/1.15 var(--ui-font);
+    font-variant-numeric: tabular-nums;
+    color: #e2e8f0;
+}
+
+.atlas-caravan-hud-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 20, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.atlas-caravan-hud-fill-hp {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #059669, #34d399);
+    transition: width 160ms linear;
+}
+
+.atlas-caravan-hud-fill-hp.is-mid {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.atlas-caravan-hud-fill-hp.is-low {
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+}
+
+.atlas-caravan-hud-fill-road {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #d4a13c, #fde047);
+    transition: width 160ms linear;
+}
+
+.atlas-caravan-hud-note {
+    margin: 0;
+    font: 600 11px/1.25 var(--ui-font);
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@keyframes atlasRaiderFadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes atlasRaiderFadeOut {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes atlasCaravanDestPulse {
+    0%, 100% { transform: scale(0.94); opacity: 0.78; }
+    50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes atlasCaravanHitShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
+
+@media (max-width: 720px) {
+    .atlas-caravan-hud {
+        top: 54px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        transform: none;
+        padding: 6px 9px;
+        gap: 4px;
+    }
+    .atlas-caravan-hud-top {
+        font-size: 11px;
+    }
+}
+
+@keyframes mqSabotageBaseHit {
+    0% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+    20% { transform: translate(-6px, 2px) scale(0.97); filter: brightness(1.45) sepia(0.35) hue-rotate(-25deg); }
+    45% { transform: translate(6px, -2px) scale(1.01); filter: brightness(1.25); }
+    72% { transform: translate(-3px, 1px); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes mqSabotageDmgFloat {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+    20% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -34px) scale(0.96); }
+}
+
+@keyframes mqSabotageFlashFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes mqSabotageEmberPulse {
+    0%, 100% { opacity: 0.72; transform: scale(0.97); }
+    50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes mqSabotagePulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.25); }
+}
+
+@keyframes mqSabotageEncounterPop {
+    0% { opacity: 0; transform: scale(0.86); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 720px) {
+    .mq-dialogue-dialog.mq-sabotage-dialog {
+        width: calc(100vw - 34px);
+        max-width: calc(100vw - 34px);
+        max-height: calc(100dvh - 18px);
+        padding: 8px 6px;
+    }
+    .mq-sabotage-shell {
+        max-height: calc(100dvh - 34px);
+    }
+    .mq-sabotage-arena {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 10px;
+        gap: 8px;
+        min-height: 0;
+    }
+    .mq-sabotage-center {
+        grid-column: 1 / -1;
+        order: -1;
+        gap: 7px;
+    }
+    .mq-sabotage-base-stage {
+        height: 150px;
+    }
+    .mq-sabotage-flank {
+        min-height: 132px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1100px) {
+    .mq-dialogue-dialog.mq-sabotage-dialog {
+        width: min(820px, calc(100vw - 34px));
+        max-width: calc(100vw - 34px);
+        max-height: calc(100dvh - 16px);
+        padding: 8px 6px;
+    }
+    .mq-sabotage-shell {
+        max-height: calc(100dvh - 32px);
+    }
+    .mq-sabotage-shell .mq-vn-topbar {
+        padding: 6px 12px;
+        font-size: 13px;
+        gap: 6px;
+    }
+    .mq-sabotage-arena {
+        grid-template-columns: minmax(136px, 174px) minmax(0, 1fr) minmax(136px, 174px);
+        padding: 8px 12px;
+        gap: 8px;
+        min-height: 0;
+    }
+    .mq-sabotage-center {
+        grid-column: auto;
+        order: 0;
+        gap: 5px;
+    }
+    .mq-sabotage-base-head {
+        padding: 3px 10px;
+        gap: 1px;
+    }
+    .mq-sabotage-base-name {
+        font-size: 13.5px;
+    }
+    .mq-sabotage-base-sub {
+        font-size: 10px;
+    }
+    .mq-sabotage-base-stage {
+        width: 148px;
+        height: clamp(98px, 27dvh, 130px);
+    }
+    .mq-sabotage-hp-box {
+        width: min(300px, 100%);
+        padding: 5px 9px;
+        gap: 3px;
+    }
+    .mq-sabotage-hp-meta {
+        font-size: 11px;
+    }
+    .mq-sabotage-hp-track {
+        height: 10px;
+    }
+    .mq-sabotage-actions-wrap {
+        width: min(300px, 100%);
+        gap: 4px;
+    }
+    .mq-sabotage-attack-btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+    }
+    .mq-sabotage-lock-note {
+        padding: 3px 6px;
+        font-size: 10.5px;
+    }
+    .mq-sabotage-flank {
+        min-height: 110px;
+    }
+    .mq-sabotage-encounter-btn {
+        padding: 6px 8px;
+        gap: 4px;
+    }
+    .mq-sabotage-encounter-avatar {
+        width: 44px;
+        height: 44px;
+    }
+    .mq-sabotage-encounter-name {
+        font-size: 11.5px;
+    }
+    .mq-sabotage-encounter-meta {
+        font-size: 10px;
+    }
+    .mq-sabotage-footer {
+        padding: 6px 12px;
+        font-size: 11px;
+        gap: 8px;
+    }
+}
+
 .mq-svg-layer {
     position: absolute;
     inset: -14px;
@@ -25756,6 +27272,21 @@ dialog.mq-overview-dialog {
     pointer-events: none;
     overflow: visible;
     z-index: 4;
+}
+
+.atlas-intercept-beam {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, rgba(248, 113, 113, 0.92) 0 7px, transparent 7px 13px);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    z-index: 5;
+    will-change: transform, width;
+    contain: layout style;
 }
 
 .mq-tracker-goal {
@@ -26802,3 +28333,243 @@ button.mq-act-pill:hover {
         font-size: 14.5px;
     }
 }
+
+/* Patriarch 50% HP Escape Hunt: 30 random ??? marks & 60s countdown HUD */
+.atlas-viewport.is-patriarch-hunt #atlasFogLayer,
+.atlas-viewport.is-patriarch-hunt .atlas-fog-label {
+    opacity: 0.28;
+    pointer-events: none;
+}
+
+.atlas-viewport.is-patriarch-hunt .atlas-decoy-pins-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 42;
+    pointer-events: none;
+}
+
+.atlas-pin-decoy.is-patriarch-phantom {
+    pointer-events: auto;
+    z-index: 43;
+}
+
+.atlas-pin-decoy.is-patriarch-phantom .atlas-mission-label {
+    background: rgba(58, 12, 22, 0.94);
+    border-color: rgba(255, 108, 134, 0.78);
+    color: #fff3d6;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.atlas-patriarch-hunt-hud {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(34, 10, 16, 0.92);
+    border: 1.5px solid rgba(255, 104, 128, 0.75);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    color: #fff4df;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.atlas-patriarch-hunt-hud.hidden {
+    display: none;
+}
+
+.atlas-patriarch-hunt-hud.is-urgent {
+    border-color: #ff3b5c;
+    box-shadow: 0 0 22px rgba(255, 59, 92, 0.65);
+}
+
+.atlas-ph-timer {
+    color: #fde047;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.atlas-patriarch-hunt-hud.is-urgent .atlas-ph-timer {
+    color: #ff6b81;
+}
+
+.atlas-ph-left {
+    color: #f3c8cf;
+    font-size: 12px;
+}
+
+/* Wandering Cultivators (8 North + 8 South) */
+.atlas-wanderers-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 24;
+    pointer-events: none;
+    contain: layout style;
+}
+
+.atlas-wanderer-pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: center center;
+    translate: -50% -50%;
+    will-change: transform;
+}
+
+.atlas-wanderer-pin:hover,
+.atlas-wanderer-pin:focus-visible {
+    z-index: 40;
+    filter: brightness(1.16) drop-shadow(0 0 8px rgba(245, 208, 118, 0.72));
+    outline: none;
+}
+
+.atlas-wanderer-pin.is-fading-out {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.1s ease, filter 1.1s ease;
+    filter: blur(2px) grayscale(0.6);
+}
+
+.atlas-wanderer-pin.is-fading-in {
+    animation: wcFadeIn 0.9s ease both;
+}
+
+@keyframes wcFadeIn {
+    0% { opacity: 0; filter: blur(2px); }
+    100% { opacity: 1; filter: blur(0); }
+}
+
+.atlas-wanderer-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #d9b86c;
+    background: rgba(18, 28, 22, 0.94);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.atlas-wanderer-pin.element-crimson .atlas-wanderer-avatar { border-color: #e06d6d; }
+.atlas-wanderer-pin.element-jade .atlas-wanderer-avatar { border-color: #63c995; }
+.atlas-wanderer-pin.element-azure .atlas-wanderer-avatar { border-color: #67b9dc; }
+.atlas-wanderer-pin.element-violet .atlas-wanderer-avatar { border-color: #ad84e0; }
+.atlas-wanderer-pin.element-frost .atlas-wanderer-avatar { border-color: #9de0f0; }
+
+.atlas-wanderer-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    pointer-events: none;
+    user-select: none;
+}
+
+.atlas-wanderer-name {
+    margin-top: 2px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 22, 18, 0.86);
+    border: 1px solid rgba(217, 184, 108, 0.48);
+    color: #f4e6c2;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.atlas-wanderer-bubble {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 120px;
+    max-width: 195px;
+    padding: 5px 9px;
+    border-radius: 10px;
+    background: rgba(250, 242, 222, 0.96);
+    border: 1.5px solid #8a6d3b;
+    color: #24190e;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.42);
+    pointer-events: none;
+    z-index: 44;
+    animation: wcBubblePop 0.25s ease-out both;
+}
+
+.atlas-wanderer-bubble::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #8a6d3b;
+}
+
+.atlas-wanderer-bubble.hidden {
+    display: none;
+}
+
+@keyframes wcBubblePop {
+    0% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.92); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.wc-loot-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.wc-loot-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(246, 209, 112, 0.14);
+    border: 1px solid rgba(246, 209, 112, 0.55);
+    color: #fde8a6;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.wc-sub-note {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    color: rgba(226, 236, 228, 0.72);
+}
+
+.wc-dialog-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+

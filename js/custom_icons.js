@@ -549,6 +549,118 @@
         return svg;
     }
 
+    const MONK_CACHE = new Map();
+
+    // Palettes and accessories matching assets/images/Main-Quest/monk*.webp combat sprites
+    const MONK_MATCH_PALETTES = {
+        1:  { robe: "#2f6e64", trim: "#94a3b8", accent: "#5eead4", hair: "#3d3228", pin: "#94a3b8", bg: "#102420", rim: "#5eead4", aura: "#14b8a6", head: "bun" },
+        2:  { robe: "#3b4259", trim: "#b58947", accent: "#d4a65a", hair: "#473629", pin: "#8c6b43", bg: "#181d26", rim: "#94a3b8", aura: "#64748b", head: "messy" },
+        3:  { robe: "#dce6ed", trim: "#94a3b8", accent: "#7dd3fc", hair: "#e2e8f0", pin: "#38bdf8", bg: "#162426", rim: "#7dd3fc", aura: "#38bdf8", head: "jade-crown", motif: "crane" },
+        4:  { robe: "#4c3b7a", trim: "#2f8f91", accent: "#70c9ba", hair: "#4a3b2c", pin: "#5eead4", bg: "#1a172e", rim: "#70c9ba", aura: "#2dd4bf", head: "messy" },
+        6:  { robe: "#9c1f28", trim: "#231c20", accent: "#ef4444", hair: "#2a201d", pin: "#ef4444", bg: "#2b1014", rim: "#ef4444", aura: "#dc2626", head: "tie", motif: "spikes" },
+        8:  { robe: "#15804d", trim: "#e5c158", accent: "#4ade80", hair: "#2a8a56", pin: "#facc15", bg: "#0b2419", rim: "#4ade80", aura: "#22c55e", head: "tall-crown" },
+        9:  { robe: "#181826", trim: "#6366f1", accent: "#a5b4fc", hair: "#dce2eb", pin: "#c7d2fe", bg: "#10101e", rim: "#818cf8", aura: "#6366f1", head: "pin", motif: "stars" },
+        10: { robe: "#3a2d28", trim: "#d97706", accent: "#f59e0b", hair: "#b4bcc4", pin: "#d97706", bg: "#1f1712", rim: "#f59e0b", aura: "#ea580c", head: "bun" },
+        11: { robe: "#1f2942", trim: "#cfd8e6", accent: "#93c5fd", hair: "#d7dee8", pin: "#e2e8f0", bg: "#101624", rim: "#93c5fd", aura: "#60a5fa", head: "wide-pin" },
+        12: { robe: "#8f1930", trim: "#e2b842", accent: "#f59e0b", hair: "#9e2a2b", pin: "#facc15", bg: "#290d14", rim: "#f59e0b", aura: "#e11d48", head: "flame-crown" },
+        13: { robe: "#1e5ba8", trim: "#e6effa", accent: "#38bdf8", hair: "#dfe7f0", pin: "#38bdf8", bg: "#0e1d30", rim: "#38bdf8", aura: "#0ea5e9", head: "bun", motif: "bolt" },
+        14: { robe: "#71767d", trim: "#5c4332", accent: "#d1d5db", hair: "#cbd2db", pin: "#9ca3af", bg: "#1b1d20", rim: "#9ca3af", aura: "#6b7280", head: "bun", motif: "high-collar" },
+        15: { robe: "#b32428", trim: "#1f1d21", accent: "#f87171", hair: "#9c2224", pin: "#fb7185", bg: "#2b0f10", rim: "#f87171", aura: "#ef4444", head: "feather-pin" },
+        16: { robe: "#1c1c20", trim: "#dc2626", accent: "#ef4444", hair: "#17161a", pin: "#ef4444", bg: "#1c0b0e", rim: "#ef4444", aura: "#b91c1c", head: "tie", motif: "spikes" },
+        17: { robe: "#1f6142", trim: "#8c6239", accent: "#4ade80", hair: "#2f4a31", pin: "#4ade80", bg: "#102116", rim: "#4ade80", aura: "#16a34a", head: "leaf-bun", motif: "beads" },
+        18: { robe: "#573282", trim: "#d8b44c", accent: "#c084fc", hair: "#423029", pin: "#facc15", bg: "#1b102b", rim: "#c084fc", aura: "#a855f7", head: "tall-crown", motif: "stars" },
+        19: { robe: "#284c5e", trim: "#cbd5e1", accent: "#67e8f9", hair: "#cbd5e1", pin: "#7dd3fc", bg: "#0f1e26", rim: "#67e8f9", aura: "#06b6d4", head: "wide-pin" },
+        21: { robe: "#d44d1a", trim: "#f59e0b", accent: "#fb923c", hair: "#d7dde6", pin: "#facc15", bg: "#2b1409", rim: "#fb923c", aura: "#f97316", head: "pin", motif: "sun" },
+        22: { robe: "#1c596b", trim: "#5eead4", accent: "#38bdf8", hair: "#24303c", pin: "#5eead4", bg: "#0c2029", rim: "#38bdf8", aura: "#0ea5e9", head: "jade-crown" },
+        23: { robe: "#3e3a59", trim: "#c7d2fe", accent: "#a5b4fc", hair: "#e2e8f0", pin: "#facc15", bg: "#161524", rim: "#a5b4fc", aura: "#818cf8", head: "wide-pin" },
+        25: { robe: "#eab308", trim: "#78350f", accent: "#fde047", hair: "#f2d675", pin: "#facc15", bg: "#291e07", rim: "#facc15", aura: "#eab308", head: "flame-crown" },
+        26: { robe: "#d8e0eb", trim: "#e5b842", accent: "#facc15", hair: "#e2e8f0", pin: "#facc15", bg: "#1c2029", rim: "#facc15", aura: "#eab308", head: "tall-crown" }
+    };
+
+    function parseMonkIdx(monkRef) {
+        if (typeof monkRef === "number" && Number.isFinite(monkRef)) {
+            return monkRef <= 1 ? 1 : Math.round(monkRef);
+        }
+        const str = String(monkRef || "");
+        const m = str.match(/monk(\d*)\.webp/i);
+        if (m) return m[1] ? Number(m[1]) : 1;
+        const n = Number(str);
+        if (Number.isFinite(n) && n > 0) return Math.round(n);
+        return 11;
+    }
+
+    function getMonkMatchIconSvg(monkRef, label = "") {
+        const idx = parseMonkIdx(monkRef);
+        const pal = MONK_MATCH_PALETTES[idx] || MONK_MATCH_PALETTES[11];
+        const key = `${idx}:${label}`;
+        if (MONK_CACHE.has(key)) return MONK_CACHE.get(key);
+
+        const h = hashName(key);
+        const skinTone = ["#f0d8c2", "#e8c9ad", "#f3decb"][h % 3];
+
+        let headPiece = `<circle cx="30" cy="13" r="3.8" fill="${pal.hair}" stroke="#120f12" stroke-width="1.2"/>`;
+        if (pal.head === "wide-pin" || pal.head === "pin") {
+            headPiece = `<circle cx="30" cy="13" r="3.8" fill="${pal.hair}" stroke="#120f12" stroke-width="1.2"/>`
+                + `<line x1="21" y1="12.5" x2="39" y2="12.5" stroke="${pal.pin}" stroke-width="2" stroke-linecap="round"/>`
+                + `<circle cx="21" cy="12.5" r="1.4" fill="${pal.accent}"/>`;
+        } else if (pal.head === "jade-crown" || pal.head === "tall-crown") {
+            headPiece = `<polygon points="24,16 26,8.5 30,11 34,8.5 36,16" fill="${pal.pin}" stroke="#161418" stroke-width="1.2"/>`
+                + `<circle cx="30" cy="12.5" r="1.5" fill="${pal.accent}"/>`;
+        } else if (pal.head === "flame-crown") {
+            headPiece = `<polygon points="22,16 25,7.5 30,12 35,7.5 38,16" fill="${pal.pin}" stroke="#241008" stroke-width="1.2"/>`;
+        } else if (pal.head === "tie") {
+            headPiece = `<circle cx="30" cy="13" r="4" fill="${pal.hair}" stroke="#120f12" stroke-width="1.2"/>`
+                + `<path d="M25 14 L35 14 M35 14 L40 10 M35 14 L41 16" stroke="${pal.pin}" stroke-width="1.8" stroke-linecap="round"/>`;
+        } else if (pal.head === "feather-pin") {
+            headPiece = `<circle cx="30" cy="13" r="3.8" fill="${pal.hair}" stroke="#120f12" stroke-width="1.2"/>`
+                + `<path d="M33 13 C39 8 43 9 44 13 C40 13 36 14 33 13Z" fill="${pal.pin}" stroke="#240b0e" stroke-width="1"/>`;
+        } else if (pal.head === "leaf-bun") {
+            headPiece = `<circle cx="30" cy="13" r="3.8" fill="${pal.hair}" stroke="#120f12" stroke-width="1.2"/>`
+                + `<path d="M33 12 C37 8 40 10 38 14Z" fill="${pal.accent}" stroke="#0d2616" stroke-width="1"/>`;
+        } else if (pal.head === "messy") {
+            headPiece = `<circle cx="30" cy="13" r="4.2" fill="${pal.hair}" stroke="#120f12" stroke-width="1.2"/>`
+                + `<path d="M24 14 L20 11 M36 14 L41 10" stroke="${pal.hair}" stroke-width="1.6" stroke-linecap="round"/>`;
+        }
+
+        let collarDetail = `<path d="M20 38 L30 55 L40 38" fill="none" stroke="${pal.trim}" stroke-width="3" stroke-linejoin="round"/>`;
+        if (pal.motif === "beads") {
+            collarDetail += `<circle cx="24" cy="41" r="1.7" fill="#8c6239" stroke="#241509" stroke-width="0.7"/>`
+                + `<circle cx="27" cy="44" r="1.7" fill="#8c6239" stroke="#241509" stroke-width="0.7"/>`
+                + `<circle cx="30" cy="45.5" r="1.8" fill="#a87644" stroke="#241509" stroke-width="0.7"/>`
+                + `<circle cx="33" cy="44" r="1.7" fill="#8c6239" stroke="#241509" stroke-width="0.7"/>`
+                + `<circle cx="36" cy="41" r="1.7" fill="#8c6239" stroke="#241509" stroke-width="0.7"/>`;
+        } else if (pal.motif === "spikes" || pal.motif === "high-collar") {
+            collarDetail = `<path d="M16 37 L22 31 L27 39 M44 37 L38 31 L33 39" fill="${pal.trim}" stroke="#110e12" stroke-width="1.2" stroke-linejoin="round"/>`
+                + collarDetail;
+        }
+
+        let prop = "";
+        if (pal.motif === "bolt") {
+            prop = `<polyline points="52,13 48,20 52,20 48,28" fill="none" stroke="${pal.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        } else if (pal.motif === "stars") {
+            prop = `<circle cx="51" cy="17" r="1.6" fill="${pal.accent}"/><circle cx="47" cy="24" r="1.2" fill="#fff"/><circle cx="53" cy="28" r="1.4" fill="${pal.trim}"/>`;
+        } else if (pal.motif === "sun") {
+            prop = `<circle cx="51" cy="18" r="4.2" fill="${pal.accent}" opacity="0.85"/><path d="M51 11 L51 13 M51 23 L51 25 M45 18 L47 18 M55 18 L57 18" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>`;
+        } else if (pal.motif === "crane") {
+            prop = `<path d="M46 22 Q51 16 56 22 Q51 20 46 22Z" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1"/>`;
+        }
+
+        const body = `<path d="M10 56 C12 42 20 36 30 36 C40 36 48 42 50 56Z" fill="${pal.robe}" stroke="#141114" stroke-width="2" stroke-linejoin="round"/>`
+            + `<path d="M24 38 L30 48 L36 38" fill="${pal.bg}" opacity="0.45"/>`
+            + collarDetail
+            + `<path d="M19 26 C18 16 42 16 41 26 L43 38 L17 38Z" fill="${pal.hair}" stroke="#120f12" stroke-width="1.6"/>`
+            + `<circle cx="30" cy="25" r="9.5" fill="${skinTone}" stroke="#1c1512" stroke-width="1.8"/>`
+            + `<path d="M20.5 23 C22 15 38 15 39.5 23 C36 19 24 19 20.5 23Z" fill="${pal.hair}"/>`
+            + headPiece
+            + `<path d="M24.5 24.8 L28 25.6 M32 25.6 L35.5 24.8" stroke="#1e1714" stroke-width="1.85" stroke-linecap="round"/>`
+            + prop;
+
+        const svg = wrapSvg(body, "custom-member-svg", pal.bg, pal.rim, pal.aura);
+        MONK_CACHE.set(key, svg);
+        return svg;
+    }
+
     window.getBeastIconSvg = getBeastIconSvg;
     window.getSectMemberIconSvg = getSectMemberIconSvg;
+    window.getMonkMatchIconSvg = getMonkMatchIconSvg;
 })();

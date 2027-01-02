@@ -1317,6 +1317,13 @@
             }
             return
         }
+        if (typeof window.MAIN_QUEST?.isSiegeOrCaravanActive === "function" && window.MAIN_QUEST.isSiegeOrCaravanActive()) {
+            const delayDays = 365
+            nextEntry.day = Math.max(nextEntry.day, Math.floor(gameData.days)) + delayDays
+            gameData.extremeGapDaysRemaining = Math.max(gameData.extremeGapDaysRemaining || 0, delayDays)
+            updateExtremeScheduleReadout()
+            return
+        }
         nextEntry.fired = true
         const pickedType = pickEligibleEventType()
         triggerExtremeEvent(pickedType)
@@ -1324,6 +1331,7 @@
 
     function triggerExtremeEvent(type) {
         if (isTutorialBlocking()) return
+        if (typeof window.MAIN_QUEST?.isSiegeOrCaravanActive === "function" && window.MAIN_QUEST.isSiegeOrCaravanActive()) return
         if (typeof window.unlockAmbientMusic === "function") window.unlockAmbientMusic()
         clearEncounterTimers()
         const rewardBanner = document.getElementById("rewardEventBanner")

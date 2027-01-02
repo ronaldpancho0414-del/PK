@@ -2092,6 +2092,10 @@
     }
 
     function travelToSect(sectId) {
+        if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+            if (typeof showToast === "function") showToast("Finish escorting the Supply Caravan before traveling!", true);
+            return;
+        }
         ensureSectState();
         const sect = getSectById(sectId);
         if (!sect) return;
@@ -2122,7 +2126,10 @@
             return;
         }
         const originId = gameData.currentProvinceId || gameData.currentCity || "mortal-village";
-        if (originId === sect.id) {
+        const alreadyAtSect = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+            ? window.MAIN_QUEST.isPlayerAtProvince(sect.id)
+            : (originId === sect.id);
+        if (alreadyAtSect) {
             if (typeof showToast === "function") showToast(`Already at ${sect.name}.`);
             return;
         }

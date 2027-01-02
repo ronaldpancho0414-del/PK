@@ -4,26 +4,24 @@
    Mobile Sidebar Auto-Scroll, UI Zoom scaling, and Fullscreen controls. Zero em-dashes. */
 
 const THEME_STORAGE_KEY = "cultivationRebirthTheme"
-const VALID_THEMES = ["fancy", "classic"]
+const VALID_THEMES = ["fancy"]
 let currentTheme = "fancy"
 
-function normalizeThemeName(theme) {
-    const val = String(theme || "").trim().toLowerCase()
-    if (val === "classic") return "classic"
+function normalizeThemeName() {
     return "fancy"
 }
 
 function updateThemeToggleButtons() {
     document.querySelectorAll("[data-theme-option]").forEach(btn => {
-        const isActive = btn.dataset.themeOption === currentTheme
+        const isActive = btn.dataset.themeOption === "fancy"
         btn.classList.toggle("is-active", isActive)
         btn.classList.toggle("selected", isActive)
         btn.setAttribute("aria-pressed", isActive ? "true" : "false")
     })
 }
 
-function applyTheme(theme, persist = false) {
-    const next = normalizeThemeName(theme)
+function applyTheme(_theme, persist = false) {
+    const next = "fancy"
     currentTheme = next
     const root = document.documentElement
     if (root) {
@@ -33,13 +31,12 @@ function applyTheme(theme, persist = false) {
     const body = document.body
     if (body) {
         body.classList.add("dark")
-        body.classList.toggle("theme-fancy", next === "fancy")
-        body.classList.toggle("theme-classic", next === "classic")
-        body.classList.remove("theme-dark", "theme-light")
+        body.classList.add("theme-fancy")
+        body.classList.remove("theme-classic", "theme-dark", "theme-light")
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {
-        metaTheme.setAttribute("content", next === "classic" ? "#17201c" : "#0b1411")
+        metaTheme.setAttribute("content", "#0b1411")
     }
     updateThemeToggleButtons()
     if (typeof updateItemRows === "function" && typeof gameData !== "undefined" && gameData?.itemData) {
@@ -59,32 +56,15 @@ function applyTheme(theme, persist = false) {
 }
 
 function loadThemeSetting() {
-    let saved = "fancy"
-    try {
-        const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-        if (stored) saved = normalizeThemeName(stored)
-    } catch {
-        saved = "fancy"
-    }
-    applyTheme(saved, false)
+    applyTheme("fancy", false)
 }
 
-function setTheme(theme) {
-    const next = normalizeThemeName(theme)
-    applyTheme(next, true)
-    const labels = {
-        fancy: "Fancy (Imperial Jade Scroll)",
-        classic: "Classic (Original)",
-    }
-    if (typeof showToast === "function") {
-        showToast(`Theme switched to ${labels[next] || next}.`)
-    }
+function setTheme() {
+    applyTheme("fancy", true)
 }
 
 function cycleTheme() {
-    const idx = VALID_THEMES.indexOf(currentTheme)
-    const next = VALID_THEMES[(idx + 1) % VALID_THEMES.length]
-    setTheme(next)
+    applyTheme("fancy", true)
 }
 
 window.setTheme = setTheme

@@ -758,26 +758,68 @@ function normalizeGameSave(data) {
             actFiveComplete: false,
             mortalVillageRevealed: !isFresh,
             ashenDaoLearned: false,
-            playerX: isFresh ? 12.6 : 16.5,
-            playerY: isFresh ? 25.0 : 22.0,
+            playerX: isFresh ? 14.5 : 16.5,
+            playerY: isFresh ? 22.8 : 22.0,
             playerProvinceId: "mortal-village",
             atQuestPin: false,
             travel: null
         }
     } else {
         const mq = normalized.mainQuest
-        const maxMission = (typeof window !== "undefined" && Array.isArray(window.MQ_ACT1_MISSIONS) && window.MQ_ACT1_MISSIONS.length)
-            ? window.MQ_ACT1_MISSIONS.length
-            : 375
+        const missionList = (typeof window !== "undefined" && Array.isArray(window.MQ_ACT1_MISSIONS)) ? window.MQ_ACT1_MISSIONS : null
+        const maxMission = missionList && missionList.length ? missionList.length : 286
         let rawIdx = Number.isInteger(mq.missionIndex) && mq.missionIndex >= 0
             ? mq.missionIndex
             : (Number.isInteger(mq.chapterIndex) && mq.chapterIndex > 0 ? Math.min(maxMission - 1, mq.chapterIndex) : 0)
-        if (typeof mq.missionId === "string" && typeof window !== "undefined" && Array.isArray(window.MQ_ACT1_MISSIONS)) {
-            const foundIdx = window.MQ_ACT1_MISSIONS.findIndex(m => m.id === mq.missionId)
-            if (foundIdx >= 0) rawIdx = foundIdx
+        let repairedMissionId = typeof mq.missionId === "string" ? mq.missionId : null
+        if (typeof mq.missionId === "string" && missionList) {
+            const foundIdx = missionList.findIndex(m => m.id === mq.missionId)
+            if (foundIdx >= 0) {
+                rawIdx = foundIdx
+            } else {
+                const cutMatch = mq.missionId.match(/^t\d+-q(\d+)$/)
+                const cutNum = cutMatch ? Number(cutMatch[1]) : 0
+                if (cutNum > 0) {
+                    const nextValidIdx = missionList.findIndex(m => m.num > cutNum)
+                    rawIdx = nextValidIdx >= 0 ? nextValidIdx : (maxMission - 1)
+                    repairedMissionId = missionList[rawIdx]?.id || mq.missionId
+                    markRepaired()
+                }
+            }
         }
-        if (mq.actOneComplete && !mq.actFiveComplete && rawIdx <= 70 && maxMission >= 360) {
-            rawIdx = 360
+        let actOneSkipRepaired = Boolean(mq.actOneSkipRepaired)
+        const m361Idx = missionList ? missionList.findIndex(m => m.num === 361) : 343
+        const looksLikeM361Skip = rawIdx === 360 || (m361Idx >= 0 && rawIdx === m361Idx)
+        const hasM360Log = Array.isArray(normalized.storyLog)
+            && normalized.storyLog.some(e => typeof e?.message === "string" && /Quest #360 Complete/i.test(e.message))
+        if (!actOneSkipRepaired && mq.actOneComplete && !mq.actFiveComplete && looksLikeM361Skip && !hasM360Log) {
+            let restoreIdx = 70
+            if (Array.isArray(normalized.storyLog)) {
+                let highestDone = 0
+                for (const entry of normalized.storyLog) {
+                    const match = typeof entry?.message === "string"
+                        ? entry.message.match(/Quest #(\d+) Complete/i)
+                        : null
+                    if (match) {
+                        const qNum = Number(match[1])
+                        if (Number.isInteger(qNum) && qNum >= 1 && qNum < 360 && qNum > highestDone) {
+                            highestDone = qNum
+                        }
+                    }
+                }
+                if (highestDone >= 1) {
+                    const nextIdx = missionList ? missionList.findIndex(m => m.num > highestDone) : -1
+                    restoreIdx = nextIdx >= 0 ? nextIdx : Math.min(maxMission - 1, highestDone)
+                }
+            }
+            rawIdx = restoreIdx
+            repairedMissionId = (missionList && missionList[rawIdx]?.id)
+                ? missionList[rawIdx].id
+                : `t2-q${rawIdx + 1}`
+            actOneSkipRepaired = true
+            markRepaired()
+        } else if (!actOneSkipRepaired && !looksLikeM361Skip) {
+            actOneSkipRepaired = true
         }
         if (rawIdx > maxMission && !mq.actFiveComplete) {
             rawIdx = Math.min(maxMission - 1, rawIdx)
@@ -787,7 +829,7 @@ function normalizeGameSave(data) {
         const chIdx = Number.isInteger(mq.chainIndex) && mq.chainIndex >= -2 ? mq.chainIndex : 0
         const clearedNodes = Array.isArray(mq.clearedNodeIds) ? mq.clearedNodeIds.filter(x => typeof x === "string") : []
         const actFiveDone = Boolean(mq.actFiveComplete || mIdx >= maxMission)
-        const actDone = Boolean(actFiveDone || mq.actOneComplete || mIdx >= 70)
+        const actDone = Boolean(actFiveDone || mIdx >= 70)
         const isFresh = mIdx === 0 && !actFiveDone && (normalized.realmIndex || 0) === 0 && (normalized.stage || 1) <= 1 && (normalized.currentCity || "mortal-village") === "mortal-village"
         const mvRevealed = Boolean(
             mq.mortalVillageRevealed
@@ -798,9 +840,11 @@ function normalizeGameSave(data) {
             || (typeof mq.mortalVillageRevealed !== "boolean" && !isFresh)
         )
         const ashenLearned = Boolean(mq.ashenDaoLearned || mIdx >= 58 || actFiveDone)
-        const pX = Number.isFinite(mq.playerX) ? mq.playerX : (mvRevealed ? 16.5 : 12.6)
-        const pY = Number.isFinite(mq.playerY) ? mq.playerY : (mvRevealed ? 22.0 : 25.0)
-        const pProv = typeof mq.playerProvinceId === "string" ? mq.playerProvinceId : (normalized.currentProvinceId || "mortal-village")
+        const pX = Number.isFinite(mq.playerX) ? mq.playerX : (mvRevealed ? 16.5 : 14.5)
+        const pY = Number.isFinite(mq.playerY) ? mq.playerY : (mvRevealed ? 22.0 : 22.8)
+        const pProv = mq.playerProvinceId === null
+            ? null
+            : (typeof mq.playerProvinceId === "string" ? mq.playerProvinceId : (normalized.currentProvinceId || "mortal-village"))
         let trav = null
         if (isRecord(mq.travel) && Number.isFinite(mq.travel.fromX) && Number.isFinite(mq.travel.fromY) && Number.isFinite(mq.travel.toX) && Number.isFinite(mq.travel.toY) && Number.isFinite(mq.travel.daysRemaining) && mq.travel.daysRemaining > 0) {
             trav = {
@@ -815,15 +859,24 @@ function normalizeGameSave(data) {
                 missionNum: Number.isInteger(mq.travel.missionNum) ? mq.travel.missionNum : (mIdx + 1)
             }
         }
+        const defeatedInfiltrators = Array.isArray(mq.defeatedInfiltrators)
+            ? [...new Set(mq.defeatedInfiltrators.filter(x => typeof x === "string" && x.trim()))]
+            : []
+        const rescuedKidnapIds = Array.isArray(mq.rescuedKidnapIds)
+            ? [...new Set(mq.rescuedKidnapIds.filter(x => typeof x === "string" && x.trim()))]
+            : []
         normalized.mainQuest = {
             missionIndex: mIdx,
-            missionId: typeof mq.missionId === "string" ? mq.missionId : null,
+            missionId: repairedMissionId,
             stepIndex: stIdx,
             chainIndex: chIdx,
             clearedNodeIds: clearedNodes,
             activeNodeId: typeof mq.activeNodeId === "string" ? mq.activeNodeId : null,
+            defeatedInfiltrators,
+            rescuedKidnapIds,
             actOneComplete: actDone,
             actFiveComplete: actFiveDone,
+            actOneSkipRepaired,
             mortalVillageRevealed: mvRevealed,
             ashenDaoLearned: ashenLearned,
             playerX: pX,

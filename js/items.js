@@ -1180,3 +1180,11 @@ const enemyData = [
     { name: "Sapphire Trench Wyrm", isSouthern: true, provinceId: "sea-rings", realm: 7, stage: 2, strengthRequired: 1140, hp: 206000, damage: 1650, reward: 1420000, durationSec: 39, icon: "dragon", drops: ["Unbound Dao Pendant", "Solar-Gale Saber"], materialDrops: ["sapphire-wyrm-core", "horizon-sovereign-pearl"] },
     { name: "Horizon Reef Sovereign", isSouthern: true, provinceId: "sea-rings", realm: 7, stage: 4, strengthRequired: 1250, hp: 242000, damage: 1820, reward: 1750000, durationSec: 40, icon: "dragon", drops: ["Zenith Ring", "Unbound Dao Pendant"], materialDrops: ["horizon-sovereign-pearl", "sapphire-wyrm-core"] }
 ];
+
+enemyData.forEach(e => {
+    if (Number.isFinite(e.durationSec)) {
+        e.durationSec = Number(Math.min(7.5, Math.max(3.5, e.durationSec)).toFixed(1));
+    } else {
+        e.durationSec = 5.0;
+    }
+});

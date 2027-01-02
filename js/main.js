@@ -76,8 +76,8 @@ var gameData = {
         actOneComplete: false,
         mortalVillageRevealed: false,
         ashenDaoLearned: false,
-        playerX: 12.6,
-        playerY: 25.0,
+        playerX: 14.5,
+        playerY: 22.8,
         playerProvinceId: "mortal-village",
         atQuestPin: false,
         travel: null
@@ -2016,6 +2016,7 @@ function advanceRewardEvents() {
 }
 
 function showMajorEvent(event) {
+    if (typeof window.MAIN_QUEST?.isSiegeOrCaravanActive === "function" && window.MAIN_QUEST.isSiegeOrCaravanActive()) return
     if (!eventNotificationsEnabled || isEncounterDialogBlocking() || isTutorialBlockingEvents() || (gameData.minorEventCooldownDays || 0) > 0) return
     const dialog = document.getElementById("majorEventDialog")
     document.getElementById("majorEventDialogTitle").textContent = event.name
@@ -3113,40 +3114,6 @@ function getCityUnlockRequirements(city) {
             met: Boolean(reqDone),
         })
     }
-    if (city.unlockAge) {
-        const currentAge = daysToYears(gameData.days)
-        requirements.push({
-            label: `Age ${format(city.unlockAge)} (${format(currentAge)} / ${format(city.unlockAge)})`,
-            met: currentAge >= city.unlockAge,
-        })
-    }
-    const lowestEnemy = getCityLowestEnemy(city)
-    const reqRealm = lowestEnemy ? lowestEnemy.realm : city.realm
-    const reqStage = lowestEnemy ? lowestEnemy.stage : city.stage
-    const realmMet = gameData.realmIndex > reqRealm
-        || (gameData.realmIndex === reqRealm && gameData.stage >= reqStage)
-    const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Unknown"
-    const reqRealmName = cultivationRealms[reqRealm]?.name || "Unknown"
-    requirements.push({
-        label: `Realm: ${reqRealmName} stage ${format(reqStage)} (current: ${currentRealmName} ${format(gameData.stage)})`,
-        met: realmMet,
-    })
-    if (lowestEnemy) {
-        const currentStrength = Math.floor(getAttributes().strength)
-        requirements.push({
-            label: `Strength ${format(lowestEnemy.strengthRequired)} (${format(currentStrength)} / ${format(lowestEnemy.strengthRequired)})`,
-            met: getAttributes().strength >= lowestEnemy.strengthRequired,
-        })
-    }
-    if (Array.isArray(city.unlockDefeats)) {
-        city.unlockDefeats.forEach(entry => {
-            const defeated = getEnemyDefeatCount(entry.enemy)
-            requirements.push({
-                label: `Defeat ${entry.enemy} (${format(Math.min(defeated, entry.count))} / ${format(entry.count)})`,
-                met: defeated >= entry.count,
-            })
-        })
-    }
     return requirements
 }
 
@@ -3816,7 +3783,7 @@ function isImmortalRealm() {
     return Boolean(typeof gameData !== "undefined" && Array.isArray(cultivationRealms) && gameData.realmIndex >= TELEPORT_UNLOCK_REALM_INDEX)
 }
 
-const TELEPORT_DURATION_MS = 5000
+const TELEPORT_DURATION_MS = 1000
 let activeTeleport = null
 let teleportTimer = null
 let teleportArriveUntil = 0
@@ -3843,6 +3810,10 @@ function isTeleportArriving() {
 
 function startImmortalTeleport(destId, destName) {
     if (!destId) return false
+    if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+        showToast("Finish escorting the Supply Caravan before teleporting!", true)
+        return false
+    }
     if (gameData.travelDestination) {
         showToast("Already traveling on the road.", true)
         return false
@@ -3856,7 +3827,10 @@ function startImmortalTeleport(destId, destName) {
         return false
     }
     const originId = getCurrentTravelOriginId()
-    if (originId === destId) return false
+    const alreadyAtDest = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+        ? window.MAIN_QUEST.isPlayerAtProvince(destId)
+        : (originId === destId)
+    if (alreadyAtDest) return false
     const resolved = resolveTravelDestinationObject(destId)
     const labelName = destName || resolved?.name || "destination"
 
@@ -3895,10 +3869,9 @@ function startImmortalTeleport(destId, destName) {
     }
     if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
     addStoryEntry(`Channeling spatial teleportation toward ${labelName} (0 days).`)
-    showToast(`Teleporting to ${labelName} (5s · 0d)...`)
+    showToast(`Teleporting to ${labelName} (1s · 0d)...`)
 
     if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
-    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
     if (typeof renderHunting === "function") renderHunting()
     if (typeof updateTravelReadout === "function") updateTravelReadout()
     updateUI()
@@ -3923,6 +3896,8 @@ function startImmortalTeleport(destId, destName) {
             teleportTimer = null
             teleportArriveUntil = Date.now() + 950
             finalizeArrival(doneDest, 0, true, doneName)
+            if (typeof window.UnifiedWorldMap?.syncPlayer === "function") window.UnifiedWorldMap.syncPlayer()
+            if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
             setTimeout(() => {
                 if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
                     window.UnifiedWorldMap.syncPlayer()
@@ -3939,6 +3914,10 @@ function startImmortalTeleport(destId, destName) {
 }
 
 function startQuestPinTeleport(pinName, onArrive) {
+    if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+        showToast("Finish escorting the Supply Caravan before teleporting!", true)
+        return false
+    }
     if (gameData.travelDestination || gameData.mainQuest?.travel) {
         showToast("Already traveling on the road.", true)
         return false
@@ -3969,10 +3948,9 @@ function startQuestPinTeleport(pinName, onArrive) {
     }
     if (typeof window.playUiSfx === "function") window.playUiSfx("travel")
     addStoryEntry(`Channeling spatial teleportation toward ${labelName} (0 days).`)
-    showToast(`Teleporting to ${labelName} (5s : 0d)...`)
+    showToast(`Teleporting to ${labelName} (1s · 0d)...`)
 
     if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync()
-    if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
     if (typeof updateTravelReadout === "function") updateTravelReadout()
     updateUI()
 
@@ -3994,6 +3972,8 @@ function startQuestPinTeleport(pinName, onArrive) {
             teleportTimer = null
             teleportArriveUntil = Date.now() + 950
             if (typeof onArrive === "function") onArrive()
+            if (typeof window.UnifiedWorldMap?.syncPlayer === "function") window.UnifiedWorldMap.syncPlayer()
+            if (typeof window.UnifiedWorldMap?.centerOnPlayer === "function") window.UnifiedWorldMap.centerOnPlayer(true)
             setTimeout(() => {
                 if (typeof window.UnifiedWorldMap?.syncPlayer === "function") {
                     window.UnifiedWorldMap.syncPlayer()
@@ -4148,6 +4128,10 @@ function getCurrentTravelOriginId() {
 }
 
 function travelToCity(cityId) {
+    if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+        showToast("Finish escorting the Supply Caravan before traveling!", true)
+        return
+    }
     const city = getCity(cityId)
     if (!city || !isCityUnlocked(city) || gameData.playerHp <= 0) return
     if (isImmortalRealm()) {
@@ -4159,7 +4143,10 @@ function travelToCity(cityId) {
         return
     }
     const originId = getCurrentTravelOriginId()
-    if (originId === city.id) return
+    const alreadyAtCity = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+        ? window.MAIN_QUEST.isPlayerAtProvince(city.id)
+        : (originId === city.id)
+    if (alreadyAtCity) return
     const originObj = resolveTravelDestinationObject(originId)
     const travelDays = getTravelDays(originObj?.data || originId, city)
     gameData.selectedEnemy = null
@@ -4198,6 +4185,9 @@ function travelToCity(cityId) {
 function advanceTravel(gameDaysElapsed) {
     if (typeof window.MAIN_QUEST?.advanceQuestTravel === "function") {
         window.MAIN_QUEST.advanceQuestTravel(gameDaysElapsed)
+    }
+    if (typeof window.WANDERING_CULTIVATORS?.advanceTravel === "function") {
+        window.WANDERING_CULTIVATORS.advanceTravel(gameDaysElapsed)
     }
     if (!gameData.travelDestination) return
     if (gameData.selectedEnemy !== null) {
@@ -4471,7 +4461,10 @@ function renderCityDetails(cityId) {
                 return
             }
             cityActions.open = false
-            if (gameData.currentProvinceId === selectedProv.id) {
+            const atSelectedProv = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+                ? window.MAIN_QUEST.isPlayerAtProvince(selectedProv.id)
+                : (gameData.currentProvinceId === selectedProv.id)
+            if (atSelectedProv) {
                 window.openProvincePanel(selectedProv.id, "hunt")
             } else {
                 window.travelToProvinceById(selectedProv.id)
@@ -4483,7 +4476,10 @@ function renderCityDetails(cityId) {
             return
         }
         cityActions.open = false
-        if (getCurrentTravelOriginId() === city.id) {
+        const atCity = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+            ? window.MAIN_QUEST.isPlayerAtProvince(city.id)
+            : (getCurrentTravelOriginId() === city.id)
+        if (atCity) {
             if (typeof window.openProvincePanel === "function") {
                 window.openProvincePanel(city.id, "hunt")
             } else {
@@ -11338,13 +11334,9 @@ function formatCooldownTimer(ms) {
 function getBossChallengeRequirements() {
     const permanentlyConquered = gameData.bossDefeated === true
     const forbiddenDone = permanentlyConquered || isMajorRebirthCompleted("forbidden")
-    const atLastRealm = permanentlyConquered || gameData.realmIndex >= IMMORTAL_REALM_INDEX
-    const currentRealmName = cultivationRealms[gameData.realmIndex]?.name || "Qi Gathering"
-    const {totalTiers, maxTotal} = getFoundationMasteryProgress()
-    const halfFoundationTarget = Math.ceil(maxTotal / 2)
-    const foundationHalfMet = totalTiers >= halfFoundationTarget
     const mqState = typeof window.MAIN_QUEST?.ensureState === "function" ? window.MAIN_QUEST.ensureState() : null
-    const mqDoneCount = mqState ? Math.min(374, mqState.missionIndex || 0) : 0
+    const mqTotal = Math.max(1, (Array.isArray(window.MQ_ACT1_MISSIONS) && window.MQ_ACT1_MISSIONS.length ? window.MQ_ACT1_MISSIONS.length : 286) - 1)
+    const mqDoneCount = mqState ? Math.min(mqTotal, mqState.missionIndex || 0) : 0
     const mainQuestReady = permanentlyConquered || (typeof window.MAIN_QUEST?.isPatriarchQuestReady === "function" ? window.MAIN_QUEST.isPatriarchQuestReady() : false)
     const cooldownMs = getBossRemainingCooldownMs()
     return [
@@ -11356,20 +11348,8 @@ function getBossChallengeRequirements() {
         },
         {
             label: permanentlyConquered
-                ? "Immortal Realm reached (Conquered, Permanent)"
-                : `Immortal Realm reached (${currentRealmName})`,
-            met: atLastRealm,
-        },
-        {
-            label: permanentlyConquered
-                ? `Foundation Vessel ${halfFoundationTarget} / ${maxTotal} (Conquered, Permanent)`
-                : `Foundation Vessel half maxed (${totalTiers} / ${halfFoundationTarget})`,
-            met: permanentlyConquered || foundationHalfMet,
-        },
-        {
-            label: permanentlyConquered
-                ? "Main Quest: Ashen Finale Q374 / 374 Cleared (Permanent)"
-                : `Main Quest: Reach Ashen Finale (${mqDoneCount} / 374 Quests Cleared)`,
+                ? `Main Quest: Ashen Finale ${mqTotal} / ${mqTotal} Cleared (Permanent)`
+                : `Main Quest: Reach Ashen Finale (${mqDoneCount} / ${mqTotal} Quests Cleared)`,
             met: mainQuestReady,
         },
         {
@@ -11631,6 +11611,10 @@ function populateBossDossier() {
 }
 
 function travelToAshenSanctum() {
+    if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+        showToast("Finish escorting the Supply Caravan before traveling!", true)
+        return
+    }
     if (!isBreaksealUnlocked() && gameData.bossDefeated !== true) {
         showToast("Complete Breakseal Rebirth to dispel the mist shrouding Ashen Dao.", true)
         return
@@ -11708,20 +11692,25 @@ function closeBossDossier() {
     if (mobileDialog?.open) mobileDialog.close()
 }
 
-function startBossBattle() {
-    if (!isInSanctumMap()) {
+function startBossBattle(opts = null) {
+    if (!isInSanctumMap() && !opts?.resumeHalfHp) {
         travelToAshenSanctum()
         return
     }
-    if (!canChallengeBoss()) {
+    if (!opts?.resumeHalfHp && !canChallengeBoss()) {
         showToast("Meet all Patriarch challenge requirements and wait out any cooldown first.", true)
         return
     }
     closeBossDossier()
+    const isResumeHalf = Boolean(opts?.resumeHalfHp)
+    if (!isResumeHalf && typeof window.MAIN_QUEST?.resetPatriarchEscape === "function") {
+        window.MAIN_QUEST.resetPatriarchEscape()
+    }
     const attrs = getAttributes()
     const playerMaxHp = Math.max(1000, attrs.maxHealth)
     const realmName = cultivationRealms[gameData.realmIndex]?.name || "Cultivator"
     const bossAttack = Math.max(BOSS_BASE_ATTACK, Math.round(playerMaxHp * 0.14))
+    const halfHp = Math.ceil(BOSS_BASE_MAX_HP * 0.5)
     bossBattleState = {
         turn: 1,
         actor: "player",
@@ -11733,7 +11722,7 @@ function startBossBattle() {
         playerGuard: 0,
         playerMomentum: 0,
         playerCycleIndex: 0,
-        bossHp: BOSS_BASE_MAX_HP,
+        bossHp: isResumeHalf ? halfHp : BOSS_BASE_MAX_HP,
         bossMaxHp: BOSS_BASE_MAX_HP,
         bossAttack,
         bossDefense: BOSS_BASE_DEFENSE,
@@ -11742,10 +11731,13 @@ function startBossBattle() {
         bossGuardTurns: 0,
         bossEmpowered: false,
         bossChargingUlt: false,
-        bossUltUsedOnce: false,
+        bossUltUsedOnce: isResumeHalf,
         bossCycleIndex: 0,
+        patriarchEscapedOnce: isResumeHalf || Boolean(window.MAIN_QUEST?.hasPatriarchEscapedThisAttempt?.()),
         realmName,
-        lastLog: "The Ashen Dao Patriarch rises from meditation. Two monks clash under dark clouds!",
+        lastLog: isResumeHalf
+            ? "You exposed the Ashen Dao Patriarch's true body! Finish him while he stands at half strength!"
+            : "The Ashen Dao Patriarch rises from meditation. Two monks clash under dark clouds!",
     }
     activeBossSubpanel = null
     document.getElementById("bossBattleSubPanel")?.classList.add("hidden")
@@ -11894,7 +11886,18 @@ function stepBossBattleTurn() {
             totalDamage += Math.round(basePower * art.multiplier * variance * enemyGuardMult * (isCrit ? 1.45 : 1))
         }
 
-        s.bossHp = Math.max(0, s.bossHp - totalDamage)
+        const halfHpThreshold = Math.ceil(s.bossMaxHp * 0.5)
+        const shouldEscape = !gameData.bossDefeated
+            && !s.patriarchEscapedOnce
+            && typeof window.MAIN_QUEST?.triggerPatriarchEscape === "function"
+            && (s.bossHp - totalDamage) <= halfHpThreshold
+        if (shouldEscape) {
+            s.bossHp = halfHpThreshold
+            s.patriarchEscapedOnce = true
+            s.finished = true
+        } else {
+            s.bossHp = Math.max(0, s.bossHp - totalDamage)
+        }
         let extraNote = ""
         if (art.guardBonus) {
             s.playerGuard = art.guardBonus
@@ -11930,6 +11933,16 @@ function stepBossBattleTurn() {
             `-${format(totalDamage)}${critOccurred ? "!" : ""}`,
             critOccurred ? "dmg-crit" : "",
         )
+        if (shouldEscape) {
+            s.lastLog = `Turn ${s.turn} · The Ashen Dao Patriarch blocks the killing blow at 50% HP and shatters into shadows!`
+            renderBossBattleHud()
+            setTimeout(() => {
+                const dialog = document.getElementById("bossBattleDialog")
+                if (dialog?.open) dialog.close()
+                window.MAIN_QUEST.triggerPatriarchEscape()
+            }, Math.max(280, Math.round(750 / bossBattleSpeed)))
+            return
+        }
         s.lastLog = `Turn ${s.turn} · You cast ${art.name}! Dealt ${format(totalDamage)} damage.${extraNote}`
 
         if (s.bossHp <= 0) {

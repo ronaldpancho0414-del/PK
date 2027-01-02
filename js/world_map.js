@@ -65,7 +65,8 @@
         placeNames: true,
         regionNames: true,
         waterLabels: true,
-        reqPanels: true
+        reqPanels: true,
+        lockZoom: false
     };
 
     let mapData = FALLBACK_DATA;
@@ -124,6 +125,14 @@
     let lastPlayerNameText = "";
     let lastPlayerTraveling = null;
     let lastPlayerTransform = "";
+    let lastPlayerTp = null;
+    let lastPlayerTpArr = null;
+    let lastPlayerTpText = "";
+    let lastPlayerCross = null;
+    let lastPlayerFlightText = "";
+    let playerNameEl = null;
+    let playerTpPillEl = null;
+    let playerFlightEl = null;
 
     // Cached projected DOM nodes
     const pinNodes = new Map();
@@ -135,8 +144,43 @@
     const waterNodes = [];
     const fogNodes = [];
     let missionPinEl = null;
+    let missionLabelEl = null;
     let questTrailSvgEl = null;
     let questTrailLineEl = null;
+    let questTrailPolyEl = null;
+    let lastTrailW = "";
+    let lastTrailH = "";
+    let lastTrailVis = "";
+    let lastTrailPolyKey = "";
+    let lastTrailPolyDisplay = "";
+    let lastTrailLineDisplay = "";
+    let lastTrailLineStroke = "";
+    let lastTrailLineCoords = "";
+
+    // Cached Caravan Escort HUD + Marker DOM refs & diff keys
+    let escHudRefs = null;
+    let escDestEl = null;
+    let escDestLabelEl = null;
+    let escCaravanEl = null;
+    let escCaravanFillEl = null;
+    let escEnemyLayerEl = null;
+    let interceptBeamEl = null;
+    const raiderDomMap = new Map();
+    let escLastActive = null;
+    let escLastCounts = "";
+    let escLastHpTxt = "";
+    let escLastRoadTxt = "";
+    let escLastHpPct = -1;
+    let escLastRoadPct = -1;
+    let escLastHpCls = "";
+    let escLastNote = "";
+    let escLastDestTransform = "";
+    let escLastDestName = "";
+    let escLastCaravanTransform = "";
+    let escLastCaravanDmg = null;
+    let lastInterceptVis = "";
+    let lastInterceptLen = -1;
+    let lastInterceptTransform = "";
 
     function loadLayers() {
         try {
@@ -147,7 +191,8 @@
                 placeNames: parsed?.placeNames !== undefined ? Boolean(parsed.placeNames) : true,
                 regionNames: parsed?.regionNames !== undefined ? Boolean(parsed.regionNames) : true,
                 waterLabels: parsed?.waterLabels !== undefined ? Boolean(parsed.waterLabels) : true,
-                reqPanels: parsed?.reqPanels !== undefined ? Boolean(parsed.reqPanels) : true
+                reqPanels: parsed?.reqPanels !== undefined ? Boolean(parsed.reqPanels) : true,
+                lockZoom: Boolean(parsed?.lockZoom)
             };
         } catch {
             return { ...DEFAULT_LAYERS };
@@ -170,6 +215,13 @@
 
     function isSanctumRevealed() {
         return isBreaksealDone() || isAshenBossDefeated();
+    }
+
+    function isSanctumCaveDestroyed() {
+        if (isAshenBossDefeated()) return true;
+        if (typeof window.gameData !== "undefined" && window.gameData?.mainQuest?.actFiveComplete === true) return true;
+        if (typeof window.MAIN_QUEST?.isMissionCompleted === "function" && window.MAIN_QUEST.isMissionCompleted(374)) return true;
+        return false;
     }
 
     function getProvMeta(id) {
@@ -424,11 +476,27 @@
                     to: null
                 };
             }
+            if (typeof window.WANDERING_CULTIVATORS?.getPlayerTravelPos === "function") {
+                const wcPos = window.WANDERING_CULTIVATORS.getPlayerTravelPos();
+                if (wcPos && Number.isFinite(wcPos.x) && Number.isFinite(wcPos.y)) {
+                    return {
+                        x: wcPos.x,
+                        y: wcPos.y,
+                        p: 0,
+                        traveling: true,
+                        isQuestTravel: true,
+                        daysRemaining: wcPos.daysRemaining || 0,
+                        pinName: wcPos.pinName || "",
+                        from: null,
+                        to: null
+                    };
+                }
+            }
             const curId = window.gameData.currentProvinceId || window.gameData.currentCity || "mortal-village";
             const curLoc = getLocationById(curId) || getLocationById("mortal-village");
             if (curLoc) return { x: curLoc.x, y: curLoc.y, p: 0, traveling: false, isQuestTravel: false, daysRemaining: 0, from: null, to: null };
         }
-        return { x: 12.6, y: 25.0, p: 0, traveling: false, isQuestTravel: false, daysRemaining: 0, from: null, to: null };
+        return { x: 14.5, y: 22.8, p: 0, traveling: false, isQuestTravel: false, daysRemaining: 0, from: null, to: null };
     }
 
     function isProvUnlocked(id) {
@@ -563,12 +631,21 @@
         return { w, h };
     }
 
+    function getEscortRefFast() {
+        if (typeof window.MAIN_QUEST?.getCaravanEscortRef === "function") {
+            return window.MAIN_QUEST.getCaravanEscortRef();
+        }
+        return typeof window.MAIN_QUEST?.getCaravanEscortState === "function"
+            ? window.MAIN_QUEST.getCaravanEscortState()
+            : null;
+    }
+
     function projectPlayerMarkerOnly(pinScaleStr, isMobileMap) {
         if (!playerMarkerEl) return;
         const playerPos = getPlayerCoordsPct();
         const wx = (playerPos.x / 100) * mapData.width * camZoom;
         const wy = (playerPos.y / 100) * mapData.height * camZoom;
-        const yOffset = playerPos.traveling ? 0 : (isMobileMap ? 26 : 34);
+        const yOffset = (playerPos.traveling || playerPos.isEscort) ? 0 : (isMobileMap ? 26 : 34);
         const pt = `translate3d(${wx.toFixed(1)}px, ${(wy - yOffset).toFixed(1)}px, 0) scale(${pinScaleStr})`;
         if (lastPlayerTransform !== pt) {
             playerMarkerEl.style.transform = pt;
@@ -579,63 +656,599 @@
             playerMarkerEl.classList.toggle("is-traveling", isTrav);
             lastPlayerTraveling = isTrav;
         }
-        const tpState = typeof window.getTeleportState === "function" ? window.getTeleportState() : null;
+        const isEscort = Boolean(playerPos.isEscort);
+        const tpState = (!isEscort && typeof window.getTeleportState === "function") ? window.getTeleportState() : null;
         const isTp = Boolean(tpState);
-        const isTpArr = Boolean(typeof window.isTeleportArriving === "function" && window.isTeleportArriving());
-        playerMarkerEl.classList.toggle("is-teleporting", isTp);
-        playerMarkerEl.classList.toggle("is-teleport-arrived", isTpArr);
-        const tpPill = playerMarkerEl.querySelector(".atlas-teleport-pill");
-        if (tpPill) {
+        if (lastPlayerTp !== isTp) {
+            playerMarkerEl.classList.toggle("is-teleporting", isTp);
+            lastPlayerTp = isTp;
+        }
+        const isTpArr = !isEscort && Boolean(typeof window.isTeleportArriving === "function" && window.isTeleportArriving());
+        if (lastPlayerTpArr !== isTpArr) {
+            playerMarkerEl.classList.toggle("is-teleport-arrived", isTpArr);
+            lastPlayerTpArr = isTpArr;
+        }
+        if (!playerTpPillEl) playerTpPillEl = playerMarkerEl.querySelector(".atlas-teleport-pill");
+        if (playerTpPillEl) {
             const tpText = isTp ? `Teleporting · ${Math.max(0.1, tpState.remainingSec).toFixed(1)}s` : "";
-            if (tpPill.textContent !== tpText) tpPill.textContent = tpText;
+            if (lastPlayerTpText !== tpText) {
+                playerTpPillEl.textContent = tpText;
+                lastPlayerTpText = tpText;
+            }
         }
         const isCross = Boolean(
-            playerPos.traveling && playerPos.from && playerPos.to
+            !isEscort && playerPos.traveling && playerPos.from && playerPos.to
             && (playerPos.from.continent === "south") !== (playerPos.to.continent === "south")
         );
-        playerMarkerEl.classList.toggle("is-cross-continent", isCross);
-        const flightEl = playerMarkerEl.querySelector(".atlas-player-flight-label");
-        if (flightEl) {
+        if (lastPlayerCross !== isCross) {
+            playerMarkerEl.classList.toggle("is-cross-continent", isCross);
+            lastPlayerCross = isCross;
+        }
+        if (!playerFlightEl) playerFlightEl = playerMarkerEl.querySelector(".atlas-player-flight-label");
+        if (playerFlightEl) {
             const nextText = isCross
                 ? (playerPos.to.continent === "south" ? "Flying South..." : "Flying North...")
                 : "";
-            if (flightEl.textContent !== nextText) flightEl.textContent = nextText;
+            if (lastPlayerFlightText !== nextText) {
+                playerFlightEl.textContent = nextText;
+                lastPlayerFlightText = nextText;
+            }
         }
-        const tag = playerMarkerEl.querySelector(".atlas-player-name");
-        if (tag) {
-            const remDays = playerPos.isQuestTravel
-                ? (playerPos.daysRemaining || 0)
-                : (window.gameData?.travelDaysRemaining || 0);
+        if (!playerNameEl) playerNameEl = playerMarkerEl.querySelector(".atlas-player-name");
+        if (playerNameEl) {
+            const remDays = isEscort
+                ? 0
+                : (playerPos.isQuestTravel ? (playerPos.daysRemaining || 0) : (window.gameData?.travelDaysRemaining || 0));
             const nameText = playerPos.traveling && remDays > 0
                 ? `${getPlayerDisplayName()} : ${Math.ceil(remDays)}d`
                 : getPlayerDisplayName();
             if (lastPlayerNameText !== nameText) {
-                tag.textContent = nameText;
+                playerNameEl.textContent = nameText;
                 lastPlayerNameText = nameText;
             }
         }
         updateQuestTrailLine(playerPos);
+        projectCaravanEscort(pinScaleStr);
+        projectWanderingCultivators(pinScaleStr);
+    }
+
+    let wandererLayerEl = null;
+    const wandererDomMap = new Map();
+    let lastWandererPinScale = "1";
+    let wandererHookInstalled = false;
+
+    function ensureWandererHook() {
+        if (wandererHookInstalled) return;
+        if (typeof window.WANDERING_CULTIVATORS?.setDomSyncHook === "function") {
+            wandererHookInstalled = true;
+            window.WANDERING_CULTIVATORS.setDomSyncHook((forcePrune) => {
+                projectWanderingCultivators(lastWandererPinScale, Boolean(forcePrune));
+            });
+        }
+    }
+
+    let wandererDomPruneTick = 0;
+
+    function projectWanderingCultivators(pinScaleStr, forcePrune = false) {
+        ensureWandererHook();
+        if (pinScaleStr) lastWandererPinScale = pinScaleStr;
+        const api = window.WANDERING_CULTIVATORS;
+        if (!api || !screenWorldEl) return;
+
+        const huntActive = typeof window.MAIN_QUEST?.isPatriarchHuntActive === "function"
+            && window.MAIN_QUEST.isPatriarchHuntActive();
+        const caravanActive = typeof window.MAIN_QUEST?.isCaravanEscortActive === "function"
+            && window.MAIN_QUEST.isCaravanEscortActive();
+        const hidden = huntActive || caravanActive;
+        const rawList = (!hidden && typeof api.getRawWanderers === "function")
+            ? api.getRawWanderers()
+            : (hidden ? null : api.getVisibleWanderers());
+        const southOpen = !hidden && typeof api.isSouthUnlocked === "function" ? api.isSouthUnlocked() : false;
+
+        if (hidden || !rawList || !rawList.length) {
+            if (wandererLayerEl && wandererDomMap.size) {
+                wandererLayerEl.innerHTML = "";
+                wandererDomMap.clear();
+            }
+            return;
+        }
+
+        if (!wandererLayerEl) {
+            wandererLayerEl = document.getElementById("atlasWanderersLayer");
+            if (!wandererLayerEl) {
+                wandererLayerEl = document.createElement("div");
+                wandererLayerEl.id = "atlasWanderersLayer";
+                wandererLayerEl.className = "atlas-wanderers-layer";
+                screenWorldEl.appendChild(wandererLayerEl);
+            }
+        }
+
+        const scaleVal = lastWandererPinScale || "1";
+        const mapW = mapData.width * camZoom;
+        const mapH = mapData.height * camZoom;
+        const now = Date.now();
+        let visibleCount = 0;
+
+        for (let i = 0; i < rawList.length; i++) {
+            const w = rawList[i];
+            if (w.continent === "south" && !southOpen) continue;
+            visibleCount++;
+            let entry = wandererDomMap.get(w.id);
+            if (!entry) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `atlas-wanderer-pin element-${w.element}`;
+                btn.dataset.wandererId = w.id;
+                btn.setAttribute("aria-label", `${w.name}, ${w.title}`);
+                btn.innerHTML = `
+                    <span class="atlas-wanderer-bubble hidden" aria-live="off"></span>
+                    <span class="atlas-wanderer-avatar">
+                        <img src="${w.portrait}" alt="${w.name}" draggable="false" referrerpolicy="no-referrer" loading="lazy">
+                    </span>
+                    <span class="atlas-wanderer-name">${w.name}</span>
+                `;
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (dragMoved) return;
+                    selectWanderer(w.id);
+                });
+                wandererLayerEl.appendChild(btn);
+                entry = {
+                    btn,
+                    bubbleEl: btn.querySelector(".atlas-wanderer-bubble"),
+                    avatarEl: btn.querySelector(".atlas-wanderer-avatar"),
+                    lastBubble: "",
+                    lastWx: NaN,
+                    lastWy: NaN,
+                    lastScale: "",
+                    lastFacing: 0,
+                    lastFading: false,
+                    lastFadeIn: false,
+                    seenTick: 0
+                };
+                wandererDomMap.set(w.id, entry);
+            }
+            entry.seenTick = wandererDomPruneTick + 1;
+
+            const wx = (w.x * 0.01) * mapW;
+            const wy = (w.y * 0.01) * mapH;
+            if (Math.abs(wx - entry.lastWx) > 0.08 || Math.abs(wy - entry.lastWy) > 0.08 || entry.lastScale !== scaleVal) {
+                entry.btn.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0) scale(${scaleVal})`;
+                entry.lastWx = wx;
+                entry.lastWy = wy;
+                entry.lastScale = scaleVal;
+            }
+            if (entry.avatarEl && entry.lastFacing !== w.facing) {
+                entry.avatarEl.style.transform = w.facing < 0 ? "scaleX(-1)" : "";
+                entry.lastFacing = w.facing;
+            }
+            const isFadingOut = Boolean(w.fadingOut);
+            if (entry.lastFading !== isFadingOut) {
+                entry.btn.classList.toggle("is-fading-out", isFadingOut);
+                entry.lastFading = isFadingOut;
+            }
+            const isFadingIn = Boolean(!isFadingOut && w.fadeInUntil && now < w.fadeInUntil);
+            if (entry.lastFadeIn !== isFadingIn) {
+                entry.btn.classList.toggle("is-fading-in", isFadingIn);
+                entry.lastFadeIn = isFadingIn;
+            }
+            const bubble = (!isFadingOut && w.bubbleText) ? w.bubbleText : "";
+            if (entry.bubbleEl && entry.lastBubble !== bubble) {
+                entry.lastBubble = bubble;
+                if (bubble) {
+                    entry.bubbleEl.textContent = bubble;
+                    entry.bubbleEl.classList.remove("hidden");
+                } else {
+                    entry.bubbleEl.classList.add("hidden");
+                }
+            }
+        }
+
+        wandererDomPruneTick++;
+        if (forcePrune || wandererDomMap.size !== visibleCount) {
+            for (const [id, entry] of wandererDomMap.entries()) {
+                if (entry.seenTick !== wandererDomPruneTick) {
+                    entry.btn.remove();
+                    wandererDomMap.delete(id);
+                }
+            }
+        }
+    }
+
+    function syncTrailSvgSize() {
+        const wStr = String(Math.ceil(mapData.width * camZoom));
+        const hStr = String(Math.ceil(mapData.height * camZoom));
+        if (lastTrailW !== wStr) {
+            questTrailSvgEl.setAttribute("width", wStr);
+            lastTrailW = wStr;
+        }
+        if (lastTrailH !== hStr) {
+            questTrailSvgEl.setAttribute("height", hStr);
+            lastTrailH = hStr;
+        }
     }
 
     function updateQuestTrailLine(playerPosOpt) {
         if (!questTrailSvgEl || !questTrailLineEl) return;
+        const esc = getEscortRefFast();
+        if (esc && esc.active) {
+            const playerPos = playerPosOpt || getPlayerCoordsPct();
+            let target = null;
+            if (esc.walkTargetEnemyId && Array.isArray(esc.raiders)) {
+                for (let i = 0; i < esc.raiders.length; i++) {
+                    const r = esc.raiders[i];
+                    if (r.id === esc.walkTargetEnemyId && !r.fadingOut) {
+                        target = r;
+                        break;
+                    }
+                }
+            }
+            syncTrailSvgSize();
+            const hasWaypoints = Boolean(questTrailPolyEl && Array.isArray(esc.waypoints) && esc.waypoints.length >= 2);
+            if (hasWaypoints) {
+                const polyKey = `${camZoom.toFixed(4)}|${esc.missionId}|${esc.waypoints.length}|${esc.startX},${esc.startY}`;
+                if (lastTrailPolyKey !== polyKey) {
+                    const ptsAttr = esc.waypoints.map(pt =>
+                        `${((pt.x / 100) * mapData.width * camZoom).toFixed(1)},${((pt.y / 100) * mapData.height * camZoom).toFixed(1)}`
+                    ).join(" ");
+                    questTrailPolyEl.setAttribute("points", ptsAttr);
+                    lastTrailPolyKey = polyKey;
+                }
+                if (lastTrailPolyDisplay !== "block") {
+                    questTrailPolyEl.style.display = "block";
+                    lastTrailPolyDisplay = "block";
+                }
+            } else if (questTrailPolyEl && lastTrailPolyDisplay !== "none") {
+                questTrailPolyEl.style.display = "none";
+                lastTrailPolyDisplay = "none";
+            }
+            if (lastTrailLineDisplay !== "none") {
+                questTrailLineEl.style.display = "none";
+                lastTrailLineDisplay = "none";
+            }
+            if (interceptBeamEl) {
+                if (target) {
+                    const x1 = (playerPos.x / 100) * mapData.width * camZoom;
+                    const y1 = (playerPos.y / 100) * mapData.height * camZoom;
+                    const x2 = (target.x / 100) * mapData.width * camZoom;
+                    const y2 = (target.y / 100) * mapData.height * camZoom;
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const lenPx = Math.max(0, Math.round(Math.hypot(dx, dy)));
+                    const ang = Math.atan2(dy, dx);
+                    const beamT = `translate3d(${x1.toFixed(1)}px, ${y1.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad)`;
+                    if (lastInterceptVis !== "visible") {
+                        interceptBeamEl.style.visibility = "visible";
+                        lastInterceptVis = "visible";
+                    }
+                    if (lastInterceptLen !== lenPx) {
+                        interceptBeamEl.style.width = `${lenPx}px`;
+                        lastInterceptLen = lenPx;
+                    }
+                    if (lastInterceptTransform !== beamT) {
+                        interceptBeamEl.style.transform = beamT;
+                        lastInterceptTransform = beamT;
+                    }
+                } else if (lastInterceptVis !== "hidden") {
+                    interceptBeamEl.style.visibility = "hidden";
+                    lastInterceptVis = "hidden";
+                }
+            }
+            if (lastTrailVis !== "visible") {
+                questTrailSvgEl.style.visibility = "visible";
+                lastTrailVis = "visible";
+            }
+            return;
+        }
+        if (interceptBeamEl && lastInterceptVis !== "hidden") {
+            interceptBeamEl.style.visibility = "hidden";
+            lastInterceptVis = "hidden";
+        }
+        if (questTrailPolyEl && lastTrailPolyDisplay !== "none") {
+            questTrailPolyEl.style.display = "none";
+            lastTrailPolyDisplay = "none";
+        }
+        if (lastTrailLineDisplay !== "block") {
+            questTrailLineEl.style.display = "block";
+            lastTrailLineDisplay = "block";
+        }
+        if (lastTrailLineStroke !== "#f6d170") {
+            questTrailLineEl.setAttribute("stroke", "#f6d170");
+            lastTrailLineStroke = "#f6d170";
+        }
         const info = typeof window.MAIN_QUEST?.getActivePinTarget === "function" ? window.MAIN_QUEST.getActivePinTarget() : null;
         if (!info || info.atTarget || !Number.isFinite(info.pinX) || !Number.isFinite(info.pinY)) {
-            questTrailSvgEl.style.visibility = "hidden";
+            if (lastTrailVis !== "hidden") {
+                questTrailSvgEl.style.visibility = "hidden";
+                lastTrailVis = "hidden";
+            }
             return;
         }
         const playerPos = playerPosOpt || getPlayerCoordsPct();
-        const px1 = (playerPos.x / 100) * mapData.width * camZoom;
-        const py1 = (playerPos.y / 100) * mapData.height * camZoom;
-        const px2 = (info.pinX / 100) * mapData.width * camZoom;
-        const py2 = (info.pinY / 100) * mapData.height * camZoom;
-        questTrailSvgEl.setAttribute("width", String(Math.ceil(mapData.width * camZoom)));
-        questTrailSvgEl.setAttribute("height", String(Math.ceil(mapData.height * camZoom)));
-        questTrailLineEl.setAttribute("x1", px1.toFixed(1));
-        questTrailLineEl.setAttribute("y1", py1.toFixed(1));
-        questTrailLineEl.setAttribute("x2", px2.toFixed(1));
-        questTrailLineEl.setAttribute("y2", py2.toFixed(1));
-        questTrailSvgEl.style.visibility = "visible";
+        const px1 = ((playerPos.x / 100) * mapData.width * camZoom).toFixed(1);
+        const py1 = ((playerPos.y / 100) * mapData.height * camZoom).toFixed(1);
+        const px2 = ((info.pinX / 100) * mapData.width * camZoom).toFixed(1);
+        const py2 = ((info.pinY / 100) * mapData.height * camZoom).toFixed(1);
+        syncTrailSvgSize();
+        const coordsKey = `${px1}|${py1}|${px2}|${py2}`;
+        if (lastTrailLineCoords !== coordsKey) {
+            questTrailLineEl.setAttribute("x1", px1);
+            questTrailLineEl.setAttribute("y1", py1);
+            questTrailLineEl.setAttribute("x2", px2);
+            questTrailLineEl.setAttribute("y2", py2);
+            lastTrailLineCoords = coordsKey;
+        }
+        if (lastTrailVis !== "visible") {
+            questTrailSvgEl.style.visibility = "visible";
+            lastTrailVis = "visible";
+        }
+    }
+
+    function ensureCaravanEscortLayers() {
+        if (!screenWorldEl) return;
+        if (!escDestEl) {
+            escDestEl = document.createElement("div");
+            escDestEl.id = "atlasCaravanDest";
+            escDestEl.className = "atlas-caravan-dest";
+            escDestEl.style.visibility = "hidden";
+            escDestEl.innerHTML = `<span class="atlas-caravan-dest-ring" aria-hidden="true"></span><span class="atlas-caravan-dest-label">Mortal Village Gate</span>`;
+            screenWorldEl.appendChild(escDestEl);
+            escDestLabelEl = escDestEl.querySelector(".atlas-caravan-dest-label");
+        }
+        if (!escCaravanEl) {
+            escCaravanEl = document.createElement("div");
+            escCaravanEl.id = "atlasCaravanMarker";
+            escCaravanEl.className = "atlas-caravan-marker";
+            escCaravanEl.style.visibility = "hidden";
+            escCaravanEl.innerHTML = `
+                <span class="atlas-caravan-name">Supply Caravan</span>
+                <span class="atlas-caravan-hp-wrap"><span class="atlas-caravan-hp-fill" style="width:100%;"></span></span>
+                <span class="atlas-caravan-seal" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+                        <path d="M5 15 C5 8 10 6 15 6 L19 6 C21.5 6 23 8.2 23 11 L23 15 Z" fill="#e6cfa0" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/>
+                        <rect x="4" y="14.5" width="19.5" height="4.2" rx="1" fill="#b4692e" stroke="#451a03" stroke-width="1.3"/>
+                        <path d="M23.5 16.5 L26.8 16.5" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>
+                        <line x1="9.5" y1="6.5" x2="9.5" y2="14.5" stroke="#92400e" stroke-width="1.1"/>
+                        <line x1="15" y1="6.2" x2="15" y2="14.5" stroke="#92400e" stroke-width="1.1"/>
+                        <circle cx="8.5" cy="20.5" r="3.1" fill="#451a03" stroke="#f6d170" stroke-width="1.4"/>
+                        <circle cx="19" cy="20.5" r="3.1" fill="#451a03" stroke="#f6d170" stroke-width="1.4"/>
+                        <circle cx="8.5" cy="20.5" r="1" fill="#fde68a"/>
+                        <circle cx="19" cy="20.5" r="1" fill="#fde68a"/>
+                    </svg>
+                </span>
+                <span class="atlas-caravan-stem" aria-hidden="true"></span>
+            `;
+            screenWorldEl.appendChild(escCaravanEl);
+            escCaravanFillEl = escCaravanEl.querySelector(".atlas-caravan-hp-fill");
+        }
+        if (!interceptBeamEl) {
+            interceptBeamEl = document.createElement("div");
+            interceptBeamEl.id = "atlasInterceptBeam";
+            interceptBeamEl.className = "atlas-intercept-beam";
+            interceptBeamEl.style.visibility = "hidden";
+            screenWorldEl.appendChild(interceptBeamEl);
+        }
+        if (!escEnemyLayerEl) {
+            escEnemyLayerEl = document.createElement("div");
+            escEnemyLayerEl.id = "atlasCaravanEnemyLayer";
+            screenWorldEl.appendChild(escEnemyLayerEl);
+        }
+    }
+
+    function ensureEscHudRefs() {
+        if (escHudRefs && escHudRefs.hudEl) return escHudRefs;
+        const hudEl = document.getElementById("atlasCaravanHud");
+        if (!hudEl) return null;
+        escHudRefs = {
+            hudEl,
+            countsEl: document.getElementById("atlasCaravanHudCounts"),
+            hpTxtEl: document.getElementById("atlasCaravanHudHpTxt"),
+            roadTxtEl: document.getElementById("atlasCaravanHudRoadTxt"),
+            hpFillEl: document.getElementById("atlasCaravanHudHpFill"),
+            roadFillEl: document.getElementById("atlasCaravanHudRoadFill"),
+            noteEl: document.getElementById("atlasCaravanHudNote")
+        };
+        return escHudRefs;
+    }
+
+    function projectCaravanEscort(pinScaleStr) {
+        const esc = getEscortRefFast();
+        if (!esc || !esc.active) {
+            if (escLastActive !== false) {
+                escLastActive = false;
+                const hud = ensureEscHudRefs();
+                if (hud?.hudEl) hud.hudEl.classList.add("hidden");
+                if (escDestEl) escDestEl.style.visibility = "hidden";
+                if (escCaravanEl) escCaravanEl.style.visibility = "hidden";
+                if (interceptBeamEl && lastInterceptVis !== "hidden") {
+                    interceptBeamEl.style.visibility = "hidden";
+                    lastInterceptVis = "hidden";
+                }
+                if (escEnemyLayerEl && raiderDomMap.size) {
+                    escEnemyLayerEl.innerHTML = "";
+                    raiderDomMap.clear();
+                }
+                escLastCounts = "";
+                escLastHpTxt = "";
+                escLastRoadTxt = "";
+                escLastHpPct = -1;
+                escLastRoadPct = -1;
+                escLastHpCls = "";
+                escLastNote = "";
+                escLastDestTransform = "";
+                escLastDestName = "";
+                escLastCaravanTransform = "";
+                escLastCaravanDmg = null;
+            }
+            return;
+        }
+
+        ensureCaravanEscortLayers();
+        const hud = ensureEscHudRefs();
+
+        if (escLastActive !== true) {
+            escLastActive = true;
+            if (hud?.hudEl) hud.hudEl.classList.remove("hidden");
+            if (escDestEl) escDestEl.style.visibility = "visible";
+            if (escCaravanEl) escCaravanEl.style.visibility = "visible";
+            if (barEl && !barEl.classList.contains("hidden")) barEl.classList.add("hidden");
+        }
+
+        const hpPct = Math.max(0, Math.min(100, Math.round((esc.caravanHp / Math.max(1, esc.caravanMaxHp)) * 100)));
+        const roadPct = Math.max(0, Math.min(100, Math.round((esc.progress || 0) * 100)));
+        const hpStateCls = hpPct <= 30 ? "is-low" : (hpPct <= 65 ? "is-mid" : "");
+
+        if (hud) {
+            const countsStr = `Raiders: ${esc.defeatedCount}/${esc.totalRaiders}`;
+            if (hud.countsEl && escLastCounts !== countsStr) {
+                hud.countsEl.textContent = countsStr;
+                escLastCounts = countsStr;
+            }
+            const hpStr = `Caravan HP ${Math.round(esc.caravanHp)}/${esc.caravanMaxHp}`;
+            if (hud.hpTxtEl && escLastHpTxt !== hpStr) {
+                hud.hpTxtEl.textContent = hpStr;
+                escLastHpTxt = hpStr;
+            }
+            const roadStr = `Route ${roadPct}%`;
+            if (hud.roadTxtEl && escLastRoadTxt !== roadStr) {
+                hud.roadTxtEl.textContent = roadStr;
+                escLastRoadTxt = roadStr;
+            }
+            if (hud.hpFillEl) {
+                if (escLastHpPct !== hpPct) {
+                    hud.hpFillEl.style.width = `${hpPct}%`;
+                }
+                if (escLastHpCls !== hpStateCls) {
+                    hud.hpFillEl.className = `atlas-caravan-hud-fill-hp${hpStateCls ? ` ${hpStateCls}` : ""}`;
+                }
+            }
+            if (hud.roadFillEl && escLastRoadPct !== roadPct) {
+                hud.roadFillEl.style.width = `${roadPct}%`;
+                escLastRoadPct = roadPct;
+            }
+            const noteStr = esc.statusNote || "Tap any raider icon to walk over and engage!";
+            if (hud.noteEl && escLastNote !== noteStr) {
+                hud.noteEl.textContent = noteStr;
+                escLastNote = noteStr;
+            }
+        }
+
+        if (escDestEl) {
+            const dx = (esc.destX / 100) * mapData.width * camZoom;
+            const dy = (esc.destY / 100) * mapData.height * camZoom;
+            const dtStr = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${pinScaleStr})`;
+            if (escLastDestTransform !== dtStr) {
+                escDestEl.style.transform = dtStr;
+                escLastDestTransform = dtStr;
+            }
+            const destLabel = esc.destName || "Mortal Village Gate";
+            if (escDestLabelEl && escLastDestName !== destLabel) {
+                escDestLabelEl.textContent = destLabel;
+                escLastDestName = destLabel;
+            }
+        }
+
+        if (escCaravanEl) {
+            const cx = (esc.caravanX / 100) * mapData.width * camZoom;
+            const cy = (esc.caravanY / 100) * mapData.height * camZoom;
+            const ctStr = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${pinScaleStr})`;
+            if (escLastCaravanTransform !== ctStr) {
+                escCaravanEl.style.transform = ctStr;
+                escLastCaravanTransform = ctStr;
+            }
+            const isDamaged = (Date.now() - (esc.lastHitAt || 0)) < 450;
+            if (escLastCaravanDmg !== isDamaged) {
+                escCaravanEl.classList.toggle("is-damaged", isDamaged);
+                escLastCaravanDmg = isDamaged;
+            }
+            if (escCaravanFillEl) {
+                if (escLastHpPct !== hpPct) {
+                    escCaravanFillEl.style.width = `${hpPct}%`;
+                }
+                if (escLastHpCls !== hpStateCls) {
+                    escCaravanFillEl.className = `atlas-caravan-hp-fill${hpStateCls ? ` ${hpStateCls}` : ""}`;
+                }
+            }
+        }
+
+        escLastHpPct = hpPct;
+        escLastHpCls = hpStateCls;
+
+        if (escEnemyLayerEl) {
+            const raiders = esc.raiders || [];
+            if (raiderDomMap.size > 0) {
+                for (const [id, entry] of raiderDomMap.entries()) {
+                    let stillExists = false;
+                    for (let i = 0; i < raiders.length; i++) {
+                        if (raiders[i].id === id) { stillExists = true; break; }
+                    }
+                    if (!stillExists) {
+                        entry.btn.remove();
+                        raiderDomMap.delete(id);
+                    }
+                }
+            }
+            for (let i = 0; i < raiders.length; i++) {
+                const r = raiders[i];
+                let entry = raiderDomMap.get(r.id);
+                if (!entry) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "atlas-caravan-enemy is-spawning";
+                    btn.dataset.raiderId = r.id;
+                    btn.setAttribute("aria-label", `Intercept ${r.enemy.name}`);
+                    btn.innerHTML = `
+                        <span class="atlas-caravan-enemy-name"></span>
+                        <span class="atlas-caravan-enemy-seal"><img alt="" draggable="false" referrerPolicy="no-referrer"></span>
+                        <span class="atlas-caravan-enemy-stem" aria-hidden="true"></span>
+                    `;
+                    btn.querySelector(".atlas-caravan-enemy-name").textContent = r.enemy.name;
+                    btn.querySelector("img").src = r.enemy.portrait;
+                    btn.addEventListener("click", (ev) => {
+                        ev.stopPropagation();
+                        if (dragMoved) return;
+                        if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                        window.MAIN_QUEST?.targetEscortEnemy?.(r.id);
+                    });
+                    escEnemyLayerEl.appendChild(btn);
+                    setTimeout(() => btn.classList.remove("is-spawning"), 460);
+                    entry = { btn, lastT: "", lastTargeted: null, lastAmbush: null, lastAggr: null, lastSprinter: null, lastFade: null };
+                    raiderDomMap.set(r.id, entry);
+                }
+                const rx = (r.x / 100) * mapData.width * camZoom;
+                const ry = (r.y / 100) * mapData.height * camZoom;
+                const rt = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${pinScaleStr})`;
+                if (entry.lastT !== rt) {
+                    entry.btn.style.transform = rt;
+                    entry.lastT = rt;
+                }
+                const isTargeted = esc.walkTargetEnemyId === r.id;
+                if (entry.lastTargeted !== isTargeted) {
+                    entry.btn.classList.toggle("is-targeted", isTargeted);
+                    entry.lastTargeted = isTargeted;
+                }
+                const isAmbush = Boolean(r.inAmbush || r.isPaused);
+                if (entry.lastAmbush !== isAmbush) {
+                    entry.btn.classList.toggle("is-ambush-waiting", isAmbush);
+                    entry.lastAmbush = isAmbush;
+                }
+                const isAggr = Boolean(r.aggressive && !r.inAmbush);
+                if (entry.lastAggr !== isAggr) {
+                    entry.btn.classList.toggle("is-aggressive", isAggr);
+                    entry.lastAggr = isAggr;
+                }
+                const isSprinter = Boolean(r.sprinter && !r.inAmbush);
+                if (entry.lastSprinter !== isSprinter) {
+                    entry.btn.classList.toggle("is-sprinter", isSprinter);
+                    entry.lastSprinter = isSprinter;
+                }
+                const isFade = Boolean(r.fadingOut);
+                if (entry.lastFade !== isFade) {
+                    entry.btn.classList.toggle("is-fading-out", isFade);
+                    entry.lastFade = isFade;
+                }
+            }
+        }
     }
 
     function applyTransformAndProject() {
@@ -859,9 +1472,10 @@
 
     function projectMissionPin(pinScaleStr) {
         if (!missionPinEl) return;
+        const esc = getEscortRefFast();
         const info = typeof window.MAIN_QUEST?.getActivePinTarget === "function" ? window.MAIN_QUEST.getActivePinTarget() : null;
-        if (!info || info.insideVillage || !Number.isFinite(info.pinX) || !Number.isFinite(info.pinY)) {
-            missionPinEl.style.visibility = "hidden";
+        if ((esc && esc.active) || !info || info.insideVillage || !Number.isFinite(info.pinX) || !Number.isFinite(info.pinY)) {
+            if (missionPinEl.style.visibility !== "hidden") missionPinEl.style.visibility = "hidden";
         } else {
             const wx = (info.pinX / 100) * mapData.width * camZoom;
             const wy = (info.pinY / 100) * mapData.height * camZoom;
@@ -943,7 +1557,10 @@
         let decoyLayer = document.getElementById("atlasDecoyPinsLayer");
         const decoys = (info && Array.isArray(info.decoys)) ? info.decoys : [];
         if (decoys.length === 0) {
-            if (decoyLayer) decoyLayer.innerHTML = "";
+            if (decoyLayer) {
+                decoyLayer.innerHTML = "";
+                decoyLayer.dataset.sig = "";
+            }
         } else {
             if (!decoyLayer && screenWorldEl) {
                 decoyLayer = document.createElement("div");
@@ -959,23 +1576,41 @@
                     decoys.forEach(d => {
                         const btn = document.createElement("button");
                         btn.type = "button";
-                        btn.className = "atlas-pin atlas-pin-mission atlas-pin-decoy";
+                        btn.className = `atlas-pin atlas-pin-mission atlas-pin-decoy${d.isPatriarchPhantom ? " is-patriarch-phantom" : ""}`;
                         btn.dataset.decoyId = d.id;
-                        btn.setAttribute("aria-label", `Investigation Point: ${d.pinName}`);
-                        btn.innerHTML = `
-                            <span class="atlas-mission-halo" aria-hidden="true"></span>
-                            <span class="atlas-pin-mission-badge" aria-hidden="true">
-                                <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
-                                    <polygon points="18,3 33,18 18,33 3,18" fill="rgba(22,36,28,0.92)" stroke="#f6d170" stroke-width="2.2"/>
-                                    <polygon points="18,7 29,18 18,29 7,18" fill="rgba(218,165,48,0.22)" stroke="#5eead4" stroke-width="1.2"/>
-                                    <path d="M18 10.5v9.2M18 23.8v1.7" stroke="#fff3c4" stroke-width="2.8" stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            <span class="atlas-pin-label atlas-mission-label">${d.pinName}</span>
-                        `;
+                        btn.setAttribute("aria-label", d.isPatriarchPhantom ? "Mystery Mark ???" : `Investigation Point: ${d.pinName}`);
+                        btn.innerHTML = d.isPatriarchPhantom
+                            ? `
+                                <span class="atlas-mission-halo" aria-hidden="true"></span>
+                                <span class="atlas-pin-mission-badge" aria-hidden="true">
+                                    <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+                                        <polygon points="18,2 34,18 18,34 2,18" fill="rgba(42,10,18,0.95)" stroke="#ff5c7c" stroke-width="2.4"/>
+                                        <polygon points="18,6 30,18 18,30 6,18" fill="rgba(220,38,38,0.28)" stroke="#f6d170" stroke-width="1.3"/>
+                                        <text x="18" y="22.5" text-anchor="middle" fill="#fff5d6" font-size="14" font-weight="800">?</text>
+                                    </svg>
+                                </span>
+                                <span class="atlas-pin-label atlas-mission-label">???</span>
+                            `
+                            : `
+                                <span class="atlas-mission-halo" aria-hidden="true"></span>
+                                <span class="atlas-pin-mission-badge" aria-hidden="true">
+                                    <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+                                        <polygon points="18,3 33,18 18,33 3,18" fill="rgba(22,36,28,0.92)" stroke="#f6d170" stroke-width="2.2"/>
+                                        <polygon points="18,7 29,18 18,29 7,18" fill="rgba(218,165,48,0.22)" stroke="#5eead4" stroke-width="1.2"/>
+                                        <path d="M18 10.5v9.2M18 23.8v1.7" stroke="#fff3c4" stroke-width="2.8" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <span class="atlas-pin-label atlas-mission-label">${d.pinName}</span>
+                            `;
                         btn.addEventListener("click", (e) => {
                             e.stopPropagation();
                             if (dragMoved) return;
+                            if (d.isPatriarchPhantom) {
+                                if (typeof window.MAIN_QUEST?.inspectPatriarchPin === "function") {
+                                    window.MAIN_QUEST.inspectPatriarchPin(d);
+                                }
+                                return;
+                            }
                             if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
                             const mq = typeof window.MAIN_QUEST?.ensureState === "function" ? window.MAIN_QUEST.ensureState() : null;
                             const isAtDecoy = Boolean(mq && Math.hypot(mq.playerX - d.pinX, mq.playerY - d.pinY) < 1.25);
@@ -1000,12 +1635,40 @@
                     const wx = (d.pinX / 100) * mapData.width * camZoom;
                     const wy = (d.pinY / 100) * mapData.height * camZoom;
                     dBtns[i].style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0) scale(${pinScaleStr})`;
-                    const isAtDecoy = Boolean(mq && Math.hypot(mq.playerX - d.pinX, mq.playerY - d.pinY) < 1.25);
+                    const isAtDecoy = Boolean(d.isPatriarchPhantom || (mq && Math.hypot(mq.playerX - d.pinX, mq.playerY - d.pinY) < 1.25));
                     dBtns[i].classList.toggle("is-ready-here", isAtDecoy);
                     dBtns[i].classList.toggle("is-selected", selectedLocId === "__decoy_" + d.id);
                 }
             }
         }
+        updatePatriarchHuntHud();
+    }
+
+    function updatePatriarchHuntHud() {
+        const st = typeof window.MAIN_QUEST?.getPatriarchHuntState === "function"
+            ? window.MAIN_QUEST.getPatriarchHuntState()
+            : null;
+        let hud = document.getElementById("atlasPatriarchHuntHud");
+        if (!st || !st.active) {
+            if (hud) hud.classList.add("hidden");
+            if (viewportEl) viewportEl.classList.remove("is-patriarch-hunt");
+            return;
+        }
+        if (viewportEl) viewportEl.classList.add("is-patriarch-hunt");
+        if (!hud && viewportEl) {
+            hud = document.createElement("div");
+            hud.id = "atlasPatriarchHuntHud";
+            hud.className = "atlas-patriarch-hunt-hud";
+            viewportEl.appendChild(hud);
+        }
+        if (!hud) return;
+        hud.classList.remove("hidden");
+        hud.classList.toggle("is-urgent", Boolean(st.isUrgent));
+        hud.innerHTML = `
+            <span class="atlas-ph-title">Find the Real Patriarch!</span>
+            <span class="atlas-ph-timer">${st.text}</span>
+            <span class="atlas-ph-left">${st.remainingPins} / ${st.totalPins} "???" Left</span>
+        `;
     }
 
     function buildFogOverlays() {
@@ -1175,7 +1838,10 @@
                 badge.appendChild(img);
             } else if (loc.type === "sanctum") {
                 const img = document.createElement("img");
-                img.src = "assets/images/boss_patriarch_ready.webp?v=2";
+                const caveCleared = isSanctumCaveDestroyed();
+                img.src = caveCleared
+                    ? "assets/images/boss_patriarch_ready.webp?v=2"
+                    : "assets/images/Main-Quest/sabotage_base8_intact.webp?v=1";
                 img.alt = "";
                 img.draggable = false;
                 badge.appendChild(img);
@@ -1212,7 +1878,8 @@
             });
 
             screenWorldEl.appendChild(btn);
-            pinNodes.set(loc.id, { loc, el: btn, labelEl, stateDot });
+            const iconImgEl = badge.querySelector("img");
+            pinNodes.set(loc.id, { loc, el: btn, labelEl, stateDot, iconImgEl });
         }
 
         // Player bust marker
@@ -1248,6 +1915,16 @@
             questTrailSvgEl.id = "atlasQuestTrailSvg";
             questTrailSvgEl.setAttribute("class", "atlas-quest-trail-svg");
             questTrailSvgEl.setAttribute("aria-hidden", "true");
+            questTrailPolyEl = document.createElementNS(ns, "polyline");
+            questTrailPolyEl.setAttribute("fill", "none");
+            questTrailPolyEl.setAttribute("stroke", "#f6d170");
+            questTrailPolyEl.setAttribute("stroke-width", "2.6");
+            questTrailPolyEl.setAttribute("stroke-dasharray", "7 6");
+            questTrailPolyEl.setAttribute("stroke-linecap", "round");
+            questTrailPolyEl.setAttribute("stroke-linejoin", "round");
+            questTrailPolyEl.setAttribute("stroke-opacity", "0.78");
+            questTrailPolyEl.style.display = "none";
+            questTrailSvgEl.appendChild(questTrailPolyEl);
             questTrailLineEl = document.createElementNS(ns, "line");
             questTrailLineEl.setAttribute("stroke", "#f6d170");
             questTrailLineEl.setAttribute("stroke-width", "2.6");
@@ -1338,13 +2015,38 @@
             } else if (loc.type === "sect") {
                 locked = loc.contentLockedBy === "breakseal" && !isSanctumRevealed();
                 joined = joinedSectId === id;
-                current = !window.gameData?.travelDestination && curProvId === id;
+                const atSect = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+                    ? window.MAIN_QUEST.isPlayerAtProvince(id)
+                    : (curProvId === id);
+                current = !window.gameData?.travelDestination && atSect;
             } else if (loc.type === "sanctum") {
                 locked = !isSanctumRevealed();
-                current = !window.gameData?.travelDestination && curProvId === "ashen-sanctum";
+                const caveCleared = isSanctumCaveDestroyed();
+                if (entry.iconImgEl) {
+                    const desiredSrc = caveCleared
+                        ? "assets/images/boss_patriarch_ready.webp?v=2"
+                        : "assets/images/Main-Quest/sabotage_base8_intact.webp?v=1";
+                    if (entry.lastSanctumSrc !== desiredSrc) {
+                        entry.iconImgEl.src = desiredSrc;
+                        entry.lastSanctumSrc = desiredSrc;
+                    }
+                }
+                if (entry.labelEl) {
+                    const desiredLabel = caveCleared ? "Ashen Dao Sanctum" : "Ashen Sanctum Cave";
+                    if (entry.labelEl.textContent !== desiredLabel) {
+                        entry.labelEl.textContent = desiredLabel;
+                    }
+                }
+                const atSanctum = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+                    ? window.MAIN_QUEST.isPlayerAtProvince("ashen-sanctum")
+                    : (curProvId === "ashen-sanctum");
+                current = !window.gameData?.travelDestination && atSanctum;
             } else if (loc.type === "boss") {
                 locked = !isLocationRevealed(loc);
-                current = !window.gameData?.travelDestination && curProvId === id;
+                const atBoss = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+                    ? window.MAIN_QUEST.isPlayerAtProvince(id)
+                    : (curProvId === id);
+                current = !window.gameData?.travelDestination && atBoss;
             }
 
             el.classList.toggle("is-locked", locked);
@@ -1373,8 +2075,22 @@
         updateSelectionBar();
     }
 
+    const CARAVAN_LOCK_ZOOM = 1.0;
+
+    function isCaravanActive() {
+        return Boolean(typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive());
+    }
+
+    function isZoomLocked() {
+        return Boolean(layers.lockZoom || isCaravanActive());
+    }
+
     function handleLocationTap(loc) {
         if (!isLocationRevealed(loc)) return;
+        if (isCaravanActive()) {
+            if (typeof window.showToast === "function") window.showToast("Finish escorting the Supply Caravan first!", true);
+            return;
+        }
         const wasAlreadySelected = selectedLocId === loc.id;
         selectedLocId = loc.id;
         refreshPinStates();
@@ -1390,6 +2106,10 @@
 
     function enterLocation(loc) {
         if (!loc) return;
+        if (isCaravanActive()) {
+            if (typeof window.showToast === "function") window.showToast("Finish escorting the Supply Caravan first!", true);
+            return;
+        }
         if (loc.type === "province") {
             const atProv = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
                 ? window.MAIN_QUEST.isPlayerAtProvince(loc.id)
@@ -1419,6 +2139,10 @@
         } else if (loc.type === "sanctum") {
             if (!isSanctumRevealed()) {
                 if (typeof window.showToast === "function") window.showToast("Complete Breakseal Rebirth to dispel the Ashen Dao mist.", true);
+                return;
+            }
+            if (!isSanctumCaveDestroyed()) {
+                if (typeof window.showToast === "function") window.showToast("Destroy the Patriarch's Volcanic Cave in Quest 374 first to force him out!", true);
                 return;
             }
             // Inspect boss dossier from anywhere WITHOUT teleporting the player
@@ -1495,7 +2219,7 @@
                     }
                 };
             } else {
-                barSubEl.textContent = tpNow ? `${decoy.pinName} : Teleport (5s)` : `${decoy.pinName} : ${travelDays}d walk`;
+                barSubEl.textContent = tpNow ? `${decoy.pinName} : Teleport (1s)` : `${decoy.pinName} : ${travelDays}d walk`;
                 barBtnEl.textContent = tpNow ? "Teleport to Pin" : `Walk (${travelDays}d)`;
                 barBtnEl.onclick = () => {
                     if (mq) {
@@ -1510,6 +2234,46 @@
                 };
             }
             updateActiveQuestTimerDisplay();
+            return;
+        }
+
+        if (selectedLocId && selectedLocId.startsWith("__wanderer_")) {
+            const wId = selectedLocId.replace("__wanderer_", "");
+            const api = window.WANDERING_CULTIVATORS;
+            const w = api?.getRawWanderers?.().find(item => item.id === wId);
+            if (!w || w.fadingOut) {
+                selectedLocId = null;
+                barEl.classList.add("hidden");
+                return;
+            }
+            barEl.classList.remove("hidden");
+            barNameEl.textContent = w.name;
+            const pCoords = getPlayerCoordsPct();
+            const dist = Math.hypot(w.x - pCoords.x, w.y - pCoords.y);
+            const isNear = dist <= (api.PROXIMITY_THRESHOLD || 1.8);
+            const isTravelingToHim = Boolean(api.isTravelingTo?.(w.id));
+            const travelDays = Math.max(1, Math.round(dist * 1.5));
+            const tpNow = typeof window.isImmortalRealm === "function" && window.isImmortalRealm();
+            const realmBadge = api.getRealmBadgeForWanderer?.(w) || w.title;
+
+            if (isTravelingToHim) {
+                const remDays = api.getTravelDaysRemaining?.() || 1;
+                barSubEl.textContent = `${w.title} (${realmBadge}) · Walking (${remDays}d left)`;
+                barBtnEl.textContent = `Walking (${remDays}d)`;
+                barBtnEl.onclick = () => centerOnPlayer(true);
+            } else if (isNear) {
+                barSubEl.textContent = `${w.title} (${realmBadge}) · Close by · Ready to challenge`;
+                barBtnEl.textContent = `Challenge Cultivator`;
+                barBtnEl.onclick = () => {
+                    api.openEncounterDialog(w, false);
+                };
+            } else {
+                barSubEl.textContent = `${w.title} (${realmBadge}) · ${tpNow ? "Teleport (0d)" : `${travelDays}d travel`}`;
+                barBtnEl.textContent = tpNow ? "Teleport Here" : `Travel Here (${travelDays}d)`;
+                barBtnEl.onclick = () => {
+                    api.startTravelToWanderer(w.id);
+                };
+            }
             return;
         }
 
@@ -1555,7 +2319,7 @@
                 };
             } else {
                 barSubEl.textContent = tpNow
-                    ? `${info.pinName} : Teleport (5s)`
+                    ? `${info.pinName} : Teleport (1s)`
                     : `${info.pinName} : ${info.travelDaysEst}d walk`;
                 barBtnEl.textContent = tpNow ? "Teleport to Pin" : `Walk (${info.travelDaysEst}d)`;
                 barBtnEl.onclick = () => {
@@ -1575,7 +2339,7 @@
         barNameEl.textContent = loc.name;
 
         const curId = window.gameData?.currentProvinceId || window.gameData?.currentCity || "mortal-village";
-        const isHere = loc.type === "province" && typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
+        const isHere = typeof window.MAIN_QUEST?.isPlayerAtProvince === "function"
             ? window.MAIN_QUEST.isPlayerAtProvince(loc.id)
             : (!window.gameData?.travelDestination && curId === loc.id);
         const tpNow = typeof window.isImmortalRealm === "function" && window.isImmortalRealm();
@@ -1643,29 +2407,39 @@
             }
             barBtnEl.textContent = "Inspect boss";
         } else {
+            const caveCleared = isSanctumCaveDestroyed();
+            barNameEl.textContent = caveCleared ? loc.name : "Ashen Sanctum Cave";
             if (tpHereText) {
                 barSubEl.textContent = tpHereText;
             } else if (window.gameData?.travelDestination === loc.id) {
                 barSubEl.textContent = `Traveling · ${Math.ceil(window.gameData.travelDaysRemaining || 0)}d remaining`;
+            } else if (!caveCleared) {
+                barSubEl.textContent = isHere
+                    ? "Sealed Cave · Complete Quest 374 to expose the Patriarch"
+                    : (tpNow ? "Sealed Volcanic Cave · Teleport · 0d" : `Sealed Volcanic Cave · ${days}d travel`);
             } else {
                 barSubEl.textContent = isHere
                     ? "At Sanctum · +50% Qi Richness"
                     : (tpNow ? "Forbidden Sanctum · Teleport · 0d" : `Forbidden Sanctum · ${days}d travel`);
             }
-            barBtnEl.textContent = "Inspect boss";
+            barBtnEl.textContent = caveCleared ? "Inspect boss" : "Cave sealed";
         }
 
         barBtnEl.onclick = () => enterLocation(loc);
     }
 
     function flyToLocation(id, zoom = null) {
+        if (isCaravanActive()) return;
         const loc = getLocationById(id);
         if (!loc) return;
         const wp = getWorldPx(loc);
+        const nextZoom = isZoomLocked()
+            ? camZoom
+            : (zoom !== null ? Math.max(getMinZoom(), Math.min(mapData.maxZoom || 3.4, zoom)) : Math.max(camZoom, 1.0));
         targetCam = {
             x: wp.x,
             y: wp.y,
-            zoom: zoom !== null ? Math.max(getMinZoom(), Math.min(mapData.maxZoom || 3.4, zoom)) : Math.max(camZoom, 1.0)
+            zoom: nextZoom
         };
         velX = 0;
         velY = 0;
@@ -1674,10 +2448,15 @@
 
     function flyToCoords(xPct, yPct, zoom = null) {
         if (!Number.isFinite(xPct) || !Number.isFinite(yPct)) return;
+        const nextZoom = isCaravanActive()
+            ? Math.max(getMinZoom(), CARAVAN_LOCK_ZOOM)
+            : (isZoomLocked()
+                ? camZoom
+                : (zoom !== null ? Math.max(getMinZoom(), Math.min(mapData.maxZoom || 3.4, zoom)) : Math.max(camZoom, 1.05)));
         targetCam = {
             x: (xPct / 100) * mapData.width,
             y: (yPct / 100) * mapData.height,
-            zoom: zoom !== null ? Math.max(getMinZoom(), Math.min(mapData.maxZoom || 3.4, zoom)) : Math.max(camZoom, 1.05)
+            zoom: nextZoom
         };
         velX = 0;
         velY = 0;
@@ -1685,6 +2464,19 @@
     }
 
     function zoomBy(factor, centerX = null, centerY = null) {
+        if (isCaravanActive()) {
+            const esc = getEscortRefFast();
+            if (esc) {
+                camX = (esc.caravanX / 100) * mapData.width;
+                camY = (esc.caravanY / 100) * mapData.height;
+            }
+            camZoom = Math.max(getMinZoom(), CARAVAN_LOCK_ZOOM);
+            targetCam = null;
+            clampCamera();
+            applyTransformAndProject();
+            return;
+        }
+        if (layers.lockZoom) return;
         targetCam = null;
         const { w, h } = getViewportSize();
         const cx = centerX !== null ? centerX : w / 2;
@@ -1701,20 +2493,41 @@
     }
 
     function centerOnPlayer(smooth = true) {
+        if (isCaravanActive()) {
+            const esc = getEscortRefFast();
+            if (esc) {
+                const wx = (esc.caravanX / 100) * mapData.width;
+                const wy = (esc.caravanY / 100) * mapData.height;
+                const z = Math.max(getMinZoom(), CARAVAN_LOCK_ZOOM);
+                if (smooth) {
+                    targetCam = { x: wx, y: wy, zoom: z };
+                    velX = 0;
+                    velY = 0;
+                    scheduleRender();
+                } else {
+                    camX = wx;
+                    camY = wy;
+                    camZoom = z;
+                    clampCamera();
+                    applyTransformAndProject();
+                }
+            }
+            return;
+        }
         const pos = getPlayerCoordsPct();
         const wx = (pos.x / 100) * mapData.width;
         const wy = (pos.y / 100) * mapData.height;
         const { w } = getViewportSize();
-        const preferredZoom = w < 640 ? 0.92 : 1.02;
+        const preferredZoom = isZoomLocked() ? camZoom : Math.max(getMinZoom(), w < 640 ? 0.92 : 1.02);
         if (smooth) {
-            targetCam = { x: wx, y: wy, zoom: Math.max(getMinZoom(), preferredZoom) };
+            targetCam = { x: wx, y: wy, zoom: preferredZoom };
             velX = 0;
             velY = 0;
             scheduleRender();
         } else {
             camX = wx;
             camY = wy;
-            camZoom = Math.max(getMinZoom(), preferredZoom);
+            camZoom = preferredZoom;
             clampCamera();
             applyTransformAndProject();
         }
@@ -1741,7 +2554,8 @@
                 { key: "placeNames", label: "Place names" },
                 { key: "regionNames", label: "Region names" },
                 { key: "waterLabels", label: "River & sea names" },
-                { key: "reqPanels", label: "Requirements panels" }
+                { key: "reqPanels", label: "Requirements panels" },
+                { key: "lockZoom", label: "Lock zoom" }
             ];
             drawerBodyEl.innerHTML = defs.map(d => `
                 <label class="atlas-layer-row">
@@ -1784,6 +2598,11 @@
             drawerBodyEl.innerHTML = makeGroup("Villages & Cities", provinces) + makeGroup("Great Sects", sects) + makeGroup("World Bosses", bosses) + makeGroup("Forbidden Land", sanctums);
             drawerBodyEl.querySelectorAll("button[data-jump]").forEach(btn => {
                 btn.addEventListener("click", () => {
+                    if (isCaravanActive()) {
+                        if (typeof window.showToast === "function") window.showToast("Finish escorting the Supply Caravan first!", true);
+                        toggleDrawer(false);
+                        return;
+                    }
                     const id = btn.dataset.jump;
                     const loc = getLocationById(id);
                     if (loc && isLocationRevealed(loc)) {
@@ -1814,12 +2633,16 @@
     }
 
     function fitWholeMap() {
+        if (isCaravanActive()) {
+            centerOnPlayer(true);
+            return;
+        }
         const { w, h } = getViewportSize();
         const cover = Math.max(w / mapData.width, h / mapData.height);
         targetCam = {
             x: mapData.width / 2,
             y: mapData.height / 2,
-            zoom: Math.max(getMinZoom(), cover)
+            zoom: isZoomLocked() ? camZoom : Math.max(getMinZoom(), cover)
         };
         velX = 0;
         velY = 0;
@@ -1840,6 +2663,9 @@
         viewportEl.addEventListener("pointerdown", (e) => {
             // Ignore clicks inside controls/drawer/bar/overlays
             if (e.target.closest(".atlas-drawer, .atlas-bottom-bar, .atlas-hud-btn, .atlas-zoom-controls, .mq-map-tracker, .map-actions, .sect-detail-overlay, .boss-dossier-panel, #huntOverlay")) {
+                return;
+            }
+            if (isCaravanActive()) {
                 return;
             }
             const now = performance.now();
@@ -1879,6 +2705,7 @@
             activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
             if (pinchState && activePointers.size >= 2) {
+                if (isZoomLocked()) return;
                 dragMoved = true;
                 targetCam = null;
                 velX = 0;
@@ -1934,7 +2761,7 @@
                     if (!onPin) {
                         const pt = clientToViewport(e.clientX, e.clientY);
                         if (now - lastTapTime < 300 && Math.hypot(pt.x - lastTapPos.x, pt.y - lastTapPos.y) < 36) {
-                            zoomBy(1.55, pt.x, pt.y);
+                            if (!isZoomLocked()) zoomBy(1.55, pt.x, pt.y);
                             lastTapTime = 0;
                         } else {
                             lastTapTime = now;
@@ -1974,6 +2801,7 @@
         viewportEl.addEventListener("wheel", (e) => {
             if (e.target.closest(".atlas-drawer, .mq-map-tracker, .sect-detail-overlay, .boss-dossier-panel, #huntOverlay, .map-action-menu")) return;
             e.preventDefault();
+            if (isZoomLocked()) return;
             const pt = clientToViewport(e.clientX, e.clientY);
             const factor = e.deltaY < 0 ? 1.16 : 0.86;
             zoomBy(factor, pt.x, pt.y);
@@ -2048,6 +2876,23 @@
                             <line x1="3" y1="21" x2="10" y2="14"></line>
                         </svg>
                     </button>
+                </div>
+                <div id="atlasCaravanHud" class="atlas-caravan-hud hidden">
+                    <div class="atlas-caravan-hud-top">
+                        <span>Supply Caravan Escort</span>
+                        <span id="atlasCaravanHudCounts" class="atlas-caravan-hud-counts">Raiders: 0/15</span>
+                    </div>
+                    <div class="atlas-caravan-hud-bars">
+                        <div class="atlas-caravan-hud-metric">
+                            <span id="atlasCaravanHudHpTxt">Caravan HP 1200/1200</span>
+                            <div class="atlas-caravan-hud-track"><span id="atlasCaravanHudHpFill" class="atlas-caravan-hud-fill-hp" style="width:100%;"></span></div>
+                        </div>
+                        <div class="atlas-caravan-hud-metric">
+                            <span id="atlasCaravanHudRoadTxt">Route 0%</span>
+                            <div class="atlas-caravan-hud-track"><span id="atlasCaravanHudRoadFill" class="atlas-caravan-hud-fill-road" style="width:0%;"></span></div>
+                        </div>
+                    </div>
+                    <p id="atlasCaravanHudNote" class="atlas-caravan-hud-note">Tap any raider icon to walk over and engage!</p>
                 </div>
                 <div id="atlasBottomBar" class="atlas-bottom-bar hidden">
                     <div class="atlas-bottom-meta">
@@ -2146,9 +2991,41 @@
 
     function syncPlayer() {
         if (!initialized) return;
-        if (lastProjectedZoom < 0 || Math.abs(camZoom - lastProjectedZoom) > 0.0005) {
+        const esc = getEscortRefFast();
+        if (esc) {
+            if (selectedLocId && selectedLocId !== "__quest_pin__") {
+                selectedLocId = null;
+                refreshPinStates();
+            }
+            const wantZ = Math.max(getMinZoom(), CARAVAN_LOCK_ZOOM);
+            const wantX = (esc.caravanX / 100) * mapData.width;
+            const wantY = (esc.caravanY / 100) * mapData.height;
+            const dx = wantX - camX;
+            const dy = wantY - camY;
+            const dz = wantZ - camZoom;
+            targetCam = null;
+            velX = 0;
+            velY = 0;
+            if (Math.hypot(dx, dy) > 400) {
+                camX = wantX;
+                camY = wantY;
+                camZoom = wantZ;
+            } else {
+                camX += dx * 0.16;
+                camY += dy * 0.16;
+                camZoom += dz * 0.25;
+                if (Math.abs(dz) < 0.002) camZoom = wantZ;
+            }
+            clampCamera();
+            if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35 || Math.abs(dz) > 0.002) {
+                updateStageTransformOnly();
+            }
+        }
+        const zoomOutOfSync = lastProjectedZoom < 0 || Math.abs(camZoom - lastProjectedZoom) > 0.0005;
+        if (zoomOutOfSync) {
             applyTransformAndProject();
-        } else {
+        }
+        if (!zoomOutOfSync || esc) {
             const { w } = getViewportSize();
             const isMobileMap = w <= 720 || window.innerWidth <= 820;
             const pinScale = isMobileMap
@@ -2156,7 +3033,7 @@
                 : (camZoom <= 0.72 ? 1 : Math.min(1.48, 1 + (camZoom - 0.72) * 0.28));
             projectPlayerMarkerOnly(pinScale.toFixed(3), isMobileMap);
         }
-        if (barSubEl && selectedLocId) {
+        if (barSubEl && selectedLocId && !esc) {
             const tpState = typeof window.getTeleportState === "function" ? window.getTeleportState() : null;
             if (selectedLocId === "__quest_pin__") {
                 const info = typeof window.MAIN_QUEST?.getActivePinTarget === "function"
@@ -2174,8 +3051,22 @@
                 barSubEl.textContent = `Teleporting · ${Math.max(0.1, tpState.remainingSec).toFixed(1)}s`;
             } else if (window.gameData?.travelDestination === selectedLocId) {
                 barSubEl.textContent = `Traveling · ${Math.ceil(window.gameData.travelDaysRemaining || 0)}d remaining`;
+            } else if (selectedLocId.startsWith("__wanderer_")) {
+                const wId = selectedLocId.replace("__wanderer_", "");
+                const api = window.WANDERING_CULTIVATORS;
+                const isTraveling = Boolean(api?.isTravelingTo?.(wId));
+                if (isTraveling) {
+                    const remDays = api.getTravelDaysRemaining?.() || 1;
+                    barSubEl.textContent = `Walking (${remDays}d left)`;
+                    if (barBtnEl) barBtnEl.textContent = `Walking (${remDays}d)`;
+                }
             }
         }
+    }
+
+    function selectWanderer(id) {
+        selectedLocId = "__wanderer_" + id;
+        updateSelectionBar();
     }
 
     function sync() {
@@ -2202,6 +3093,9 @@
         zoomBy,
         getTravelDays: getDynamicTravelDays,
         getLocationById,
+        getPlayerCoords: () => getPlayerCoordsPct(),
+        selectWanderer,
+        updatePatriarchHuntHud,
         refresh: refreshPinStates,
         isInteracting: () => {
             const now = performance.now();

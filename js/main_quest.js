@@ -11,7 +11,12 @@
     "use strict";
 
     const BATTLE_SPEEDS = [1, 2, 4, 8];
-    const TOTAL_ACT1_MISSIONS = 375;
+    const TOTAL_ACT1_MISSIONS = 286;
+    const PATRIARCH_HUNT_DURATION_MS = 60000;
+    const PATRIARCH_PIN_COUNT = 30;
+    let patriarchHunt = null;
+    let patriarchEscapedThisAttempt = false;
+    let patriarchHuntTimer = null;
 
     let battleState = null;
     let battleTimer = null;
@@ -22,6 +27,12 @@
     let pendingAutoOpenAfterTravel = false;
     let pendingPatriarchDoneCallback = null;
     let overviewSelectedTier = null;
+    let escortRuntime = null;
+    let escortRafId = 0;
+    let lastEscortTickAt = 0;
+    let escortBlockingDialogs = null;
+    let cachedAshenGateIdx = -1;
+    const _escortPlayerPos = { x: 0, y: 0, traveling: false, isEscort: true, daysRemaining: 0 };
 
     function getMissions() {
         return Array.isArray(window.MQ_ACT1_MISSIONS) ? window.MQ_ACT1_MISSIONS : [];
@@ -62,6 +73,8 @@
                 chainIndex: 0,
                 clearedNodeIds: [],
                 activeNodeId: null,
+                defeatedInfiltrators: [],
+                rescuedKidnapIds: [],
                 actOneComplete: false,
                 actFiveComplete: false,
                 mortalVillageRevealed: false,
@@ -83,9 +96,23 @@
             mq.missionIndex = legacyIdx > 0 ? Math.min(total - 1, legacyIdx) : 0;
         }
         if (typeof mq.missionId === "string" && missions.length) {
+            const qIdMatch = mq.missionId.match(/^t\d+-q(\d+)$/);
+            const qIdNum = qIdMatch ? Number(qIdMatch[1]) : 0;
             const byId = missions.findIndex(item => item.id === mq.missionId);
             if (byId >= 0) {
                 mq.missionIndex = byId;
+            } else if (qIdNum > 0) {
+                const nextValidIdx = missions.findIndex(item => item.num > qIdNum);
+                const targetIdx = nextValidIdx >= 0 ? nextValidIdx : (total - 1);
+                mq.missionIndex = targetIdx;
+                mq.missionId = missions[targetIdx]?.id || mq.missionId;
+                mq.stepIndex = 0;
+                mq.chainIndex = 0;
+                mq.clearedNodeIds = [];
+                mq.activeNodeId = null;
+                mq.atQuestPin = false;
+                mq.travel = null;
+                mq.sabotageState = null;
             } else if (Object.prototype.hasOwnProperty.call(LEGACY_M1_M38_MAP, mq.missionId)) {
                 const mappedIdx = Math.min(total - 1, LEGACY_M1_M38_MAP[mq.missionId]);
                 mq.missionIndex = mappedIdx;
@@ -96,14 +123,51 @@
                 mq.activeNodeId = null;
             }
         }
-        // Migrate old 38-quest Act I completion saves cleanly into Tier 5 (Q361) unless Tier 5 was completed
-        if (mq.actOneComplete && !mq.actFiveComplete && mq.missionIndex <= 70 && total >= 360) {
-            mq.missionIndex = 360;
-            mq.missionId = missions[360]?.id || "t5-q361";
+        // Retroactively repair saves affected by the old M70 -> M361 Ashen Sanctum skip bug
+        const m361Idx = missions.findIndex(item => item.num === 361);
+        const hasCompletedM360Log = Array.isArray(gameData.storyLog)
+            && gameData.storyLog.some(e => typeof e?.message === "string" && /Quest #360 Complete/i.test(e.message));
+        const looksLikeM361Skip = mq.missionIndex === 360 || (m361Idx >= 0 && mq.missionIndex === m361Idx);
+        if (!mq.actOneSkipRepaired && !mq.actFiveComplete && mq.actOneComplete && looksLikeM361Skip && !hasCompletedM360Log) {
+            let restoreIdx = 70;
+            if (Array.isArray(gameData.storyLog)) {
+                let highestDone = 0;
+                for (const entry of gameData.storyLog) {
+                    const match = typeof entry?.message === "string"
+                        ? entry.message.match(/Quest #(\d+) Complete/i)
+                        : null;
+                    if (match) {
+                        const qNum = Number(match[1]);
+                        if (Number.isInteger(qNum) && qNum >= 1 && qNum < 360 && qNum > highestDone) {
+                            highestDone = qNum;
+                        }
+                    }
+                }
+                if (highestDone >= 1) {
+                    const nextIdx = missions.findIndex(item => item.num > highestDone);
+                    restoreIdx = nextIdx >= 0 ? nextIdx : Math.min(total - 1, highestDone);
+                }
+            }
+            mq.missionIndex = Math.max(0, Math.min(total - 1, restoreIdx));
+            const restoredMission = missions[mq.missionIndex];
+            mq.missionId = restoredMission?.id || `t2-q${mq.missionIndex + 1}`;
             mq.stepIndex = 0;
             mq.chainIndex = 0;
             mq.clearedNodeIds = [];
             mq.activeNodeId = null;
+            mq.atQuestPin = false;
+            mq.travel = null;
+            mq.sabotageState = null;
+            mq.actOneComplete = mq.missionIndex >= 70;
+            mq.actOneSkipRepaired = true;
+            if (typeof window.showToast === "function") {
+                window.showToast(`Quest tracker restored to Quest #${restoredMission?.num || mq.missionIndex + 1} (${restoredMission?.title || "Act II"})!`);
+            }
+            if (typeof window.addStoryEntry === "function") {
+                window.addStoryEntry(`Quest Tracker Restored: Fixed Ashen Sanctum skip back to Quest #${restoredMission?.num || mq.missionIndex + 1}.`);
+            }
+        } else if (!mq.actOneSkipRepaired && !looksLikeM361Skip) {
+            mq.actOneSkipRepaired = true;
         }
         if (mq.missionIndex > total && !mq.actFiveComplete) {
             mq.missionIndex = Math.min(total - 1, mq.missionIndex);
@@ -119,6 +183,12 @@
         }
         if (!Array.isArray(mq.clearedNodeIds)) {
             mq.clearedNodeIds = [];
+        }
+        if (!Array.isArray(mq.defeatedInfiltrators)) {
+            mq.defeatedInfiltrators = [];
+        }
+        if (!Array.isArray(mq.rescuedKidnapIds)) {
+            mq.rescuedKidnapIds = [];
         }
         mq.actFiveComplete = Boolean(mq.actFiveComplete || mq.missionIndex >= total);
         mq.actOneComplete = Boolean(mq.actFiveComplete || mq.actOneComplete || mq.missionIndex >= 70);
@@ -140,7 +210,10 @@
             || (gameData.currentCity && gameData.currentCity !== "mortal-village")
             || (typeof mq.mortalVillageRevealed !== "boolean" && !isFreshPlayer)
         );
-        const ashenGateIdx = Math.max(57, missions.findIndex(item => item.revealsAshenDao));
+        if (cachedAshenGateIdx < 0 && missions.length) {
+            cachedAshenGateIdx = Math.max(57, missions.findIndex(item => item.revealsAshenDao));
+        }
+        const ashenGateIdx = cachedAshenGateIdx >= 0 ? cachedAshenGateIdx : 57;
         mq.ashenDaoLearned = Boolean(mq.ashenDaoLearned || mq.missionIndex >= (ashenGateIdx + 1) || mq.actFiveComplete);
 
         if (!Number.isFinite(mq.playerX) || !Number.isFinite(mq.playerY)) {
@@ -170,6 +243,9 @@
         } else {
             mq.travel = null;
         }
+        if (!mq.sabotageState || typeof mq.sabotageState !== "object" || typeof mq.sabotageState.missionId !== "string") {
+            mq.sabotageState = null;
+        }
         return mq;
     }
 
@@ -180,7 +256,12 @@
 
     function isMissionCompleted(num) {
         const mq = ensureState();
-        return Boolean(mq.actFiveComplete || mq.missionIndex >= num);
+        const missions = getMissions();
+        if (mq.actFiveComplete || mq.missionIndex >= missions.length) return true;
+        const idx = missions.findIndex(m => m.num === num);
+        if (idx >= 0) return mq.missionIndex > idx;
+        const curNum = missions[mq.missionIndex]?.num;
+        return Number.isFinite(curNum) ? curNum > num : mq.missionIndex >= num;
     }
 
     function isPatriarchQuestReady() {
@@ -275,6 +356,7 @@
                 portrait: st.portrait || m.giverPortrait,
                 insideVillage: Boolean(st.insideVillage),
                 villageLocId: st.insideVillage ? locId : null,
+                rescueKidnapId: st.rescueKidnapId || null,
                 dialogue: st.dialogue || [],
                 enemies: st.enemies || [],
                 postDialogue: st.postDialogue || [],
@@ -341,10 +423,14 @@
         const curProv = (typeof gameData !== "undefined" && (gameData?.currentProvinceId || gameData?.currentCity)) || mq.playerProvinceId;
         if (curProv !== provId) return false;
         if (provId === "mortal-village" && !mq.mortalVillageRevealed) return false;
+        // If playerProvinceId holds a different non-null ID (stale save from an older build),
+        // trust gameData.currentProvinceId so normal arrival isn't overridden.
+        if (mq.playerProvinceId && mq.playerProvinceId !== provId) {
+            return true;
+        }
         const loc = window.UnifiedWorldMap?.getLocationById?.(provId)
             || (Array.isArray(window.PROVINCE_META) ? window.PROVINCE_META.find(p => p.id === provId) : null);
-        if (loc && Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)
-            && (mq.playerProvinceId === provId || mq.atQuestPin)) {
+        if (loc && Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)) {
             return Math.hypot(mq.playerX - loc.x, mq.playerY - loc.y) < 1.25;
         }
         return curProv === provId;
@@ -372,11 +458,80 @@
     }
 
     function getTypeBadge(type) {
+        if (type === "infiltration") return "Infiltration";
+        if (type === "ambush") return "Ambush";
+        if (type === "kidnapping") return "Rescue · Missing";
+        if (type === "investigation") return "Investigation";
+        if (type === "diplomacy") return "Diplomacy";
+        if (type === "sabotage") return "Sabotage";
+        if (type === "escort") return "Escort";
         if (type === "delivery") return "Delivery";
         if (type === "rescue") return "Rescue";
         if (type === "hunt") return "Beast Hunt";
         if (type === "conquest") return "Conquest";
         return "Story";
+    }
+
+    function getMissionInfiltrators(m) {
+        if (!m) return [];
+        if (Array.isArray(m.infiltrators) && m.infiltrators.length) return m.infiltrators;
+        return m.infiltrator ? [m.infiltrator] : [];
+    }
+
+    function getActiveInfiltratorsForProvince(provId) {
+        if (!provId) return [];
+        const m = getCurrentMission();
+        const all = getMissionInfiltrators(m).filter(inf => inf && inf.provId === provId);
+        if (!all.length) return [];
+        const mq = ensureState();
+        const defeated = Array.isArray(mq.defeatedInfiltrators) ? mq.defeatedInfiltrators : [];
+        return all.filter(inf => !defeated.includes(inf.id));
+    }
+
+    function getActiveInfiltratorForProvince(provId) {
+        return getActiveInfiltratorsForProvince(provId)[0] || null;
+    }
+
+    function isInfiltratorPending(m) {
+        const all = getMissionInfiltrators(m);
+        if (!all.length) return false;
+        const mq = ensureState();
+        const defeated = Array.isArray(mq.defeatedInfiltrators) ? mq.defeatedInfiltrators : [];
+        return all.some(inf => !defeated.includes(inf.id));
+    }
+
+    function getActiveKidnappedForProvince(provId) {
+        if (!provId) return null;
+        const m = getCurrentMission();
+        if (!m || !m.kidnapped) return null;
+        if (m.kidnapped.provId !== provId) return null;
+        const mq = ensureState();
+        if (Array.isArray(mq.rescuedKidnapIds) && mq.rescuedKidnapIds.includes(m.kidnapped.id)) {
+            return null;
+        }
+        return m.kidnapped;
+    }
+
+    function startInfiltratorBattle(provId, infiltratorId) {
+        const active = getActiveInfiltratorsForProvince(provId);
+        const inf = active.find(i => i.id === infiltratorId) || active[0] || null;
+        if (!inf) return false;
+        const m = getCurrentMission();
+        if (!m || !inf.enemy) return false;
+        if (!isPlayerAtProvince(provId)) {
+            if (typeof showToast === "function") showToast(`Travel to ${inf.provinceName} first before confronting ${inf.name}.`, true);
+            return false;
+        }
+        const mq = ensureState();
+        const legCtx = getMissionLegContext(m, mq);
+        const battleLeg = {
+            ...legCtx,
+            pinName: `${inf.provinceName} : ${inf.name}`,
+            enemies: [inf.enemy],
+            postDialogue: m.postDialogue || []
+        };
+        startMissionBattle(m, battleLeg, { infiltrator: inf });
+        return true;
     }
 
     function getActivePinTarget() {
@@ -414,16 +569,52 @@
                 : `Patriarch Threshold at ${pinInfo.pinName}`;
             actionLabel = reqOk ? "Confront Patriarch" : "Speak / Requirements";
         } else if (mq.stepIndex === 0) {
-            statusText = `Speak with ${pinInfo.npc} at ${pinInfo.pinName}${stepTag}`;
-            actionLabel = (pinInfo.enemies && pinInfo.enemies.length > 0)
-                ? (m.type === "hunt" ? "Speak & Hunt" : (m.type === "rescue" ? "Aid & Rescue" : "Speak & Fight"))
-                : "Speak";
+            if (isInfiltratorPending(m)) {
+                const pendingInfs = getActiveInfiltratorsForProvince(m.locId);
+                const firstInf = pendingInfs[0] || getMissionInfiltrators(m)[0];
+                const provName = firstInf ? firstInf.provinceName : pinInfo.pinName;
+                if (pendingInfs.length > 1) {
+                    statusText = `Find ${pendingInfs.length} spies (${pendingInfs.map(i => i.name).join(", ")}) in ${provName} Villagers`;
+                    actionLabel = `Expose ${pendingInfs.length} Spies`;
+                } else {
+                    statusText = `Find "${firstInf ? firstInf.name : "Spy"}" in ${provName} Villagers`;
+                    actionLabel = "Expose Spy";
+                }
+            } else if (m.kidnapped && pinInfo.mode === "stage" && pinInfo.stageIndex === 0 && !(Array.isArray(mq.rescuedKidnapIds) && mq.rescuedKidnapIds.includes(m.kidnapped.id))) {
+                statusText = `${m.kidnapped.villagerName} missing! Open Villagers & ask ${pinInfo.npc}`;
+                actionLabel = "Ask Leader";
+            } else if (m.sabotageBase) {
+                statusText = `Speak with ${pinInfo.npc} and sabotage ${m.sabotageBase.name}`;
+                actionLabel = "Speak & Assault";
+            } else {
+                statusText = `Speak with ${pinInfo.npc} at ${pinInfo.pinName}${stepTag}`;
+                actionLabel = (pinInfo.enemies && pinInfo.enemies.length > 0 && m.type !== "ambush")
+                    ? (m.type === "hunt" ? "Speak & Hunt" : ((m.type === "rescue" || m.type === "kidnapping") ? "Aid & Rescue" : "Speak & Fight"))
+                    : "Speak";
+            }
+        } else if (mq.stepIndex === 1 && m.sabotageBase) {
+            const sb = ensureSabotageState(m);
+            const pct = Math.max(0, Math.round((sb.hp / Math.max(1, sb.maxHp)) * 100));
+            const blocked = Boolean(sb.leftEnemy || sb.rightEnemy);
+            statusText = sb.hp <= 0
+                ? `${m.sabotageBase.name} destroyed! Survey ruins to claim rewards`
+                : (blocked ? `${m.sabotageBase.name} (${pct}% HP) : Clear attacking guards!` : `Destroy ${m.sabotageBase.name} (${pct}% HP remaining)`);
+            actionLabel = sb.hp <= 0 ? "Claim Victory" : "Resume Siege";
         } else if (mq.stepIndex === 2) {
             statusText = `Speak with ${pinInfo.npc} to continue${stepTag}`;
             actionLabel = "Continue Story";
         } else if (mq.stepIndex === 3) {
             statusText = `Hand over to ${pinInfo.npc} at ${pinInfo.pinName}`;
             actionLabel = m.type === "rescue" ? "Complete Rescue" : "Complete Delivery";
+        } else if (mq.stepIndex === 1 && m.caravanEscort) {
+            if (escortRuntime?.active && escortRuntime.missionId === m.id) {
+                const left = Math.max(0, (m.caravanEscort.raiders?.length || 15) - (escortRuntime.defeatedIds?.length || 0));
+                statusText = `Escorting Supply Caravan (${left} raiders left)`;
+                actionLabel = "Escort Active";
+            } else {
+                statusText = `Escort Supply Caravan from ${m.pinName}`;
+                actionLabel = "Resume Escort";
+            }
         } else {
             statusText = `Ready at ${pinInfo.pinName}${stepTag}`;
             actionLabel = "Speak";
@@ -456,7 +647,9 @@
             statusText,
             actionLabel,
             portrait: pinInfo.portrait,
-            decoys: (mq.stepIndex === 0 && Array.isArray(m.decoys)) ? m.decoys : []
+            decoys: (patriarchHunt && patriarchHunt.active)
+                ? patriarchHunt.pins.filter(p => !p.cleared)
+                : ((mq.stepIndex === 0 && Array.isArray(m.decoys)) ? m.decoys : [])
         };
     }
 
@@ -498,12 +691,314 @@
         };
     }
 
+    function generatePatriarchEscapePins() {
+        // Safe dry-land anchor points across BOTH Northern and Southern continents (15 North + 15 South = 30 pins)
+        const northAnchors = [
+            [16.5, 22.0], [13.0, 19.0], [22.0, 34.4], [35.5, 27.3], [37.5, 9.8],
+            [49.0, 14.6], [40.0, 19.0], [62.0, 11.8], [72.0, 13.1], [76.0, 5.9],
+            [65.5, 22.3], [79.5, 22.5], [54.0, 24.0], [61.5, 30.8], [84.5, 34.1],
+            [68.5, 31.5], [64.5, 41.5], [44.0, 12.2], [28.0, 28.5], [58.0, 19.5]
+        ];
+        const southAnchors = [
+            [47.5, 58.0], [19.0, 62.5], [39.5, 61.5], [63.5, 69.5], [72.5, 60.5],
+            [77.0, 56.5], [82.5, 73.5], [46.0, 77.5], [57.5, 86.5], [69.5, 78.5],
+            [76.0, 81.5], [85.5, 89.5], [32.0, 68.0], [52.0, 66.0], [64.0, 76.0],
+            [27.0, 60.5], [51.0, 82.0], [70.0, 68.0], [42.0, 71.0], [61.0, 60.0]
+        ];
+        const pickRandom = (arr, count) => {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+            }
+            return copy.slice(0, count);
+        };
+        const chosen = [
+            ...pickRandom(northAnchors, 15).map(([x, y]) => ({
+                x: Math.max(9.5, Math.min(90.5, x + (Math.random() - 0.5) * 6.5)),
+                y: Math.max(5.5, Math.min(42.5, y + (Math.random() - 0.5) * 5.0))
+            })),
+            ...pickRandom(southAnchors, 15).map(([x, y]) => ({
+                x: Math.max(14.0, Math.min(90.0, x + (Math.random() - 0.5) * 5.5)),
+                y: Math.max(54.5, Math.min(90.5, y + (Math.random() - 0.5) * 4.5))
+            }))
+        ];
+        // Shuffle all 30 and pick 1 random true Patriarch location
+        for (let i = chosen.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = chosen[i]; chosen[i] = chosen[j]; chosen[j] = tmp;
+        }
+        const realIdx = Math.floor(Math.random() * PATRIARCH_PIN_COUNT);
+        return chosen.slice(0, PATRIARCH_PIN_COUNT).map((pt, idx) => ({
+            id: `pat-hunt-${Date.now()}-${idx}`,
+            pinName: "???",
+            pinX: Number(pt.x.toFixed(2)),
+            pinY: Number(pt.y.toFixed(2)),
+            isPatriarchPhantom: true,
+            isReal: idx === realIdx,
+            cleared: false
+        }));
+    }
+
+    function stopPatriarchHuntTimer() {
+        if (patriarchHuntTimer) {
+            clearInterval(patriarchHuntTimer);
+            patriarchHuntTimer = null;
+        }
+    }
+
+    function clearPatriarchEscapeHunt() {
+        stopPatriarchHuntTimer();
+        patriarchHunt = null;
+        if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync();
+    }
+
+    function isPatriarchHuntActive() {
+        return Boolean(patriarchHunt && patriarchHunt.active);
+    }
+
+    function hasPatriarchEscapedThisAttempt() {
+        return Boolean(patriarchEscapedThisAttempt);
+    }
+
+    function resetPatriarchEscape() {
+        patriarchEscapedThisAttempt = false;
+        clearPatriarchEscapeHunt();
+    }
+
+    function getPatriarchHuntState() {
+        if (!patriarchHunt || !patriarchHunt.active) return null;
+        const remMs = Math.max(0, (patriarchHunt.startedAt + patriarchHunt.durationMs) - Date.now());
+        const remainingPins = patriarchHunt.pins.filter(p => !p.cleared).length;
+        const secs = Math.ceil(remMs / 1000);
+        const mins = String(Math.floor(secs / 60)).padStart(2, "0");
+        const remS = String(secs % 60).padStart(2, "0");
+        return {
+            active: true,
+            remMs,
+            secs,
+            text: `${mins}:${remS}`,
+            isUrgent: secs <= 15,
+            remainingPins,
+            totalPins: patriarchHunt.pins.length
+        };
+    }
+
+    function failPatriarchEscapeHunt() {
+        clearPatriarchEscapeHunt();
+        patriarchEscapedThisAttempt = false;
+        if (typeof window.showToast === "function") {
+            window.showToast("Time expired! The Ashen Dao Patriarch slipped away and recovered full strength!", true);
+        }
+        if (typeof window.addStoryEntry === "function") {
+            window.addStoryEntry("Patriarch Hunt Failed: 60s expired before exposing the true Patriarch. Restarting duel from full HP.");
+        }
+        const dlgDialog = document.getElementById("mqDialogueDialog");
+        if (dlgDialog) {
+            const escFn = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            dlgDialog.innerHTML = `
+                <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+                <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+                <div class="mq-vn-shell">
+                    <div class="mq-vn-topbar">
+                        <span>Patriarch Escaped</span>
+                        <button type="button" class="dialog-close" aria-label="Close" onclick="document.getElementById('mqDialogueDialog').close()">×</button>
+                    </div>
+                    <div class="mq-vn-stage">
+                        <div class="mq-vn-portrait-wrap">
+                            <div class="mq-medallion is-lg">
+                                <img src="assets/images/boss_patriarch_ready.webp?v=2" alt="Ashen Dao Patriarch" referrerPolicy="no-referrer">
+                            </div>
+                        </div>
+                        <div class="mq-vn-textbox">
+                            <div class="mq-vn-speaker-row">
+                                <strong class="mq-vn-speaker">Ashen Dao Patriarch</strong>
+                                <span class="mq-vn-role">Recovered Sovereign</span>
+                            </div>
+                            <p class="mq-vn-line">${escFn("Too slow! Sixty seconds slipped through your fingers like ash. My wounds are mended, so come face me from the beginning!")}</p>
+                            <div class="mq-vn-actions">
+                                <div class="mq-vn-btn-group">
+                                    <button type="button" id="mqPatriarchRetryBtn" class="w3-button mq-btn-primary">Restart Duel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            dlgDialog.querySelector("#mqPatriarchRetryBtn")?.addEventListener("click", () => {
+                dlgDialog.close();
+                if (typeof window.startBossBattle === "function") window.startBossBattle();
+            });
+            if (!dlgDialog.open) dlgDialog.showModal();
+        }
+    }
+
+    function startPatriarchEscapeHunt() {
+        stopPatriarchHuntTimer();
+        const pins = generatePatriarchEscapePins();
+        patriarchHunt = {
+            active: true,
+            startedAt: Date.now(),
+            durationMs: PATRIARCH_HUNT_DURATION_MS,
+            pins
+        };
+        if (typeof window.setTab === "function") window.setTab(null, "hunting");
+        if (typeof window.showToast === "function") {
+            window.showToast("30 '???' marks scattered across North & South! Find the real Patriarch in 60 seconds!");
+        }
+        syncAllUi();
+        if (typeof window.UnifiedWorldMap?.fitWholeMap === "function") {
+            window.UnifiedWorldMap.fitWholeMap();
+        }
+        patriarchHuntTimer = setInterval(() => {
+            if (!patriarchHunt || !patriarchHunt.active) {
+                stopPatriarchHuntTimer();
+                return;
+            }
+            const remMs = (patriarchHunt.startedAt + patriarchHunt.durationMs) - Date.now();
+            if (typeof window.UnifiedWorldMap?.updatePatriarchHuntHud === "function") {
+                window.UnifiedWorldMap.updatePatriarchHuntHud();
+            }
+            if (remMs <= 0) {
+                failPatriarchEscapeHunt();
+            }
+        }, 150);
+    }
+
+    function triggerPatriarchEscape() {
+        const dlgDialog = document.getElementById("mqDialogueDialog");
+        if (!dlgDialog) {
+            startPatriarchEscapeHunt();
+            return;
+        }
+        const lines = [
+            { speaker: "Ashen Dao Patriarch", role: "Wounded Sovereign", portrait: "assets/images/boss_patriarch_ready.webp?v=2", text: "Hmph! Not bad, forcing me to half my strength! Still, a master of ash never falls standing still." },
+            { speaker: "You", role: "Immortal Cultivator", portrait: "assets/images/monk_player_bust.jpg?v=1", text: "Hold your ground, Patriarch! You cannot outrun the seals of this realm!" },
+            { speaker: "Ashen Dao Patriarch", role: "Wounded Sovereign", portrait: "assets/images/boss_patriarch_ready.webp?v=2", text: "Watch me scatter thirty ink-and-ash phantoms across both the Northern and Southern continents! You have one minute to expose my true body, or we begin this duel anew!" }
+        ];
+        let step = 0;
+        const escFn = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const render = () => {
+            const line = lines[step];
+            const isLast = step === lines.length - 1;
+            const isPlayer = line.speaker === "You";
+            dlgDialog.innerHTML = `
+                <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+                <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+                <div class="mq-vn-shell">
+                    <div class="mq-vn-topbar">
+                        <span>Patriarch Escape</span>
+                        <span class="mq-vn-step">${step + 1} / ${lines.length}</span>
+                    </div>
+                    <div class="mq-vn-stage">
+                        <div class="mq-vn-portrait-wrap">
+                            <div class="mq-medallion is-lg${isPlayer ? " is-player-transparent" : ""}">
+                                <img src="${line.portrait}" alt="${escFn(line.speaker)}" referrerPolicy="no-referrer">
+                            </div>
+                        </div>
+                        <div class="mq-vn-textbox">
+                            <div class="mq-vn-speaker-row">
+                                <strong class="mq-vn-speaker">${escFn(line.speaker)}</strong>
+                                <span class="mq-vn-role">${escFn(line.role)}</span>
+                            </div>
+                            <p class="mq-vn-line">${escFn(line.text)}</p>
+                            <div class="mq-vn-actions">
+                                <div class="mq-vn-btn-group">
+                                    <button type="button" id="mqPatriarchEscapeNextBtn" class="w3-button mq-btn-primary">${isLast ? "Hunt Him Down! (60s)" : "Continue"}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            dlgDialog.querySelector("#mqPatriarchEscapeNextBtn")?.addEventListener("click", () => {
+                if (!isLast) {
+                    step += 1;
+                    render();
+                } else {
+                    dlgDialog.close();
+                    startPatriarchEscapeHunt();
+                }
+            });
+        };
+        render();
+        if (!dlgDialog.open) dlgDialog.showModal();
+    }
+
+    function inspectPatriarchPin(pin) {
+        if (!patriarchHunt || !patriarchHunt.active || !pin) return;
+        const target = patriarchHunt.pins.find(p => p.id === pin.id && !p.cleared);
+        if (!target) return;
+        if (!target.isReal) {
+            target.cleared = true;
+            const left = patriarchHunt.pins.filter(p => !p.cleared).length;
+            if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+            if (typeof window.showToast === "function") {
+                window.showToast(`False disguise! Just ink and ash. ${left} "???" marks remaining!`);
+            }
+            if (typeof window.UnifiedWorldMap?.sync === "function") window.UnifiedWorldMap.sync();
+            if (typeof window.UnifiedWorldMap?.updatePatriarchHuntHud === "function") {
+                window.UnifiedWorldMap.updatePatriarchHuntHud();
+            }
+            return;
+        }
+        // Found the REAL Patriarch!
+        clearPatriarchEscapeHunt();
+        patriarchEscapedThisAttempt = true;
+        if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive");
+        const dlgDialog = document.getElementById("mqDialogueDialog");
+        if (!dlgDialog) {
+            if (typeof window.startBossBattle === "function") window.startBossBattle({ resumeHalfHp: true });
+            return;
+        }
+        const escFn = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        dlgDialog.innerHTML = `
+            <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-vn-shell">
+                <div class="mq-vn-topbar">
+                    <span>True Body Exposed!</span>
+                </div>
+                <div class="mq-vn-stage">
+                    <div class="mq-vn-portrait-wrap">
+                        <div class="mq-medallion is-lg">
+                            <img src="assets/images/boss_patriarch_ready.webp?v=2" alt="Ashen Dao Patriarch" referrerPolicy="no-referrer">
+                        </div>
+                    </div>
+                    <div class="mq-vn-textbox">
+                        <div class="mq-vn-speaker-row">
+                            <strong class="mq-vn-speaker">Ashen Dao Patriarch</strong>
+                            <span class="mq-vn-role">Cornered Sovereign</span>
+                        </div>
+                        <p class="mq-vn-line">${escFn("Impossible! You tore through thirty phantoms before my rift closed?! Fine then, no more shadows. Finish me here!")}</p>
+                        <div class="mq-vn-actions">
+                            <div class="mq-vn-btn-group">
+                                <button type="button" id="mqPatriarchResumeBtn" class="w3-button mq-btn-primary">Finish Him! (50% HP)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        dlgDialog.querySelector("#mqPatriarchResumeBtn")?.addEventListener("click", () => {
+            dlgDialog.close();
+            if (typeof window.startBossBattle === "function") window.startBossBattle({ resumeHalfHp: true });
+        });
+        if (!dlgDialog.open) dlgDialog.showModal();
+    }
+
     function inspectDecoy(decoy) {
         if (!decoy) return;
+        if (decoy.isPatriarchPhantom) {
+            inspectPatriarchPin(decoy);
+            return;
+        }
         const dlgDialog = document.getElementById("mqDialogueDialog");
         if (!dlgDialog) return;
         const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         dlgDialog.innerHTML = `
+            <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
             <div class="mq-vn-shell">
                 <div class="mq-vn-topbar">
                     <span>Investigation Search : ${esc(decoy.pinName)}</span>
@@ -603,6 +1098,36 @@
         return locId;
     }
 
+    function handleQuestArrivalUi(arrivedPinName) {
+        const onMapTab = typeof activeTabId !== "undefined" ? activeTabId === "hunting" : true;
+        if (!onMapTab) {
+            if (typeof showToast === "function") showToast(`Arrived at ${arrivedPinName}. Open World tab to continue!`);
+            return;
+        }
+        const info = getActivePinTarget();
+        if (info && info.insideVillage && info.villageLocId) {
+            const m = info.mission;
+            if (typeof window.openProvincePanel === "function") {
+                window.openProvincePanel(info.villageLocId, "villagers");
+            }
+            if (typeof window.switchProvinceTab === "function") {
+                window.switchProvinceTab("villagers");
+            }
+            if (typeof showToast === "function") {
+                if (m?.kidnapped && info.stageIndex === 0) {
+                    showToast(`${m.kidnapped.villagerName} is missing from ${info.pinName}! Inspect Villagers and speak with ${info.npc}.`);
+                } else if (m && isInfiltratorPending(m)) {
+                    const pendingInfs = getActiveInfiltratorsForProvince(info.villageLocId);
+                    showToast(`Inspect the Villagers list for ${pendingInfs.length > 1 ? `${pendingInfs.length} unfamiliar faces` : "the unfamiliar face"}, or talk to ${info.npc}.`);
+                } else {
+                    showToast(`Arrived at ${info.pinName}. Speak with ${info.npc} in Villagers to continue!`);
+                }
+            }
+            return;
+        }
+        setTimeout(() => openActiveQuestInteraction(), 120);
+    }
+
     function startQuestPinTravel(info) {
         if (typeof gameData === "undefined" || !info) return;
         const mq = ensureState();
@@ -660,10 +1185,7 @@
                     if (typeof showToast === "function") showToast(`Teleported to ${info.pinName}.`);
                     syncAllUi();
                     if (typeof saveGameData === "function") saveGameData();
-                    const onMapTab = typeof activeTabId !== "undefined" ? activeTabId === "hunting" : true;
-                    if (onMapTab) {
-                        setTimeout(() => openActiveQuestInteraction(), 120);
-                    }
+                    handleQuestArrivalUi(info.pinName);
                 });
                 return;
             }
@@ -671,7 +1193,7 @@
             if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive");
             if (typeof showToast === "function") showToast(`Teleported to ${info.pinName}.`);
             syncAllUi();
-            openActiveQuestInteraction();
+            handleQuestArrivalUi(info.pinName);
             return;
         }
 
@@ -744,10 +1266,9 @@
             syncAllUi();
             if (typeof saveGameData === "function") saveGameData();
 
-            const onMapTab = typeof activeTabId !== "undefined" ? activeTabId === "hunting" : true;
-            if (pendingAutoOpenAfterTravel && onMapTab) {
+            if (pendingAutoOpenAfterTravel) {
                 pendingAutoOpenAfterTravel = false;
-                setTimeout(() => openActiveQuestInteraction(), 120);
+                handleQuestArrivalUi(arrivedPinName);
             } else {
                 pendingAutoOpenAfterTravel = false;
                 if (typeof showToast === "function") showToast(`Arrived at ${arrivedPinName}. Tap the Mission Pin to continue!`);
@@ -768,6 +1289,18 @@
         }
         const mq = ensureState();
         const legCtx = getMissionLegContext(info.mission, mq);
+        if (info.mission.sabotageBase && mq.stepIndex === 1) {
+            openSabotageSiegeModal(info.mission);
+            return;
+        }
+        if (info.mission.caravanEscort && mq.stepIndex === 1) {
+            if (!escortRuntime || !escortRuntime.active || escortRuntime.missionId !== info.mission.id) {
+                startCaravanEscort(info.mission);
+            } else {
+                window.UnifiedWorldMap?.centerOnPlayer?.(true);
+            }
+            return;
+        }
         if (mq.stepIndex === 0 || mq.stepIndex === 1) {
             mq.stepIndex = 0;
             openDialogueModal(info.mission, "opening", legCtx);
@@ -796,6 +1329,15 @@
     }
 
     function getPlayerCoordsOverride() {
+        if (escortRuntime?.active && typeof gameData !== "undefined" && gameData?.mainQuest) {
+            const rmq = gameData.mainQuest;
+            if (Number.isFinite(rmq.playerX) && Number.isFinite(rmq.playerY)) {
+                _escortPlayerPos.x = rmq.playerX;
+                _escortPlayerPos.y = rmq.playerY;
+                _escortPlayerPos.traveling = Boolean(escortRuntime.walking);
+                return _escortPlayerPos;
+            }
+        }
         const mq = ensureState();
         if (mq.travel) {
             return {
@@ -806,24 +1348,21 @@
                 pinName: mq.travel.pinName
             };
         }
+        if (escortRuntime?.active && Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)) {
+            _escortPlayerPos.x = mq.playerX;
+            _escortPlayerPos.y = mq.playerY;
+            _escortPlayerPos.traveling = Boolean(escortRuntime.walking);
+            return _escortPlayerPos;
+        }
         if (Number.isFinite(mq.playerX) && Number.isFinite(mq.playerY)) {
             const curId = (typeof gameData !== "undefined" && gameData)
                 ? (gameData.currentProvinceId || gameData.currentCity || "mortal-village")
                 : null;
             // Do not let stale quest coordinates snap the avatar back to an old village/province
             // after normal travel moved gameData.currentProvinceId elsewhere.
+            // Keep null playerProvinceId intact so finishing an off-road mission leaves you on that spot.
             if (curId && mq.playerProvinceId && mq.playerProvinceId !== curId) {
                 return null;
-            }
-            if (curId && !mq.playerProvinceId && !mq.atQuestPin) {
-                return null;
-            }
-            if (curId && mq.playerProvinceId === curId && (curId !== "mortal-village" || mq.mortalVillageRevealed)) {
-                const loc = window.UnifiedWorldMap?.getLocationById?.(curId);
-                if (loc && Math.hypot(mq.playerX - loc.x, mq.playerY - loc.y) > 1.5 && !mq.atQuestPin) {
-                    mq.playerX = loc.x;
-                    mq.playerY = loc.y;
-                }
             }
             return {
                 x: mq.playerX,
@@ -860,7 +1399,381 @@
             logDialog.setAttribute("aria-label", "Main Quest Act Chronicle");
             document.body.appendChild(logDialog);
         }
-        return { dlgDialog, btlDialog, logDialog };
+        let sabDialog = document.getElementById("mqSabotageDialog");
+        if (!sabDialog) {
+            sabDialog = document.createElement("dialog");
+            sabDialog.id = "mqSabotageDialog";
+            sabDialog.className = "mq-dialogue-dialog mq-sabotage-dialog";
+            sabDialog.setAttribute("aria-label", "Sabotage and Destruction Siege");
+            document.body.appendChild(sabDialog);
+        }
+        return { dlgDialog, btlDialog, logDialog, sabDialog };
+    }
+
+    let sabotageStrikeLockUntil = 0;
+
+    function ensureSabotageState(m) {
+        const mq = ensureState();
+        const cfg = m?.sabotageBase;
+        if (!cfg) return null;
+        if (!mq.sabotageState || mq.sabotageState.missionId !== m.id || !Number.isFinite(mq.sabotageState.maxHp)) {
+            mq.sabotageState = {
+                missionId: m.id,
+                hp: cfg.maxHp,
+                maxHp: cfg.maxHp,
+                playerHp: null,
+                hitsLanded: 0,
+                nextSpawnAtHit: cfg.spawnEveryHit ? 1 : 2,
+                spawnWave: cfg.dualFlankStart ? 1 : 0,
+                leftEnemy: cfg.dualFlankStart ? { poolIdx: 0 } : null,
+                rightEnemy: cfg.dualFlankStart && Array.isArray(cfg.defenderPool) && cfg.defenderPool.length > 1 ? { poolIdx: 1 } : null,
+                defeatedGuards: 0,
+                statusLog: cfg.dualFlankStart
+                    ? `${cfg.name} guards burst out from both sides! Clear them before striking the grotto!`
+                    : `Strike ${cfg.name} to weaken its structure. Watch both flanks for defending monks!`
+            };
+        }
+        return mq.sabotageState;
+    }
+
+    function getSabotagePhase(cfg, hp, maxHp) {
+        const pct = Math.max(0, hp / Math.max(1, maxHp));
+        if (hp <= 0) {
+            return {
+                key: "ruined",
+                chipClass: "is-ruined",
+                label: "Destroyed Ruins",
+                img: cfg.ruinedImg || cfg.burningImg || cfg.intactImg
+            };
+        }
+        if (pct <= 0.25) {
+            return {
+                key: "critical",
+                chipClass: "is-critical",
+                label: "Critical Burn",
+                img: cfg.burningImg || cfg.intactImg
+            };
+        }
+        if (pct <= 0.58) {
+            return {
+                key: "burning",
+                chipClass: "is-burning",
+                label: "Scorched & Burning",
+                img: cfg.burningImg || cfg.intactImg
+            };
+        }
+        return {
+            key: "intact",
+            chipClass: "is-intact",
+            label: "Fortified Base",
+            img: cfg.intactImg
+        };
+    }
+
+    function getDefenderFromSlot(cfg, slot) {
+        if (!cfg || !slot) return null;
+        const pool = Array.isArray(cfg.defenderPool) ? cfg.defenderPool : [];
+        if (!pool.length) return null;
+        const idx = Math.abs(Number(slot.poolIdx) || 0) % pool.length;
+        return pool[idx];
+    }
+
+    function renderSabotageFlankSlot(cfg, side, slot) {
+        const sideLabel = side === "left" ? "Left Flank" : "Right Flank";
+        if (!slot) {
+            return `<div class="mq-sabotage-flank-empty">${sideLabel} Clear</div>`;
+        }
+        const enemy = getDefenderFromSlot(cfg, slot);
+        if (!enemy) {
+            return `<div class="mq-sabotage-flank-empty">${sideLabel} Clear</div>`;
+        }
+        return `
+            <button type="button" class="mq-sabotage-encounter-btn" data-sabotage-side="${side}" aria-label="Battle ${esc(enemy.name)} on ${sideLabel}">
+                <span class="mq-sabotage-encounter-kicker">${sideLabel} Guard</span>
+                <div class="mq-sabotage-encounter-avatar">
+                    <img src="${enemy.portrait}" alt="${esc(enemy.name)}" draggable="false" referrerPolicy="no-referrer">
+                </div>
+                <strong class="mq-sabotage-encounter-name">${esc(enemy.name)}</strong>
+                <span class="mq-sabotage-encounter-meta">${esc(enemy.title)} · HP ${fmtNum(enemy.maxHp)}</span>
+                <span class="mq-sabotage-encounter-cta">Battle Monk</span>
+            </button>
+        `;
+    }
+
+    function renderSabotageModal(m, fxOpts) {
+        const sabDialog = document.getElementById("mqSabotageDialog");
+        if (!sabDialog || !m?.sabotageBase) return;
+        const cfg = m.sabotageBase;
+        const st = ensureSabotageState(m);
+        const phase = getSabotagePhase(cfg, st.hp, st.maxHp);
+        const hpPct = Math.max(0, Math.min(100, Math.round((st.hp / Math.max(1, st.maxHp)) * 100)));
+        const hasGuards = Boolean(st.leftEnemy || st.rightEnemy);
+        const isDestroyed = st.hp <= 0;
+
+        let atkBtnHtml = "";
+        let lockNoteHtml = "";
+        if (isDestroyed) {
+            atkBtnHtml = `<button type="button" id="mqSabotageVictoryBtn" class="mq-sabotage-attack-btn is-victory">Survey Ruins &amp; Claim Victory</button>`;
+        } else if (hasGuards) {
+            const sideText = st.leftEnemy && st.rightEnemy
+                ? "both flanks"
+                : (st.leftEnemy ? "the left flank" : "the right flank");
+            atkBtnHtml = `<button type="button" id="mqSabotageAttackBtn" class="mq-sabotage-attack-btn is-locked" disabled>Defenders Blocking! Clear Flanks First</button>`;
+            lockNoteHtml = `<p class="mq-sabotage-lock-note">${esc(cfg.defenderLabel || "Red-Sash guards")} rushed out! Click the encounter button on ${sideText} to battle before hitting the base again.</p>`;
+        } else {
+            atkBtnHtml = `<button type="button" id="mqSabotageAttackBtn" class="mq-sabotage-attack-btn">Strike ${esc(cfg.name)}</button>`;
+        }
+
+        const hitCls = fxOpts?.hit ? " is-base-hit" : "";
+        const arenaHitCls = fxOpts?.hit ? " is-arena-hit" : "";
+        const bgStyle = cfg.arenaBg ? ` style="background-image: url('${esc(cfg.arenaBg)}');"` : "";
+
+        const attrs = typeof window.getAttributes === "function" ? window.getAttributes() : { maxHealth: 300 };
+        const pMaxHp = Math.max(100, Math.round(attrs.maxHealth || 300));
+        const pCurHp = (Number.isFinite(st.playerHp) && st.playerHp > 0)
+            ? Math.min(pMaxHp, Math.max(1, Math.round(st.playerHp)))
+            : pMaxHp;
+        const pHpPct = Math.round((pCurHp / Math.max(1, pMaxHp)) * 100);
+        const pHpCls = pHpPct < 30 ? " is-critical" : (pHpPct < 65 ? " is-wounded" : "");
+
+        sabDialog.innerHTML = `
+            <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-sabotage-shell">
+                <div class="mq-vn-topbar">
+                    <span class="mq-vn-topbar-title">
+                        <span class="mq-vn-type-tag is-sabotage">Sabotage Siege</span>
+                        <span>Act ${toRoman(m.tier || 1)} · Arc ${m.arc || 1} : ${esc(m.title)}</span>
+                    </span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="mq-sabotage-phase-chip ${phase.chipClass}">${esc(phase.label)}</span>
+                        <button type="button" class="dialog-close" aria-label="Close siege panel" onclick="document.getElementById('mqSabotageDialog').close()">×</button>
+                    </div>
+                </div>
+                <div id="mqSabotageArena" class="mq-sabotage-arena${arenaHitCls}"${bgStyle}>
+                    <div class="mq-sabotage-flank is-left">
+                        ${isDestroyed ? `<div class="mq-sabotage-flank-empty">Outpost Collapsed</div>` : renderSabotageFlankSlot(cfg, "left", st.leftEnemy)}
+                    </div>
+                    <div class="mq-sabotage-center">
+                        <div class="mq-sabotage-base-head">
+                            <strong class="mq-sabotage-base-name">${esc(cfg.name)}</strong>
+                            <span class="mq-sabotage-base-sub">${esc(cfg.subtitle || "Enemy Base Structure")}</span>
+                        </div>
+                        <div class="mq-sabotage-base-stage">
+                            <div class="mq-sabotage-base-glow is-${phase.key}" aria-hidden="true"></div>
+                            <img id="mqSabotageBaseImg" class="mq-sabotage-base-img is-phase-${phase.key}${hitCls}" src="${esc(phase.img)}" alt="${esc(cfg.name)}" draggable="false">
+                            <div id="mqSabotageDmgPopup" class="mq-sabotage-dmg-popup" aria-live="off"></div>
+                        </div>
+                        <div class="mq-sabotage-hp-box">
+                            <div class="mq-sabotage-hp-meta">
+                                <span>Structure HP</span>
+                                <span>${fmtNum(st.hp)} / ${fmtNum(st.maxHp)} (${hpPct}%)</span>
+                            </div>
+                            <div class="mq-sabotage-hp-track">
+                                <span class="mq-sabotage-hp-fill${isDestroyed ? " is-ruined" : ""}" style="width:${hpPct}%;"></span>
+                            </div>
+                            <div class="mq-sabotage-player-hp-row${pHpCls}">
+                                <span>Your Siege HP</span>
+                                <span>${fmtNum(pCurHp)} / ${fmtNum(pMaxHp)} (${pHpPct}%)</span>
+                            </div>
+                        </div>
+                        <div class="mq-sabotage-actions-wrap">
+                            ${atkBtnHtml}
+                            ${lockNoteHtml}
+                        </div>
+                    </div>
+                    <div class="mq-sabotage-flank is-right">
+                        ${isDestroyed ? `<div class="mq-sabotage-flank-empty">Outpost Collapsed</div>` : renderSabotageFlankSlot(cfg, "right", st.rightEnemy)}
+                    </div>
+                </div>
+                <div class="mq-sabotage-footer">
+                    <span>${esc(st.statusLog || "")}</span>
+                    <span class="mq-sabotage-footer-stats">Strikes: ${st.hitsLanded} · Guards Cleared: ${st.defeatedGuards}</span>
+                </div>
+            </div>
+        `;
+
+        if (fxOpts?.hit && fxOpts.damage > 0) {
+            const pop = sabDialog.querySelector("#mqSabotageDmgPopup");
+            if (pop) {
+                pop.textContent = `-${fmtNum(fxOpts.damage)}${fxOpts.crit ? " CRIT!" : ""}`;
+                pop.className = `mq-sabotage-dmg-popup${fxOpts.crit ? " is-crit" : ""}`;
+                void pop.offsetWidth;
+                pop.classList.add("show-dmg");
+            }
+        }
+
+        sabDialog.querySelector("#mqSabotageAttackBtn")?.addEventListener("click", () => handleSabotageStrike(m));
+        sabDialog.querySelector("#mqSabotageVictoryBtn")?.addEventListener("click", () => {
+            sabDialog.close();
+            const mq = ensureState();
+            mq.stepIndex = 2;
+            if (typeof saveGameData === "function") saveGameData();
+            syncAllUi();
+            const legCtx = getMissionLegContext(m, mq);
+            if (Array.isArray(m.postDialogue) && m.postDialogue.length) {
+                openDialogueModal(m, "post", legCtx);
+            } else {
+                completeCurrentMission(m);
+            }
+        });
+        sabDialog.querySelectorAll("[data-sabotage-side]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const side = btn.getAttribute("data-sabotage-side");
+                if (side === "left" || side === "right") {
+                    launchSabotageGuardBattle(m, side);
+                }
+            });
+        });
+    }
+
+    function openSabotageSiegeModal(m) {
+        if (!m || !m.sabotageBase) return;
+        const mq = ensureState();
+        mq.stepIndex = 1;
+        ensureSabotageState(m);
+        const { sabDialog } = ensureDialogs();
+        renderSabotageModal(m);
+        if (!sabDialog.open) sabDialog.showModal();
+    }
+
+    function spawnSabotageGuardsIfReady(m, st, prevHp) {
+        const cfg = m.sabotageBase;
+        const pool = Array.isArray(cfg.defenderPool) ? cfg.defenderPool : [];
+        if (!pool.length || st.hp <= 0) return false;
+        const maxHp = Math.max(1, st.maxHp);
+        const crossedBurning = prevHp > maxHp * 0.58 && st.hp <= maxHp * 0.58;
+        const crossedCritical = prevHp > maxHp * 0.25 && st.hp <= maxHp * 0.25;
+        const hitDue = st.hitsLanded >= st.nextSpawnAtHit;
+
+        if (!crossedBurning && !crossedCritical && !hitDue) return false;
+
+        const w = st.spawnWave;
+        let spawnedNames = [];
+        if (cfg.spawnEveryHit) {
+            if (!st.leftEnemy) {
+                const idxL = (w * 2) % pool.length;
+                st.leftEnemy = { poolIdx: idxL };
+                spawnedNames.push(pool[idxL].name);
+            }
+            if (!st.rightEnemy) {
+                const idxR = (w * 2 + 1) % pool.length;
+                st.rightEnemy = { poolIdx: idxR };
+                spawnedNames.push(pool[idxR].name);
+            }
+        } else if (w === 0) {
+            st.leftEnemy = { poolIdx: 0 };
+            spawnedNames.push(pool[0 % pool.length].name);
+        } else if (w === 1 || crossedBurning || crossedCritical) {
+            if (!st.leftEnemy) {
+                const idxL = (w * 2) % pool.length;
+                st.leftEnemy = { poolIdx: idxL };
+                spawnedNames.push(pool[idxL].name);
+            }
+            if (!st.rightEnemy) {
+                const idxR = (w * 2 + 1) % pool.length;
+                st.rightEnemy = { poolIdx: idxR };
+                spawnedNames.push(pool[idxR].name);
+            }
+        } else if (w % 2 === 0) {
+            if (!st.rightEnemy) {
+                const idxR = (w + 1) % pool.length;
+                st.rightEnemy = { poolIdx: idxR };
+                spawnedNames.push(pool[idxR].name);
+            }
+        } else {
+            if (!st.leftEnemy) {
+                const idxL = w % pool.length;
+                st.leftEnemy = { poolIdx: idxL };
+                spawnedNames.push(pool[idxL].name);
+            }
+        }
+        st.spawnWave += 1;
+        st.nextSpawnAtHit = cfg.spawnEveryHit
+            ? st.hitsLanded + 1
+            : st.hitsLanded + (Math.random() < 0.5 ? 2 : 3);
+        if (spawnedNames.length) {
+            st.statusLog = `${spawnedNames.join(" & ")} rushed out to defend ${cfg.name}! Defeat them to continue!`;
+            return true;
+        }
+        return false;
+    }
+
+    function handleSabotageStrike(m) {
+        const now = Date.now();
+        if (now < sabotageStrikeLockUntil) return;
+        const cfg = m?.sabotageBase;
+        if (!cfg) return;
+        const st = ensureSabotageState(m);
+        if (!st || st.hp <= 0) return;
+        if (st.leftEnemy || st.rightEnemy) return;
+
+        sabotageStrikeLockUntil = now + 260;
+
+        const attrs = typeof window.getAttributes === "function" ? window.getAttributes() : { strength: 16 };
+        const str = Math.max(8, Number(attrs.strength || 16));
+        const isCrit = Math.random() < 0.18;
+        const raw = Math.round(str * 5.8 * (0.9 + Math.random() * 0.2) * (isCrit ? 1.42 : 1));
+        const minPct = Number.isFinite(cfg.hitMinPct) ? cfg.hitMinPct : 0.08;
+        const maxPct = Number.isFinite(cfg.hitMaxPct) ? cfg.hitMaxPct : (isCrit ? 0.18 : 0.13);
+        const minHit = Math.max(40, Math.round(st.maxHp * minPct));
+        const maxHit = Math.max(minHit + 20, Math.round(st.maxHp * (isCrit ? maxPct * 1.25 : maxPct)));
+        const dmg = Math.min(maxHit, Math.max(minHit, raw));
+
+        const prevHp = st.hp;
+        const prevPhase = getSabotagePhase(cfg, prevHp, st.maxHp).key;
+        st.hp = Math.max(0, st.hp - dmg);
+        st.hitsLanded += 1;
+        const nextPhase = getSabotagePhase(cfg, st.hp, st.maxHp).key;
+
+        if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+
+        if (st.hp <= 0) {
+            st.leftEnemy = null;
+            st.rightEnemy = null;
+            st.statusLog = `${cfg.name} collapses into smoldering ruins! Survey the rubble to finish.`;
+        } else {
+            const spawned = spawnSabotageGuardsIfReady(m, st, prevHp);
+            if (!spawned) {
+                if (nextPhase !== prevPhase) {
+                    st.statusLog = nextPhase === "burning"
+                        ? (cfg.burnLine || `${cfg.name} catches fire! Red embers crack the timber frame!`)
+                        : `Critical damage! ${cfg.name} is crumbling fast!`;
+                } else {
+                    st.statusLog = `Struck ${cfg.name} for ${fmtNum(dmg)}${isCrit ? " critical" : ""} damage!`;
+                }
+            }
+        }
+
+        if (typeof saveGameData === "function") saveGameData();
+        syncAllUi();
+        renderSabotageModal(m, { hit: true, damage: dmg, crit: isCrit });
+    }
+
+    function launchSabotageGuardBattle(m, side) {
+        const cfg = m?.sabotageBase;
+        if (!cfg) return;
+        const st = ensureSabotageState(m);
+        const slot = side === "left" ? st.leftEnemy : st.rightEnemy;
+        const enemy = getDefenderFromSlot(cfg, slot);
+        if (!enemy) return;
+
+        const sabDialog = document.getElementById("mqSabotageDialog");
+        if (sabDialog?.open) sabDialog.close();
+
+        const mq = ensureState();
+        const legCtx = getMissionLegContext(m, mq);
+        const sideLabel = side === "left" ? "Left Flank Guard" : "Right Flank Guard";
+        const battleLeg = {
+            ...legCtx,
+            pinName: `${cfg.name} : ${sideLabel}`,
+            enemies: [enemy]
+        };
+        startMissionBattle(m, battleLeg, {
+            sabotageSide: side,
+            arenaClass: cfg.arenaClass || "is-sabotage-quarry-arena",
+            sabotageEnemy: enemy
+        });
     }
 
     function renderOverviewModalBody(logDialog, selectedTierOpt) {
@@ -880,27 +1793,27 @@
         overviewSelectedTier = activeTier;
 
         const goalSummary = mq.actFiveComplete
-            ? "Northern Mortal Realm Complete: Ashen Dao Patriarch vanquished & unlocked as a Permanent World Boss. Tier 6 (Southern Continent Extra Saga) arrives next!"
+            ? "Northern Mortal Realm Complete: Ashen Dao Patriarch vanquished & unlocked as a Permanent World Boss. Act VI (Southern Continent Extra Saga) arrives next!"
             : (mq.ashenDaoLearned
-                ? "Tiers 1 to 5 Campaign (375 Quests): Unify the Four Guardian Beast Seals across 5 realms and defeat the Ashen Dao Patriarch in Tier 5!"
+                ? `Acts I to V Campaign (${missions.length} Quests): Unify the Four Guardian Beast Seals across 5 realms and defeat the Ashen Dao Patriarch in Act V!`
                 : "Current Goal: Follow Elder Zhou's guidance, defend the West Hearthlands, and trace the source of the ash storms.");
 
         const tierPillsHtml = [1, 2, 3, 4, 5].map((t) => {
             const meta = tierMeta[t] || {};
             const tierMissions = missions.filter(m => (m.tier || 1) === t);
-            const firstIdx = tierMissions.length ? (tierMissions[0].num - 1) : 0;
-            const lastIdx = tierMissions.length ? (tierMissions[tierMissions.length - 1].num - 1) : 0;
+            const firstIdx = tierMissions.length ? missions.indexOf(tierMissions[0]) : 0;
+            const lastIdx = tierMissions.length ? missions.indexOf(tierMissions[tierMissions.length - 1]) : 0;
             const isDone = mq.actFiveComplete || (tierMissions.length && mq.missionIndex > lastIdx);
             const isCurr = !mq.actFiveComplete && tierMissions.length && mq.missionIndex >= firstIdx && mq.missionIndex <= lastIdx;
             const statusCls = isDone ? "is-done" : (isCurr ? "is-active" : "is-locked");
             const selCls = activeTier === t ? " is-selected" : "";
-            return `<button type="button" class="mq-act-pill ${statusCls}${selCls}" data-tier-tab="${t}"><strong>Tier ${t} · Act ${toRoman(t)}</strong><span>${tierMissions.length} Quests</span></button>`;
-        }).join("") + `<div class="mq-act-pill is-locked is-future"><strong>Tier 6 · Extra</strong><span>Southern Saga (Coming Later)</span></div>`;
+            return `<button type="button" class="mq-act-pill ${statusCls}${selCls}" data-tier-tab="${t}"><strong>Act ${toRoman(t)}</strong><span>${tierMissions.length} Quests</span></button>`;
+        }).join("") + `<div class="mq-act-pill is-locked is-future"><strong>Act VI · Extra</strong><span>Southern Saga (Coming Later)</span></div>`;
 
         const visibleMissions = missions.filter(m => (m.tier || 1) === activeTier);
         let prevArc = null;
         const rowsHtml = visibleMissions.map((m) => {
-            const idx = m.num - 1;
+            const idx = missions.indexOf(m);
             const done = mq.actFiveComplete || idx < mq.missionIndex;
             const active = !mq.actFiveComplete && idx === mq.missionIndex;
             const status = done ? "Done" : (active ? "Active" : "Locked");
@@ -1041,13 +1954,26 @@
         const bossAlreadyBeaten = typeof gameData !== "undefined" && gameData?.bossDefeated === true;
         const bossReqsMet = typeof window.canChallengeBoss === "function" ? window.canChallengeBoss() : true;
 
+        const isAmbushCutin = Boolean(line.isAmbushInterrupt);
+        const isAmbushEngageBtn = Boolean(isLastLine && phase === "opening" && hasBattle && m.type === "ambush");
         let nextBtnLabel = "Continue";
         if (isLastLine) {
             if (isBossFinaleOpening) {
                 if (bossAlreadyBeaten) nextBtnLabel = "Hear Patriarch Confession";
                 else nextBtnLabel = bossReqsMet ? "Challenge Ashen Dao Patriarch" : "Inspect Patriarch Requirements";
+            } else if (phase === "escortIntercept") {
+                nextBtnLabel = `Fight ${escortTargetName(dialogueState.escortTarget)}`;
             } else if (phase === "opening") {
-                if (hasBattle) {
+                const pendingInfs = isInfiltratorPending(m) ? getMissionInfiltrators(m) : [];
+                if (pendingInfs.length) {
+                    nextBtnLabel = `Open ${pendingInfs[0].provinceName} Villagers`;
+                } else if (m.sabotageBase) {
+                    nextBtnLabel = `Assault ${m.sabotageBase.name}`;
+                } else if (m.caravanEscort) {
+                    nextBtnLabel = "Start Caravan Escort";
+                } else if (isAmbushEngageBtn) {
+                    nextBtnLabel = "Defend Yourself!";
+                } else if (hasBattle) {
                     nextBtnLabel = activeEnemies.length > 1
                         ? `Face ${activeEnemies.length} Opponents`
                         : `Fight ${activeEnemies[0].name}`;
@@ -1069,18 +1995,21 @@
             }
         }
 
-        const isFinalRewardMoment = isLastLine && !isBossFinaleOpening && !hasMoreChainStages && !hasMoreNodes && (
+        const isFinalRewardMoment = isLastLine && !isBossFinaleOpening && !isInfiltratorPending(m) && !m.sabotageBase && !m.caravanEscort && !hasMoreChainStages && !hasMoreNodes && (
             (phase === "delivery")
             || (phase === "post" && !isClassicSecondLeg)
             || (phase === "opening" && !hasBattle && !isClassicSecondLeg && !(activePost && activePost.length))
         );
-        const hasAnyRewards = Boolean((m.rewards?.stones || 0) > 0 || (m.rewards?.qi || 0) > 0 || (m.rewards?.daoEssence || 0) > 0);
+        const showEscortRewardPreview = Boolean(isLastLine && phase === "post" && m.caravanEscort);
+        const showRewardLine = isFinalRewardMoment || showEscortRewardPreview;
+        const hasAnyRewards = Boolean((m.rewards?.stones || 0) > 0 || (m.rewards?.qi || 0) > 0 || (m.rewards?.daoEssence || 0) > 0 || m.rewards?.randomEquip);
         const rewardParts = [];
         if ((m.rewards?.stones || 0) > 0) rewardParts.push(`+${fmtNum(m.rewards.stones)} Spirit Stones`);
         if ((m.rewards?.qi || 0) > 0) rewardParts.push(`+${fmtNum(m.rewards.qi)} Qi`);
         if ((m.rewards?.daoEssence || 0) > 0) rewardParts.push(`+${m.rewards.daoEssence} Dao Essence`);
+        if (m.rewards?.randomEquip) rewardParts.push("1 Random Equipment");
 
-        const rewardLine = (isFinalRewardMoment && hasAnyRewards)
+        const rewardLine = (showRewardLine && hasAnyRewards)
             ? `<div class="mq-dialogue-rewards">Rewards: ${rewardParts.join(", ")}</div>`
             : "";
 
@@ -1091,6 +2020,8 @@
                 : `<div class="mq-dialogue-rec">Requires Forbidden Rebirth, Immortal Realm, Half-Maxed Foundation Vessel & Q374 Cleared.</div>`;
         } else if (phase === "opening" && isLastLine && hasBattle) {
             recLine = `<div class="mq-dialogue-rec">Recommended: ${fmtNum(legCtx?.recStr || m.recStr)} STR, ${fmtNum(legCtx?.recHp || m.recHp)} HP (${activeEnemies.length} enemies)</div>`;
+        } else if (phase === "opening" && isLastLine && m.caravanEscort) {
+            recLine = `<div class="mq-dialogue-rec">Live Escort: Protect the Supply Caravan along the road to ${esc(m.caravanEscort.destName || "Mortal Village Gate")} against ${m.caravanEscort.raiders?.length || 15} raiders (walking only)!</div>`;
         }
 
         const PROVINCE_MEDALLION_RIMS = {
@@ -1113,17 +2044,31 @@
         const speakerLocId = (line.speaker === "Elder Zhou")
             ? "mortal-village"
             : (legCtx?.locId || m.locId);
-        const medallionRimStyle = (line.speaker !== "You" && PROVINCE_MEDALLION_RIMS[speakerLocId])
-            ? ` style="border-color: ${PROVINCE_MEDALLION_RIMS[speakerLocId]};"`
+        const rimColor = (isAmbushCutin && line.speaker !== "You")
+            ? "#ef4444"
+            : PROVINCE_MEDALLION_RIMS[speakerLocId];
+        const medallionRimStyle = (line.speaker !== "You" && rimColor)
+            ? ` style="border-color: ${rimColor};"`
             : "";
 
-        const tierLabel = `Tier ${m.tier || 1} (Act ${toRoman(m.tier || 1)})`;
+        const tierLabel = `Act ${toRoman(m.tier || 1)} · Arc ${m.arc || 1}`;
+        const typeBadge = getTypeBadge(m.type);
         const noticeClass = line.isNotice ? " is-notice" : "";
+        const ambushCutinClass = isAmbushCutin ? " is-ambush-cutin" : "";
+        const ambushAlertBadge = (isAmbushCutin && line.speaker !== "You")
+            ? `<span class="mq-vn-ambush-alert">AMBUSH!</span>`
+            : "";
+        const ambushBtnClass = isAmbushEngageBtn ? " is-ambush-btn" : "";
 
         dlgDialog.innerHTML = `
-            <div class="mq-vn-shell">
-                <div class="mq-vn-topbar">
-                    <span>${tierLabel} : ${esc(m.title)}</span>
+            <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-vn-shell${ambushCutinClass}">
+                <div class="mq-vn-topbar${ambushCutinClass}">
+                    <span class="mq-vn-topbar-title">
+                        <span class="mq-vn-type-tag is-${esc(m.type || "story")}">${esc(typeBadge)}</span>
+                        <span>${tierLabel} : ${esc(m.title)}</span>
+                    </span>
                     <button type="button" class="dialog-close" aria-label="Close dialogue" onclick="document.getElementById('mqDialogueDialog').close()">×</button>
                 </div>
                 <div class="mq-vn-stage">
@@ -1136,13 +2081,14 @@
                         <div class="mq-vn-speaker-row">
                             <strong class="mq-vn-speaker">${esc(line.speaker)}</strong>
                             <span class="mq-vn-role">${esc(line.role)}</span>
+                            ${ambushAlertBadge}
                         </div>
                         <p class="mq-vn-line${noticeClass}">${esc(line.text)}</p>
                         ${recLine}
                         ${rewardLine}
                         <div class="mq-vn-actions">
                             <div class="mq-vn-btn-group">
-                                <button type="button" id="mqDlgNextBtn" class="w3-button mq-btn-primary">${esc(nextBtnLabel)}</button>
+                                <button type="button" id="mqDlgNextBtn" class="w3-button mq-btn-primary${ambushBtnClass}">${esc(nextBtnLabel)}</button>
                             </div>
                         </div>
                     </div>
@@ -1161,10 +2107,15 @@
             const curM = dialogueState.mission;
             const curPhase = dialogueState.phase;
             const curLegCtx = dialogueState.legCtx;
+            const curEscortTarget = dialogueState.escortTarget || null;
             dialogueState = null;
             dlgDialog.close();
 
             const mq = ensureState();
+            if (curPhase === "escortIntercept" && curEscortTarget) {
+                launchEscortRaiderBattle(curM, curEscortTarget);
+                return;
+            }
             if (curPhase === "opening" && curM.isPatriarchFinale) {
                 if (typeof gameData !== "undefined" && gameData?.bossDefeated === true) {
                     mq.stepIndex = 2;
@@ -1182,6 +2133,34 @@
                 return;
             }
             if (curPhase === "opening") {
+                if (isInfiltratorPending(curM)) {
+                    const pendingInfs = getActiveInfiltratorsForProvince(curM.locId);
+                    const targetProvId = pendingInfs[0]?.provId || curM.locId;
+                    if (typeof window.openProvincePanel === "function") {
+                        window.openProvincePanel(targetProvId, "villagers");
+                    }
+                    if (typeof window.switchProvinceTab === "function") {
+                        window.switchProvinceTab("villagers");
+                    }
+                    if (typeof showToast === "function") {
+                        const names = pendingInfs.map(i => `"${i.name}"`).join(", ");
+                        showToast(`Spot ${pendingInfs.length > 1 ? `${pendingInfs.length} spies (${names})` : names} in the Villagers list and expose ${pendingInfs.length > 1 ? "each one" : "them"}!`);
+                    }
+                    syncAllUi();
+                    return;
+                }
+                if (curM.sabotageBase) {
+                    mq.stepIndex = 1;
+                    ensureSabotageState(curM);
+                    if (typeof saveGameData === "function") saveGameData();
+                    syncAllUi();
+                    openSabotageSiegeModal(curM);
+                    return;
+                }
+                if (curM.caravanEscort) {
+                    startCaravanEscort(curM);
+                    return;
+                }
                 if (hasBattle) {
                     startMissionBattle(curM, curLegCtx);
                 } else if (isClassicSecondLeg) {
@@ -1198,7 +2177,9 @@
                     advanceMissionLegOrComplete(curM, curLegCtx);
                 }
             } else if (curPhase === "post") {
-                if (isClassicSecondLeg) {
+                if (curM.caravanEscort) {
+                    completeCurrentMission(curM);
+                } else if (isClassicSecondLeg) {
                     mq.stepIndex = 3;
                     const dist = Math.hypot(mq.playerX - curM.deliveryTo.pinX, mq.playerY - curM.deliveryTo.pinY);
                     mq.atQuestPin = dist < 0.35;
@@ -1273,12 +2254,41 @@
             }
         }
 
+        let equipNote = "";
+        if (m.rewards?.randomEquip && typeof window.addInventoryItem === "function") {
+            let picked = null;
+            if (typeof window.rollRandomRelic === "function") {
+                picked = window.rollRandomRelic({
+                    source: "general",
+                    tiers: ["Uncommon", "Rare"],
+                    staticChance: 0.25
+                });
+            }
+            if (!picked && Array.isArray(window.huntItemData) && window.huntItemData.length) {
+                const tierPool = window.huntItemData.filter(it => it && (it.tier === "Uncommon" || it.tier === "Rare"));
+                const pool = tierPool.length ? tierPool : window.huntItemData;
+                picked = pool[Math.floor(Math.random() * pool.length)];
+            }
+            if (picked) {
+                const added = window.addInventoryItem(picked, false);
+                if (typeof window.renderInventory === "function") window.renderInventory(true);
+                const eqName = added?.name || picked.name || "Relic";
+                const eqTier = picked.tier || "Uncommon";
+                equipNote = `, [${eqTier}] ${eqName}`;
+                if (typeof window.addStoryEntry === "function") {
+                    window.addStoryEntry(`Supply Caravan Reward: Received [${eqTier}] ${eqName}.`);
+                }
+            }
+        }
+
         const missions = getMissions();
         mq.missionIndex = Math.min(missions.length, mq.missionIndex + 1);
         mq.stepIndex = 0;
         mq.chainIndex = 0;
         mq.clearedNodeIds = [];
         mq.activeNodeId = null;
+        mq.sabotageState = null;
+        stopCaravanEscort(true);
         if (mq.missionIndex >= 70) mq.actOneComplete = true;
         if (mq.missionIndex >= missions.length) {
             mq.actFiveComplete = true;
@@ -1294,13 +2304,13 @@
 
         if (typeof window.playUiSfx === "function") window.playUiSfx("broker-crate-jackpot");
         if (typeof window.addStoryEntry === "function") {
-            window.addStoryEntry(`Quest #${m.num} Complete: ${m.title} (+${fmtNum(m.rewards.stones)} SS, +${fmtNum(m.rewards.qi)} Qi${favorNote}).`);
+            window.addStoryEntry(`Quest #${m.num} Complete: ${m.title} (+${fmtNum(m.rewards.stones)} SS, +${fmtNum(m.rewards.qi)} Qi${favorNote}${equipNote}).`);
         }
         if (typeof showToast === "function" && !m.revealsMortalVillage && !m.revealsAshenDao) {
             const nextM = getCurrentMission();
             showToast(nextM
-                ? `Quest #${m.num} Done!${favorNote} Next: ${nextM.title}`
-                : `Tier 5 Saga Complete! Ashen Dao Patriarch unlocked as Permanent World Boss!`);
+                ? `Quest #${m.num} Done!${equipNote ? ` Reward${equipNote}!` : favorNote} Next: ${nextM.title}`
+                : `Act V Saga Complete! Ashen Dao Patriarch unlocked as Permanent World Boss!`);
         }
 
         // Slow, dignified Genshin-style Act / Tier / Arc title banners
@@ -1311,9 +2321,9 @@
 
         if (mq.actFiveComplete) {
             showActBanner({
-                eyebrow: "ACT V COMPLETED : TIER 5 FINALE",
+                eyebrow: "ACT V COMPLETED · FINALE",
                 title: "Ashen Dao Patriarch Vanquished",
-                subtitle: "Permanent World Boss Unlocked · Tier 6 Coming Later",
+                subtitle: "Permanent World Boss Unlocked · Act VI Coming Later",
                 variant: "complete",
                 onDone: () => {
                     if (typeof doneCb === "function") doneCb();
@@ -1328,7 +2338,7 @@
                 subtitle: "Complete",
                 variant: "complete",
                 onDone: () => showActBanner({
-                    eyebrow: `ACT ${toRoman(nextMissionAfter.tier)} · TIER ${nextMissionAfter.tier}`,
+                    eyebrow: `ACT ${toRoman(nextMissionAfter.tier)}`,
                     title: nextTierTitle,
                     subtitle: "Started",
                     variant: nextMissionAfter.tier === 2 ? "act2" : "start"
@@ -1336,14 +2346,14 @@
             });
         } else if (m.num === 1) {
             showActBanner({
-                eyebrow: "ACT I · ARC I",
+                eyebrow: "ACT I · ARC 1",
                 title: "Lantern in the Mist",
                 subtitle: "Started",
                 variant: "start"
             });
         } else if (nextMissionAfter && nextMissionAfter.arc && nextMissionAfter.arc !== m.arc) {
             showActBanner({
-                eyebrow: `ACT ${toRoman(nextMissionAfter.tier || 1)} · ARC ${toRoman(nextMissionAfter.arc)}`,
+                eyebrow: `ACT ${toRoman(nextMissionAfter.tier || 1)} · ARC ${nextMissionAfter.arc}`,
                 title: ARC_TITLES[nextMissionAfter.arc] || nextMissionAfter.title,
                 subtitle: "Started",
                 variant: "start"
@@ -1365,7 +2375,7 @@
         6: "Trail of Iron Needles",
         7: "Willow Bank Revelation",
         8: "Timber Bridge & Ash Gate",
-        9: "Jadewood Shadows",
+        9: "Ashen Border Counter-Strike",
         10: "Glacial Seal",
         11: "Tides of Xuanwu",
         12: "Summit of Zhuque",
@@ -1590,12 +2600,14 @@
         const readyMonk = window.MONK_READY_IMG || "assets/images/monk_player_ready.webp?v=2";
         const curEnemy = m.enemies[0];
         return `
+            <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
             <div class="boss-battle-shell">
                 <div class="boss-battle-topbar">
                     <span id="mqBattleStageTitle" class="boss-battle-stage-title">${esc(m.pinName)} : Wave 1/${m.enemies.length}</span>
                     <span id="mqBattleTurnBadge" class="boss-battle-turn-badge">Turn 1</span>
                 </div>
-                <div id="mqBattleArena" class="boss-battle-arena">
+                <div id="mqBattleArena" class="boss-battle-arena${m.arenaClass ? ` ${esc(m.arenaClass)}` : ""}">
                     <div class="battle-hud-plate battle-hud-enemy">
                         <div class="battle-hud-row">
                             <strong id="mqEnemyName" class="battle-hud-name">${esc(curEnemy.name)}</strong>
@@ -1949,10 +2961,94 @@
 
     function finishBattleVictory(m) {
         const legCtx = battleState ? battleState.legCtx : null;
+        const defeatedInf = battleState ? battleState.infiltrator : null;
+        const sabotageSide = battleState ? battleState.sabotageSide : null;
+        const escortEnemyId = battleState ? battleState.escortEnemyId : null;
+        const wandererCtx = battleState ? battleState.wandererCtx : null;
+        const turnsTaken = battleState ? battleState.turn : 1;
+        const remainingPlayerHp = battleState
+            ? Math.max(1, Math.min(battleState.playerMaxHp, Math.round(battleState.playerHp)))
+            : null;
         cleanupBattleLoop();
         const btlDialog = document.getElementById("mqBattleDialog");
         if (btlDialog?.open) btlDialog.close();
+        if (wandererCtx) {
+            if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+            if (typeof wandererCtx.onVictory === "function") wandererCtx.onVictory(remainingPlayerHp, turnsTaken);
+            return;
+        }
         const mq = ensureState();
+        if (escortEnemyId && m?.caravanEscort) {
+            handleEscortRaiderDefeated(m, escortEnemyId);
+            return;
+        }
+        if (sabotageSide && m?.sabotageBase) {
+            const st = ensureSabotageState(m);
+            if (st) {
+                if (Number.isFinite(remainingPlayerHp)) st.playerHp = remainingPlayerHp;
+                if (sabotageSide === "left") st.leftEnemy = null;
+                else if (sabotageSide === "right") st.rightEnemy = null;
+                st.defeatedGuards += 1;
+                const remaining = st.leftEnemy || st.rightEnemy;
+                st.statusLog = remaining
+                    ? `Guard defeated! Clear the remaining defender on the ${st.leftEnemy ? "left" : "right"} flank!`
+                    : `All flank guards cleared! Strike ${m.sabotageBase.name} again!`;
+            }
+            mq.stepIndex = 1;
+            if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+            if (typeof saveGameData === "function") saveGameData();
+            syncAllUi();
+            openSabotageSiegeModal(m);
+            return;
+        }
+        if (defeatedInf && defeatedInf.id) {
+            if (!Array.isArray(mq.defeatedInfiltrators)) mq.defeatedInfiltrators = [];
+            if (!mq.defeatedInfiltrators.includes(defeatedInf.id)) {
+                mq.defeatedInfiltrators.push(defeatedInf.id);
+            }
+            if (typeof window.addStoryEntry === "function") {
+                window.addStoryEntry(`Exposed and removed infiltrator ${defeatedInf.name} from ${defeatedInf.provinceName}.`);
+            }
+            const remainingInfs = getActiveInfiltratorsForProvince(defeatedInf.provId);
+            if (remainingInfs.length > 0) {
+                mq.stepIndex = 0;
+                if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                if (typeof saveGameData === "function") saveGameData();
+                syncAllUi();
+                if (typeof window.openProvincePanel === "function") {
+                    window.openProvincePanel(defeatedInf.provId, "villagers");
+                }
+                if (typeof window.switchProvinceTab === "function") {
+                    window.switchProvinceTab("villagers");
+                }
+                if (typeof showToast === "function") {
+                    showToast(`${defeatedInf.name} exposed and removed! ${remainingInfs.length} spy${remainingInfs.length > 1 ? "s" : ""} still hiding in ${defeatedInf.provinceName}.`);
+                }
+                return;
+            }
+            if (typeof showToast === "function") {
+                showToast(`${defeatedInf.name} exposed and removed from ${defeatedInf.provinceName}!`);
+            }
+            if (typeof window.renderProvincePanel === "function") {
+                window.renderProvincePanel();
+            }
+        }
+        const rescuedId = legCtx?.rescueKidnapId || (!legCtx && m?.kidnapped?.id) || null;
+        if (rescuedId && m?.kidnapped) {
+            if (!Array.isArray(mq.rescuedKidnapIds)) mq.rescuedKidnapIds = [];
+            if (!mq.rescuedKidnapIds.includes(rescuedId)) {
+                mq.rescuedKidnapIds.push(rescuedId);
+            }
+            if (typeof window.addStoryEntry === "function") {
+                window.addStoryEntry(`Rescued ${m.kidnapped.villagerName} and escorted them safely back to ${m.kidnapped.provinceName}.`);
+            }
+            if (typeof showToast === "function") {
+                showToast(`${m.kidnapped.villagerName} rescued and returned safely to ${m.kidnapped.provinceName}!`);
+            }
+            if (typeof window.renderProvincePanel === "function") {
+                window.renderProvincePanel();
+            }
+        }
         mq.stepIndex = 2;
         if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
         if (typeof saveGameData === "function") saveGameData();
@@ -1973,10 +3069,60 @@
     function finishBattleDefeat(m, turns, enemyName, retreated = false) {
         const legCtx = battleState ? battleState.legCtx : null;
         const activeEnemies = battleState ? battleState.enemies : m.enemies;
+        const sabotageSide = battleState ? battleState.sabotageSide : null;
+        const escortEnemyId = battleState ? battleState.escortEnemyId : null;
+        const wandererCtx = battleState ? battleState.wandererCtx : null;
+        const remainingPlayerHp = battleState ? Math.round(battleState.playerHp) : 0;
         cleanupBattleLoop();
         const btlDialog = document.getElementById("mqBattleDialog");
         if (btlDialog?.open) btlDialog.close();
+        if (wandererCtx) {
+            if (typeof wandererCtx.onDefeat === "function") wandererCtx.onDefeat(turns, enemyName, retreated, remainingPlayerHp);
+            return;
+        }
         const mq = ensureState();
+        if (escortEnemyId && m?.caravanEscort) {
+            failCaravanEscort(
+                m,
+                retreated
+                    ? `You retreated while raiders pressed the Supply Caravan. Escort mission failed!`
+                    : `${enemyName} defeated you on the road and the unguarded caravan fell!`,
+                (activeEnemies && activeEnemies[0]?.portrait) || "",
+                enemyName,
+                turns
+            );
+            return;
+        }
+        if (sabotageSide && m?.sabotageBase) {
+            const st = ensureSabotageState(m);
+            if (st) {
+                st.playerHp = (retreated && remainingPlayerHp > 0) ? remainingPlayerHp : null;
+            }
+            mq.stepIndex = 1;
+            if (typeof saveGameData === "function") saveGameData();
+            syncAllUi();
+            const sabMsg = retreated
+                ? `You stepped back from the flank battle at ${m.sabotageBase.name}. Reopen the siege panel to continue.`
+                : `${enemyName} forced you back from the watchtower flank. Recover and reopen the siege panel to clear them!`;
+            if (typeof showToast === "function") showToast(`${m.sabotageBase.name} siege paused: recover and fight again!`, true);
+            if (typeof window.showBossDefeatModal === "function") {
+                window.showBossDefeatModal({
+                    bossName: enemyName,
+                    kicker: `SABOTAGE SIEGE #${m.num} : REPELLED`,
+                    title: retreated ? `Stepped Back from ${m.sabotageBase.name}` : `Repelled by ${enemyName}`,
+                    portraitSrc: (activeEnemies && activeEnemies[0]?.portrait) || "",
+                    lead: sabMsg,
+                    stats: [
+                        ["Turns Lasted", `${turns} Turns`],
+                        ["Recommended", `${fmtNum(legCtx?.recStr || m.recStr)} STR, ${fmtNum(legCtx?.recHp || m.recHp)} HP`],
+                        ["Siege Progress", "Preserved"]
+                    ],
+                    tip: "Temper your foundation or heal up, then resume fighting the flank guard at the watchtower.",
+                    onInspect: () => openSabotageSiegeModal(m)
+                });
+            }
+            return;
+        }
         mq.stepIndex = 0;
         if (typeof saveGameData === "function") saveGameData();
         syncAllUi();
@@ -2004,27 +3150,48 @@
         }
     }
 
-    function startMissionBattle(m, legCtxOpt) {
+    function startMissionBattle(m, legCtxOpt, extraOpts) {
+        const wandererCtx = extraOpts?.wandererCtx || null;
         const mq = ensureState();
-        const legCtx = legCtxOpt || getMissionLegContext(m, mq);
-        const enemies = (legCtx && Array.isArray(legCtx.enemies) && legCtx.enemies.length)
-            ? legCtx.enemies
-            : (m?.enemies || []);
+        const legCtx = wandererCtx ? null : (legCtxOpt || getMissionLegContext(m, mq));
+        const enemies = extraOpts?.wandererEnemy
+            ? [extraOpts.wandererEnemy]
+            : (extraOpts?.sabotageEnemy
+                ? [extraOpts.sabotageEnemy]
+                : (extraOpts?.escortEnemy
+                    ? [extraOpts.escortEnemy]
+                    : ((legCtx && Array.isArray(legCtx.enemies) && legCtx.enemies.length) ? legCtx.enemies : (m?.enemies || []))));
         if (!enemies.length) return;
-        mq.stepIndex = 1;
+        if (!wandererCtx) mq.stepIndex = 1;
         const attrs = typeof window.getAttributes === "function" ? window.getAttributes() : { maxHealth: 300, strength: 10, dodge: 0.02 };
         const playerMaxHp = Math.max(100, Math.round(attrs.maxHealth || 300));
+        let initialPlayerHp = playerMaxHp;
+        if (extraOpts?.sabotageSide && m?.sabotageBase) {
+            const sb = ensureSabotageState(m);
+            if (sb) {
+                if (Number.isFinite(sb.playerHp) && sb.playerHp > 0) {
+                    initialPlayerHp = Math.max(1, Math.min(playerMaxHp, Math.round(sb.playerHp)));
+                } else {
+                    sb.playerHp = playerMaxHp;
+                }
+            }
+        }
         const realmName = (Array.isArray(window.cultivationRealms) && window.cultivationRealms[gameData?.realmIndex || 0]?.name) || "Qi Gathering";
 
         battleState = {
             mission: m,
             legCtx,
+            infiltrator: extraOpts?.infiltrator || null,
+            sabotageSide: extraOpts?.sabotageSide || null,
+            escortEnemyId: extraOpts?.escortEnemyId || null,
+            wandererCtx,
+            arenaClass: extraOpts?.arenaClass || "",
             enemies,
             waveIdx: 0,
             turn: 1,
             actor: "player",
             finished: false,
-            playerHp: playerMaxHp,
+            playerHp: initialPlayerHp,
             playerMaxHp,
             playerStrength: Math.max(1, Math.round(attrs.strength || 10)),
             playerDodge: Math.min(0.42, Number(attrs.dodge || 0.02) * 0.7),
@@ -2041,7 +3208,7 @@
         };
         activeSubpanel = null;
         const { btlDialog } = ensureDialogs();
-        btlDialog.innerHTML = buildBattleMarkup({ ...m, pinName: legCtx?.pinName || m.pinName, enemies });
+        btlDialog.innerHTML = buildBattleMarkup({ ...m, pinName: legCtx?.pinName || m.pinName, arenaClass: battleState.arenaClass, enemies });
         btlDialog.querySelector("#mqBattleSpeedBtn")?.addEventListener("click", () => {
             battleSpeed = BATTLE_SPEEDS[(BATTLE_SPEEDS.indexOf(battleSpeed) + 1) % BATTLE_SPEEDS.length];
             const btn = document.getElementById("mqBattleSpeedBtn");
@@ -2073,9 +3240,26 @@
         });
         btlDialog.onclose = () => {
             if (battleState && !battleState.finished) {
+                const wasSabotage = Boolean(battleState.sabotageSide);
+                const wasEscort = Boolean(battleState.escortEnemyId);
+                const wasWanderer = battleState.wandererCtx || null;
+                const sabMission = battleState.mission;
+                const remHp = Math.round(battleState.playerHp || 0);
                 cleanupBattleLoop();
+                if (wasWanderer) {
+                    if (typeof wasWanderer.onCancel === "function") wasWanderer.onCancel(remHp);
+                    return;
+                }
                 const s = ensureState();
-                s.stepIndex = 0;
+                if (wasSabotage && sabMission?.sabotageBase) {
+                    const st = ensureSabotageState(sabMission);
+                    if (st && remHp > 0) st.playerHp = remHp;
+                    s.stepIndex = 1;
+                } else if (wasEscort) {
+                    s.stepIndex = 1;
+                } else {
+                    s.stepIndex = 0;
+                }
                 syncAllUi();
             } else {
                 cleanupBattleLoop();
@@ -2086,6 +3270,611 @@
         if (!btlDialog.open) btlDialog.showModal();
         if (typeof window.setAmbientMusicMode === "function") window.setAmbientMusicMode("battle");
         battleTimer = setTimeout(stepBattleTurn, 850);
+    }
+
+    function escortTargetName(target) {
+        return target?.enemy?.name || "Red-Sash Raider";
+    }
+
+    function isAnyEscortBlockingModalOpen() {
+        if (!escortBlockingDialogs) {
+            escortBlockingDialogs = [
+                document.getElementById("mqDialogueDialog"),
+                document.getElementById("mqBattleDialog"),
+                document.getElementById("mqSabotageDialog"),
+                document.getElementById("mqOverviewDialog"),
+                document.getElementById("bossDefeatModal")
+            ];
+        }
+        for (let i = 0; i < escortBlockingDialogs.length; i++) {
+            const dlg = escortBlockingDialogs[i];
+            if (dlg && dlg.open) return true;
+        }
+        return false;
+    }
+
+    function prepareEscortWaypoints(waypoints) {
+        const cum = [0];
+        let total = 0;
+        if (Array.isArray(waypoints)) {
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                total += Math.hypot(waypoints[i + 1].x - waypoints[i].x, waypoints[i + 1].y - waypoints[i].y);
+                cum.push(total);
+            }
+        }
+        return { cum, total };
+    }
+
+    function sampleEscortWaypoints(waypoints, progress, metaOpt) {
+        if (!Array.isArray(waypoints) || waypoints.length === 0) return { x: 16.5, y: 22.0 };
+        if (waypoints.length === 1) return { x: waypoints[0].x, y: waypoints[0].y };
+        const clamped = Math.max(0, Math.min(1, progress));
+        const meta = metaOpt || prepareEscortWaypoints(waypoints);
+        const totalLen = meta.total;
+        const cum = meta.cum;
+        if (totalLen <= 0.0001) return { x: waypoints[0].x, y: waypoints[0].y };
+        const targetDist = clamped * totalLen;
+        for (let i = 0; i < waypoints.length - 1; i++) {
+            if (targetDist <= cum[i + 1] || i === waypoints.length - 2) {
+                const segLen = cum[i + 1] - cum[i];
+                const segT = segLen > 0.0001 ? Math.max(0, Math.min(1, (targetDist - cum[i]) / segLen)) : 0;
+                return {
+                    x: waypoints[i].x + (waypoints[i + 1].x - waypoints[i].x) * segT,
+                    y: waypoints[i].y + (waypoints[i + 1].y - waypoints[i].y) * segT
+                };
+            }
+        }
+        const last = waypoints[waypoints.length - 1];
+        return { x: last.x, y: last.y };
+    }
+
+    function spawnEscortBatch(m, batchIdx) {
+        if (!escortRuntime || !m?.caravanEscort) return 0;
+        const cfg = m.caravanEscort;
+        const allRaiders = Array.isArray(cfg.raiders) ? cfg.raiders : [];
+        const startIdx = batchIdx * 5;
+        const slice = allRaiders.slice(startIdx, startIdx + 5);
+        if (!slice.length) return 0;
+
+        const wps = escortRuntime.waypoints || [{ x: escortRuntime.startX, y: escortRuntime.startY }, { x: escortRuntime.destX, y: escortRuntime.destY }];
+        const curProg = Math.max(0, Math.min(0.98, escortRuntime.progress || 0));
+        const now = Date.now();
+        const speedMult = Number.isFinite(cfg.speedMult) ? cfg.speedMult : 1.0;
+        const aggrTier = Number.isFinite(cfg.aggressiveTier) ? cfg.aggressiveTier : 0;
+        const sprinterChance = Number.isFinite(cfg.sprinterChance) ? cfg.sprinterChance : 0;
+
+        // Escalating aggression per province: higher tiers convert more slots to direct chargers & fast sprinters!
+        const slotConfigs = [
+            { mode: "charger", aggressive: true, sprinter: aggrTier >= 1, behindDist: true, speed: (aggrTier >= 1 ? 0.78 : 0.66) * speedMult, shoulderY: -1.05, shoulderX: 2.8, burst: 3.0, pause: 0 },
+            { mode: aggrTier >= 2 ? "charger" : "stalker", aggressive: aggrTier >= 2, sprinter: aggrTier >= 4, prog: Math.min(0.94, curProg + 0.18 + batchIdx * 0.025), speed: (aggrTier >= 4 ? 0.76 : (aggrTier >= 2 ? 0.62 : 0.45)) * speedMult, shoulderY: 1.05, shoulderX: 0.4, burst: 2.6, pause: aggrTier >= 2 ? 0 : 1.6 },
+            { mode: "charger", aggressive: true, sprinter: aggrTier >= 3, prog: Math.min(0.95, curProg + 0.38 + batchIdx * 0.03), speed: (aggrTier >= 3 ? 0.80 : 0.61) * speedMult, shoulderY: -0.95, shoulderX: -0.3, burst: 3.0, pause: 0 },
+            { mode: aggrTier >= 5 ? "charger" : "ambush", aggressive: aggrTier >= 5, sprinter: aggrTier >= 6, prog: Math.min(0.95, Math.max(curProg + 0.58, 0.65 + batchIdx * 0.03)), speed: (aggrTier >= 6 ? 0.82 : (aggrTier >= 5 ? 0.65 : 0.48)) * speedMult, shoulderY: 1.0, shoulderX: 0.2, triggerDist: 9.2 + aggrTier * 0.7, burst: 2.5, pause: aggrTier >= 5 ? 0 : 1.4 },
+            { mode: aggrTier >= 7 ? "charger" : "ambush", aggressive: aggrTier >= 7, sprinter: aggrTier >= 5, prog: Math.min(0.97, Math.max(curProg + 0.72, 0.84 + batchIdx * 0.02)), speed: (aggrTier >= 5 ? 0.84 : 0.50) * speedMult, shoulderY: (batchIdx % 2 === 0 ? -0.95 : 0.95), shoulderX: -0.2, triggerDist: 8.6 + aggrTier * 0.8, burst: 2.7, pause: aggrTier >= 7 ? 0 : 1.2 }
+        ];
+
+        const goDirX = (escortRuntime.destX >= escortRuntime.startX) ? -1 : 1;
+        slice.forEach((r, k) => {
+            const sc = slotConfigs[k % slotConfigs.length];
+            const jitterX = (Math.random() - 0.5) * 0.65;
+            const jitterY = (Math.random() - 0.5) * 0.55;
+            let rx, ry;
+            if (sc.behindDist) {
+                if (curProg >= 0.14) {
+                    const pt = sampleEscortWaypoints(wps, Math.max(0.01, curProg - (0.14 + Math.min(0.12, batchIdx * 0.015))), escortRuntime.waypointMeta);
+                    rx = pt.x + goDirX * -1.1 + jitterX;
+                    ry = pt.y + sc.shoulderY + jitterY;
+                } else {
+                    rx = escortRuntime.startX + goDirX * sc.shoulderX + goDirX * Math.min(2.2, batchIdx * 0.4) + jitterX;
+                    ry = escortRuntime.startY + sc.shoulderY + jitterY;
+                }
+            } else {
+                const pt = sampleEscortWaypoints(wps, sc.prog, escortRuntime.waypointMeta);
+                rx = pt.x + sc.shoulderX + jitterX;
+                ry = pt.y + sc.shoulderY + jitterY;
+            }
+            rx = Math.max(12.0, Math.min(92.0, rx));
+            ry = Math.max(4.0, Math.min(44.0, ry));
+
+            const isAmbush = sc.mode === "ambush";
+            const isSprinter = Boolean(sc.sprinter || (sprinterChance > 0 && Math.random() < sprinterChance));
+            const isAggressive = Boolean(sc.aggressive || isSprinter);
+            const finalSpeed = isSprinter ? Math.max(sc.speed, 0.88 * speedMult) : sc.speed;
+            escortRuntime.raiders.push({
+                id: r.id,
+                idx: startIdx + k,
+                enemy: r.enemy,
+                taunt: r.taunt || "Stand aside and drop those village supply crates!",
+                reply: r.reply || "Not a single wheel turns over to your gang. Draw your blade!",
+                caravanDmg: r.caravanDmg || 110,
+                x: rx,
+                y: ry,
+                roleMode: isSprinter ? "sprinter" : sc.mode,
+                aggressive: isAggressive,
+                sprinter: isSprinter,
+                moveSpeed: finalSpeed,
+                inAmbush: isAmbush && !isSprinter,
+                ambushTriggerDist: sc.triggerDist || 8.5,
+                burstDuration: sc.burst,
+                pauseDuration: isAggressive ? 0 : sc.pause,
+                phaseTimer: isAmbush ? 0 : (1.1 + (k % 3) * 0.55),
+                isPaused: isAmbush && !isAggressive,
+                attackCooldown: 0.55,
+                spawnedAt: now,
+                fadingOut: false
+            });
+        });
+        escortRuntime.batchIndex = batchIdx + 1;
+        return slice.length;
+    }
+
+    function stopCaravanEscort(silent = false) {
+        if (escortRafId) {
+            cancelAnimationFrame(escortRafId);
+            escortRafId = 0;
+        }
+        lastEscortTickAt = 0;
+        if (escortRuntime) {
+            escortRuntime.active = false;
+            escortRuntime = null;
+        }
+        if (!silent && typeof window.UnifiedWorldMap?.sync === "function") {
+            window.UnifiedWorldMap.sync();
+        }
+    }
+
+    function failCaravanEscort(m, reasonText, portraitSrc = "", enemyName = "Red-Sash Raiders", turns = 0) {
+        const cfg = m?.caravanEscort;
+        const mq = ensureState();
+        stopCaravanEscort();
+        mq.stepIndex = 0;
+        if (cfg) {
+            mq.playerX = cfg.startX;
+            mq.playerY = cfg.startY;
+            mq.playerProvinceId = null;
+            mq.atQuestPin = true;
+        }
+        if (typeof saveGameData === "function") saveGameData();
+        syncAllUi();
+        if (typeof showToast === "function") showToast(reasonText, true);
+        if (typeof window.showBossDefeatModal === "function") {
+            window.showBossDefeatModal({
+                bossName: enemyName,
+                kicker: `CARAVAN ESCORT #${m.num} : FAILED`,
+                title: "Supply Caravan Lost",
+                portraitSrc: portraitSrc || m.giverPortrait || "",
+                lead: reasonText,
+                stats: [
+                    turns > 0 ? ["Turns Lasted", `${turns} Turns`] : ["Caravan HP", "0 (Destroyed)"],
+                    ["Recommended", `${fmtNum(m.recStr)} STR, ${fmtNum(m.recHp)} HP`],
+                    ["Escort Reset", `Back to ${m.pinName}`]
+                ],
+                tip: "Keep bandits off the Supply Caravan by tapping their red icons across the road before they swarm the wagon!",
+                onInspect: () => openDialogueModal(m, "opening", getMissionLegContext(m, mq))
+            });
+        }
+    }
+
+    function finishCaravanEscortVictory(m) {
+        const cfg = m?.caravanEscort;
+        const mq = ensureState();
+        stopCaravanEscort();
+        mq.stepIndex = 2;
+        if (cfg) {
+            mq.playerX = cfg.destX;
+            mq.playerY = cfg.destY;
+            mq.playerProvinceId = m.locId || "mortal-village";
+            mq.atQuestPin = true;
+        }
+        if (typeof window.playUiSfx === "function") window.playUiSfx("travelArrive");
+        if (typeof saveGameData === "function") saveGameData();
+        syncAllUi();
+        const legCtx = getMissionLegContext(m, mq);
+        if (Array.isArray(m.postDialogue) && m.postDialogue.length) {
+            openDialogueModal(m, "post", legCtx);
+        } else {
+            completeCurrentMission(m);
+        }
+    }
+
+    function handleEscortRaiderDefeated(m, enemyId) {
+        const mq = ensureState();
+        if (!escortRuntime || !escortRuntime.active || escortRuntime.missionId !== m.id) {
+            completeCurrentMission(m);
+            return;
+        }
+        const cfg = m.caravanEscort;
+        const target = escortRuntime.raiders.find(r => r.id === enemyId);
+        if (target) {
+            target.fadingOut = true;
+        }
+        if (!escortRuntime.defeatedIds.includes(enemyId)) {
+            escortRuntime.defeatedIds.push(enemyId);
+        }
+        escortRuntime.walkTargetEnemyId = null;
+        escortRuntime.walking = false;
+        const total = cfg.raiders?.length || 15;
+        const defeatedCount = escortRuntime.defeatedIds.length;
+        const leftCount = Math.max(0, total - defeatedCount);
+        escortRuntime.totalRaiders = total;
+        escortRuntime.defeatedCount = defeatedCount;
+        escortRuntime.remainingCount = leftCount;
+
+        setTimeout(() => {
+            if (!escortRuntime) return;
+            escortRuntime.raiders = escortRuntime.raiders.filter(r => r.id !== enemyId);
+            window.UnifiedWorldMap?.syncPlayer?.();
+        }, 420);
+
+        if (defeatedCount >= total && escortRuntime.progress >= 1) {
+            finishCaravanEscortVictory(m);
+            return;
+        }
+
+        const totalBatches = Math.ceil(total / 5);
+        const activeLeft = escortRuntime.raiders.filter(r => !r.fadingOut).length;
+        if (activeLeft === 0 && escortRuntime.batchIndex < totalBatches) {
+            escortRuntime.statusNote = leftCount > 0
+                ? "Wave cleared! Escort the caravan onward along the road, more raiders inbound."
+                : `Caravan road clear! Escort safely to ${escortRuntime.destName}!`;
+        } else {
+            escortRuntime.statusNote = leftCount > 0
+                ? `Raider defeated! ${leftCount} remaining. Tap any raider across the road to intercept.`
+                : `All ${total} raiders defeated! Walk the caravan safely to ${escortRuntime.destName}!`;
+        }
+        if (typeof window.showToast === "function") {
+            showToast(`Raider cleared (${defeatedCount}/${total})!`);
+        }
+        mq.stepIndex = 1;
+        syncAllUi();
+    }
+
+    function openEscortEncounterDialogue(m, target) {
+        const { dlgDialog } = ensureDialogs();
+        if (!dlgDialog || !target?.enemy) return;
+        const enemy = target.enemy;
+        const playerPortrait = m.dialogue?.find(d => d.speaker === "You")?.portrait || "assets/images/monk_player_bust.jpg?v=1";
+        dialogueState = {
+            mission: m,
+            phase: "escortIntercept",
+            legCtx: getMissionLegContext(m, ensureState()),
+            escortTarget: target,
+            lines: [
+                {
+                    speaker: enemy.name,
+                    role: enemy.title || "Road Raider",
+                    portrait: enemy.portrait,
+                    text: target.taunt
+                },
+                {
+                    speaker: "You",
+                    role: "Cultivator",
+                    portrait: playerPortrait,
+                    text: target.reply
+                }
+            ],
+            lineIdx: 0
+        };
+        renderDialogueModal();
+        if (!dlgDialog.open) dlgDialog.showModal();
+    }
+
+    function launchEscortRaiderBattle(m, target) {
+        if (!m || !target?.enemy) return;
+        const mq = ensureState();
+        const legCtx = getMissionLegContext(m, mq);
+        const battleLeg = {
+            ...legCtx,
+            pinName: `${m.caravanEscort.caravanName || "Supply Caravan"} : ${target.enemy.name}`,
+            enemies: [target.enemy]
+        };
+        startMissionBattle(m, battleLeg, {
+            escortEnemyId: target.id,
+            escortEnemy: target.enemy,
+            arenaClass: m.caravanEscort.arenaClass || "is-sabotage-quarry-arena"
+        });
+    }
+
+    function scheduleEscortRaf() {
+        if (!escortRuntime || !escortRuntime.active || escortRafId) return;
+        escortRafId = requestAnimationFrame(escortRafLoop);
+    }
+
+    function escortRafLoop(now) {
+        escortRafId = 0;
+        if (!escortRuntime || !escortRuntime.active) return;
+
+        const prevAt = lastEscortTickAt || now;
+        lastEscortTickAt = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - prevAt) / 1000));
+
+        if (!document.hidden) {
+            tickCaravanEscort(dt, now);
+        }
+        if (escortRuntime && escortRuntime.active) {
+            escortRafId = requestAnimationFrame(escortRafLoop);
+        }
+    }
+
+    function tickCaravanEscort(dt, nowMs) {
+        if (!escortRuntime || !escortRuntime.active) return;
+        const m = escortRuntime.mission;
+        const mq = (typeof gameData !== "undefined" && gameData?.mainQuest) ? gameData.mainQuest : ensureState();
+        if (!m || !m.caravanEscort || escortRuntime.missionId !== m.id || (mq.missionId && mq.missionId !== escortRuntime.missionId)) {
+            stopCaravanEscort(true);
+            return;
+        }
+        if (typeof gameData !== "undefined" && gameData?.paused) return;
+        if (isAnyEscortBlockingModalOpen()) return;
+
+        const cfg = m.caravanEscort;
+        const totalRaiders = cfg.raiders?.length || 15;
+        escortRuntime.totalRaiders = totalRaiders;
+        escortRuntime.defeatedCount = escortRuntime.defeatedIds.length;
+        escortRuntime.remainingCount = Math.max(0, totalRaiders - escortRuntime.defeatedCount);
+        escortRuntime.elapsedSec += dt;
+
+        // Advance Caravan steadily along overland road waypoints
+        const journeyRate = Number.isFinite(cfg.journeyDurationSec) && cfg.journeyDurationSec > 20
+            ? (1 / cfg.journeyDurationSec)
+            : (1 / Math.max(102, totalRaiders * 3.8));
+        if (escortRuntime.progress < 1) {
+            escortRuntime.progress = Math.min(1, escortRuntime.progress + dt * journeyRate);
+            const pt = sampleEscortWaypoints(escortRuntime.waypoints, escortRuntime.progress, escortRuntime.waypointMeta);
+            escortRuntime.caravanX = pt.x;
+            escortRuntime.caravanY = pt.y;
+        }
+
+        // Dynamic batch spawning: 5 raiders per wave across ANY total count (15, 23, 31, 39, 47, 55, 63, 71)
+        const totalBatches = Math.ceil(totalRaiders / 5);
+        let activeCount = 0;
+        const raidersList = escortRuntime.raiders;
+        for (let i = 0; i < raidersList.length; i++) {
+            if (!raidersList[i].fadingOut) activeCount += 1;
+        }
+        if (escortRuntime.batchIndex < totalBatches) {
+            const bi = escortRuntime.batchIndex;
+            const waveInterval = Math.max(7.5, Math.min(18.0, 18.0 - (cfg.aggressiveTier || 0) * 1.3));
+            const progGate = Math.min(0.92, (bi / Math.max(1, totalBatches)) * 0.85);
+            const shouldSpawn = (bi === 0 && escortRuntime.elapsedSec >= 0.4)
+                || (bi > 0 && (
+                    escortRuntime.elapsedSec >= bi * waveInterval
+                    || (activeCount <= 1 && escortRuntime.progress >= Math.max(0.08, progGate - 0.14))
+                    || escortRuntime.progress >= progGate
+                ));
+            if (shouldSpawn) {
+                const spawned = spawnEscortBatch(m, bi);
+                if (spawned && typeof showToast === "function") {
+                    if (bi === 0) {
+                        showToast(`${spawned} raiders spotted! Bright crimson sprinters rush the caravan directly!`);
+                    } else if (bi === totalBatches - 1) {
+                        showToast(`Final wave (${bi + 1}/${totalBatches}) springing toward ${escortRuntime.destName}!`);
+                    } else {
+                        showToast(`Wave ${bi + 1}/${totalBatches}: ${spawned} raiders closing in along the road!`);
+                    }
+                }
+            }
+        }
+
+        // Move raiders: aggressive chargers sprint straight to caravan, others use ambush/stop-and-go pacing
+        const px = mq.playerX || escortRuntime.caravanX;
+        const py = mq.playerY || escortRuntime.caravanY;
+        for (let i = 0; i < raidersList.length; i++) {
+            const r = raidersList[i];
+            if (r.fadingOut) continue;
+            r.attackCooldown = Math.max(0, r.attackCooldown - dt);
+            const dx = escortRuntime.caravanX - r.x;
+            const dy = escortRuntime.caravanY - r.y;
+            const dist = Math.hypot(dx, dy);
+            const distPlayer = Math.hypot(px - r.x, py - r.y);
+
+            if (r.inAmbush) {
+                if (dist <= (r.ambushTriggerDist || 8.5) || distPlayer <= 4.2) {
+                    r.inAmbush = false;
+                    r.isPaused = false;
+                    r.phaseTimer = r.burstDuration || 2.4;
+                } else {
+                    continue;
+                }
+            }
+
+            if (dist > 0.78) {
+                if (!r.aggressive && dist > 1.45) {
+                    r.phaseTimer -= dt;
+                    if (r.phaseTimer <= 0) {
+                        r.isPaused = !r.isPaused;
+                        r.phaseTimer = r.isPaused ? (r.pauseDuration || 1.7) : (r.burstDuration || 2.5);
+                    }
+                } else {
+                    r.isPaused = false;
+                }
+                if (!r.isPaused) {
+                    const spd = r.moveSpeed || 0.46;
+                    const step = Math.min(dist - 0.72, dt * spd);
+                    r.x += (dx / dist) * step;
+                    r.y += (dy / dist) * step;
+                }
+            } else if (r.attackCooldown <= 0) {
+                r.isPaused = false;
+                r.attackCooldown = 1.4;
+                escortRuntime.caravanHp = Math.max(0, escortRuntime.caravanHp - r.caravanDmg);
+                escortRuntime.lastHitAt = Date.now();
+                escortRuntime.lastDmgAmount = r.caravanDmg;
+                escortRuntime.statusNote = `${r.enemy.name} smashed the caravan (-${r.caravanDmg} HP)! Intercept fast!`;
+                if (escortRuntime.caravanHp <= 0) {
+                    failCaravanEscort(m, `${r.enemy.name} and the highway raiders smashed the Supply Caravan into splinters!`, r.enemy.portrait, r.enemy.name, 0);
+                    return;
+                }
+            }
+        }
+
+        // Player walking strictly on foot (NO teleportation)
+        let target = null;
+        if (escortRuntime.walkTargetEnemyId) {
+            for (let i = 0; i < raidersList.length; i++) {
+                if (raidersList[i].id === escortRuntime.walkTargetEnemyId && !raidersList[i].fadingOut) {
+                    target = raidersList[i];
+                    break;
+                }
+            }
+        }
+        if (target) {
+            const pdx = target.x - mq.playerX;
+            const pdy = target.y - mq.playerY;
+            const pdist = Math.hypot(pdx, pdy);
+            if (pdist <= 0.65) {
+                mq.playerX = target.x;
+                mq.playerY = target.y;
+                escortRuntime.walkTargetEnemyId = null;
+                escortRuntime.walking = false;
+                escortRuntime.statusNote = `Caught ${target.enemy.name}!`;
+                window.UnifiedWorldMap?.syncPlayer?.();
+                openEscortEncounterDialogue(m, target);
+                return;
+            }
+            const pWalkSpd = Number.isFinite(cfg.playerWalkSpeed) ? cfg.playerWalkSpeed : Math.min(7.8, 4.8 + (cfg.aggressiveTier || 0) * 0.38);
+            const walkStep = Math.min(pdist, dt * pWalkSpd);
+            mq.playerX += (pdx / pdist) * walkStep;
+            mq.playerY += (pdy / pdist) * walkStep;
+            escortRuntime.walking = true;
+        } else {
+            escortRuntime.walkTargetEnemyId = null;
+            const escortPosX = escortRuntime.caravanX - 0.65;
+            const escortPosY = escortRuntime.caravanY - 0.35;
+            const cdx = escortPosX - mq.playerX;
+            const cdy = escortPosY - mq.playerY;
+            const cdist = Math.hypot(cdx, cdy);
+            if (cdist > 0.12) {
+                const paceStep = Math.min(cdist, dt * 3.1);
+                mq.playerX += (cdx / cdist) * paceStep;
+                mq.playerY += (cdy / cdist) * paceStep;
+                escortRuntime.walking = cdist > 0.35;
+            } else {
+                escortRuntime.walking = false;
+            }
+        }
+
+        if (escortRuntime.progress >= 1 && escortRuntime.defeatedIds.length >= totalRaiders) {
+            finishCaravanEscortVictory(m);
+            return;
+        }
+        if (escortRuntime.progress >= 1 && escortRuntime.defeatedIds.length < totalRaiders) {
+            escortRuntime.statusNote = `Reached ${escortRuntime.destName}! Defeat remaining ${totalRaiders - escortRuntime.defeatedIds.length} raiders!`;
+        }
+
+        window.UnifiedWorldMap?.syncPlayer?.();
+    }
+
+    function startCaravanEscort(m) {
+        if (!m?.caravanEscort) return;
+        const cfg = m.caravanEscort;
+        const mq = ensureState();
+        stopCaravanEscort(true);
+        mq.stepIndex = 1;
+        mq.travel = null;
+        mq.playerProvinceId = null;
+        mq.playerX = cfg.startX - 0.65;
+        mq.playerY = cfg.startY - 0.35;
+        mq.atQuestPin = true;
+
+        const waypoints = Array.isArray(cfg.waypoints) && cfg.waypoints.length >= 2
+            ? cfg.waypoints.map(p => ({ x: p.x, y: p.y }))
+            : [{ x: cfg.startX, y: cfg.startY }, { x: cfg.destX, y: cfg.destY }];
+        const totalRaiders = cfg.raiders?.length || 15;
+
+        escortRuntime = {
+            mission: m,
+            missionId: m.id,
+            active: true,
+            caravanName: cfg.caravanName || "Supply Caravan",
+            destName: cfg.destName || "Mortal Village Gate",
+            startX: cfg.startX,
+            startY: cfg.startY,
+            destX: cfg.destX,
+            destY: cfg.destY,
+            waypoints,
+            waypointMeta: prepareEscortWaypoints(waypoints),
+            caravanX: cfg.startX,
+            caravanY: cfg.startY,
+            caravanHp: cfg.caravanHp || 1000,
+            caravanMaxHp: cfg.caravanHp || 1000,
+            progress: 0,
+            elapsedSec: 0,
+            batchIndex: 0,
+            lastHitAt: 0,
+            lastDmgAmount: 0,
+            walkTargetEnemyId: null,
+            walking: false,
+            statusNote: "Escorting Supply Caravan! Click any raider across the road to intercept on foot.",
+            raiders: [],
+            defeatedIds: [],
+            totalRaiders,
+            defeatedCount: 0,
+            remainingCount: totalRaiders
+        };
+
+        if (typeof window.setTab === "function") {
+            window.setTab(null, "hunting");
+        }
+        const provOverlay = document.getElementById("provinceDetailOverlay");
+        if (provOverlay) provOverlay.classList.add("hidden");
+        const sectOverlay = document.getElementById("sectDetailOverlay");
+        if (sectOverlay) sectOverlay.classList.add("hidden");
+        if (typeof window.closeBossDossier === "function") window.closeBossDossier();
+        if (typeof window.syncWorldMapOverlayFlag === "function") window.syncWorldMapOverlayFlag();
+        if (typeof window.showToast === "function") {
+            showToast(`${escortRuntime.caravanName} started (${totalRaiders} raiders)! Intercept fast sprinters rushing the wagon!`);
+        }
+        syncAllUi();
+        window.UnifiedWorldMap?.flyToCoords?.(cfg.startX, cfg.startY, 1.0);
+        lastEscortTickAt = performance.now();
+        scheduleEscortRaf();
+    }
+
+    function targetEscortEnemy(enemyId) {
+        if (!escortRuntime || !escortRuntime.active) return false;
+        const target = escortRuntime.raiders.find(r => r.id === enemyId && !r.fadingOut);
+        if (!target) return false;
+        escortRuntime.walkTargetEnemyId = target.id;
+        escortRuntime.walking = true;
+        escortRuntime.statusNote = `Walking on foot to intercept ${target.enemy.name}...`;
+        window.UnifiedWorldMap?.syncPlayer?.();
+        return true;
+    }
+
+    function getCaravanEscortRef() {
+        return (escortRuntime && escortRuntime.active) ? escortRuntime : null;
+    }
+
+    function isCaravanEscortActive() {
+        return Boolean(escortRuntime && escortRuntime.active);
+    }
+
+    function isSiegeActive() {
+        if (document.getElementById("mqSabotageDialog")?.open) return true;
+        if (battleState?.sabotageSide) return true;
+        const m = getCurrentMission();
+        if (!m?.sabotageBase) return false;
+        const mq = ensureState();
+        if (mq.stepIndex !== 1) return false;
+        const st = mq.sabotageState;
+        if (st && st.missionId === m.id && Number.isFinite(st.hp) && st.hp <= 0) return false;
+        return true;
+    }
+
+    function isSiegeOrCaravanActive() {
+        return isCaravanEscortActive() || isSiegeActive();
+    }
+
+    function getCaravanEscortState() {
+        if (!escortRuntime || !escortRuntime.active) return null;
+        const m = getCurrentMission();
+        const total = m?.caravanEscort?.raiders?.length || 15;
+        return {
+            ...escortRuntime,
+            totalRaiders: total,
+            defeatedCount: escortRuntime.defeatedIds.length,
+            remainingCount: Math.max(0, total - escortRuntime.defeatedIds.length)
+        };
     }
 
     function updateTracker() {
@@ -2114,8 +3903,18 @@
         getCurrentMission,
         getActivePinTarget,
         getVillageQuestTarget,
+        getActiveInfiltratorForProvince,
+        getActiveInfiltratorsForProvince,
+        getActiveKidnappedForProvince,
+        startInfiltratorBattle,
         openDialogueForVillage,
         getPlayerCoordsOverride,
+        getCaravanEscortRef,
+        getCaravanEscortState,
+        isCaravanEscortActive,
+        isSiegeActive,
+        isSiegeOrCaravanActive,
+        targetEscortEnemy,
         advanceQuestTravel,
         handlePinClick: openActiveQuestInteraction,
         openOverview: openQuestOverviewModal,
@@ -2124,7 +3923,27 @@
         selectCrisisNode,
         getActiveQuestTimer,
         inspectDecoy,
+        triggerPatriarchEscape,
+        inspectPatriarchPin,
+        isPatriarchHuntActive,
+        getPatriarchHuntState,
+        hasPatriarchEscapedThisAttempt,
+        resetPatriarchEscape,
         previewActBanner: showActBanner,
+        startWandererBattle: (enemy, pinName, hooks) => {
+            if (!enemy) return false;
+            const fakeMission = {
+                num: 0,
+                title: pinName || enemy.name,
+                pinName: pinName || enemy.name,
+                enemies: [enemy]
+            };
+            startMissionBattle(fakeMission, null, {
+                wandererEnemy: enemy,
+                wandererCtx: hooks || {}
+            });
+            return true;
+        },
         sync: syncAllUi
     };
 

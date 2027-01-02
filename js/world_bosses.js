@@ -357,7 +357,11 @@
     }
 
     function isPlayerAtBoss(b) {
-        return Boolean(b && !gameData.travelDestination && gameData.currentProvinceId === b.locId);
+        if (!b || gameData.travelDestination || gameData.currentProvinceId !== b.locId) return false;
+        if (typeof window.MAIN_QUEST?.isPlayerAtProvince === "function") {
+            return window.MAIN_QUEST.isPlayerAtProvince(b.locId);
+        }
+        return true;
     }
 
     function isMobileVp() {
@@ -464,7 +468,7 @@
         if (!arenaDialog) {
             arenaDialog = document.createElement("dialog");
             arenaDialog.id = "wbBattleDialog";
-            arenaDialog.className = "ascension-dialog boss-battle-dialog";
+            arenaDialog.className = "ascension-dialog boss-battle-dialog wb-battle-dialog mq-battle-dialog";
             arenaDialog.setAttribute("aria-label", "World boss duel arena");
             document.body.appendChild(arenaDialog);
         }
@@ -485,6 +489,10 @@
     }
 
     function travelToBoss(boss) {
+        if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+            if (typeof showToast === "function") showToast("Finish escorting the Supply Caravan before traveling!", true);
+            return;
+        }
         ensureState();
         if (!boss || !isBossVisible(boss.id)) return;
         if (typeof window.isImmortalRealm === "function" && window.isImmortalRealm() && typeof window.startImmortalTeleport === "function") {
@@ -700,6 +708,8 @@
     function buildBattleMarkup(b) {
         const readyMonk = window.MONK_READY_IMG || "assets/images/monk_player_ready.webp?v=2";
         return `
+            <div class="mq-scroll-roller is-left" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
+            <div class="mq-scroll-roller is-right" aria-hidden="true"><span class="mq-scroll-clasp"></span></div>
             <div class="boss-battle-shell">
                 <div class="boss-battle-topbar">
                     <span class="boss-battle-stage-title">${esc(b.stageTitle)}</span>

@@ -71,7 +71,7 @@
             climate: "Glacial Ridge",
             travelDays: 6,
             prevProvinceId: "jadewood-forest",
-            requiredMissionNum: 120,
+            requiredMissionNum: 78,
             unlockRealm: 1,
             unlockStage: 1,
             enemies: ["Glacier Wolf", "Rimewing Owl", "Icicle Golem", "Permafrost Stag", "Frostveil Spider", "Snowcrest Yeti"],
@@ -518,13 +518,6 @@
                 met: Boolean(mMet),
             });
         }
-        if (Number.isFinite(prov.unlockRealm)) {
-            const reqRealm = prov.unlockRealm;
-            const reqStage = prov.unlockStage || 1;
-            const met = (gameData.realmIndex > reqRealm)
-                || (gameData.realmIndex === reqRealm && gameData.stage >= reqStage);
-            reqs.push({ label: `${getRealmName(reqRealm)} Stage ${reqStage}`, met });
-        }
         return reqs;
     }
 
@@ -864,6 +857,10 @@
     }
 
     function travelToProvince(prov) {
+        if (typeof window.MAIN_QUEST?.isCaravanEscortActive === "function" && window.MAIN_QUEST.isCaravanEscortActive()) {
+            if (typeof showToast === "function") showToast("Finish escorting the Supply Caravan before traveling!", true);
+            return;
+        }
         if (!isProvinceUnlocked(prov)) {
             if (typeof showToast === "function") showToast(`Requirements not yet met for ${prov.name}. Check Travel Status inside History.`, true);
             return;
@@ -1189,7 +1186,22 @@
         }
 
         if (activeProvinceTab === "villagers") {
-            const villagers = prov.villagers || [];
+            const baseVillagers = prov.villagers || [];
+            const activeInfs = (typeof window.MAIN_QUEST?.getActiveInfiltratorsForProvince === "function")
+                ? window.MAIN_QUEST.getActiveInfiltratorsForProvince(prov.id)
+                : ((typeof window.MAIN_QUEST?.getActiveInfiltratorForProvince === "function" && window.MAIN_QUEST.getActiveInfiltratorForProvince(prov.id))
+                    ? [window.MAIN_QUEST.getActiveInfiltratorForProvince(prov.id)]
+                    : []);
+            const activeKidnap = (typeof window.MAIN_QUEST?.getActiveKidnappedForProvince === "function")
+                ? window.MAIN_QUEST.getActiveKidnappedForProvince(prov.id)
+                : null;
+            const villagers = activeInfs.length
+                ? [...baseVillagers, ...activeInfs.map(inf => ({ ...inf, isInfiltrator: true }))]
+                : baseVillagers;
+            if (activeVillagerIdx >= villagers.length || (activeVillagerIdx >= 0 && activeKidnap && villagers[activeVillagerIdx]?.name === activeKidnap.villagerName)) {
+                activeVillagerIdx = -1;
+                activeVillagerReply = "";
+            }
             const mqTarget = (typeof window.MAIN_QUEST?.getVillageQuestTarget === "function")
                 ? window.MAIN_QUEST.getVillageQuestTarget(prov.id)
                 : null;
@@ -1201,6 +1213,47 @@
                 villagers.forEach((p, idx) => {
                     const row = document.createElement("button");
                     row.type = "button";
+                    if (p.isInfiltrator) {
+                        row.className = "messenger-contact-row is-infiltrator-suspect";
+                        const avatar = document.createElement("span");
+                        avatar.className = "messenger-contact-avatar is-infiltrator-avatar";
+                        avatar.innerHTML = (typeof window.getMonkMatchIconSvg === "function")
+                            ? window.getMonkMatchIconSvg(p.monkIdx || p.portrait, p.name)
+                            : `<img src="${p.portrait}" alt="${p.name}" referrerpolicy="no-referrer">`;
+                        const info = document.createElement("span");
+                        info.className = "messenger-contact-info";
+                        info.innerHTML = `<strong class="messenger-contact-name">${p.name} <span class="messenger-new-face-badge">New Face</span></strong><span class="messenger-contact-desc">${p.role} · Unfamiliar arrival: ${p.greeting}</span>`;
+                        const chev = document.createElement("span");
+                        chev.className = "messenger-contact-chevron";
+                        chev.textContent = ">";
+                        chev.setAttribute("aria-hidden", "true");
+                        row.append(avatar, info, chev);
+                        row.onclick = () => {
+                            activeVillagerIdx = idx;
+                            activeVillagerReply = "";
+                            if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                            renderProvinceRightBody(prov);
+                        };
+                        list.appendChild(row);
+                        return;
+                    }
+                    const isKidnappedMissing = Boolean(activeKidnap && p.name === activeKidnap.villagerName);
+                    if (isKidnappedMissing) {
+                        row.disabled = true;
+                        row.setAttribute("aria-disabled", "true");
+                        row.className = "messenger-contact-row is-kidnapped-missing";
+                        const avatar = document.createElement("span");
+                        avatar.className = "messenger-contact-avatar is-kidnapped-avatar";
+                        avatar.innerHTML = typeof window.getSectMemberIconSvg === "function"
+                            ? window.getSectMemberIconSvg(prov.id, p.name, idx % 6)
+                            : "";
+                        const info = document.createElement("span");
+                        info.className = "messenger-contact-info";
+                        info.innerHTML = `<strong class="messenger-contact-name">${p.name} <span class="messenger-missing-badge">Missing</span></strong><span class="messenger-contact-desc">${p.role} · Missing: Ask ${activeKidnap.leader} what happened</span>`;
+                        row.append(avatar, info);
+                        list.appendChild(row);
+                        return;
+                    }
                     const isMqTarget = mqTarget && idx === mqVillagerIdx;
                     row.className = isMqTarget ? "messenger-contact-row is-mq-target" : "messenger-contact-row";
                     const avatar = document.createElement("span");
@@ -1271,6 +1324,96 @@
 
             // Messenger dialogue conversation view
             const v = villagers[activeVillagerIdx];
+            if (v.isInfiltrator) {
+                const shell = document.createElement("div");
+                shell.className = "dlg-shell messenger-chat-view is-infiltrator-chat";
+
+                const topBar = document.createElement("div");
+                topBar.className = "messenger-chat-topbar";
+                const backBtn = document.createElement("button");
+                backBtn.type = "button";
+                backBtn.className = "w3-button messenger-back-btn";
+                backBtn.textContent = "< Back";
+                backBtn.onclick = () => {
+                    activeVillagerIdx = -1;
+                    activeVillagerReply = "";
+                    if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                    renderProvinceRightBody(prov);
+                };
+                const headInfo = document.createElement("div");
+                headInfo.className = "messenger-chat-head-info";
+                headInfo.innerHTML = `<strong>${v.name}</strong><span>${v.role} · ${prov.name} · New Face</span>`;
+                topBar.append(backBtn, headInfo);
+
+                const stage = document.createElement("div");
+                stage.className = "dlg-stage";
+                const portrait = document.createElement("div");
+                portrait.className = "dlg-portrait is-infiltrator-portrait";
+                portrait.innerHTML = (typeof window.getMonkMatchIconSvg === "function")
+                    ? window.getMonkMatchIconSvg(v.monkIdx || v.portrait, v.name)
+                    : `<img src="${v.portrait}" alt="${v.name}" referrerpolicy="no-referrer">`;
+                const speech = document.createElement("div");
+                speech.className = "dlg-speech-box";
+                speech.innerHTML = `
+                    <div class="dlg-speaker-row">
+                        <strong class="dlg-speaker-name">${v.name}</strong>
+                        <span class="dlg-speaker-role">${v.role}</span>
+                        <span class="messenger-new-face-badge">New Face</span>
+                    </div>
+                    <p class="dlg-speech-text">${activeVillagerReply || v.greeting}</p>
+                `;
+                stage.append(portrait, speech);
+
+                const topics = document.createElement("div");
+                topics.className = "dlg-topics-grid";
+                const infTopics = [
+                    { label: "Ask about their work", reply: v.alibiReply },
+                    { label: `Ask about ${v.leader}`, reply: v.leaderReply },
+                    {
+                        label: `Expose & Duel ${v.name}`,
+                        sub: isCurrentProvince(prov) ? "Confront Spy" : "Travel First",
+                        isExposeInfiltrator: true
+                    }
+                ];
+                infTopics.forEach(t => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = t.isExposeInfiltrator
+                        ? "w3-button dlg-topic-btn is-infiltrator-expose"
+                        : "w3-button dlg-topic-btn";
+                    if (t.sub) {
+                        btn.innerHTML = `<span>${t.label}</span><small>${t.sub}</small>`;
+                    } else {
+                        btn.textContent = t.label;
+                    }
+                    btn.onclick = () => {
+                        if (t.isExposeInfiltrator) {
+                            if (!isCurrentProvince(prov)) {
+                                activeVillagerReply = `You need to travel to ${prov.name} first before confronting me.`;
+                                if (typeof window.showToast === "function") {
+                                    window.showToast(`Travel to ${prov.name} first to expose ${v.name}.`, true);
+                                }
+                                renderProvinceRightBody(prov);
+                                return;
+                            }
+                            activeVillagerReply = v.revealLine || "You saw right through me!";
+                            if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                            if (typeof window.MAIN_QUEST?.startInfiltratorBattle === "function") {
+                                window.MAIN_QUEST.startInfiltratorBattle(prov.id, v.id);
+                            }
+                            return;
+                        }
+                        activeVillagerReply = t.reply;
+                        if (typeof window.playUiSfx === "function") window.playUiSfx("subtab");
+                        renderProvinceRightBody(prov);
+                    };
+                    topics.appendChild(btn);
+                });
+
+                shell.append(topBar, stage, topics);
+                body.appendChild(shell);
+                return;
+            }
             const vFavor = typeof window.getVillagerFavor === "function"
                 ? window.getVillagerFavor(prov.id, v.name)
                 : 0;
